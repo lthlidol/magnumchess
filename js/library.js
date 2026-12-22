@@ -9,20 +9,24 @@
   let loading = null;
 
   const L = {
-    index: null, all: [], byId: {}, PIECES,
+    index: null, all: [], byId: {}, exercises: [], exById: {}, PIECES,
 
-    fill(index, lists) {
+    // practice = extra exercises of a concept, each with its own level: they train, but the concept page and its mastery do not ask for them
+    fill(index, lists, practice) {
       L.index = index;
       L.all = index.modules.flatMap((m, i) => lists[i].map((c) => Object.assign(c, { module: m })));
       L.byId = Object.fromEntries(L.all.map((c) => [c.id, c]));
-      L.all.forEach((c) => c.exercises.forEach((x) => (x.concept = c)));
+      L.all.forEach((c) => c.exercises.forEach((x) => Object.assign(x, { concept: c, level: c.level })));
+      practice.forEach((x) => (x.concept = L.byId[x.concept]));
+      L.exercises = [...L.all.flatMap((c) => c.exercises), ...practice];
+      L.exById = Object.fromEntries(L.exercises.map((x) => [x.id, x]));
     },
     load() {
       const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
       return (loading = loading || json("library/index.json")
         .then(async (index) => {
-          const [skills, ...lists] = await Promise.all([json("library/competencies.json"), ...index.modules.map((m) => json("library/" + m.file))]);
-          L.fill(index, lists);
+          const [skills, practice, ...lists] = await Promise.all([json("library/competencies.json"), json("library/pratica.json"), ...index.modules.map((m) => json("library/" + m.file))]);
+          L.fill(index, lists, practice);
           MC.skills.fill(skills);
         })
         .catch((e) => { loading = null; throw e; })); // the next visit retries
@@ -61,7 +65,7 @@
       if (st.some((s) => s && s.due <= Date.now())) return "rever";
       return st.every((s) => s && s.box >= 3) ? "dominado" : "estudando";
     },
-    due() { const srs = MC.srs.all(); return L.all.flatMap((c) => c.exercises).filter((x) => srs[sid(x)] && srs[sid(x)].due <= Date.now()); },
+    due() { const srs = MC.srs.all(); return L.exercises.filter((x) => srs[sid(x)] && srs[sid(x)].due <= Date.now()); },
 
     // what to study now: reviews first, then the easiest new concept whose prerequisites were started
     suggest() {
@@ -84,7 +88,7 @@
 
     // exercises of one challenge (null = every one), up to a level, with the offline puzzles of the same theme
     pool(task, level, puzzles) {
-      const own = L.all.filter((c) => !level || c.level <= level).flatMap((c) => c.exercises).filter((x) => task === null || x.task === task);
+      const own = L.exercises.filter((x) => (!level || x.level <= level) && (task === null || x.task === task));
       const themes = PUZZLES[task] || [];
       return own.concat(puzzles.filter((p) => p.themes.some((t) => themes.includes(t))).map((p) => L.fromPuzzle(p, task)));
     },

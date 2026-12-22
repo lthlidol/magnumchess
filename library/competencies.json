@@ -49,7 +49,7 @@
    "name": "Visão de tabuleiro",
    "def": "Ver o que cada peça ataca, defende e deixa sem proteção.",
    "topics": ["Casas controladas, colunas, linhas e diagonais", "Peças atacadas, defendidas e indefesas", "Ameaças escondidas", "Imaginar a posição sem mover"],
-   "concepts": ["coordenadas", "cavalo", "bispo", "torre", "dama", "valor", "peca-indefesa", "peca-presa", "raio-x", "bateria", "ataque-descoberto", "diagonais", "cavalo-dominado", "casas-cor"],
+   "concepts": ["coordenadas", "cavalo", "bispo", "torre", "dama", "valor", "peca-indefesa", "peca-presa", "raio-x", "bateria", "ataque-descoberto", "diagonais", "cavalo-dominado", "casas-cor", "achar-ameaca"],
    "tasks": [3, 16],
    "themes": ["hangingPiece", "visao"],
    "lessons": ["valor", "pendurada"],
@@ -74,7 +74,7 @@
    "name": "Cálculo de variantes",
    "def": "Prever a sequência de lances e respostas antes de mover.",
    "topics": ["Lances forçados: xeques, capturas e ameaças", "Respostas do adversário", "Trocas em sequência", "Terminar a conta antes de decidir"],
-   "concepts": ["calculo", "combinacao", "lance-intermediario", "lance-silencioso", "moinho", "sacrificio", "quadrado", "corrida-promocao", "xeque-duplo"],
+   "concepts": ["calculo", "combinacao", "lance-intermediario", "lance-silencioso", "moinho", "sacrificio", "quadrado", "corrida-promocao", "xeque-duplo", "impulsividade"],
    "tasks": [11, 20],
    "themes": ["mateIn2", "mateIn3", "calculo", "visao"],
    "lessons": ["f-quadrado"],
@@ -149,7 +149,7 @@
    "name": "Tomada de decisão",
    "def": "Comparar lances candidatos e escolher com critério.",
    "topics": ["Lances candidatos e comparação", "Riscos e prioridade das ameaças", "Quando atacar, defender ou simplificar"],
-   "concepts": ["calculo", "peca-envenenada", "desperado", "simplificacao", "vantagem", "pior-peca", "troca-estrategica"],
+   "concepts": ["calculo", "peca-envenenada", "desperado", "simplificacao", "vantagem", "pior-peca", "troca-estrategica", "comparar-candidatos", "momento-critico"],
    "tasks": [2, 13, 15],
    "themes": [],
    "lessons": [],
@@ -174,7 +174,7 @@
    "name": "Avaliação posicional",
    "def": "Dizer quem está melhor e por quê.",
    "topics": ["Material e compensação", "Atividade das peças e espaço", "Segurança dos reis", "Estrutura de peões e fraquezas", "Iniciativa e desenvolvimento"],
-   "concepts": ["valor", "vantagem", "compensacao", "espaco", "iniciativa", "bispo-bom-mau", "par-bispos", "isolado", "dobrado", "atrasado", "peao-fraco", "ilhas", "atividade", "seguranca-rei", "centro", "desenvolvimento", "casa-fraca", "bispo-vs-cavalo"],
+   "concepts": ["valor", "vantagem", "compensacao", "espaco", "iniciativa", "bispo-bom-mau", "par-bispos", "isolado", "dobrado", "atrasado", "peao-fraco", "ilhas", "atividade", "seguranca-rei", "centro", "desenvolvimento", "casa-fraca", "bispo-vs-cavalo", "transicao-final"],
    "tasks": [],
    "themes": [],
    "lessons": ["valor"],
@@ -274,7 +274,7 @@
    "name": "Defesa",
    "def": "Perceber a ameaça e achar a resposta que segura a posição.",
    "topics": ["Achar a ameaça adversária", "Defender o rei e as peças", "Contra-ataque e trocas que aliviam", "Recursos de empate e fortalezas"],
-   "concepts": ["defesa", "contra-ataque", "restricao", "profilaxia", "fortaleza", "xeque-perpetuo", "sacrificio-empate", "bispo-errado", "philidor", "vancura", "afogamento", "seguranca-rei", "mate-pastor"],
+   "concepts": ["defesa", "contra-ataque", "restricao", "profilaxia", "fortaleza", "xeque-perpetuo", "sacrificio-empate", "bispo-errado", "philidor", "vancura", "afogamento", "seguranca-rei", "mate-pastor", "achar-ameaca", "unico-lance", "posicao-dificil"],
    "tasks": [6, 7, 9, 14, 16, 17],
    "themes": [],
    "lessons": ["pastor", "xeque", "f-philidor"],
@@ -324,16 +324,41 @@
    "name": "Gestão de tempo",
    "def": "Gastar o relógio onde a posição exige.",
    "topics": ["Dividir o tempo entre os lances", "Reconhecer a posição crítica", "Decidir sob pressão sem afobação"],
-   "concepts": [],
+   "concepts": ["momento-critico", "dividir-tempo", "apuro-tempo"],
    "tasks": [],
    "themes": [],
    "lessons": [],
    "habits": [
-    {"text": "Quando a posição é simples, jogo sem gastar muito tempo.", "good": 2, "tip": "Em posição simples, confira ameaças e capturas e jogue. Guarde o relógio para a hora difícil."},
-    {"text": "Paro para pensar mais quando há capturas, xeques ou um rei exposto.", "good": 2, "tip": "Capturas, xeques e rei exposto são sinais de posição crítica: é ali que vale gastar tempo."},
-    {"text": "Fico com pouco tempo e jogo os últimos lances correndo.", "good": 0, "tip": "Divida o tempo: em 10 minutos, chegue ao lance 20 com pelo menos 4 no relógio."}
+    {
+     "text": "Quando a posição é simples, jogo sem gastar muito tempo.",
+     "good": 2,
+     "tip": "Em posição simples, confira ameaças e capturas e jogue. Guarde o relógio para a hora difícil."
+    },
+    {
+     "text": "Paro para pensar mais quando há capturas, xeques ou um rei exposto.",
+     "good": 2,
+     "tip": "Capturas, xeques e rei exposto são sinais de posição crítica: é ali que vale gastar tempo."
+    },
+    {
+     "text": "Fico com pouco tempo e jogo os últimos lances correndo.",
+     "good": 0,
+     "tip": "Divida o tempo: em 10 minutos, chegue ao lance 20 com pelo menos 4 no relógio."
+    }
    ],
-   "goals": []
+   "goals": [
+    {
+     "text": "Acertar 6 exercícios de tempo em 2 dias",
+     "right": 6,
+     "level": 1,
+     "days": 2
+    },
+    {
+     "text": "Reconhecer 5 posições de nível intermediário",
+     "right": 5,
+     "level": 3,
+     "days": 2
+    }
+   ]
   },
   {
    "id": "psicologia",
@@ -341,16 +366,41 @@
    "name": "Psicologia e controle emocional",
    "def": "Manter atenção e disciplina, inclusive depois de um erro.",
    "topics": ["Concentração e paciência", "Reação a erros e derrotas", "Impulsividade e excesso de confiança"],
-   "concepts": [],
+   "concepts": ["apos-erro", "impulsividade", "excesso-confianca", "posicao-dificil"],
    "tasks": [],
    "themes": [],
    "lessons": [],
    "habits": [
-    {"text": "Depois de um erro, jogo o lance seguinte depressa.", "good": 0, "tip": "Depois de um erro, pare e olhe a posição como se ela começasse agora."},
-    {"text": "Antes de mover, confiro o que o adversário ameaça.", "good": 2, "tip": "Antes de cada lance, pergunte: o que o último lance dele ameaça?"},
-    {"text": "Quando estou ganhando, relaxo e presto menos atenção.", "good": 0, "tip": "Com vantagem, troque peças e procure primeiro a melhor defesa do adversário."}
+    {
+     "text": "Depois de um erro, jogo o lance seguinte depressa.",
+     "good": 0,
+     "tip": "Depois de um erro, pare e olhe a posição como se ela começasse agora."
+    },
+    {
+     "text": "Antes de mover, confiro o que o adversário ameaça.",
+     "good": 2,
+     "tip": "Antes de cada lance, pergunte: o que o último lance dele ameaça?"
+    },
+    {
+     "text": "Quando estou ganhando, relaxo e presto menos atenção.",
+     "good": 0,
+     "tip": "Com vantagem, troque peças e procure primeiro a melhor defesa do adversário."
+    }
    ],
-   "goals": []
+   "goals": [
+    {
+     "text": "Acertar 6 exercícios de atenção em 2 dias",
+     "right": 6,
+     "level": 1,
+     "days": 2
+    },
+    {
+     "text": "Resistir em 5 posições difíceis ou com isca",
+     "right": 5,
+     "level": 3,
+     "days": 2
+    }
+   ]
   },
   {
    "id": "analise",
@@ -358,16 +408,22 @@
    "name": "Análise e autocrítica",
    "def": "Entender os próprios erros e transformá-los em treino.",
    "topics": ["Rever partidas próprias", "Achar o erro e a alternativa", "Reconhecer erros que se repetem"],
-   "concepts": [],
+   "concepts": ["revisar-partida", "causa-do-erro", "partida-classica"],
    "tasks": [12],
    "themes": ["meusErros"],
    "lessons": [],
    "goals": [
     {
-     "text": "Resolver 5 posições em que o erro aparece",
-     "right": 5,
+     "text": "Achar 6 erros ou alternativas em 2 dias",
+     "right": 6,
      "level": 1,
-     "days": 1
+     "days": 2
+    },
+    {
+     "text": "Corrigir 5 lances de nível intermediário",
+     "right": 5,
+     "level": 3,
+     "days": 2
     }
    ]
   }

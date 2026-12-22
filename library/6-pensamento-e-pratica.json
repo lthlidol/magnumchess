@@ -1,0 +1,956 @@
+[
+ {
+  "id": "achar-ameaca",
+  "name": "Achar a ameaça",
+  "intl": "Spotting the threat",
+  "aka": [
+   "ameaça adversária"
+  ],
+  "sub": "decisao",
+  "level": 2,
+  "type": "técnica",
+  "pieces": [],
+  "def": "Descobrir o que o adversário faria se você passasse a vez.",
+  "why": "A maioria das derrotas de iniciante vem de uma ameaça simples que não foi vista.",
+  "how": "Depois de cada lance dele, imagine que ele joga de novo. Procure primeiro xeques, depois capturas, depois ataques.",
+  "mistakes": "Olhar só para a peça que se moveu e esquecer a linha que ela abriu.",
+  "summary": [
+   "Imagine que ele joga duas vezes",
+   "Xeques, capturas, ataques",
+   "Só depois pense no seu plano"
+  ],
+  "requires": [
+   "peca-indefesa",
+   "xeque"
+  ],
+  "related": [
+   "unico-lance",
+   "defesa",
+   "profilaxia"
+  ],
+  "examples": [
+   {
+    "start": "e4 e5 Qh5 Nc6 Bc4",
+    "line": [
+     "g6",
+     "Qf3",
+     "Nf6"
+    ],
+    "marks": [
+     "f7",
+     "h5",
+     "c4"
+    ],
+    "text": "A dama e o bispo miram f7. Se as pretas ignorarem, vem Qxf7#. O lance g6 responde à ameaça, e Nf6 fecha a nova."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "achar-ameaca-1",
+    "task": 16,
+    "start": "e4 e5 Qh5 Nc6 Bc4",
+    "ask": "Que casa as brancas ameaçam tomar com mate?",
+    "kind": "square",
+    "squares": [
+     "f7"
+    ],
+    "why": "Qxf7# é mate: a dama é protegida pelo bispo de c4."
+   },
+   {
+    "id": "achar-ameaca-2",
+    "task": 7,
+    "start": "e4 e5 Qh5 Nc6 Bc4",
+    "ask": "Defenda a ameaça de mate atacando a dama.",
+    "kind": "move",
+    "accept": [
+     "g6"
+    ],
+    "then": [],
+    "why": "O peão expulsa a dama e tapa a linha até f7."
+   }
+  ]
+ },
+ {
+  "id": "unico-lance",
+  "name": "Único lance",
+  "intl": "Only move",
+  "aka": [
+   "lance obrigatório"
+  ],
+  "sub": "decisao",
+  "level": 3,
+  "type": "conceito",
+  "pieces": [],
+  "def": "Posição em que um só lance segura a partida; todos os outros perdem.",
+  "why": "Reconhecer que só há uma saída evita gastar energia comparando lances que já perdem.",
+  "how": "Liste as ameaças. Elimine cada lance que não responde a todas elas. O que sobra é o candidato, por mais feio que pareça.",
+  "mistakes": "Jogar um lance natural de desenvolvimento quando a posição exige resposta imediata.",
+  "summary": [
+   "Liste todas as ameaças",
+   "Elimine o que não responde",
+   "Confira o que sobrou"
+  ],
+  "requires": [
+   "achar-ameaca"
+  ],
+  "related": [
+   "defesa",
+   "contra-ataque",
+   "momento-critico"
+  ],
+  "examples": [
+   {
+    "start": "8/8/8/8/1K3P2/3k4/8/8 w - - 0 1",
+    "line": [
+     "f5",
+     "Kd4",
+     "f6",
+     "Kd5",
+     "f7"
+    ],
+    "marks": [
+     "f4",
+     "d3"
+    ],
+    "text": "Só f5 ganha. Qualquer outro lance deixa o rei preto entrar na frente do peão."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "unico-lance-1",
+    "task": 17,
+    "start": "8/2k5/8/5K2/8/3P4/8/8 b - - 0 1",
+    "ask": "Só um lance empata. Ache-o.",
+    "kind": "move",
+    "accept": [
+     "Kd6"
+    ],
+    "then": [],
+    "why": "O rei fica na frente do peão e impede o avanço do rei branco."
+   },
+   {
+    "id": "unico-lance-2",
+    "task": 0,
+    "start": "8/2k5/8/5K2/8/3P4/8/8 b - - 0 1",
+    "ask": "Como achar o único lance?",
+    "kind": "choice",
+    "options": [
+     "Eliminar os lances que não respondem à ameaça",
+     "Jogar o lance mais agressivo",
+     "Escolher o lance mais rápido de ver"
+    ],
+    "right": 0,
+    "why": "Quando só um lance serve, eliminar é mais seguro que adivinhar."
+   }
+  ]
+ },
+ {
+  "id": "comparar-candidatos",
+  "name": "Comparação de candidatos",
+  "intl": "Comparing candidate moves",
+  "aka": [
+   "escolha do lance"
+  ],
+  "sub": "decisao",
+  "level": 3,
+  "type": "técnica",
+  "pieces": [],
+  "def": "Escolher dois ou três lances possíveis e comparar o resultado de cada um antes de decidir.",
+  "why": "O primeiro lance que vem à cabeça costuma ser bom o bastante para esconder um melhor.",
+  "how": "Anote mentalmente dois ou três lances. Calcule a melhor resposta do adversário a cada um. Compare as posições finais, não os lances.",
+  "mistakes": "Calcular o mesmo lance várias vezes sem olhar os outros.",
+  "summary": [
+   "Dois ou três candidatos",
+   "A melhor resposta para cada um",
+   "Compare o fim da linha"
+  ],
+  "requires": [
+   "calculo"
+  ],
+  "related": [
+   "momento-critico",
+   "impulsividade",
+   "troca-estrategica"
+  ],
+  "examples": [
+   {
+    "start": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6",
+    "line": [
+     "Nxe5",
+     "Bxd1",
+     "Bxf7+",
+     "Ke7",
+     "Nd5#"
+    ],
+    "marks": [
+     "d1",
+     "f7"
+    ],
+    "text": "Candidatos: d3, h3 e Nxe5. O último parece perder a dama, mas o cálculo mostra mate. Sem comparar, ele seria descartado."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "comparar-candidatos-1",
+    "task": 12,
+    "start": "e4 e5 Nf3 Nc6 Bc4 Nf6",
+    "ask": "Você achou um lance bom. Qual é o próximo passo?",
+    "kind": "choice",
+    "options": [
+     "Procurar se existe um melhor",
+     "Jogar logo, para poupar tempo",
+     "Calcular o mesmo lance de novo"
+    ],
+    "right": 0,
+    "why": "Um lance bom só é o melhor depois de comparado com outro."
+   },
+   {
+    "id": "comparar-candidatos-2",
+    "task": 20,
+    "start": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1",
+    "ask": "Compare Kxd1, Nxd1 e o xeque. Qual é o melhor?",
+    "kind": "move",
+    "accept": [
+     "Bxf7+"
+    ],
+    "then": [
+     "Ke7",
+     "Nd5#"
+    ],
+    "why": "Bxf7+ Ke7 e Nd5 é mate. Recuperar o bispo deixaria as brancas sem a dama."
+   }
+  ]
+ },
+ {
+  "id": "momento-critico",
+  "name": "Posição crítica",
+  "intl": "Critical position",
+  "aka": [
+   "momento crítico"
+  ],
+  "sub": "tempo",
+  "level": 3,
+  "type": "conceito",
+  "pieces": [],
+  "def": "Momento em que um erro muda o resultado e por isso merece tempo.",
+  "why": "O relógio é um recurso. Gastá-lo onde não importa deixa você sem ele onde importa.",
+  "how": "Sinais: ameaça séria, várias capturas possíveis, rei exposto, troca que muda a estrutura ou passagem para o final.",
+  "mistakes": "Pensar muito na abertura conhecida e correr no meio da tática.",
+  "summary": [
+   "Ameaça ou captura: pare",
+   "Resposta forçada: jogue",
+   "Sem urgência: tempo normal"
+  ],
+  "requires": [
+   "achar-ameaca"
+  ],
+  "related": [
+   "dividir-tempo",
+   "unico-lance",
+   "comparar-candidatos"
+  ],
+  "examples": [
+   {
+    "start": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
+    "line": [
+     "d5",
+     "exd5",
+     "Na5"
+    ],
+    "marks": [
+     "f7",
+     "g5",
+     "c4"
+    ],
+    "text": "Até Nf6 os lances são conhecidos. Ng5 ataca f7 duas vezes: aqui vale parar e calcular."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "momento-critico-1",
+    "task": 0,
+    "start": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
+    "ask": "Por que esta posição pede tempo?",
+    "kind": "choice",
+    "options": [
+     "As brancas ameaçam f7 e a resposta errada perde material",
+     "Porque ainda é a abertura",
+     "Porque há muitas peças no tabuleiro"
+    ],
+    "right": 0,
+    "why": "O cavalo e o bispo atacam f7. É uma ameaça concreta."
+   },
+   {
+    "id": "momento-critico-2",
+    "task": 14,
+    "start": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
+    "ask": "Feche a diagonal do bispo com um lance de peão.",
+    "kind": "move",
+    "accept": [
+     "d5"
+    ],
+    "then": [],
+    "why": "d5 corta o bispo de c4 e abre o jogo das pretas."
+   }
+  ]
+ },
+ {
+  "id": "dividir-tempo",
+  "name": "Divisão do tempo",
+  "intl": "Time management",
+  "aka": [
+   "gestão do relógio"
+  ],
+  "sub": "tempo",
+  "level": 2,
+  "type": "princípio",
+  "pieces": [],
+  "def": "Repartir o relógio pelos lances que faltam, guardando reserva para as posições críticas.",
+  "why": "Quem chega ao final sem tempo erra posições que saberia ganhar.",
+  "how": "Conte com cerca de 40 lances. Divida o tempo por 40 para ter a média e gaste menos que ela nos lances conhecidos. Com acréscimo, some-o à média.",
+  "mistakes": "Usar o tempo do adversário para descansar em vez de pensar nas ideias gerais.",
+  "summary": [
+   "Tempo dividido por 40 é a média",
+   "Conhecido: gaste menos",
+   "Pense também na vez dele"
+  ],
+  "requires": [
+   "competicao"
+  ],
+  "related": [
+   "momento-critico",
+   "apuro-tempo"
+  ],
+  "examples": [
+   {
+    "start": "e4 e5 Nf3 Nc6 Bb5",
+    "line": [
+     "a6",
+     "Ba4",
+     "Nf6",
+     "O-O",
+     "Be7"
+    ],
+    "marks": [],
+    "text": "Numa partida de 10 minutos a média é 15 segundos. Estes lances conhecidos devem gastar poucos segundos cada um."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "dividir-tempo-1",
+    "task": 0,
+    "start": "",
+    "ask": "Partida de 10 minutos sem acréscimo, cerca de 40 lances. Qual é a média por lance?",
+    "kind": "choice",
+    "options": [
+     "15 segundos",
+     "40 segundos",
+     "1 minuto"
+    ],
+    "right": 0,
+    "why": "600 segundos divididos por 40 lances dão 15."
+   },
+   {
+    "id": "dividir-tempo-2",
+    "task": 0,
+    "start": "",
+    "ask": "Partida de 15 minutos com 10 segundos de acréscimo. Qual é a média por lance, contando 40 lances?",
+    "kind": "choice",
+    "options": [
+     "Cerca de 32 segundos",
+     "Cerca de 22 segundos",
+     "10 segundos"
+    ],
+    "right": 0,
+    "why": "900 divididos por 40 dão 22,5. Somando os 10 de acréscimo, cerca de 32."
+   },
+   {
+    "id": "dividir-tempo-3",
+    "task": 0,
+    "start": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+    "ask": "O que fazer enquanto o adversário pensa?",
+    "kind": "choice",
+    "options": [
+     "Pensar em planos e fraquezas, sem linhas longas",
+     "Calcular a fundo cada resposta possível",
+     "Nada, para descansar"
+    ],
+    "right": 0,
+    "why": "Ainda não se sabe o lance dele, então ideias gerais rendem mais que linhas longas."
+   }
+  ]
+ },
+ {
+  "id": "apuro-tempo",
+  "name": "Apuro de tempo",
+  "intl": "Time trouble",
+  "aka": [
+   "zeitnot"
+  ],
+  "sub": "tempo",
+  "level": 3,
+  "type": "conceito",
+  "pieces": [],
+  "def": "Fase em que falta relógio para calcular com calma.",
+  "why": "É quando mais partidas ganhas se perdem.",
+  "how": "Prefira lances seguros que não perdem nada: proteja peças, dê luz ao rei, simplifique se estiver melhor. Evite linhas longas.",
+  "mistakes": "Dar xeques sem propósito e entregar a peça que dava o xeque.",
+  "summary": [
+   "Lance seguro antes do melhor",
+   "Confira só capturas e xeques",
+   "Simplifique se estiver melhor"
+  ],
+  "requires": [
+   "dividir-tempo"
+  ],
+  "related": [
+   "momento-critico",
+   "simplificacao",
+   "impulsividade"
+  ],
+  "examples": [
+   {
+    "start": "6k1/5ppp/8/8/8/8/r4PPP/3R2K1 w - - 0 1",
+    "line": [
+     "Rd8#"
+    ],
+    "marks": [
+     "d8",
+     "g8"
+    ],
+    "text": "Mesmo com poucos segundos, a ordem xeques, capturas e ameaças acha este mate."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "apuro-tempo-1",
+    "task": 1,
+    "start": "6k1/5ppp/8/8/8/8/r4PPP/3R2K1 w - - 0 1",
+    "ask": "Faltam 10 segundos. Confira os xeques primeiro.",
+    "kind": "move",
+    "accept": [
+     "Rd8#"
+    ],
+    "then": [],
+    "why": "Mate do corredor. Conferir xeques leva um instante."
+   },
+   {
+    "id": "apuro-tempo-2",
+    "task": 0,
+    "start": "6k1/5ppp/8/8/8/8/r4PPP/3R2K1 b - - 0 1",
+    "ask": "Pretas com 15 segundos. O que conferir antes de mover?",
+    "kind": "choice",
+    "options": [
+     "Se o rei tem casa de fuga na última fileira",
+     "Se os peões estão bem colocados para o final",
+     "Qual abertura foi jogada"
+    ],
+    "right": 0,
+    "why": "A ameaça é Rd8#. Segurança do rei vem antes de qualquer plano."
+   }
+  ]
+ },
+ {
+  "id": "apos-erro",
+  "name": "Reação depois do erro",
+  "intl": "Recovering after a mistake",
+  "aka": [
+   "reação ao erro"
+  ],
+  "sub": "mente",
+  "level": 2,
+  "type": "princípio",
+  "pieces": [],
+  "def": "Voltar a avaliar a posição do zero depois de um lance ruim.",
+  "why": "O segundo erro, jogado com pressa ou raiva, costuma ser o que perde a partida.",
+  "how": "Pare, respire e olhe o tabuleiro como se tivesse chegado agora. Pergunte o que ainda está de pé e qual é a ameaça.",
+  "mistakes": "Tentar recuperar o material no lance seguinte a qualquer custo.",
+  "summary": [
+   "Pare antes do próximo lance",
+   "Avalie de novo, sem o passado",
+   "Complique com calma"
+  ],
+  "requires": [
+   "principios"
+  ],
+  "related": [
+   "posicao-dificil",
+   "impulsividade",
+   "contra-ataque"
+  ],
+  "examples": [
+   {
+    "start": "e4 e5 Nf3 f6 Nxe5",
+    "line": [
+     "Qe7",
+     "Nf3",
+     "Qxe4+"
+    ],
+    "marks": [
+     "e5",
+     "f6"
+    ],
+    "text": "As pretas perderam um peão. Tomar com fxe5 por impulso perde muito mais, por causa de Qh5+. Com calma, Qe7 recupera o peão."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "apos-erro-1",
+    "task": 14,
+    "start": "e4 e5 Nf3 f6 Nxe5",
+    "ask": "Você acabou de perder um peão. Recupere-o sem abrir o rei.",
+    "kind": "move",
+    "accept": [
+     "Qe7"
+    ],
+    "then": [],
+    "why": "A dama ataca o cavalo e depois toma em e4. Já fxe5 permite Qh5+."
+   },
+   {
+    "id": "apos-erro-2",
+    "task": 0,
+    "start": "e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+",
+    "ask": "Depois de um erro, qual é a primeira coisa a fazer?",
+    "kind": "choice",
+    "options": [
+     "Parar e reavaliar a posição como ela está",
+     "Recuperar o material no lance seguinte",
+     "Jogar rápido para o adversário também errar"
+    ],
+    "right": 0,
+    "why": "A posição mudou. O plano antigo e a pressa só somam erros."
+   }
+  ]
+ },
+ {
+  "id": "impulsividade",
+  "name": "Impulsividade",
+  "intl": "Impulsive play",
+  "aka": [
+   "lance por impulso"
+  ],
+  "sub": "mente",
+  "level": 2,
+  "type": "conceito",
+  "pieces": [],
+  "def": "Jogar o primeiro lance que parece bom sem conferir a resposta.",
+  "why": "Capturas e xeques atraentes são a isca mais comum das armadilhas.",
+  "how": "Antes de soltar a peça, faça uma pergunta: qual é a melhor resposta dele? Se não souber, ainda não é hora de jogar.",
+  "mistakes": "Capturar porque dá, sem ver o que a peça defendia.",
+  "summary": [
+   "Viu um bom lance? Espere",
+   "Pergunte a melhor resposta",
+   "Desconfie de presente"
+  ],
+  "requires": [
+   "peca-envenenada"
+  ],
+  "related": [
+   "comparar-candidatos",
+   "apos-erro",
+   "armadilha"
+  ],
+  "examples": [
+   {
+    "start": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5",
+    "line": [
+     "Nxd5",
+     "Nxd5",
+     "Bxd8",
+     "Bb4+",
+     "Qd2",
+     "Bxd2+",
+     "Kxd2",
+     "Kxd8"
+    ],
+    "marks": [
+     "d5",
+     "f6"
+    ],
+    "text": "O peão de d5 parece de graça porque o cavalo de f6 está cravado. A resposta Nxd5 e o xeque em b4 deixam as pretas com uma peça a mais."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "impulsividade-1",
+    "task": 16,
+    "start": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8",
+    "ask": "As brancas tomaram a dama. Qual resposta elas não viram?",
+    "kind": "choice",
+    "options": [
+     "Bb4+",
+     "Kxd8",
+     "N5f6"
+    ],
+    "right": 0,
+    "why": "O xeque obriga Qd2, e as pretas recuperam a dama com uma peça a mais."
+   },
+   {
+    "id": "impulsividade-2",
+    "task": 0,
+    "start": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5",
+    "ask": "O que perguntar antes de tomar em d5?",
+    "kind": "choice",
+    "options": [
+     "Qual é a melhor resposta do adversário?",
+     "Quantos peões eu terei?",
+     "O lance é bonito?"
+    ],
+    "right": 0,
+    "why": "A melhor resposta decide se a captura funciona."
+   }
+  ]
+ },
+ {
+  "id": "excesso-confianca",
+  "name": "Excesso de confiança",
+  "intl": "Overconfidence",
+  "aka": [
+   "relaxar com vantagem"
+  ],
+  "sub": "mente",
+  "level": 2,
+  "type": "conceito",
+  "pieces": [],
+  "def": "Baixar a atenção porque a partida parece ganha.",
+  "why": "Vantagem não ganha sozinha: afogamento e mate do corredor viram o resultado em um lance.",
+  "how": "Com vantagem, continue conferindo as ameaças dele. Com rei sozinho do outro lado, veja se ele ainda terá lance.",
+  "mistakes": "Correr para o fim e afogar o rei adversário.",
+  "summary": [
+   "Ganhando, confira do mesmo jeito",
+   "Cuidado com o afogamento",
+   "Troque peças, sem pressa"
+  ],
+  "requires": [
+   "afogamento"
+  ],
+  "related": [
+   "vantagem",
+   "simplificacao",
+   "mate-dama"
+  ],
+  "examples": [
+   {
+    "start": "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+    "line": [
+     "Qg7#"
+    ],
+    "marks": [
+     "g6",
+     "g7"
+    ],
+    "text": "Qg7 é mate. Já Qg6 deixaria o rei sem lance e sem xeque: empate."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "excesso-confianca-1",
+    "task": 1,
+    "start": "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+    "ask": "Dê mate sem afogar.",
+    "kind": "move",
+    "accept": [
+     "Qg7#"
+    ],
+    "then": [],
+    "why": "A dama apoiada pelo rei dá mate. Qg6 seria afogamento."
+   },
+   {
+    "id": "excesso-confianca-2",
+    "task": 9,
+    "start": "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+    "ask": "Qual lance joga a vitória fora?",
+    "kind": "choice",
+    "options": [
+     "Qg6",
+     "Qg7#",
+     "Qg2"
+    ],
+    "right": 0,
+    "why": "Depois de Qg6 as pretas não têm lance legal e não estão em xeque."
+   }
+  ]
+ },
+ {
+  "id": "posicao-dificil",
+  "name": "Resistência em posição difícil",
+  "intl": "Resilience in bad positions",
+  "aka": [
+   "defender posição pior"
+  ],
+  "sub": "mente",
+  "level": 3,
+  "type": "princípio",
+  "pieces": [],
+  "def": "Continuar procurando o lance que mais atrapalha, mesmo pior.",
+  "why": "O adversário também erra, e muitas posições piores ainda empatam.",
+  "how": "Troque a pergunta: em vez de lamentar, procure o lance que dá mais trabalho a ele. Procure xeque perpétuo, afogamento e fortaleza.",
+  "mistakes": "Abandonar antes de conferir os recursos de empate.",
+  "summary": [
+   "Ache o lance mais incômodo",
+   "Procure recursos de empate",
+   "Uma ameaça por vez"
+  ],
+  "requires": [
+   "defesa"
+  ],
+  "related": [
+   "fortaleza",
+   "xeque-perpetuo",
+   "apos-erro"
+  ],
+  "examples": [
+   {
+    "start": "8/5k2/1P1K4/8/6p1/8/8/8 b - - 0 1",
+    "line": [
+     "g3",
+     "b7",
+     "g2",
+     "b8=Q",
+     "g1=Q"
+    ],
+    "marks": [
+     "b6",
+     "g4"
+    ],
+    "text": "As brancas promovem primeiro, mas as pretas promovem logo depois. Correr com o peão empata."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "posicao-dificil-1",
+    "task": 9,
+    "start": "8/5k2/1P1K4/8/6p1/8/8/8 b - - 0 1",
+    "ask": "Parece perdido. Ache o único lance que empata.",
+    "kind": "move",
+    "accept": [
+     "g3"
+    ],
+    "then": [],
+    "why": "Os dois lados promovem. Qualquer lance de rei perde a corrida."
+   },
+   {
+    "id": "posicao-dificil-2",
+    "task": 0,
+    "start": "8/5k2/1P1K4/8/6p1/8/8/8 b - - 0 1",
+    "ask": "Você está pior. Que pergunta ajuda mais?",
+    "kind": "choice",
+    "options": [
+     "Qual lance dá mais trabalho ao adversário?",
+     "Onde foi que eu errei?",
+     "Quanto falta para acabar?"
+    ],
+    "right": 0,
+    "why": "A análise do erro fica para depois da partida."
+   }
+  ]
+ },
+ {
+  "id": "revisar-partida",
+  "name": "Revisão da própria partida",
+  "intl": "Reviewing your own games",
+  "aka": [
+   "análise pós-jogo"
+  ],
+  "sub": "analise",
+  "level": 2,
+  "type": "técnica",
+  "pieces": [],
+  "def": "Rever a partida sozinho antes de ligar o motor.",
+  "why": "O motor diz o lance certo, mas não diz por que você pensou errado.",
+  "how": "Marque onde ficou em dúvida e o que pensou. Só depois compare com o motor e veja a maior queda.",
+  "mistakes": "Olhar apenas o resultado ou só os lances do final.",
+  "summary": [
+   "Primeiro sem motor",
+   "Ache a maior queda",
+   "Anote a causa em uma frase"
+  ],
+  "requires": [
+   "notacao"
+  ],
+  "related": [
+   "causa-do-erro",
+   "partida-classica"
+  ],
+  "examples": [
+   {
+    "start": "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2",
+    "line": [
+     "Nf6",
+     "Nc6+"
+    ],
+    "marks": [
+     "e4",
+     "e5",
+     "e2"
+    ],
+    "text": "Na revisão, o lance a marcar é Nf6: ele abre a coluna e, e Nc6+ ganha a dama. Os lances depois disso já não importam."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "revisar-partida-1",
+    "task": 0,
+    "start": "",
+    "ask": "Qual é a melhor ordem para revisar?",
+    "kind": "choice",
+    "options": [
+     "Rever sozinho, depois comparar com o motor",
+     "Ligar o motor desde o primeiro lance",
+     "Ver só o último lance"
+    ],
+    "right": 0,
+    "why": "Pensar antes mostra onde o seu raciocínio falhou."
+   },
+   {
+    "id": "revisar-partida-2",
+    "task": 12,
+    "start": "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6",
+    "ask": "As pretas erraram com Nf6. Mostre por quê.",
+    "kind": "move",
+    "accept": [
+     "Nc6+"
+    ],
+    "then": [],
+    "why": "Xeque descoberto da dama, e o cavalo ataca a dama preta."
+   }
+  ]
+ },
+ {
+  "id": "causa-do-erro",
+  "name": "Causa do erro",
+  "intl": "Diagnosing mistakes",
+  "aka": [
+   "tipo de erro"
+  ],
+  "sub": "analise",
+  "level": 3,
+  "type": "técnica",
+  "pieces": [],
+  "def": "Dar nome ao motivo do erro: não viu a ameaça, calculou pela metade, avaliou mal ou correu.",
+  "why": "Cada causa tem um treino diferente. Sem ela, você repete o erro.",
+  "how": "Volte à posição anterior ao erro e ache um lance melhor. Depois escreva o que faltou ver.",
+  "mistakes": "Escrever só que foi desatenção: isso não diz o que treinar.",
+  "summary": [
+   "Volte um lance",
+   "Ache a alternativa",
+   "Dê nome à causa"
+  ],
+  "requires": [
+   "revisar-partida"
+  ],
+  "related": [
+   "achar-ameaca",
+   "calculo",
+   "impulsividade"
+  ],
+  "examples": [
+   {
+    "start": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2",
+    "line": [
+     "Ngf6",
+     "Nd6#"
+    ],
+    "marks": [
+     "e2",
+     "e4",
+     "e7"
+    ],
+    "text": "Causa: ameaça não vista. O peão de e7 está cravado pela dama, então Nd6 é mate."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "causa-do-erro-1",
+    "task": 12,
+    "start": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#",
+    "ask": "Qual foi a causa do erro das pretas?",
+    "kind": "choice",
+    "options": [
+     "Não viram que o peão de e7 está cravado",
+     "Desenvolveram o cavalo cedo demais",
+     "Trocaram o peão do centro"
+    ],
+    "right": 0,
+    "why": "O peão não pode tomar em d6 porque a dama de e2 dá xeque pela coluna."
+   },
+   {
+    "id": "causa-do-erro-2",
+    "task": 0,
+    "start": "",
+    "ask": "Você perdeu três partidas por peças sem defesa. O que treinar?",
+    "kind": "choice",
+    "options": [
+     "Visão de tabuleiro: peças atacadas e indefesas",
+     "Mais linhas de abertura",
+     "Finais de torre"
+    ],
+    "right": 0,
+    "why": "O treino deve atacar a causa que se repete."
+   }
+  ]
+ },
+ {
+  "id": "partida-classica",
+  "name": "Estudo de partida clássica",
+  "intl": "Studying classic games",
+  "aka": [
+   "partidas de mestres"
+  ],
+  "sub": "analise",
+  "level": 2,
+  "type": "técnica",
+  "pieces": [],
+  "def": "Seguir uma partida de mestre tentando adivinhar cada lance do vencedor.",
+  "why": "Mostra planos inteiros, que exercícios soltos não mostram.",
+  "how": "Cubra o próximo lance, escolha o seu e compare. Quando diferir, procure a razão antes de seguir.",
+  "mistakes": "Passar os lances depressa como quem assiste a um filme.",
+  "summary": [
+   "Adivinhe antes de ver",
+   "Compare e explique",
+   "Poucas partidas, bem vistas"
+  ],
+  "requires": [
+   "notacao"
+  ],
+  "related": [
+   "revisar-partida",
+   "ataque-descoberto"
+  ],
+  "examples": [
+   {
+    "game": "opera",
+    "ply": 0,
+    "text": "Siga o desenvolvimento das brancas: cada lance traz uma peça nova, e as pretas ficam sem tempo."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "partida-classica-1",
+    "task": 1,
+    "start": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8",
+    "ask": "Final da Partida da Ópera. Ache o mate de Morphy.",
+    "kind": "move",
+    "accept": [
+     "Rd8#"
+    ],
+    "then": [],
+    "why": "A torre dá mate apoiada pelo bispo de g5."
+   },
+   {
+    "id": "partida-classica-2",
+    "task": 0,
+    "start": "",
+    "ask": "Como aproveitar melhor uma partida de mestre?",
+    "kind": "choice",
+    "options": [
+     "Tentar adivinhar cada lance antes de ver",
+     "Decorar todos os lances",
+     "Ver só o resultado e a abertura"
+    ],
+    "right": 0,
+    "why": "Adivinhar obriga a pensar e mostra a diferença entre as ideias."
+   }
+  ]
+ }
+]

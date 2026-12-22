@@ -114,7 +114,7 @@ assert.notEqual(day(22, 12).id, day(23, 12).id);
 // Biblioteca: opening is not studying, repeating at once proves nothing, mastery needs two different days
 const L = MC.library;
 const skillData = JSON.parse(fs.readFileSync(root + "library/competencies.json"));
-L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "library/" + m.file))));
+L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "library/" + m.file))), JSON.parse(fs.readFileSync(root + "library/pratica.json")));
 MC.skills.fill(skillData);
 const c = L.byId.garfo, realNow = Date.now, later = (days) => { Date.now = () => realNow() + days * 86400000; };
 const solve = () => c.exercises.map((x) => L.record(x, true, 1000).counted);
@@ -197,7 +197,8 @@ assert.notEqual(S.nextConcept(vis), firstConcept);
 L.record(firstConcept.exercises[0], true, 10);
 assert.equal(P.get().evid[0].id, firstConcept.exercises[0].id);
 S.list.filter(S.measurable).forEach((k) => assert(S.pool(k, 0, set).length, k.id + ": sem exercícios"));
-assert.deepEqual(S.list.filter((k) => !S.measurable(k)).map((k) => k.id), ["tempo", "psicologia"]);
+assert(S.list.every((k) => k.items.length >= 12), "competência com menos exercícios que o mínimo para comprovar");
+assert(["defesa", "decisao", "calculo", "finais", "avaliacao"].every((id) => S.byId[id].items.some((x) => x.level === 5)), "falta nível 5");
 // diagnostic: every block ends, difficulty follows the answers, and each measurable competency gets enough of them
 for (const strong of [true, false]) {
   clean();
@@ -208,7 +209,7 @@ for (const strong of [true, false]) {
     given.push({ at: Date.now(), ...e });
     P.evidence(e);
   }
-  assert(given.length >= 25 && given.length <= 45, given.length + " perguntas");
+  assert(given.length >= 25 && given.length <= 50, given.length + " perguntas");
   const t = S.tally(given);
   for (const k of S.list.filter(S.measurable)) assert(t[k.id].n >= Math.min(S.MIN, k.items.length), k.id);
   assert(S.ranking().length >= 12);

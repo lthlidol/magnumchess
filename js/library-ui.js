@@ -212,7 +212,7 @@
     }));
     const weak = L.all.filter((c) => lib[c.id] && lib[c.id].ok < lib[c.id].n).sort((a, b) => lib[a.id].ok / lib[a.id].n - lib[b.id].ok / lib[b.id].n).slice(0, 5);
     $("bi-weak").replaceChildren(...(weak.length ? weak.map((c) => conceptItem(c, srs)) : [el("p", "note", "Os conceitos em que você errar aparecem aqui.")]));
-    const log = MC.profile.get().libLog.slice(0, 10).map((e) => ({ e, c: L.all.find((c) => c.exercises.some((x) => x.id === e.ex)) })).filter((r) => r.c);
+    const log = MC.profile.get().libLog.slice(0, 10).map((e) => ({ e, c: (L.exById[e.ex] || {}).concept })).filter((r) => r.c);
     $("bi-log").replaceChildren(...log.map(({ e, c }) => el("li", "", `${new Date(e.at).toLocaleDateString("pt-BR")}: ${c.name}, ${e.ok ? "certo" : "errado"}`)));
   }
 
@@ -343,7 +343,8 @@
     $("co-summary").replaceChildren(...c.summary.map((t) => el("li", "", t)));
     $("co-requires").replaceChildren(...(c.requires.length ? links(c.requires) : [el("p", "note", "Nenhum. Pode começar por aqui.")]));
     $("co-related").replaceChildren(...links(c.related));
-    const more = [];
+    const more = [], extra = L.exercises.filter((x) => x.concept === c && !c.exercises.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
+    if (comp) more.push(button("", "Mais exercícios em Desafios", () => MC.openChallenges("c:" + comp.id)));
     if (c.lesson) more.push(button("", "Fazer a aula", () => MC.openLesson(c.lesson)));
     if (c.theme) more.push(button("", "Puzzles deste tema", () => MC.openPuzzles(c.theme)));
     if (c.opening) more.push(button("", "Ver na árvore de aberturas", () => MC.openOpening(c.opening)));

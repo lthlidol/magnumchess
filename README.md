@@ -16,8 +16,8 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 
 - **Início:** uma posição de mate em 1 por dia e o que estudar em seguida.
 - **Aulas:** 18 aulas interativas em trilha (Iniciante, Intermediário, Avançado e Finais). Os exercícios são resolvidos no tabuleiro, com dica em dois níveis; a maioria dos finais pode ser praticada contra o motor. O progresso fica no Perfil.
-- **Biblioteca:** 166 conceitos em cinco módulos (Fundamentos, Táticas, Estratégia, Aberturas, Meio-jogo e finais). Cada um traz definição, nome internacional, nível, pré-requisitos, exemplo lance a lance no tabuleiro, erro comum, resumo e exercícios. Busca em português ou inglês e filtros por módulo, nível, tipo, peça e situação.
-- **Desafios:** 20 tipos de exercício (mate, garfo, cravada, melhor troca, único lance defensivo, padrão de final e outros), tirados da Biblioteca e dos puzzles offline. Alguns tipos ainda têm poucos exercícios.
+- **Biblioteca:** 179 conceitos em seis módulos (Fundamentos, Táticas, Estratégia, Aberturas, Meio-jogo e finais, Pensamento e prática). Cada um traz definição, nome internacional, nível, pré-requisitos, exemplo lance a lance no tabuleiro, erro comum, resumo e exercícios. Busca em português ou inglês e filtros por módulo, nível, tipo, peça e situação.
+- **Desafios:** 20 tipos de exercício (mate, garfo, cravada, melhor troca, único lance defensivo, padrão de final e outros), tirados da Biblioteca, dos exercícios de prática e dos puzzles offline.
 - **Domínio de um conceito:** abrir a página não conta. É preciso acertar todos os exercícios dele de primeira em dois dias diferentes, e ele volta para revisão depois.
 - **Lance bom fora da resposta:** nos exercícios da Biblioteca o Stockfish confere o lance antes de marcar erro. Se for tão bom quanto o melhor, você tenta de novo sem perder o acerto.
 - **Aberturas:** árvore navegável com 3865 linhas nomeadas e a ideia das 10 principais.
@@ -26,11 +26,11 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e gera um perfil de fraqueza (ACPL, fase mais fraca, piores lances). Os seus erros viram puzzles.
 - **Puzzles:** 450 offline em 8 temas (mate em 1/2/3, peça pendurada, garfo, cravada, espeto, ataque descoberto), mais Online (lichess), Meus erros e Revisão espaçada (Leitner). Dicas graduais (casa → seta → solução).
 - **Treino (jogar):** motor com força ajustável (Skill 0–20) e estilos (equilibrado/agressivo/defensivo/posicional/tático), relógio opcional, desfazer, finais básicos e **análise pós-jogo** com gráfico de avaliação e os erros marcados na planilha (`?!`, `?`, `??`).
-- **Diagnóstico:** cerca de 30 perguntas em 4 blocos medem as competências. A dificuldade se ajusta às respostas, dá para parar e continuar outro dia, e no fim saem pontos fortes, pontos a melhorar e por onde começar. "Análise e autocrítica" ainda tem poucos exercícios para dar nota só com ele. Tempo e emoções entram como autoavaliação de hábitos, sem nota.
+- **Diagnóstico:** cerca de 40 perguntas em 4 blocos medem as competências. A dificuldade se ajusta às respostas, dá para parar e continuar outro dia, e no fim saem pontos fortes, pontos a melhorar e por onde começar. Os hábitos de tempo e emoções entram como autoavaliação, sem mudar a nota.
 - **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
 - **Cálculo:** resolva a linha inteira com o tabuleiro parado.
 - **Perfil:** nível, sequência de dias, conquistas, fraquezas por tema e Elo de treino (estimativa pelos exercícios, não é rating oficial); tema claro/escuro.
-- **Competências:** as 15 habilidades do xadrez em quatro níveis, com nota de 0 a 100, etapas (Aprender, Reconhecer, Aplicar, Dominar), gráfico de evolução, metas e a próxima atividade com o motivo dela. "Gestão de tempo" e "Psicologia" ainda não têm medição e aparecem como planejadas.
+- **Competências:** as 15 habilidades do xadrez em quatro níveis, com nota de 0 a 100, etapas (Aprender, Reconhecer, Aplicar, Dominar), gráfico de evolução, metas e a próxima atividade com o motivo dela. Em "Gestão de tempo" e "Psicologia" a nota mede decisões em exercícios, não o seu comportamento nas partidas nem o seu estado emocional.
 - **Treino por competência:** em Desafios, exercícios da competência escolhida na dificuldade em que você está.
 - **Diário:** anotações de estudo.
 - **Busca:** a lupa do topo encontra telas, aulas, conceitos, competências, aberturas e termos.
@@ -88,7 +88,7 @@ engine/              stockfish.js + stockfish.wasm (GPL)
 fonts/               C059, a letra dos títulos
 lib/chess.js         regras/validação (BSD-2-Clause)
 test/                testes (Node, sem dependências)
-library/             conteúdo da Biblioteca em JSON, um arquivo por módulo, e competencies.json
+library/             conteúdo da Biblioteca em JSON, um arquivo por módulo, pratica.json e competencies.json
 openings.json        ~3865 aberturas (base lichess), por EPD
 openings-tree.json   árvore de lances das aberturas (base lichess)
 puzzles-offline.json 400 puzzles do lichess (CC0) + 50 mates em 1 gerados
@@ -132,6 +132,7 @@ O conteúdo fica fora do código. Para um conceito novo, acrescente um objeto ao
 - `start` é uma FEN completa ou os lances desde a posição inicial, em notação internacional.
 - Exemplo: `line` são os lances mostrados e `marks`, as casas destacadas. Com `game` e `ply`, mostra uma das partidas de `index.json`.
 - Exercício: `kind` é `move` (`accept` com os lances aceitos e `then` com a continuação, resposta e lance alternados), `square` (`squares`) ou `choice` (`options` e `right`). `task` é o número do desafio em `challenges`.
+- `pratica.json` guarda exercícios extras: o mesmo formato, mais `concept` (o conceito treinado) e `level` (1 a 5). Eles aparecem em Desafios, no Diagnóstico e nas notas, mas não são exigidos para dominar o conceito. As posições vêm dos puzzles do lichess (CC0) e de finais gerados, com respostas calculadas pelo Stockfish.
 
 ## Design
 

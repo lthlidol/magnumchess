@@ -8,7 +8,7 @@ const FILES = [
   "openings.json", "openings-tree.json", "puzzles-offline.json",
   "library/index.json", "library/1-fundamentos.json", "library/2-taticas.json", "library/3-estrategia.json",
   "library/4-aberturas.json", "library/5-meio-jogo-e-finais.json",
-  "library/competencies.json",
+  "library/6-pensamento-e-pratica.json", "library/pratica.json", "library/competencies.json",
   "js/util.js", "js/engine.js", "js/board.js", "js/profile.js", "js/srs.js", "js/analysis.js", "js/review.js",
   "js/puzzles.js", "js/play.js", "js/lab.js", "js/lessons.js", "js/academy.js", "js/think.js", "js/growth.js",
   "js/backup.js", "js/motion.js", "js/library.js", "js/library-ui.js", "js/skills.js", "js/skills-ui.js", "js/home.js", "js/main.js",

@@ -223,7 +223,7 @@
     $("di-skip").hidden = true;
     $("di-start").hidden = false;
     $("di-start").textContent = !open ? (d && d.end ? "Fazer de novo" : "Começar") : answers().length ? `Continuar: bloco ${next} de 4` : "Começar";
-    $("di-ask").textContent = d && d.end ? `Diagnóstico concluído em ${new Date(d.end).toLocaleDateString("pt-BR")}.` : open && answers().length ? `${answers().length} respostas salvas. Continue agora ou outro dia.` : "Cerca de 30 perguntas em 4 blocos. A dificuldade se ajusta às suas respostas, e você pode parar e continuar depois.";
+    $("di-ask").textContent = d && d.end ? `Diagnóstico concluído em ${new Date(d.end).toLocaleDateString("pt-BR")}.` : open && answers().length ? `${answers().length} respostas salvas. Continue agora ou outro dia.` : "Cerca de 40 perguntas em 4 blocos. A dificuldade se ajusta às suas respostas, e você pode parar e continuar depois.";
     $("di-meta").textContent = "";
     setStatus("di", "", "");
     box.replaceChildren();
@@ -245,7 +245,7 @@
     if (!d.end) return;
     const plan = el("ol", "plan");
     S.recommend().forEach((r) => { const li = el("li", ""), b = el("button", "item"), s = el("span", "", r.c.name); s.append(el("small", "", r.why)); b.append(s); b.onclick = () => MC.goTo("competencias/" + r.c.id); li.append(b); plan.append(li); });
-    box.append(el("h2", "", "Por onde começar"), plan, el("h2", "", "Tempo e emoções"), el("p", "note", "Isto não se mede com exercícios. Responda sobre as suas partidas: não é nota nem avaliação psicológica."), ...S.list.filter((c) => c.habits).map(MC.habits));
+    box.append(el("h2", "", "Por onde começar"), plan, el("h2", "", "Tempo e emoções"), el("p", "note", "Exercícios não mostram os seus hábitos. Responda sobre as suas partidas: não muda a nota nem é avaliação psicológica."), ...S.list.filter((c) => c.habits).map(MC.habits));
   }
 
   MC.initDiag = async function () {

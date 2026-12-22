@@ -16,20 +16,16 @@
       S.levels = data.levels;
       S.list = data.list;
       S.byId = Object.fromEntries(S.list.map((c) => [c.id, c]));
-      S.exercises = {};
-      MC.library.all.forEach((k) => k.exercises.forEach((x) => {
-        S.exercises[x.id] = x;
-        x.level = k.level;
-        x.comps = S.list.filter((c) => c.concepts.includes(k.id) || c.tasks.includes(x.task)).map((c) => c.id);
-      }));
-      S.list.forEach((c) => (c.items = Object.values(S.exercises).filter((x) => x.comps.includes(c.id))));
+      const all = MC.library.exercises;
+      all.forEach((x) => (x.comps = S.list.filter((c) => c.concepts.includes(x.concept.id) || c.tasks.includes(x.task)).map((c) => c.id)));
+      S.list.forEach((c) => (c.items = all.filter((x) => x.comps.includes(c.id))));
     },
     measurable: (c) => c.items.length + c.themes.length > 0,
 
     // saved answer -> {at, id, ok, by, level, kind: "r" recognise | "a" apply, comps}; null = content that no longer exists
     read(e) {
       if (e.by === "lib") {
-        const x = S.exercises[e.id];
+        const x = MC.library.exById[e.id];
         return x ? { ...e, level: x.level, kind: x.kind === "move" ? "a" : "r", comps: x.comps } : null;
       }
       return { ...e, level: e.d, kind: e.by === "vis" ? "r" : "a", comps: S.list.filter((c) => c.themes.some((t) => e.t.includes(t))).map((c) => c.id) };

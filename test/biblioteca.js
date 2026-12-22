@@ -4,6 +4,7 @@ const assert = require("assert"), fs = require("fs"), { spawn } = require("child
 const { Chess } = require("../lib/chess.js");
 const DIR = __dirname + "/../library/", index = JSON.parse(fs.readFileSync(DIR + "index.json"));
 const all = index.modules.flatMap((m) => JSON.parse(fs.readFileSync(DIR + m.file)).map((c) => ({ ...c, module: m })));
+const practice = JSON.parse(fs.readFileSync(DIR + "pratica.json"));
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 // start = FEN, or SAN moves from the initial position ("" = initial position)
@@ -49,6 +50,19 @@ const quick = () => {
     assert.deepEqual([...ids].filter((id) => !has("concepts").has(id)), [], "conceito sem competência");
     assert.deepEqual([...lessons].filter((id) => !has("lessons").has(id)), [], "aula sem competência");
   });
+  const exercise = (x) => {
+    assert(!exIds.has(x.id), x.id + ": repetido"); exIds.add(x.id);
+    assert(index.challenges[x.task] && x.ask && x.why, x.id + ": campos");
+    const g = load(x.start, x.id);
+    if (x.kind === "choice") { assert(x.options.length >= 3 && new Set(x.options).size === x.options.length && x.options[x.right], x.id + ": opções"); }
+    else if (x.kind === "square") x.squares.forEach((s) => assert(/^[a-h][1-8]$/.test(s), x.id));
+    else {
+      for (const m of x.accept) { play(g, [m], x.id); g.undo(); }
+      if (x.then.length) { assert.equal(x.accept.length, 1, x.id); assert(x.then.length % 2 === 0, x.id + ": a linha termina no lance do aluno"); play(g, [x.accept[0], ...x.then], x.id); }
+      const mates = load(x.start, x.id).moves().filter((m) => m.endsWith("#"));
+      if (x.accept[0].endsWith("#")) assert.deepEqual([...x.accept].sort(), mates.sort(), x.id + ": falta um mate");
+    }
+  };
   for (const c of all) {
     check(() => {
       for (const k of ["id", "name", "intl", "sub", "type", "def", "why", "how", "mistakes"]) assert(c[k], `${c.id}: falta ${k}`);
@@ -70,26 +84,15 @@ const quick = () => {
       play(load(e.start, tag), e.line, tag);
       e.marks.forEach((s) => assert(/^[a-h][1-8]$/.test(s), `${tag}: casa ${s}`));
     }));
-    for (const x of c.exercises) check(() => {
-      assert(!exIds.has(x.id), x.id + ": repetido"); exIds.add(x.id);
-      assert(index.challenges[x.task] && x.ask && x.why, x.id + ": campos");
-      const g = load(x.start, x.id);
-      if (x.kind === "choice") { assert(x.options.length >= 3 && new Set(x.options).size === x.options.length && x.options[x.right], x.id + ": opções"); }
-      else if (x.kind === "square") x.squares.forEach((s) => assert(/^[a-h][1-8]$/.test(s), x.id));
-      else {
-        for (const m of x.accept) { play(g, [m], x.id); g.undo(); }
-        if (x.then.length) { assert.equal(x.accept.length, 1, x.id); assert(x.then.length % 2 === 0, x.id + ": a linha termina no lance do aluno"); play(g, [x.accept[0], ...x.then], x.id); }
-        const mates = load(x.start, x.id).moves().filter((m) => m.endsWith("#"));
-        if (x.accept[0].endsWith("#")) assert.deepEqual([...x.accept].sort(), mates.sort(), x.id + ": falta um mate");
-      }
-    });
+    for (const x of c.exercises) check(() => exercise(x));
   }
+  for (const x of practice) check(() => { assert(all.some((c) => c.id === x.concept), x.id + ": conceito"); assert(x.level >= 1 && x.level <= 5, x.id + ": nível"); exercise(x); });
   index.challenges.forEach((n, i) => { if (!all.some((c) => c.exercises.some((x) => x.task === i))) errs.push("desafio sem exercício: " + n); });
   return errs;
 };
 
 // every position where the student has to find a move
-const makeJobs = () => all.flatMap((c) => c.exercises).filter((x) => x.kind === "move" && !x.rule).flatMap((x) => {
+const makeJobs = () => [...all.flatMap((c) => c.exercises), ...practice].filter((x) => x.kind === "move" && !x.rule).flatMap((x) => {
   const g = load(x.start, x.id), out = [{ tag: x.id, fen: g.fen(), ok: x.accept }];
   if (x.then.length) { g.move(x.accept[0]); for (let i = 0; i < x.then.length; i += 2) { g.move(x.then[i]); out.push({ tag: `${x.id} lance ${i / 2 + 2}`, fen: g.fen(), ok: [x.then[i + 1]] }); g.move(x.then[i + 1]); } }
   return out;
@@ -130,7 +133,7 @@ if (process.argv[2] === "motor") engine(+process.argv[3], +process.argv[4]);
 else {
   const errs = quick();
   errs.forEach((e) => console.log("FALHA " + e));
-  console.log(`regras: ${all.length} conceitos, ${all.flatMap((c) => c.exercises).length} exercícios, ${errs.length} falha(s)`);
+  console.log(`regras: ${all.length} conceitos, ${all.flatMap((c) => c.exercises).length + practice.length} exercícios, ${errs.length} falha(s)`);
   if (errs.length) process.exitCode = 1;
   if (!errs.length && process.argv[2] !== "rapido") {
     const N = 4;
