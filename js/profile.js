@@ -7,6 +7,8 @@
     settings: { theme: "dark", motion: null }, // motion: true/false = chosen, null = follow the system
     stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0 },
     lessons: {}, // lesson id -> true when finished
+    library: {}, // concept id -> {ok, n, ms, last}: answers that counted
+    libLog: [], // {at, ex, ok}, newest first, up to 200
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it
     themes: {}, // puzzle theme -> {ok, n}
     days: {}, // local "YYYY-MM-DD" -> true when something was studied
@@ -48,6 +50,17 @@
       data.days[dayKey(new Date())] = true;
       P.save();
     },
+    // one counted answer in the Biblioteca
+    study(id, ex, ok, ms) {
+      const s = (data.library[id] = data.library[id] || { ok: 0, n: 0, ms: 0, last: 0 });
+      s.n++;
+      if (ok) s.ok++;
+      s.ms += ms;
+      s.last = Date.now();
+      data.libLog = [{ at: s.last, ex, ok }, ...data.libLog].slice(0, 200);
+      data.days[dayKey(new Date())] = true;
+      P.save();
+    },
     // one first-try result against an item of known rating
     rate(themes, rating, success) {
       const e = data.elo;
@@ -76,7 +89,7 @@
     xp() {
       const s = data.stats;
       return Object.keys(data.lessons).length * 20 + s.puzzlesSolved * 10 + s.calcSolved * 15 +
-        s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30;
+        s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30 + Object.values(data.library).reduce((t, c) => t + c.ok * 5, 0);
     },
     level: (xp) => Math.floor(Math.sqrt(xp / 50)) + 1, // level L starts at 50·(L-1)² XP
     // the diary is the user's writing, not progress: it survives

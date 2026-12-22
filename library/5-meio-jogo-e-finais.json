@@ -1,0 +1,1003 @@
+[
+{
+ "id": "ataque-rei",
+ "name": "Ataque ao rei",
+ "intl": "King attack",
+ "aka": ["ataque à ala do rei","ataque direto ao rei","ataque de peças"],
+ "sub": "ataque",
+ "level": 3,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Concentrar mais peças perto do rei adversário do que ele tem para defender.",
+ "why": "Decide partidas mesmo com material igual ou inferior.",
+ "how": "Três condições: vantagem de peças na região, centro estável e alguma fraqueza junto ao rei.",
+ "mistakes": "Atacar com duas peças enquanto as outras dormem.",
+ "summary": ["Mais atacantes que defensores","Centro seguro","Ache a fraqueza"],
+ "requires": ["seguranca-rei","coordenacao"],
+ "related": ["presente-grego","tempestade","destruicao-roque","bateria"],
+ "examples": [
+  {"start":"r4rk1/ppq2ppp/5n2/6B1/8/2PQ4/PPB2PPP/4R1K1 w - - 0 1","line":["Bxf6","gxf6","Qxh7#"],"marks":["d3","c2","g5","h7"],"text":"Três peças atacam e só uma defende."}
+ ],
+ "exercises": [
+  {"id":"ataque-rei-1","task":1,"start":"r4rk1/ppq2pp1/7p/8/8/2PQ4/PPB2PPP/4R1K1 w - - 0 1","ask":"O cavalo defensor saiu de f6. Qual é o golpe?","kind":"choice","options":["Qh7 mate","Qd7","Nenhum ataque"],"right":0,"why":"O bispo de c2 apoia a dama em h7. A torre de f8 tira a fuga do próprio rei."}
+ ]
+},
+{
+ "id": "presente-grego",
+ "name": "Presente grego",
+ "intl": "Greek gift",
+ "aka": ["sacrifício em h7"],
+ "sub": "ataque",
+ "level": 4,
+ "type": "padrão",
+ "pieces": ["B","N","Q"],
+ "def": "Sacrifício de bispo em h7 (ou h2), seguido de cavalo em g5 e dama em h5.",
+ "why": "É o ataque padrão mais importante contra o roque curto.",
+ "how": "Condições: peão em e5 expulsou o cavalo de f6, cavalo pronto para g5 e dama com caminho até h5. Calcule Kg8 e Kg6.",
+ "mistakes": "Sacrificar quando as pretas ainda podem defender h7 com cavalo em f6 ou bispo na diagonal b1 a h7.",
+ "summary": ["Bxh7+","Ng5+","Qh5","Calcule Kg6"],
+ "requires": ["sacrificio","ataque-rei"],
+ "related": ["destruicao-roque","ataque-rei","francesa"],
+ "examples": [
+  {"start":"e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 Bb4 Bd3 O-O","line":["Bxh7+","Kxh7","Ng5+","Kg8","Qh5"],"marks":["h7","g5","h5"],"text":"Depois de Kg8, a ameaça de mate em h7 custa muito material."}
+ ],
+ "exercises": [
+  {"id":"presente-grego-1","task":11,"start":"e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 Bb4 Bd3 O-O","ask":"Todas as condições estão presentes. Ataque.","kind":"move","accept":["Bxh7+"],"then":[],"why":"Peão em e5, cavalo pronto para g5 e dama livre para h5."}
+ ]
+},
+{
+ "id": "ataque-dama",
+ "name": "Ataque na ala da dama",
+ "intl": "Queenside attack",
+ "aka": [],
+ "sub": "ataque",
+ "level": 3,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Ganhar espaço e abrir linhas do lado oposto aos reis, buscando peões fracos e entrada para as torres.",
+ "why": "Quase nunca dá mate, mas ganha material e o final.",
+ "how": "Use maioria de peões ou ataque de minoria. Abra uma coluna e entre por ela.",
+ "mistakes": "Ignorar o ataque do rival ao seu rei porque o seu está mais adiantado.",
+ "summary": ["Espaço e colunas","Alvos: peões","Olho no seu rei"],
+ "requires": ["coluna-aberta"],
+ "related": ["ataque-minoria","maioria","centro-fechado"],
+ "examples": [
+  {"start":"d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7","line":["b4","Nh5","Re1"],"marks":["b4","c5"],"text":"As brancas preparam c5 enquanto as pretas buscam f5."}
+ ],
+ "exercises": [
+  {"id":"ataque-dama-1","task":18,"start":"d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 b4 Nh5","ask":"Que avanço abre linhas na ala da dama?","kind":"choice","options":["c5","f4","h4"],"right":0,"why":"Ataca d6, a base da cadeia preta."}
+ ]
+},
+{
+ "id": "ruptura-central",
+ "name": "Ataque e ruptura no centro",
+ "intl": "Central break",
+ "aka": ["ataque central"],
+ "sub": "ataque",
+ "level": 4,
+ "type": "técnica",
+ "pieces": ["P"],
+ "def": "Avançar um peão central para abrir o jogo quando as suas peças estão mais bem colocadas.",
+ "why": "É a resposta clássica a um ataque de flanco.",
+ "how": "Confira antes: rei seguro, torres nas colunas centrais e peças prontas.",
+ "mistakes": "Abrir o centro com o próprio rei nele.",
+ "summary": ["Contra ataque de lado, jogue no centro","Rei seguro antes","Torres prontas"],
+ "requires": ["ruptura","centro"],
+ "related": ["ruptura","centro-aberto","contra-ataque"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6","line":["d4","exd4","cxd4"],"marks":["d4","e4","c3"],"text":"O peão de c3 preparou a ruptura."}
+ ],
+ "exercises": [
+  {"id":"ruptura-central-1","task":2,"start":"e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6","ask":"Faça a ruptura central.","kind":"move","accept":["d4"],"then":[],"rule":true,"why":"Ganha tempo no bispo de c5 e forma um centro forte."}
+ ]
+},
+{
+ "id": "tempestade",
+ "name": "Tempestade de peões",
+ "intl": "Pawn storm",
+ "aka": ["ataque de peões"],
+ "sub": "ataque",
+ "level": 4,
+ "type": "técnica",
+ "pieces": ["P"],
+ "def": "Avançar peões contra o rei adversário para abrir linhas.",
+ "why": "É o ataque natural com roques opostos ou centro fechado.",
+ "how": "O objetivo é trocar peões e abrir colunas, não empurrá-los até a promoção.",
+ "mistakes": "Lançar os peões que protegem o seu próprio rei com o centro aberto.",
+ "summary": ["Abra linhas","Só com o centro estável","Velocidade"],
+ "requires": ["roques-opostos"],
+ "related": ["roques-opostos","ataque-rei","centro-fechado"],
+ "examples": [
+  {"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5","line":["h4"],"marks":["h4","h5","g6"],"text":"O plano é h5, abrindo a coluna h para a torre."}
+ ],
+ "exercises": [
+  {"id":"tempestade-1","task":18,"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5","ask":"Comece a tempestade.","kind":"move","accept":["h4"],"then":[],"rule":true,"why":"A torre de h1 já está na coluna que vai abrir."}
+ ]
+},
+{
+ "id": "defesa",
+ "name": "Defesa passiva e defesa ativa",
+ "intl": "Passive and active defence",
+ "aka": ["defesa passiva","defesa ativa"],
+ "sub": "defesa",
+ "level": 3,
+ "type": "conceito",
+ "pieces": [],
+ "def": "Passiva é só proteger. Ativa é defender criando ameaças ou trocando os atacantes.",
+ "why": "Quem só protege perde aos poucos.",
+ "how": "Na ordem: a ameaça é real? Dá para ignorar com um lance mais forte? Dá para trocar o atacante? Só então proteja.",
+ "mistakes": "Defender uma ameaça que não existe.",
+ "summary": ["Confira a ameaça","Troque atacantes","Contra-ataque se puder"],
+ "requires": ["calculo"],
+ "related": ["contra-ataque","seguranca-rei","philidor"],
+ "examples": [
+  {"start":"6k1/5p1p/6pQ/8/8/2B4P/1q3PP1/6K1 b - - 0 1","line":["Qxc3"],"marks":["c3","g7"],"text":"A ameaça é mate em g7. Em vez de só cobrir, as pretas eliminam o bispo."}
+ ],
+ "exercises": [
+  {"id":"defesa-1","task":17,"start":"6k1/5p1p/6pQ/8/8/2B4P/1q3PP1/6K1 b - - 0 1","ask":"As brancas ameaçam mate em g7. Defenda da melhor forma.","kind":"move","accept":["Qxc3"],"then":[],"why":"A dama toma o bispo e guarda a diagonal."}
+ ]
+},
+{
+ "id": "contra-ataque",
+ "name": "Contra-ataque",
+ "intl": "Counterattack",
+ "aka": [],
+ "sub": "defesa",
+ "level": 3,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Responder a uma ameaça com outra maior.",
+ "why": "Tira do adversário o controle da partida.",
+ "how": "Compare as ameaças: xeque vence captura de dama, que vence captura de peça.",
+ "mistakes": "Contra-atacar com ameaça menor que a do rival.",
+ "summary": ["Ameaça maior","Compare os valores","Xeques primeiro"],
+ "requires": ["defesa"],
+ "related": ["defesa","lance-intermediario","iniciativa"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nf6","line":["Nxe5","d6","Nf3","Nxe4"],"marks":["e5","e4"],"text":"Defesa Petrov: em vez de defender e5, as pretas atacam e4."}
+ ],
+ "exercises": [
+  {"id":"contra-ataque-1","task":2,"start":"e4 e5 Nf3","ask":"Qual resposta contra-ataca em vez de defender e5?","kind":"choice","options":["Nf6, a Petrov","Nc6","d6"],"right":0,"why":"Nf6 ataca o peão de e4."}
+ ]
+},
+{
+ "id": "restricao",
+ "name": "Restrição das peças adversárias",
+ "intl": "Restriction",
+ "aka": [],
+ "sub": "defesa",
+ "level": 4,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Tirar casas das peças rivais com peões e peças, até que fiquem sem lances úteis.",
+ "why": "Uma peça sem casas equivale a material a menos.",
+ "how": "Peões tiram casas dos cavalos. Peças controlam as saídas dos bispos.",
+ "mistakes": "Atacar a peça restrita e dar a ela uma saída.",
+ "summary": ["Tire casas","Peões contra cavalos","Não tenha pressa"],
+ "requires": ["espaco"],
+ "related": ["profilaxia","espaco","cavalo-dominado"],
+ "examples": [
+  {"start":"6k1/5ppp/8/n2B4/8/8/5PPP/6K1 b - - 0 1","line":[],"marks":["b7","c6","c4","b3"],"text":"O cavalo não tem nenhum lance seguro."}
+ ],
+ "exercises": [
+  {"id":"restricao-1","task":18,"start":"6k1/5ppp/8/n2B4/8/8/5PPP/6K1 b - - 0 1","ask":"Quantas casas seguras tem o cavalo de a5?","kind":"choice","options":["Nenhuma","Duas","Quatro"],"right":0,"why":"O bispo controla b3, b7, c4 e c6."}
+ ]
+},
+{
+ "id": "fraquezas",
+ "name": "Exploração de fraquezas",
+ "intl": "Exploiting weaknesses",
+ "aka": ["princípio das duas fraquezas"],
+ "sub": "defesa",
+ "level": 4,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Fixar um ponto fraco, atacá-lo com tudo e, quando a defesa se amarra, abrir uma segunda frente.",
+ "why": "Uma fraqueza costuma ser defensável. Duas, não.",
+ "how": "Primeiro impeça o avanço do peão fraco. Depois some atacantes e troque de ala.",
+ "mistakes": "Trocar o peão fraco do adversário por um seu bom.",
+ "summary": ["Fixe","Some atacantes","Crie a segunda"],
+ "requires": ["peao-fraco"],
+ "related": ["peao-fraco","atrasado","ataque-minoria"],
+ "examples": [
+  {"start":"3r2k1/3r1ppp/3p4/3P4/8/1P6/3R1PPP/3R2K1 w - - 0 1","line":[],"marks":["d6"],"text":"O peão de d6 está fixo. As torres pretas estão presas a ele."}
+ ],
+ "exercises": [
+  {"id":"fraquezas-1","task":15,"start":"3r2k1/3r1ppp/3p4/3P4/8/1P6/3R1PPP/3R2K1 w - - 0 1","ask":"O peão de d6 está bem defendido. O que fazer?","kind":"choice","options":["Criar outra ameaça, com b4 e b5","Trocar o peão de d5","Recuar as torres"],"right":0,"why":"O peão passado b é a segunda fraqueza para as pretas."}
+ ]
+},
+{
+ "id": "troca-estrategica",
+ "name": "Troca estratégica",
+ "intl": "Strategic exchange",
+ "aka": ["trocar peças"],
+ "sub": "defesa",
+ "level": 3,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Trocar peças pelo que sobra no tabuleiro, não pelo valor em pontos.",
+ "why": "Muitas partidas são decididas por uma troca que parecia neutra.",
+ "how": "Troque a sua peça ruim pela boa do rival, o atacante do seu rei e o defensor do ponto que você ataca.",
+ "mistakes": "Trocar só porque dá.",
+ "summary": ["Olhe o que fica","Sua ruim pela boa dele","Troque atacantes"],
+ "requires": ["valor","atividade"],
+ "related": ["simplificacao","bispo-bom-mau","espaco"],
+ "examples": [
+  {"start":"2b3k1/pp3ppp/4p3/3pP3/3P4/3B4/PP3PPP/6K1 w - - 0 1","line":[],"marks":["c8","d3"],"text":"As pretas adorariam trocar os bispos. As brancas, não."}
+ ],
+ "exercises": [
+  {"id":"troca-estrategica-1","task":13,"start":"2b3k1/pp3ppp/4p3/3pP3/3P4/3B4/PP3PPP/6K1 w - - 0 1","ask":"Quem ganha com a troca dos bispos?","kind":"choice","options":["As pretas","As brancas","Os dois"],"right":0,"why":"O bispo de c8 é mau e o de d3 é bom."}
+ ]
+},
+{
+ "id": "transicao-final",
+ "name": "Transição para o final",
+ "intl": "Transition to the endgame",
+ "aka": [],
+ "sub": "defesa",
+ "level": 4,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Decidir quando trocar as últimas peças e entrar num final.",
+ "why": "Um final ganho na teoria vale mais que um ataque incerto.",
+ "how": "Antes da última troca, avalie o final de peões: rei ativo, peão passado, oposição.",
+ "mistakes": "Trocar para um final de peões sem calcular até o fim.",
+ "summary": ["Avalie antes de trocar","Rei ativo","Final de peões se calcula"],
+ "requires": ["simplificacao"],
+ "related": ["simplificacao","rei-peoes","quadrado"],
+ "examples": [
+  {"start":"8/3rk3/8/8/P7/8/3R4/3K4 w - - 0 1","line":["Rxd7+","Kxd7","Kc2"],"marks":["a4"],"text":"Com o rei preto dentro do quadrado do peão, trocar as torres leva ao empate."}
+ ],
+ "exercises": [
+  {"id":"transicao-final-1","task":13,"start":"8/3rk3/8/8/P7/8/3R4/3K4 w - - 0 1","ask":"Trocar as torres ganha?","kind":"choice","options":["Não, o rei preto alcança o peão","Sim, o peão corre sozinho","Sim, dá mate"],"right":0,"why":"De d7, o rei entra no quadrado do peão a."}
+ ]
+},
+{
+ "id": "rei-peoes",
+ "name": "Finais de rei e peões",
+ "intl": "King and pawn endgames",
+ "aka": [],
+ "sub": "tipos",
+ "level": 2,
+ "type": "final",
+ "pieces": ["K","P"],
+ "def": "Finais só com reis e peões.",
+ "why": "São a base: todo final com troca de peças termina neles.",
+ "how": "Conte os tempos, ative o rei e procure peões passados. Aqui um lance errado muda o resultado.",
+ "mistakes": "Avançar peões antes do rei.",
+ "summary": ["Rei na frente","Oposição","Conte os tempos"],
+ "requires": ["promocao","rei"],
+ "related": ["oposicao","casas-chave","quadrado","ruptura"],
+ "lesson": "f-peao",
+ "examples": [
+  {"start":"4k3/8/8/4K3/4P3/8/8/8 w - - 0 1","line":["Ke6","Kd8","Kf7"],"marks":["e6","d6","f6"],"text":"O rei à frente do peão ganha."}
+ ],
+ "exercises": [
+  {"id":"rei-peoes-1","task":11,"start":"4k3/8/8/4K3/4P3/8/8/8 w - - 0 1","ask":"Qual é o caminho para a vitória? Mova o rei.","kind":"move","accept":["Kd6","Ke6","Kf6"],"then":[],"why":"Qualquer uma das casas-chave serve."}
+ ]
+},
+{
+ "id": "finais-torre",
+ "name": "Finais de torre",
+ "intl": "Rook endgames",
+ "aka": ["torre e peões"],
+ "sub": "tipos",
+ "level": 3,
+ "type": "final",
+ "pieces": ["R","P"],
+ "def": "Finais com torres e peões, os mais frequentes do xadrez.",
+ "why": "Dominá-los rende mais pontos do que decorar aberturas.",
+ "how": "Torre ativa, rei ativo, torre atrás do peão passado. Com um peão a menos, busque Philidor. Com um a mais, Lucena.",
+ "mistakes": "Defender passivamente.",
+ "summary": ["Torre ativa","Atrás do passado","Lucena ganha, Philidor empata"],
+ "requires": ["torre-ativa"],
+ "related": ["lucena","philidor","vancura","torre-atras","corte-rei"],
+ "examples": [
+  {"start":"8/5k2/8/8/3KP3/8/r7/7R w - - 0 1","line":[],"marks":["e4","h1","a2"],"text":"Rei e peão centrais contra torre ativa. Quem alcança a posição típica decide."}
+ ],
+ "exercises": [
+  {"id":"finais-torre-1","task":19,"start":"8/5k2/8/8/3KP3/8/r7/7R w - - 0 1","ask":"Que posição o lado mais fraco deve buscar?","kind":"choice","options":["Philidor","Lucena","Mate do corredor"],"right":0,"why":"Torre na sexta fileira e rei na frente do peão."}
+ ]
+},
+{
+ "id": "finais-dama",
+ "name": "Finais de dama",
+ "intl": "Queen endgames",
+ "aka": ["dama e peões"],
+ "sub": "tipos",
+ "level": 4,
+ "type": "final",
+ "pieces": ["Q","P"],
+ "def": "Finais com damas e peões.",
+ "why": "Um peão passado avançado vale mais que vários peões, e o xeque perpétuo ronda sempre.",
+ "how": "Centralize a dama: ela protege o rei dos xeques e apoia o peão.",
+ "mistakes": "Avançar o peão e deixar o rei exposto a xeques sem fim.",
+ "summary": ["Dama central","Peão avançado conta mais","Cuidado com o perpétuo"],
+ "requires": ["dama","passado"],
+ "related": ["xeque-perpetuo","passado","dama-vs-peao"],
+ "examples": [
+  {"start":"8/5pk1/6p1/3Q3p/P6P/6P1/5PK1/2q5 w - - 0 1","line":["a5"],"marks":["d5","a4"],"text":"A dama central apoia o peão a e protege o rei."}
+ ],
+ "exercises": [
+  {"id":"finais-dama-1","task":19,"start":"8/5pk1/6p1/3Q3p/P6P/6P1/5PK1/2q5 w - - 0 1","ask":"Qual é o principal recurso do lado que está pior?","kind":"choice","options":["Xeque perpétuo","Afogamento","Roque"],"right":0,"why":"Com damas no tabuleiro, um rei exposto permite o empate."}
+ ]
+},
+{
+ "id": "bispos-mesma-cor",
+ "name": "Bispos da mesma cor",
+ "intl": "Same-colored bishops",
+ "aka": ["finais de bispo"],
+ "sub": "tipos",
+ "level": 4,
+ "type": "final",
+ "pieces": ["B"],
+ "def": "Cada lado tem um bispo e os dois andam na mesma cor de casa.",
+ "why": "Um peão a mais costuma bastar, e o bispo mau decide.",
+ "how": "Ponha seus peões na cor contrária à do bispo e ataque os que o rival não pode mover.",
+ "mistakes": "Deixar peões fixos na cor do próprio bispo.",
+ "summary": ["Peões na outra cor","Zugzwang é comum","Bispo mau perde"],
+ "requires": ["bispo-bom-mau"],
+ "related": ["bispo-bom-mau","zugzwang","bispos-opostos"],
+ "examples": [
+  {"start":"8/3b1k2/4p1p1/3pP2p/3P3P/3BK1P1/8/8 w - - 0 1","line":[],"marks":["d7","g6","e6","d5"],"text":"O bispo preto só defende. O branco ataca g6."}
+ ],
+ "exercises": [
+  {"id":"bispos-mesma-cor-1","task":18,"start":"8/3b1k2/4p1p1/3pP2p/3P3P/3BK1P1/8/8 w - - 0 1","ask":"Por que as brancas estão melhor?","kind":"choice","options":["Os peões pretos estão na cor do bispo deles","As pretas têm menos peões","O rei preto está em xeque"],"right":0,"why":"d5, e6, g6 e h5 são casas claras, como o bispo preto."}
+ ]
+},
+{
+ "id": "bispos-opostos",
+ "name": "Bispos de cores opostas",
+ "intl": "Opposite-colored bishops",
+ "aka": [],
+ "sub": "tipos",
+ "level": 3,
+ "type": "final",
+ "pieces": ["B"],
+ "def": "Um bispo anda nas casas claras e o outro nas escuras. Nunca se enfrentam.",
+ "why": "Muitos finais com um ou dois peões a mais são empate.",
+ "how": "O defensor bloqueia numa casa da cor do seu bispo. Já no meio-jogo, eles favorecem quem ataca.",
+ "mistakes": "Simplificar para esse final com um peão a mais achando que está ganho.",
+ "summary": ["Tendência ao empate","Bloqueie na sua cor","No ataque, são fortes"],
+ "requires": ["bispo"],
+ "related": ["fortaleza","simplificacao","bispos-mesma-cor"],
+ "examples": [
+  {"start":"8/3k4/8/3PK3/8/8/3b4/5B2 w - - 0 1","line":["Bb5+","Ke7","d6+","Kd8"],"marks":["d6"],"text":"As pretas entregam o bispo pelo peão ou bloqueiam nas casas escuras: empate."}
+ ],
+ "exercises": [
+  {"id":"bispos-opostos-1","task":9,"start":"8/3k4/8/3PK3/8/8/3b4/5B2 w - - 0 1","ask":"Um peão a mais e bispos de cores opostas. Qual é o resultado normal?","kind":"choice","options":["Empate","Brancas ganham","Pretas ganham"],"right":0,"why":"O bispo branco nunca controla as casas do bloqueio."}
+ ]
+},
+{
+ "id": "finais-cavalo",
+ "name": "Finais de cavalo",
+ "intl": "Knight endgames",
+ "aka": ["cavalos"],
+ "sub": "tipos",
+ "level": 4,
+ "type": "final",
+ "pieces": ["N"],
+ "def": "Finais em que cada lado tem um cavalo e peões.",
+ "why": "Parecem finais de peões: um peão a mais costuma ganhar.",
+ "how": "O cavalo sofre contra peões passados na borda e não consegue perder tempo para passar a vez.",
+ "mistakes": "Deixar o cavalo sozinho contra um peão de torre avançado.",
+ "summary": ["Como finais de peões","Fraco contra peão de torre","Não perde tempo"],
+ "requires": ["cavalo","rei-peoes"],
+ "related": ["rei-peoes","passado-distante","bispo-vs-cavalo"],
+ "examples": [
+  {"start":"8/P7/8/1n6/8/4k3/8/6K1 b - - 0 1","line":["Nxa7"],"marks":["a7","b5"],"text":"O cavalo chegou a tempo. Uma casa mais longe e o peão promoveria."}
+ ],
+ "exercises": [
+  {"id":"finais-cavalo-1","task":8,"start":"8/P7/8/1n6/8/4k3/8/6K1 b - - 0 1","ask":"Pare o peão.","kind":"move","accept":["Nxa7","Nc7"],"then":[],"why":"De b5 o cavalo captura em a7 ou vigia a8 a partir de c7."}
+ ]
+},
+{
+ "id": "bispo-vs-cavalo",
+ "name": "Bispo contra cavalo",
+ "intl": "Bishop versus knight",
+ "aka": ["peças menores"],
+ "sub": "tipos",
+ "level": 3,
+ "type": "final",
+ "pieces": ["B","N"],
+ "def": "Final em que um lado tem bispo e o outro, cavalo.",
+ "why": "Ensina que o valor da peça depende dos peões.",
+ "how": "Peões nos dois lados: o bispo alcança tudo. Peões numa ala só ou travados: o cavalo é melhor.",
+ "mistakes": "Achar que um é sempre superior.",
+ "summary": ["Duas alas: bispo","Uma ala ou fechado: cavalo","Domine o cavalo na borda"],
+ "requires": ["bispo","cavalo"],
+ "related": ["cavalo-dominado","par-bispos","bispo-bom-mau"],
+ "examples": [
+  {"start":"6k1/p4ppp/8/8/3n4/4B3/P4PPP/6K1 w - - 0 1","line":["Bxd4"],"marks":["a2","h2"],"text":"Peões nas duas alas favorecem o bispo. Aqui, melhor ainda: o cavalo está solto."}
+ ],
+ "exercises": [
+  {"id":"bispo-vs-cavalo-1","task":18,"start":"6k1/pp3ppp/4n3/8/8/4B3/PP3PPP/6K1 w - - 0 1","ask":"Peões nas duas alas e posição aberta. Qual peça tende a ser melhor?","kind":"choice","options":["O bispo","O cavalo","Tanto faz"],"right":0,"why":"O bispo vigia os dois lados ao mesmo tempo."}
+ ]
+},
+{
+ "id": "mate-dama",
+ "name": "Mate de rei e dama",
+ "intl": "King and queen mate",
+ "aka": [],
+ "sub": "basicos",
+ "level": 1,
+ "type": "final",
+ "pieces": ["Q","K"],
+ "def": "Técnica para dar mate com rei e dama contra rei.",
+ "why": "É o final que aparece depois de toda promoção.",
+ "how": "Encurte o espaço com a dama, a um salto de cavalo do rei, traga o seu rei e dê mate apoiada. Cuidado com o afogamento.",
+ "mistakes": "Dar xeques sem rumo.",
+ "summary": ["Encurte o espaço","Traga o rei","Não afogue"],
+ "requires": ["xeque-mate","dama"],
+ "related": ["afogamento","dama-apoiada","mate-torre"],
+ "examples": [
+  {"start":"8/8/8/4k3/8/8/8/3QK3 w - - 0 1","line":["Qd7","Ke4","Ke2","Ke5","Ke3","Kf6","Kf4"],"marks":["d7"],"text":"A dama corta e o rei se aproxima."}
+ ],
+ "exercises": [
+  {"id":"mate-dama-1","task":1,"start":"3k4/7Q/3K4/8/8/8/8/8 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Qd7#","Qh8#","Qg8#"],"then":[],"why":"Rei na borda e rei branco em frente."}
+ ],
+ "lesson": "f-dama"
+},
+{
+ "id": "mate-torre",
+ "name": "Mate de rei e torre",
+ "intl": "King and rook mate",
+ "aka": [],
+ "sub": "basicos",
+ "level": 2,
+ "type": "final",
+ "pieces": ["R","K"],
+ "def": "Técnica para dar mate com rei e torre contra rei.",
+ "why": "É obrigatória: aparece em muitos finais de torre.",
+ "how": "A torre corta e o rei busca a oposição. Quando os reis ficam frente a frente, o xeque de lado empurra o rei uma fileira.",
+ "mistakes": "Dar xeque sem a oposição.",
+ "summary": ["Corte","Oposição","Xeque lateral"],
+ "requires": ["xeque-mate","torre"],
+ "related": ["oposicao","escada","corte-rei"],
+ "examples": [
+  {"start":"8/8/3k4/8/3K4/8/8/7R w - - 0 1","line":["Rh6+","Ke7","Kd5","Kf7","Ke5","Kg7","Ra6"],"marks":["h6"],"text":"A torre corta a sexta fileira. Atacada, vai para o outro lado."}
+ ],
+ "exercises": [
+  {"id":"mate-torre-1","task":1,"start":"4k3/8/4K3/8/8/8/8/R7 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Ra8#"],"then":[],"why":"Reis em oposição e torre na última fileira."}
+ ],
+ "lesson": "f-torre"
+},
+{
+ "id": "mate-dois-bispos",
+ "name": "Mate com dois bispos",
+ "intl": "Two bishops mate",
+ "aka": [],
+ "sub": "basicos",
+ "level": 4,
+ "type": "final",
+ "pieces": ["B","K"],
+ "def": "Técnica para dar mate com rei e dois bispos contra rei.",
+ "why": "Mostra os bispos trabalhando lado a lado.",
+ "how": "Os bispos em diagonais vizinhas formam uma barreira. O rei ajuda a empurrar até o canto.",
+ "mistakes": "Deixar o rei escapar pela barreira ou afogá-lo no canto.",
+ "summary": ["Barreira de diagonais","Rei ajuda","Qualquer canto serve"],
+ "requires": ["mate-torre","bispo"],
+ "related": ["par-bispos","mate-bispo-cavalo"],
+ "examples": [
+  {"start":"k7/8/1K6/4B3/8/8/8/5B2 w - - 0 1","line":["Bg2#"],"marks":["e5","g2"],"text":"Um bispo tira b8 e o outro dá mate."}
+ ],
+ "exercises": [
+  {"id":"mate-dois-bispos-1","task":1,"start":"k7/8/1K6/4B3/8/8/8/5B2 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Bg2#"],"then":[],"why":"Também serviria qualquer casa livre da grande diagonal."}
+ ]
+},
+{
+ "id": "mate-bispo-cavalo",
+ "name": "Mate com bispo e cavalo",
+ "intl": "Bishop and knight mate",
+ "aka": [],
+ "sub": "basicos",
+ "level": 5,
+ "type": "final",
+ "pieces": ["B","N","K"],
+ "def": "Técnica para dar mate com rei, bispo e cavalo contra rei.",
+ "why": "É o mais difícil dos mates básicos e exige coordenação total.",
+ "how": "Só se força no canto da cor do bispo. Leve o rei à borda e depois ao canto certo, com a manobra em W do cavalo. Cabe em 50 lances, com pouca folga.",
+ "mistakes": "Procurar mate no canto errado.",
+ "summary": ["Canto da cor do bispo","Manobra em W","Pratique contra o motor"],
+ "requires": ["mate-dois-bispos","cavalo"],
+ "related": ["cinquenta","mate-dois-bispos"],
+ "examples": [
+  {"start":"k7/8/NK6/8/8/8/8/5B2 w - - 0 1","line":["Bg2#"],"marks":["a6","g2","a8"],"text":"a8 é clara, da cor do bispo."}
+ ],
+ "exercises": [
+  {"id":"mate-bispo-cavalo-1","task":1,"start":"k7/8/NK6/8/8/8/8/5B2 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Bg2#"],"then":[],"why":"O cavalo cobre b8 e o rei cobre a7 e b7."}
+ ]
+},
+{
+ "id": "dama-vs-torre",
+ "name": "Dama contra torre",
+ "intl": "Queen versus rook",
+ "aka": [],
+ "sub": "tipos",
+ "level": 5,
+ "type": "final",
+ "pieces": ["Q","R"],
+ "def": "Final sem peões em que um lado tem a dama e o outro, a torre.",
+ "why": "A dama ganha, mas precisa de técnica. Na prática muita gente deixa escapar.",
+ "how": "Aproxime o rei até que a torre seja obrigada a se afastar do próprio rei. Longe dele, ela cai num ataque duplo.",
+ "mistakes": "Dar xeques sem aproximar o rei, ou cair num afogamento perto do canto.",
+ "summary": ["A dama ganha","Separe torre e rei","Procure o ataque duplo"],
+ "requires": ["mate-dama","ataque-duplo"],
+ "related": ["ataque-duplo","zugzwang","mate-dama"],
+ "examples": [
+  {"start":"1k6/1r6/2K5/Q7/8/8/8/8 w - - 0 1","line":["Qe5+","Ka7","Qa1+","Kb8","Qa5"],"marks":["a5","b7","b8"],"text":"A posição de Philidor. As brancas passam a vez com três lances de dama, e agora a torre precisa se afastar do rei."}
+ ],
+ "exercises": [
+  {"id":"dama-vs-torre-1","task":8,"start":"8/7k/8/8/3Q4/8/5K2/1r6 w - - 0 1","ask":"A torre se afastou do rei. Ganhe-a.","kind":"move","accept":["Qe4+","Qd3+"],"then":[],"why":"Rei e torre ficam na mesma diagonal da dama, em lados opostos."}
+ ]
+},
+{
+ "id": "torre-vs-peao",
+ "name": "Torre contra peão",
+ "intl": "Rook versus pawn",
+ "aka": [],
+ "sub": "tipos",
+ "level": 4,
+ "type": "final",
+ "pieces": ["R","P"],
+ "def": "Final em que uma torre enfrenta um peão avançado apoiado pelo rei.",
+ "why": "Aparece quando os dois lados promovem quase juntos e um entrega a torre pelo outro peão.",
+ "how": "Se o seu rei está perto, a torre ganha. Se está longe, corte o rei adversário na quinta fileira, contada do lado do peão dele, antes que ele avance.",
+ "mistakes": "Dar xeques que ajudam o rei adversário a acompanhar o peão.",
+ "summary": ["Corte o rei cedo","Traga o seu rei","Sem o rei, o peão some ou empata"],
+ "requires": ["finais-torre","rei-peoes"],
+ "related": ["corte-rei","corrida-promocao","dama-vs-peao"],
+ "examples": [
+  {"start":"1K6/8/6k1/6p1/8/8/8/R7 w - - 0 1","line":["Ra5","g4","Kc7","g3","Ra3","g2","Rg3+"],"marks":["a5","g6"],"text":"O rei preto não passa da sexta fileira. Se o peão corre sozinho, a torre o alcança."}
+ ],
+ "exercises": [
+  {"id":"torre-vs-peao-1","task":19,"start":"1K6/8/6k1/6p1/8/8/8/R7 w - - 0 1","ask":"O seu rei está longe. Corte o rei preto na quinta fileira.","kind":"move","accept":["Ra5"],"then":[],"rule":true,"why":"O rei preto não pode mais acompanhar o peão, e o seu tem tempo de chegar."}
+ ]
+},
+{
+ "id": "dama-vs-peao",
+ "name": "Dama contra peão na sétima",
+ "intl": "Queen versus pawn on the seventh",
+ "aka": [],
+ "sub": "tipos",
+ "level": 4,
+ "type": "final",
+ "pieces": ["Q","P"],
+ "def": "Final em que a dama enfrenta um peão a uma casa da promoção, apoiado pelo rei.",
+ "why": "Um só detalhe, a coluna do peão, decide entre vitória e empate.",
+ "how": "Contra peão central ou de cavalo, a dama ganha: xeques obrigam o rei a entrar na frente do peão, e nesse lance livre o seu rei se aproxima. Contra peão de torre ou de bispo, com o seu rei longe, o normal é empate por afogamento.",
+ "mistakes": "Repetir xeques sem usar o lance livre para trazer o rei.",
+ "summary": ["Central e de cavalo: ganha","Torre e bispo: costuma empatar","Rei na frente do peão, aproxime o seu"],
+ "requires": ["mate-dama","promocao"],
+ "related": ["mate-dama","afogamento","corrida-promocao"],
+ "examples": [
+  {"start":"7K/8/8/8/6Q1/8/2kp4/8 w - - 0 1","line":["Qc4+","Kb2","Qd3","Kc1","Qc3+","Kd1","Kg7"],"marks":["d1","d2"],"text":"O rei preto bloqueou o próprio peão. É a hora de aproximar o rei branco."}
+ ],
+ "exercises": [
+  {"id":"dama-vs-peao-1","task":11,"start":"7K/8/8/8/8/2Q5/3p4/3k4 w - - 0 1","ask":"O rei preto está na frente do próprio peão. Como usar este lance?","kind":"choice","options":["Aproximar o rei","Dar mais um xeque","Trocar a dama pelo peão"],"right":0,"why":"O peão não pode avançar agora, então há um tempo livre."},
+  {"id":"dama-vs-peao-2","task":9,"start":"7K/8/8/8/8/1Q6/p7/k7 w - - 0 1","ask":"Peão de torre na sétima e rei branco longe. Qual é o resultado?","kind":"choice","options":["Empate","Brancas ganham","Pretas ganham"],"right":0,"why":"Se a dama segura b1 e b2, o rei preto não tem lance: afogamento. Se ela solta, ele sai e o peão promove."}
+ ]
+},
+{
+ "id": "torre-vs-menor",
+ "name": "Torre contra peça menor",
+ "intl": "Rook versus minor piece",
+ "aka": ["torre contra bispo","torre contra cavalo"],
+ "sub": "tipos",
+ "level": 4,
+ "type": "final",
+ "pieces": ["R","B","N"],
+ "def": "Final sem peões em que uma torre enfrenta um bispo ou um cavalo.",
+ "why": "Mesmo com vantagem de material, o resultado normal é empate.",
+ "how": "Contra a torre, o bispo leva o rei ao canto da cor contrária à dele. O cavalo deve ficar perto do seu rei.",
+ "mistakes": "Fugir com o rei para o canto da mesma cor do bispo, onde a torre ganha.",
+ "summary": ["Sem peões, empate normal","Bispo: canto da cor contrária","Cavalo: perto do rei"],
+ "requires": ["torre","bispo"],
+ "related": ["fortaleza","afogamento","valor"],
+ "examples": [
+  {"start":"6bk/R7/6K1/8/8/8/8/8 w - - 0 1","line":["Ra8"],"marks":["g8","h8"],"text":"O bispo está cravado e o rei não tem casa: afogamento. O canto h8 é escuro, e o bispo anda nas claras."}
+ ],
+ "exercises": [
+  {"id":"torre-vs-menor-1","task":9,"start":"6bk/R7/6K1/8/8/8/8/8 w - - 0 1","ask":"As brancas jogam Ra8. O que acontece?","kind":"choice","options":["Empate por afogamento","Mate","O bispo cai"],"right":0,"why":"O bispo cravado não se move e o rei não tem casas, mas também não há xeque."}
+ ]
+},
+{
+ "id": "oposicao",
+ "name": "Oposição",
+ "intl": "Opposition",
+ "aka": [],
+ "sub": "reis",
+ "level": 2,
+ "type": "final",
+ "pieces": ["K","P"],
+ "def": "Os dois reis ficam na mesma linha, com uma casa entre eles. Quem não tem a vez tem a oposição.",
+ "why": "Decide se um final de rei e peão contra rei é vitória ou empate.",
+ "how": "Quem precisa mover é obrigado a ceder passagem. O lado mais forte usa isso para avançar; o mais fraco, para barrar.",
+ "mistakes": "Avançar o peão na hora em que o certo era ocupar a oposição com o rei.",
+ "summary": ["Reis frente a frente","Vantagem de quem não joga","Vale para atacar e defender"],
+ "requires": ["rei","rei-peoes"],
+ "related": ["oposicao-distante","casas-chave","zugzwang","mate-torre"],
+ "examples": [
+  {"start":"8/8/4k3/8/4K3/4P3/8/8 b - - 0 1","line":["Kd6","Kf5","Ke7","Ke5"],"marks":["e4","e6"],"text":"É a vez das pretas, então a oposição é das brancas. O rei preto cede e o branco avança."}
+ ],
+ "exercises": [
+  {"id":"oposicao-1","task":17,"start":"8/3k4/8/4K3/4P3/8/8/8 b - - 0 1","ask":"Pretas jogam. Só um lance empata.","kind":"move","accept":["Ke7"],"then":[],"why":"O rei toma a oposição e barra a passagem."}
+ ],
+ "lesson": "f-peao"
+},
+{
+ "id": "oposicao-distante",
+ "name": "Oposição distante",
+ "intl": "Distant opposition",
+ "aka": [],
+ "sub": "reis",
+ "level": 4,
+ "type": "final",
+ "pieces": ["K"],
+ "def": "Oposição com três ou cinco casas entre os reis, na mesma linha.",
+ "why": "Permite ganhar a oposição direta de longe.",
+ "how": "Conte as casas entre os reis: número ímpar e a vez do outro significa que a oposição é sua. Ao se aproximar, mantenha o número ímpar.",
+ "mistakes": "Correr direto para o rei rival sem contar.",
+ "summary": ["Número ímpar de casas","A vez é do outro","Vira oposição direta"],
+ "requires": ["oposicao"],
+ "related": ["oposicao","triangulacao"],
+ "examples": [
+  {"start":"4k3/8/8/8/8/8/4P3/3K4 w - - 0 1","line":["Kd2","Kd8"],"marks":["d2","d8"],"text":"Aqui quem tomou a oposição distante foram as pretas: cinco casas entre os reis e a vez das brancas."}
+ ],
+ "exercises": [
+  {"id":"oposicao-distante-1","task":19,"start":"4k3/8/8/8/8/8/8/3K4 w - - 0 1","ask":"Tome a oposição distante na coluna e.","kind":"move","accept":["Ke2"],"then":[],"rule":true,"why":"Entre e2 e e8 há cinco casas, número ímpar, e a vez passa às pretas."}
+ ]
+},
+{
+ "id": "triangulacao",
+ "name": "Triangulação",
+ "intl": "Triangulation",
+ "aka": [],
+ "sub": "reis",
+ "level": 4,
+ "type": "final",
+ "pieces": ["K"],
+ "def": "O rei gasta três lances para voltar à mesma casa, enquanto o rival só consegue fazer isso em dois. A posição se repete com a vez trocada.",
+ "why": "É a forma de passar a vez quando a posição é de zugzwang.",
+ "how": "Só funciona quando o seu rei tem mais casas livres que o do rival.",
+ "mistakes": "Tentar com um peão que muda a posição no meio do caminho.",
+ "summary": ["Três lances em triângulo","A vez muda de lado","Precisa de espaço"],
+ "requires": ["zugzwang","oposicao"],
+ "related": ["zugzwang","oposicao","oposicao-distante"],
+ "examples": [
+  {"start":"2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1","line":["Kd4","Kd8","Kc4","Kc8","Kd5","Kc7","Kc5"],"marks":["d5","d4","c4"],"text":"O rei faz o triângulo d5, d4, c4 e volta a d5. Agora é a vez das pretas, e elas cedem b6."}
+ ],
+ "exercises": [
+  {"id":"triangulacao-1","task":11,"start":"2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1","ask":"Comece o triângulo para passar a vez às pretas.","kind":"move","accept":["Kd4","Kc4"],"then":[],"rule":true,"why":"O rei preto não consegue acompanhar o triângulo."}
+ ]
+},
+{
+ "id": "zugzwang",
+ "name": "Zugzwang",
+ "intl": "Zugzwang",
+ "aka": [],
+ "sub": "reis",
+ "level": 3,
+ "type": "final",
+ "pieces": [],
+ "def": "Situação em que ter de jogar é uma desvantagem: qualquer lance piora a posição.",
+ "why": "Decide a maioria dos finais de peões e os mates básicos.",
+ "how": "Aparece quando há poucas peças. Tente deixar o adversário só com lances ruins e guarde para você um lance de espera.",
+ "mistakes": "Gastar cedo os lances de peão que serviriam de espera.",
+ "summary": ["Jogar é ruim","Comum em finais","Guarde lances de espera"],
+ "requires": ["rei-peoes"],
+ "related": ["triangulacao","oposicao","lance-silencioso"],
+ "examples": [
+  {"start":"8/8/8/2Kp4/3Pk3/8/8/8 w - - 0 1","line":[],"marks":["d4","d5"],"text":"Quem tem a vez perde: o rei precisa largar o próprio peão."}
+ ],
+ "exercises": [
+  {"id":"zugzwang-1","task":19,"start":"8/8/8/2Kp4/3Pk3/8/8/8 b - - 0 1","ask":"Vez das pretas. Quem ganha?","kind":"choice","options":["As brancas","As pretas","Ninguém"],"right":0,"why":"O rei preto precisa sair de perto de d5, e o peão cai."},
+  {"id":"zugzwang-2","task":11,"start":"8/1K6/3p1k2/3P4/8/8/8/8 w - - 0 1","ask":"Chegue ao zugzwang certo.","kind":"move","accept":["Kc7","Kb6"],"then":[],"why":"Depois de Ke5 e Kc6, a vez é das pretas. Kc6 na hora deixaria a vez com as brancas."}
+ ]
+},
+{
+ "id": "quadrado",
+ "name": "Regra do quadrado",
+ "intl": "Rule of the square",
+ "aka": [],
+ "sub": "reis",
+ "level": 2,
+ "type": "final",
+ "pieces": ["K","P"],
+ "def": "Forma de saber, sem calcular lance a lance, se um rei alcança um peão passado que corre sozinho.",
+ "why": "Economiza cálculo e evita erros na corrida.",
+ "how": "Conte as casas do peão até a promoção e desenhe um quadrado com esse lado. Se o rei está dentro dele, ou entra jogando, alcança o peão. Peão na casa inicial conta como se estivesse uma casa à frente.",
+ "mistakes": "Esquecer de quem é a vez, ou não ver outra peça no caminho do rei.",
+ "summary": ["Desenhe o quadrado","Veja de quem é a vez","Rei dentro alcança"],
+ "requires": ["promocao","rei"],
+ "related": ["passado","rei-peoes","corrida-promocao"],
+ "lesson": "f-quadrado",
+ "examples": [
+  {"start":"8/8/8/P4k2/8/8/8/7K w - - 0 1","line":["a6","Ke6","a7","Kd7","a8=Q"],"marks":["a5","d5","d8","a8"],"text":"O quadrado do peão vai de a5 a d8. O rei preto está fora e não chega."}
+ ],
+ "exercises": [
+  {"id":"quadrado-1","task":17,"start":"8/8/8/P7/4k3/8/8/7K b - - 0 1","ask":"Entre no quadrado do peão.","kind":"move","accept":["Kd5"],"then":[],"why":"De d5 o rei chega a b7 a tempo."}
+ ]
+},
+{
+ "id": "casas-chave",
+ "name": "Casas-chave",
+ "intl": "Key squares",
+ "aka": ["casas críticas"],
+ "sub": "reis",
+ "level": 3,
+ "type": "final",
+ "pieces": ["K","P"],
+ "def": "Casas que, uma vez ocupadas pelo rei, garantem a vitória, não importa de quem seja a vez.",
+ "why": "Trocam um cálculo longo por uma meta simples: chegar lá.",
+ "how": "Para um peão até a quarta fileira, são as três casas duas fileiras à frente dele. Para o peão de e4: d6, e6 e f6. Peão de torre é exceção.",
+ "mistakes": "Empurrar o peão e com isso empurrar também as casas-chave para longe.",
+ "summary": ["Duas fileiras à frente","Rei primeiro, peão depois","Peão de torre é exceção"],
+ "requires": ["oposicao"],
+ "related": ["oposicao","rei-peoes"],
+ "examples": [
+  {"start":"4k3/8/4K3/8/4P3/8/8/8 b - - 0 1","line":[],"marks":["d6","e6","f6"],"text":"O rei branco já ocupa uma casa-chave. O peão vai promover."}
+ ],
+ "exercises": [
+  {"id":"casas-chave-1","task":19,"start":"8/8/4k3/8/3KP3/8/8/8 w - - 0 1","ask":"Clique numa das casas-chave do peão de e4.","kind":"square","squares":["d6","e6","f6"],"why":"São d6, e6 e f6, duas fileiras à frente."}
+ ]
+},
+{
+ "id": "rei-ativo",
+ "name": "Rei ativo no final",
+ "intl": "Active king",
+ "aka": [],
+ "sub": "reis",
+ "level": 2,
+ "type": "princípio",
+ "pieces": ["K"],
+ "def": "Com poucas peças no tabuleiro, o rei deixa de se esconder e passa a atacar e defender peões.",
+ "why": "Vale tanto quanto uma peça menor. Um rei parado é uma peça a menos.",
+ "how": "Depois da troca das damas, leve o rei ao centro ou aos peões fracos antes de avançar os seus.",
+ "mistakes": "Manter o rei no roque por hábito.",
+ "summary": ["Sem damas, rei ao centro","Ataque peões","Rei antes dos peões"],
+ "requires": ["rei"],
+ "related": ["rei-peoes","transicao-final","oposicao"],
+ "examples": [
+  {"start":"6k1/5pp1/8/p7/P2K4/8/5PP1/8 w - - 0 1","line":["Kc5","Kf8","Kb5","Ke7","Kxa5"],"marks":["d4","a5"],"text":"O rei branco já está no centro e ganha o peão de a5."}
+ ],
+ "exercises": [
+  {"id":"rei-ativo-1","task":11,"start":"6k1/5pp1/8/p7/P2K4/8/5PP1/8 w - - 0 1","ask":"Use o rei para ganhar material.","kind":"move","accept":["Kc5","Kc4"],"then":[],"why":"O rei preto está longe demais para defender a5."}
+ ]
+},
+{
+ "id": "corte-rei",
+ "name": "Corte do rei",
+ "intl": "Cutting off the king",
+ "aka": [],
+ "sub": "posicoes",
+ "level": 3,
+ "type": "técnica",
+ "pieces": ["R"],
+ "def": "A torre controla uma coluna ou fileira que o rei adversário não consegue atravessar.",
+ "why": "É a base dos finais de torre e do mate com torre.",
+ "how": "Corte o rei para longe do peão passado. Quanto mais distante, mais fácil ganhar.",
+ "mistakes": "Dar xeque com a torre que estava cortando e deixar o rei passar.",
+ "summary": ["A torre faz uma cerca","Longe do peão","Não solte sem motivo"],
+ "requires": ["torre"],
+ "related": ["mate-torre","lucena","finais-torre"],
+ "examples": [
+  {"start":"7r/8/8/2k5/8/4P3/4K3/3R4 w - - 0 1","line":[],"marks":["d1","d8","c5"],"text":"O rei preto não atravessa a coluna d e não chega ao peão."}
+ ],
+ "exercises": [
+  {"id":"corte-rei-1","task":19,"start":"7r/8/2k5/8/8/4P3/4K3/R7 w - - 0 1","ask":"Impeça o rei preto de chegar ao peão.","kind":"move","accept":["Rd1"],"then":[],"rule":true,"why":"Na coluna d, a torre faz a cerca entre o rei e o peão."}
+ ]
+},
+{
+ "id": "lucena",
+ "name": "Posição de Lucena",
+ "intl": "Lucena position",
+ "aka": ["construção da ponte"],
+ "sub": "posicoes",
+ "level": 4,
+ "type": "final",
+ "pieces": ["R","K","P"],
+ "def": "Rei na frente do próprio peão na sétima, torre contra torre, rei adversário cortado. Ganha com a construção da ponte.",
+ "why": "É a posição que o lado mais forte procura em todo final de torre com um peão a mais.",
+ "how": "Leve a torre à quarta fileira, saia com o rei e, quando os xeques vierem, cubra com a torre.",
+ "mistakes": "Tirar o rei antes de preparar a ponte e receber xeques sem fim.",
+ "summary": ["Torre na quarta","Rei sai","Torre cobre o xeque"],
+ "requires": ["finais-torre","corte-rei"],
+ "related": ["philidor","corte-rei","finais-torre"],
+ "lesson": "f-lucena",
+ "examples": [
+  {"start":"6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1","line":["Rf4","Rh1","Re4+","Kd7","Kf7","Rf1+","Kg6","Rg1+","Kh6","Rh1+","Kg5","Rg1+","Rg4"],"marks":["f4","g4","g8"],"text":"A torre em g4 fecha a ponte e o peão promove."}
+ ],
+ "exercises": [
+  {"id":"lucena-1","task":15,"start":"6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1","ask":"Comece a ponte: leve a torre à quarta fileira.","kind":"move","accept":["Rf4"],"then":[],"rule":true,"why":"Dali ela vai cobrir os xeques na coluna g."}
+ ]
+},
+{
+ "id": "philidor",
+ "name": "Posição de Philidor",
+ "intl": "Philidor position",
+ "aka": ["defesa da terceira fileira"],
+ "sub": "posicoes",
+ "level": 4,
+ "type": "final",
+ "pieces": ["R","K","P"],
+ "def": "Defesa que empata o final de torre e peão contra torre: rei na frente do peão e torre na terceira fileira, contada do lado de quem defende.",
+ "why": "É o recurso mais importante de quem tem um peão a menos.",
+ "how": "A torre impede o rei adversário de avançar. Quando o peão chega à fileira dela, a torre vai para o outro extremo e dá xeques por trás.",
+ "mistakes": "Ficar com a torre na fileira depois que o peão avançou, ou recuar para uma defesa passiva.",
+ "summary": ["Rei na frente do peão","Torre na terceira fileira","Peão avançou, xeques por trás"],
+ "requires": ["finais-torre"],
+ "related": ["lucena","vancura","defesa"],
+ "lesson": "f-philidor",
+ "examples": [
+  {"start":"4k3/7R/1r6/3KP3/8/8/8/8 w - - 0 1","line":["e6","Rb1","Kd6","Rd1+","Ke5","Re1+"],"marks":["b6","e8"],"text":"O peão ocupou e6 e tirou o abrigo do próprio rei. Os xeques não acabam."}
+ ],
+ "exercises": [
+  {"id":"philidor-1","task":17,"start":"4k3/7R/8/3KP3/8/8/8/1r6 b - - 0 1","ask":"Monte a defesa de Philidor.","kind":"move","accept":["Rb6"],"then":[],"rule":true,"why":"Na sexta fileira a torre barra o rei branco."},
+  {"id":"philidor-2","task":9,"start":"4k3/7R/1r2P3/3K4/8/8/8/8 b - - 0 1","ask":"O peão chegou a e6. O que fazer?","kind":"choice","options":["Levar a torre para a primeira fileira","Trocar a torre pelo peão","Avançar o rei para f8 e esperar"],"right":0,"why":"De longe, a torre dá xeques, e o rei branco não tem mais onde se esconder."}
+ ]
+},
+{
+ "id": "vancura",
+ "name": "Posição de Vancura",
+ "intl": "Vancura position",
+ "aka": [],
+ "sub": "posicoes",
+ "level": 5,
+ "type": "final",
+ "pieces": ["R","K","P"],
+ "def": "Defesa contra o peão de torre na sexta com a torre branca presa à frente dele: a torre que defende ataca o peão de lado.",
+ "why": "Empata um final que parece perdido.",
+ "how": "O rei fica em g7 ou h7. A torre ataca o peão pela sexta fileira e dá xeques laterais quando o rei adversário o protege.",
+ "mistakes": "Pôr a torre atrás do peão e permitir que o rei adversário se aproxime sem xeques.",
+ "summary": ["Torre ao lado do peão","Rei em g7 ou h7","Xeques laterais"],
+ "requires": ["philidor"],
+ "related": ["philidor","finais-torre","torre-atras"],
+ "examples": [
+  {"start":"R7/6k1/P4r2/8/1K6/8/8/8 w - - 0 1","line":["Kb5","Rf5+","Kb6","Rf6+","Kb7","Rf7+"],"marks":["f6","a6","g7"],"text":"O rei branco protege o peão e recebe xeque de lado a cada passo."}
+ ],
+ "exercises": [
+  {"id":"vancura-1","task":9,"start":"R7/6k1/P4r2/8/1K6/8/8/8 w - - 0 1","ask":"De onde a torre preta ataca o peão na defesa de Vancura?","kind":"choice","options":["De lado, pela sexta fileira","Por trás, na coluna a","Pela frente"],"right":0,"why":"Assim ela alterna entre atacar o peão e dar xeques."}
+ ]
+},
+{
+ "id": "torre-atras",
+ "name": "Torre atrás do peão passado",
+ "intl": "Rook behind the passed pawn",
+ "aka": ["regra de Tarrasch"],
+ "sub": "posicoes",
+ "level": 3,
+ "type": "princípio",
+ "pieces": ["R","P"],
+ "def": "A torre rende mais atrás do peão passado, seja ele seu ou do adversário.",
+ "why": "Atrás, ela ganha espaço a cada avanço. Na frente, perde.",
+ "how": "Atrás do seu peão, apoia o caminho todo. Atrás do peão rival, ataca-o sem parar. É uma regra com exceções, mas boa como ponto de partida.",
+ "mistakes": "Colocar a torre na frente do próprio peão e travá-lo.",
+ "summary": ["Atrás do seu","Atrás do dele","Há exceções"],
+ "requires": ["passado","torre"],
+ "related": ["passado","torre-ativa","finais-torre"],
+ "examples": [
+  {"start":"r7/5pk1/6p1/P7/8/6P1/5PK1/R7 w - - 0 1","line":["a6","Ra7"],"marks":["a1","a5","a7"],"text":"A cada passo do peão, a torre branca ganha uma casa e a preta perde uma."}
+ ],
+ "exercises": [
+  {"id":"torre-atras-1","task":15,"start":"1r4k1/5ppp/8/P7/8/8/5PPP/3R2K1 w - - 0 1","ask":"Ponha a torre no melhor lugar para apoiar o peão.","kind":"move","accept":["Ra1"],"then":[],"rule":true,"why":"Atrás do peão, ela o defende e empurra."}
+ ]
+},
+{
+ "id": "corrida-promocao",
+ "name": "Corrida para a promoção",
+ "intl": "Pawn race",
+ "aka": ["corrida de peões"],
+ "sub": "recursos",
+ "level": 3,
+ "type": "técnica",
+ "pieces": ["P"],
+ "def": "Os dois lados têm um peão passado e correm para promover primeiro.",
+ "why": "Um único tempo decide, e dá para calcular tudo.",
+ "how": "Conte os lances de cada lado. Depois veja se quem promove primeiro dá xeque, ataca a casa de promoção do rival ou troca as damas.",
+ "mistakes": "Contar só os lances e não olhar a posição depois das duas promoções.",
+ "summary": ["Conte os tempos","Promoção com xeque ganha um lance","Veja a posição final"],
+ "requires": ["quadrado"],
+ "related": ["quadrado","dama-vs-peao","rei-peoes"],
+ "examples": [
+  {"start":"8/8/P7/8/6p1/8/8/1K5k w - - 0 1","line":["a7","g3","a8=Q+"],"marks":["a8","h1"],"text":"A promoção sai com xeque, e as pretas perdem mais um tempo."}
+ ],
+ "exercises": [
+  {"id":"corrida-promocao-1","task":10,"start":"8/8/P7/8/6p1/8/8/1K5k w - - 0 1","ask":"Os dois peões correm. O que fazer?","kind":"move","accept":["a7"],"then":[],"why":"Dois lances contra quatro, e a dama ainda nasce dando xeque."}
+ ]
+},
+{
+ "id": "subpromocao",
+ "name": "Subpromoção",
+ "intl": "Underpromotion",
+ "aka": ["promoção menor"],
+ "sub": "recursos",
+ "level": 3,
+ "type": "padrão",
+ "pieces": ["P","N","R"],
+ "def": "Promover a cavalo, torre ou bispo em vez de dama.",
+ "why": "É rara, mas às vezes é o único lance que ganha.",
+ "how": "Cavalo, quando dá xeque ou garfo que a dama não daria. Torre ou bispo, quando a dama causaria afogamento.",
+ "mistakes": "Promover a dama no automático.",
+ "summary": ["Cavalo para xeque e garfo","Torre para não afogar","Confira antes de promover"],
+ "requires": ["promocao","afogamento"],
+ "related": ["promocao","afogamento","garfo"],
+ "examples": [
+  {"start":"8/5P1k/5K2/8/8/8/8/8 w - - 0 1","line":["f8=R","Kh6","Rh8#"],"marks":["f8","h7"],"text":"Com dama em f8, o rei preto ficaria afogado. A torre deixa h6 livre e dá mate em seguida."}
+ ],
+ "exercises": [
+  {"id":"subpromocao-1","task":10,"start":"8/3q1P1k/8/8/8/8/6P1/6K1 w - - 0 1","ask":"Escolha bem a peça.","kind":"move","accept":["f8=N+"],"then":[],"why":"O cavalo dá xeque em h7 e ataca a dama em d7."},
+  {"id":"subpromocao-2","task":10,"start":"8/5P1k/5K2/8/8/8/8/8 w - - 0 1","ask":"Ganhe sem afogar o rei.","kind":"move","accept":["f8=R"],"then":["Kh6","Rh8#"],"why":"Só a torre deixa ao rei a casa h6."}
+ ]
+},
+{
+ "id": "fortaleza",
+ "name": "Fortaleza",
+ "intl": "Fortress",
+ "aka": [],
+ "sub": "recursos",
+ "level": 4,
+ "type": "conceito",
+ "pieces": [],
+ "def": "Posição em que o lado com menos material monta uma defesa que não pode ser rompida.",
+ "why": "Salva finais com dama a menos, por exemplo.",
+ "how": "Procure uma estrutura em que nenhuma peça precise sair do lugar e reste sempre um lance seguro de espera.",
+ "mistakes": "Abandonar a formação para tentar algo ativo.",
+ "summary": ["Defesa que não se rompe","Precisa de lance de espera","Material não basta"],
+ "requires": ["zugzwang"],
+ "related": ["bispo-errado","bispos-opostos","material-insuficiente"],
+ "examples": [
+  {"start":"6k1/5p2/4r3/8/8/5K2/8/3Q4 b - - 0 1","line":["Kg7","Qd4+","Kg8","Kf4","Rg6"],"marks":["e6","g6","f7"],"text":"A torre alterna entre e6 e g6, sempre defendida pelo peão. O rei branco não tem por onde entrar."}
+ ],
+ "exercises": [
+  {"id":"fortaleza-1","task":9,"start":"6k1/5p2/4r3/8/8/5K2/8/3Q4 b - - 0 1","ask":"Por que a dama não ganha?","kind":"choice","options":["A torre fica em casas defendidas pelo peão","As brancas não podem dar xeque","O peão vai promover"],"right":0,"why":"Em e6 e g6 a torre está protegida e barra o rei branco."}
+ ]
+},
+{
+ "id": "bispo-errado",
+ "name": "Bispo da cor errada",
+ "intl": "Wrong-colored bishop",
+ "aka": ["peão de torre com bispo errado"],
+ "sub": "recursos",
+ "level": 3,
+ "type": "final",
+ "pieces": ["B","P"],
+ "def": "Peão de torre e bispo que não controla a casa de promoção. Se o rei adversário chega ao canto, é empate.",
+ "why": "Uma peça e um peão a mais podem não valer nada.",
+ "how": "Quem defende corre com o rei para o canto. Quem ataca evita trocas que deixem só esse peão.",
+ "mistakes": "Ganhar uma peça e descobrir que o final é empate.",
+ "summary": ["Confira a cor do canto","Rei no canto empata","Vale para os peões a e h"],
+ "requires": ["bispo","promocao"],
+ "related": ["fortaleza","afogamento","sacrificio-empate"],
+ "examples": [
+  {"start":"7k/8/6K1/7P/8/8/4B3/8 w - - 0 1","line":["h6","Kg8","Bc4+","Kh8"],"marks":["h8","e2"],"text":"O bispo anda nas claras e h8 é escura. O rei preto nunca é expulso do canto."}
+ ],
+ "exercises": [
+  {"id":"bispo-errado-1","task":9,"start":"7k/8/6K1/7P/8/8/4B3/8 w - - 0 1","ask":"Bispo e peão a mais. Qual é o resultado?","kind":"choice","options":["Empate","Brancas ganham","Depende de quem joga"],"right":0,"why":"Nenhuma peça branca controla h8, e insistir leva ao afogamento."},
+  {"id":"bispo-errado-2","task":19,"start":"8/8/8/8/4k3/8/7P/6BK w - - 0 1","ask":"Aqui o bispo está em g1. Qual é a cor de h8 e o que isso significa?","kind":"choice","options":["Escura, e o bispo a controla","Clara, e o bispo não a controla","Escura, e o bispo não a controla"],"right":0,"why":"g1 e h8 são escuras: este é o bispo certo."}
+ ]
+},
+{
+ "id": "sacrificio-empate",
+ "name": "Sacrifício para empatar",
+ "intl": "Drawing sacrifice",
+ "aka": ["sacrifício defensivo"],
+ "sub": "recursos",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Entregar material para chegar a um empate conhecido: sobrar material insuficiente, afogamento ou xeque perpétuo.",
+ "why": "Salva meio ponto em posições perdidas.",
+ "how": "Olhe o último peão do adversário: sem ele, muitos finais não se ganham. Se você tem uma peça, pense em trocá-la por ele.",
+ "mistakes": "Poupar a peça e perder para o peão.",
+ "summary": ["Elimine o último peão","Conheça os empates","Afogamento também vale"],
+ "requires": ["material-insuficiente"],
+ "related": ["material-insuficiente","xeque-perpetuo","afogamento"],
+ "examples": [
+  {"start":"8/8/3k4/8/5n2/1B6/6P1/6K1 b - - 0 1","line":["Nxg2","Kxg2"],"marks":["g2","f4"],"text":"Sem o peão, rei e bispo não dão mate."}
+ ],
+ "exercises": [
+  {"id":"sacrificio-empate-1","task":9,"start":"8/8/3k4/8/5n2/1B6/6P1/6K1 b - - 0 1","ask":"Garanta o empate na hora.","kind":"move","accept":["Nxg2"],"then":[],"why":"Sobra rei e bispo contra rei: material insuficiente."}
+ ]
+}
+]

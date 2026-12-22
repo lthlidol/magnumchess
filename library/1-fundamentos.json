@@ -1,0 +1,516 @@
+[
+{
+ "id": "coordenadas",
+ "name": "Tabuleiro e coordenadas",
+ "intl": "Board and coordinates",
+ "aka": [],
+ "sub": "tabuleiro",
+ "level": 1,
+ "type": "regra",
+ "pieces": [],
+ "def": "O tabuleiro tem 64 casas: oito colunas (a até h) e oito fileiras (1 a 8). Cada casa recebe o nome da coluna seguido da fileira, como e4.",
+ "why": "Sem o nome das casas não dá para ler uma aula, anotar uma partida ou conversar sobre um lance.",
+ "how": "A casa a1 fica no canto esquerdo das brancas e é escura; cada jogador tem uma casa clara no canto direito. As casas d4, e4, d5 e e5 formam o centro.",
+ "mistakes": "Ler a fileira antes da coluna, ou contar as fileiras a partir do lado das pretas. A fileira 1 é sempre a das peças brancas.",
+ "summary": ["Coluna primeiro, fileira depois","Casa clara no canto direito","Centro: d4, e4, d5, e5"],
+ "requires": [],
+ "related": ["notacao","centro"],
+ "examples": [
+  {"start":"4k3/8/8/8/8/8/8/4K3 w - - 0 1","line":[],"marks":["d4","e4","d5","e5"],"text":"As quatro casas marcadas são o centro. O rei branco está em e1 e o preto em e8."}
+ ],
+ "exercises": [
+  {"id":"coordenadas-1","task":0,"start":"4k3/8/8/8/8/8/8/4K3 w - - 0 1","ask":"Clique na casa f6.","kind":"square","squares":["f6"],"why":"Coluna f, fileira 6."},
+  {"id":"coordenadas-2","task":0,"start":"4k3/8/8/8/8/8/8/4K3 w - - 0 1","ask":"Clique na casa c3.","kind":"square","squares":["c3"],"why":"Coluna c, fileira 3."}
+ ]
+},
+{
+ "id": "peao",
+ "name": "Movimento do peão",
+ "intl": "Pawn",
+ "aka": [],
+ "sub": "pecas",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["P"],
+ "def": "O peão anda uma casa para a frente, ou duas se ainda está na casa inicial, e captura uma casa na diagonal para a frente.",
+ "why": "É a única peça que captura de um jeito diferente do que anda e que nunca volta. Cada avanço é definitivo.",
+ "how": "Uma peça na frente bloqueia o peão. Ao chegar à última fileira ele é promovido. Há ainda uma captura especial, o en passant.",
+ "mistakes": "Tentar capturar para a frente, ou avançar sem lembrar que as casas deixadas para trás nunca mais serão defendidas por ele.",
+ "summary": ["Anda reto","Captura na diagonal","Nunca recua"],
+ "requires": ["coordenadas"],
+ "related": ["en-passant","promocao","passado"],
+ "examples": [
+  {"start":"4k3/8/8/3p4/4P3/8/P7/4K3 w - - 0 1","line":["exd5"],"marks":["e4","d5"],"text":"O peão de e4 captura em d5, na diagonal. O de a2 pode andar uma ou duas casas."}
+ ],
+ "exercises": [
+  {"id":"peao-1","task":0,"start":"4k3/8/8/2p1p3/3P4/8/8/4K3 w - - 0 1","ask":"Faça uma captura com o peão.","kind":"move","accept":["dxc5","dxe5"],"then":[],"rule":true,"why":"O peão captura nas duas diagonais à frente: c5 ou e5."}
+ ]
+},
+{
+ "id": "cavalo",
+ "name": "Movimento do cavalo",
+ "intl": "Knight",
+ "aka": [],
+ "sub": "pecas",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["N"],
+ "def": "O cavalo anda em L: duas casas numa direção e uma para o lado. É a única peça que pula as outras.",
+ "why": "Ataca peças que não conseguem atacá-lo de volta, o que o torna perigoso em posições fechadas e em garfos.",
+ "how": "Sempre muda de cor de casa ao se mover. No centro alcança oito casas; no canto, só duas.",
+ "mistakes": "Deixar o cavalo na borda, onde ele controla metade das casas, ou esquecer que ele pula peças.",
+ "summary": ["Move em L","Pula peças","Vale mais perto do centro"],
+ "requires": ["coordenadas"],
+ "related": ["garfo","posto-avancado","cavalo-dominado"],
+ "examples": [
+  {"start":"4k3/8/8/8/3N4/8/8/4K3 w - - 0 1","line":[],"marks":["b3","b5","c2","c6","e2","e6","f3","f5"],"text":"As oito casas que um cavalo central alcança."}
+ ],
+ "exercises": [
+  {"id":"cavalo-1","task":0,"start":"4k3/8/8/3r4/8/2N5/8/4K3 w - - 0 1","ask":"Capture a torre.","kind":"move","accept":["Nxd5"],"then":[],"rule":true,"why":"De c3 a d5: uma coluna para o lado e duas fileiras para a frente."}
+ ]
+},
+{
+ "id": "bispo",
+ "name": "Movimento do bispo",
+ "intl": "Bishop",
+ "aka": [],
+ "sub": "pecas",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["B"],
+ "def": "O bispo anda qualquer número de casas na diagonal e nunca muda de cor de casa.",
+ "why": "Alcança longe, mas só metade do tabuleiro. Por isso os dois bispos juntos se completam.",
+ "how": "Peões na mesma cor de casa do bispo bloqueiam o caminho dele.",
+ "mistakes": "Prender o próprio bispo atrás dos peões.",
+ "summary": ["Só diagonais","Sempre na mesma cor","Gosta de diagonais abertas"],
+ "requires": ["coordenadas"],
+ "related": ["bispo-bom-mau","par-bispos","diagonais"],
+ "examples": [
+  {"start":"4k3/8/8/8/3B4/8/8/4K3 w - - 0 1","line":[],"marks":["a1","b2","c3","e5","f6","g7","h8","a7","b6","c5","e3","f2","g1"],"text":"As duas diagonais do bispo de d4. Todas são casas escuras."}
+ ],
+ "exercises": [
+  {"id":"bispo-1","task":0,"start":"4k3/8/5p2/8/3B4/8/1r6/4K3 w - - 0 1","ask":"O bispo ataca duas peças. Capture a mais valiosa.","kind":"move","accept":["Bxb2"],"then":[],"rule":true,"why":"A torre de b2 estava sem defesa e vale mais que o peão."}
+ ]
+},
+{
+ "id": "torre",
+ "name": "Movimento da torre",
+ "intl": "Rook",
+ "aka": [],
+ "sub": "pecas",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["R"],
+ "def": "A torre anda qualquer número de casas na horizontal ou na vertical.",
+ "why": "É a segunda peça mais forte. Num tabuleiro vazio controla 14 casas de qualquer lugar.",
+ "how": "Rende em colunas sem peões, por isso costuma entrar no jogo depois que o centro abre.",
+ "mistakes": "Avançar a torre cedo, quando peças menores ainda podem expulsá-la.",
+ "summary": ["Linhas retas","Quer colunas abertas","Vale cerca de 5 peões"],
+ "requires": ["coordenadas"],
+ "related": ["coluna-aberta","setima","torre-ativa"],
+ "examples": [
+  {"start":"4k3/8/8/8/3R4/8/8/4K3 w - - 0 1","line":[],"marks":["a4","b4","c4","e4","f4","g4","h4","d1","d2","d3","d5","d6","d7","d8"],"text":"Quatorze casas, na coluna d e na quarta fileira."}
+ ],
+ "exercises": [
+  {"id":"torre-1","task":0,"start":"4k3/8/3n4/8/3R2p1/8/8/4K3 w - - 0 1","ask":"Faça a captura que ganha mais.","kind":"move","accept":["Rxd6"],"then":[],"why":"O cavalo estava sem defesa e vale mais que o peão."}
+ ]
+},
+{
+ "id": "dama",
+ "name": "Movimento da dama",
+ "intl": "Queen",
+ "aka": ["rainha"],
+ "sub": "pecas",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["Q"],
+ "def": "A dama une a torre e o bispo: anda em linhas retas e em diagonais, quantas casas quiser.",
+ "why": "É a peça mais forte e a que mais cria ataques duplos.",
+ "how": "Por valer tanto, precisa fugir de qualquer peça menor que a ataque.",
+ "mistakes": "Sair cedo demais e perder tempo sendo perseguida.",
+ "summary": ["Reta e diagonal","Vale cerca de 9 peões","Cuidado com peças menores"],
+ "requires": ["torre","bispo"],
+ "related": ["dama-cedo","ataque-duplo"],
+ "examples": [
+  {"start":"4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1","line":[],"marks":[],"text":"No centro, a dama controla 27 casas."}
+ ],
+ "exercises": [
+  {"id":"dama-1","task":0,"start":"4k3/8/8/8/r2Q2n1/8/8/4K3 w - - 0 1","ask":"Duas peças pretas ao alcance. Capture a mais valiosa.","kind":"move","accept":["Qxa4+"],"then":[],"why":"A torre vale mais que o cavalo, e a captura ainda dá xeque."}
+ ]
+},
+{
+ "id": "rei",
+ "name": "Movimento do rei",
+ "intl": "King",
+ "aka": [],
+ "sub": "pecas",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["K"],
+ "def": "O rei anda uma casa em qualquer direção e nunca pode ir para uma casa atacada.",
+ "why": "Perdê-lo encerra a partida, mas no final ele vira uma peça de ataque.",
+ "how": "Dois reis nunca podem ficar em casas vizinhas. Essa regra é a base da oposição.",
+ "mistakes": "Mover o rei para uma casa controlada pelo adversário: é lance ilegal.",
+ "summary": ["Uma casa por vez","Nunca em casa atacada","Reis não se encostam"],
+ "requires": ["coordenadas"],
+ "related": ["xeque","roque","rei-ativo","oposicao"],
+ "examples": [
+  {"start":"4k3/8/8/8/3K4/8/8/8 w - - 0 1","line":[],"marks":["c3","c4","c5","d3","d5","e3","e4","e5"],"text":"As oito casas vizinhas."}
+ ],
+ "exercises": [
+  {"id":"rei-1","task":0,"start":"8/8/3k4/8/3rK3/8/8/8 w - - 0 1","ask":"O rei está ao lado da torre. Ela tem defesa?","kind":"move","accept":["Kxd4"],"then":[],"why":"O rei preto de d6 não alcança d4, então a torre está solta."}
+ ]
+},
+{
+ "id": "captura",
+ "name": "Captura",
+ "intl": "Capture",
+ "aka": ["tomada"],
+ "sub": "pecas",
+ "level": 1,
+ "type": "regra",
+ "pieces": [],
+ "def": "Capturar é ocupar a casa de uma peça adversária, que sai do tabuleiro. Capturar não é obrigatório.",
+ "why": "Quase toda tática termina numa captura. Saber contar atacantes e defensores evita perder material.",
+ "how": "Antes de capturar, conte: quantas peças atacam a casa e quantas defendem? E quanto vale cada uma?",
+ "mistakes": "Capturar só porque dá, sem olhar a recaptura.",
+ "summary": ["Não é obrigatória","Conte atacantes e defensores","Compare valores"],
+ "requires": ["peao","cavalo"],
+ "related": ["valor","peca-indefesa","troca-estrategica"],
+ "examples": [
+  {"start":"4k3/ppp2ppp/8/3q4/4P3/8/PPP2PPP/4K3 w - - 0 1","line":["exd5"],"marks":["e4","d5"],"text":"O peão ganha a dama. Nenhuma peça preta defende d5."}
+ ],
+ "exercises": [
+  {"id":"captura-1","task":8,"start":"4k3/ppp2ppp/8/3q4/4P3/8/PPP2PPP/4K3 w - - 0 1","ask":"Faça a captura.","kind":"move","accept":["exd5"],"then":[],"why":"Um peão pela dama: a melhor troca possível."}
+ ]
+},
+{
+ "id": "valor",
+ "name": "Valor relativo das peças",
+ "intl": "Relative piece value",
+ "aka": ["pontuação das peças"],
+ "sub": "principios",
+ "level": 1,
+ "type": "princípio",
+ "pieces": [],
+ "def": "Escala aproximada: peão 1, cavalo 3, bispo 3, torre 5, dama 9. O rei não tem preço.",
+ "why": "Permite decidir em segundos se uma troca vale a pena.",
+ "how": "É uma média, não uma regra. Um cavalo bem colocado pode valer mais que uma torre sem colunas.",
+ "mistakes": "Somar pontos e ignorar a posição, ou capturar uma peça defendida por outra menos valiosa.",
+ "summary": ["Peão 1, menores 3, torre 5, dama 9","É orientação","A posição muda o valor"],
+ "requires": ["captura"],
+ "related": ["captura","vantagem","compensacao","sacrificio-qualidade"],
+ "examples": [
+  {"start":"6k1/r4ppp/5n2/8/3B4/8/5PPP/6K1 w - - 0 1","line":["Bxa7"],"marks":["d4","a7"],"text":"O bispo pode tomar a torre solta ou o cavalo defendido. A torre rende mais."}
+ ],
+ "exercises": [
+  {"id":"valor-1","task":13,"start":"6k1/r4ppp/5n2/8/3B4/8/5PPP/6K1 w - - 0 1","ask":"Pela escala, qual destas trocas é boa para você?","kind":"choice","options":["Dar um bispo por uma torre","Dar uma torre por um bispo","Dar a dama por uma torre"],"right":0,"why":"Você entrega 3 e recebe 5. Essa diferença se chama qualidade."}
+ ],
+ "lesson": "valor"
+},
+{
+ "id": "notacao",
+ "name": "Notação algébrica",
+ "intl": "Algebraic notation",
+ "aka": ["SAN","PGN"],
+ "sub": "tabuleiro",
+ "level": 1,
+ "type": "regra",
+ "pieces": [],
+ "def": "Cada lance é escrito com a letra da peça e a casa de destino. Peão não tem letra.",
+ "why": "Permite estudar partidas, revisar as suas e entender este site.",
+ "how": "Aqui as letras são as internacionais: K rei, Q dama, R torre, B bispo, N cavalo. O x é captura, + é xeque, # é mate, O-O é roque curto e O-O-O, longo. Em livros brasileiros aparecem R, D, T, B e C.",
+ "mistakes": "Confundir o R internacional (rook, torre) com o R de rei dos livros em português.",
+ "summary": ["Letra da peça mais casa","x captura, + xeque, # mate","Peão só pela casa"],
+ "requires": ["coordenadas"],
+ "related": ["coordenadas","roque"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6","line":["Bb5"],"marks":[],"text":"1. e4 e5 2. Nf3 Nc6 3. Bb5 se lê: peão e4, peão e5; cavalo f3, cavalo c6; bispo b5."}
+ ],
+ "exercises": [
+  {"id":"notacao-1","task":0,"start":"e4 e5 Nf3 Nc6","ask":"Jogue o lance Bc4.","kind":"move","accept":["Bc4"],"then":[],"rule":true,"why":"B é bispo e c4 é a casa de destino."},
+  {"id":"notacao-2","task":0,"start":"e4 e5 Nf3","ask":"O que significa Nxe5+?","kind":"choice","options":["Cavalo captura em e5 com xeque","Rei vai a e5","Cavalo sai de e5"],"right":0,"why":"N é cavalo, x é captura e + é xeque."}
+ ]
+},
+{
+ "id": "xeque",
+ "name": "Xeque",
+ "intl": "Check",
+ "aka": [],
+ "sub": "rei",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["K"],
+ "def": "O rei está em xeque quando uma peça adversária ameaça capturá-lo. É obrigatório sair do xeque no mesmo lance.",
+ "why": "É o lance mais forçado que existe: limita as respostas a poucas opções.",
+ "how": "Há três saídas: mover o rei, bloquear o caminho ou capturar quem ataca. Contra cavalo ou peão não existe bloqueio.",
+ "mistakes": "Fugir com o rei sem antes procurar uma captura ou um bloqueio melhor.",
+ "summary": ["Fugir, bloquear ou capturar","É obrigatório responder","Xeque não é vantagem por si só"],
+ "requires": ["rei"],
+ "related": ["xeque-mate","xeque-duplo","xeque-perpetuo"],
+ "examples": [
+  {"start":"6k1/5ppp/8/8/8/2B5/5PPP/4r1K1 w - - 0 1","line":["Bxe1"],"marks":["e1","g1"],"text":"A torre dá xeque, mas está solta. Capturar resolve tudo."}
+ ],
+ "exercises": [
+  {"id":"xeque-1","task":6,"start":"6k1/5ppp/8/8/8/3B4/5PPP/4r1K1 w - - 0 1","ask":"Salve o rei.","kind":"move","accept":["Bf1"],"then":[],"why":"O rei não tem casa e a torre não pode ser tomada. Resta bloquear."}
+ ],
+ "lesson": "xeque"
+},
+{
+ "id": "xeque-mate",
+ "name": "Xeque-mate",
+ "intl": "Checkmate",
+ "aka": ["mate"],
+ "sub": "rei",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["K"],
+ "def": "É mate quando o rei está em xeque e não existe nenhum lance legal que o salve. A partida acaba na hora.",
+ "why": "É o objetivo do jogo. Uma dama a mais não serve de nada se você não sabe terminar.",
+ "how": "Confira as três saídas do adversário: fuga, bloqueio e captura. Se todas falham, é mate.",
+ "mistakes": "Dar xeque atrás de xeque sem preparar o golpe final, deixando o rei escapar.",
+ "summary": ["Xeque sem saída","Feche as fugas antes do golpe","Confira captura e bloqueio"],
+ "requires": ["xeque"],
+ "related": ["corredor","escada","dama-apoiada","afogamento"],
+ "examples": [
+  {"start":"6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1","line":["Rd8#"],"marks":["d8","g8","f7","g7","h7"],"text":"Os próprios peões prendem o rei preto."}
+ ],
+ "exercises": [
+  {"id":"xeque-mate-1","task":1,"start":"6k1/Q7/5K2/8/8/8/8/8 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Qg7#"],"then":[],"why":"A dama encosta no rei, protegida pelo rei branco."}
+ ],
+ "lesson": "mates",
+ "theme": "mateIn1"
+},
+{
+ "id": "afogamento",
+ "name": "Afogamento",
+ "intl": "Stalemate",
+ "aka": ["rei afogado"],
+ "sub": "empates",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["K"],
+ "def": "O lado da vez não está em xeque, mas não tem nenhum lance legal. A partida é empate.",
+ "why": "Salva quem está perdido e castiga quem está ganhando sem atenção.",
+ "how": "Acontece quase sempre quando sobra só o rei adversário e a dama tira todas as casas dele.",
+ "mistakes": "Fazer um lance sem xeque com muita vantagem sem conferir se o rei adversário ainda se move.",
+ "summary": ["Sem xeque e sem lance: empate","Deixe uma casa ao rei","Na dúvida, dê xeque"],
+ "requires": ["xeque"],
+ "related": ["xeque-mate","mate-dama","subpromocao"],
+ "examples": [
+  {"start":"7k/5Q2/6K1/8/8/8/8/8 b - - 0 1","line":[],"marks":["h8","g8","g7","h7"],"text":"Vez das pretas: não há xeque e nenhuma casa livre. Empate."}
+ ],
+ "exercises": [
+  {"id":"afogamento-1","task":1,"start":"7k/8/5K2/6Q1/8/8/8/8 w - - 0 1","ask":"Ganhe sem afogar.","kind":"move","accept":["Qg7#"],"then":[],"why":"Mate imediato. Já Qg6 deixaria o rei preto sem lance e sem xeque: afogamento."}
+ ]
+},
+{
+ "id": "roque",
+ "name": "Roque",
+ "intl": "Castling",
+ "aka": ["roque curto","roque longo","roque pequeno","roque grande"],
+ "sub": "especiais",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["K","R"],
+ "def": "Único lance que move duas peças: o rei anda duas casas em direção à torre, e ela pula para o outro lado dele.",
+ "why": "Protege o rei e põe a torre em jogo num só lance.",
+ "how": "Condições: rei e torre nunca se moveram, casas entre eles vazias, rei fora de xeque e sem passar por casa atacada nem terminar nela. O curto (O-O) vai para g1; o longo (O-O-O), para c1.",
+ "mistakes": "Achar que não pode rocar porque a torre está atacada. Isso é permitido; o que importa é o caminho do rei.",
+ "summary": ["Rei duas casas, torre pula","Nunca em xeque nem através dele","Roque cedo"],
+ "requires": ["rei","torre"],
+ "related": ["seguranca-rei","roques-opostos","rei-centro"],
+ "examples": [
+  {"start":"r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w KQkq - 0 1","line":["O-O","O-O-O"],"marks":["g1","f1"],"text":"As brancas fazem o roque curto e as pretas, o longo."}
+ ],
+ "exercises": [
+  {"id":"roque-1","task":0,"start":"r3k2r/ppp2ppp/8/8/1b6/8/PPP2PPP/R3K2R w KQkq - 0 1","ask":"As brancas podem rocar agora?","kind":"choice","options":["Não, porque o rei está em xeque","Sim, dos dois lados","Só o roque longo"],"right":0,"why":"O bispo de b4 dá xeque. É preciso sair dele antes, sem mover o rei, para manter o direito ao roque."},
+  {"id":"roque-2","task":0,"start":"r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w KQkq - 0 1","ask":"Faça o roque curto.","kind":"move","accept":["O-O"],"then":[],"rule":true,"why":"Clique no rei e depois em g1."}
+ ]
+},
+{
+ "id": "en-passant",
+ "name": "En passant",
+ "intl": "En passant",
+ "aka": ["captura de passagem"],
+ "sub": "especiais",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["P"],
+ "def": "Se um peão avança duas casas e para ao lado de um peão adversário, este pode capturá-lo como se tivesse avançado só uma.",
+ "why": "Impede que um peão fuja de um confronto pulando a casa vigiada.",
+ "how": "Vale apenas no lance seguinte ao avanço duplo. Depois o direito acaba.",
+ "mistakes": "Tentar a captura um lance depois, ou contra um peão que avançou uma casa de cada vez.",
+ "summary": ["Só contra avanço duplo","Só no lance seguinte","Só peão captura assim"],
+ "requires": ["peao"],
+ "related": ["peao","passado"],
+ "examples": [
+  {"start":"e4 a6 e5 d5","line":["exd6"],"marks":["e5","d5","d6"],"text":"O peão preto pulou d6. O branco captura ali, e o de d5 sai do tabuleiro."}
+ ],
+ "exercises": [
+  {"id":"en-passant-1","task":0,"start":"e4 a6 e5 f5","ask":"Capture en passant.","kind":"move","accept":["exf6"],"then":[],"rule":true,"why":"O peão vai para f6 e o de f5 desaparece."}
+ ]
+},
+{
+ "id": "promocao",
+ "name": "Promoção",
+ "intl": "Promotion",
+ "aka": ["coroação"],
+ "sub": "especiais",
+ "level": 1,
+ "type": "regra",
+ "pieces": ["P"],
+ "def": "O peão que chega à última fileira vira dama, torre, bispo ou cavalo, à escolha do jogador, no mesmo lance.",
+ "why": "É o que decide a maioria dos finais: um peão a mais vira uma dama.",
+ "how": "Pode haver mais de uma dama. Quase sempre se escolhe a dama; as exceções estão em subpromoção.",
+ "mistakes": "Achar que só dá para recuperar uma peça já capturada.",
+ "summary": ["Vira dama, torre, bispo ou cavalo","No mesmo lance","Dama quase sempre"],
+ "requires": ["peao"],
+ "related": ["subpromocao","passado","quadrado"],
+ "examples": [
+  {"start":"8/P6k/8/8/8/8/8/K7 w - - 0 1","line":["a8=Q"],"marks":["a7","a8"],"text":"O peão vira dama."}
+ ],
+ "exercises": [
+  {"id":"promocao-1","task":10,"start":"8/P6k/8/8/8/8/8/K7 w - - 0 1","ask":"Promova o peão.","kind":"move","accept":["a8=Q"],"then":[],"rule":true,"why":"Com dama contra rei, o resto é técnica."}
+ ]
+},
+{
+ "id": "repeticao",
+ "name": "Repetição de posição",
+ "intl": "Threefold repetition",
+ "aka": ["tripla repetição"],
+ "sub": "empates",
+ "level": 2,
+ "type": "regra",
+ "pieces": [],
+ "def": "Se a mesma posição aparece três vezes, com o mesmo jogador da vez e as mesmas possibilidades de lance, um jogador pode pedir empate. Na quinta vez o empate é automático.",
+ "why": "É a base do xeque perpétuo e uma saída para quem está pior.",
+ "how": "As repetições não precisam ser seguidas. Nas regras da FIDE, o jogador reivindica; o árbitro intervém na quinta.",
+ "mistakes": "Repetir lances sem querer quando está ganhando.",
+ "summary": ["Três vezes: pode pedir","Cinco vezes: automático","Não precisa ser seguido"],
+ "requires": ["xeque"],
+ "related": ["xeque-perpetuo","cinquenta"],
+ "examples": [
+  {"start":"Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8","line":[],"marks":[],"text":"A posição inicial apareceu pela terceira vez: qualquer lado pode pedir empate."}
+ ],
+ "exercises": [
+  {"id":"repeticao-1","task":0,"start":"Nf3 Nf6 Ng1 Ng8","ask":"Na terceira repetição, o que as regras da FIDE exigem para o empate?","kind":"choice","options":["Uma parte precisa pedir","Acaba sozinho","Só vale em torneios"],"right":0,"why":"O jogador da vez reivindica. Só na quinta repetição o empate é automático."}
+ ]
+},
+{
+ "id": "cinquenta",
+ "name": "Regra dos 50 lances",
+ "intl": "Fifty-move rule",
+ "aka": [],
+ "sub": "empates",
+ "level": 3,
+ "type": "regra",
+ "pieces": [],
+ "def": "Se nos últimos 50 lances de cada jogador nenhum peão se moveu e nada foi capturado, um jogador pode pedir empate. Com 75, é automático.",
+ "why": "Evita partidas sem fim e obriga a conhecer a técnica dos mates básicos.",
+ "how": "A contagem zera a cada captura ou lance de peão.",
+ "mistakes": "Ficar manobrando num final ganho sem progresso até o adversário pedir empate.",
+ "summary": ["50 lances: pode pedir","75: automático","Captura ou peão zera"],
+ "requires": ["captura"],
+ "related": ["repeticao","mate-bispo-cavalo"],
+ "examples": [
+  {"start":"8/8/8/2k5/8/8/8/3QK3 w - - 0 1","line":[],"marks":[],"text":"Rei e dama contra rei: há 50 lances para dar mate, mais do que o suficiente."}
+ ],
+ "exercises": [
+  {"id":"cinquenta-1","task":0,"start":"8/8/8/2k5/8/8/8/3QK3 w - - 0 1","ask":"O que zera a contagem dos 50 lances?","kind":"choice","options":["Captura ou lance de peão","Xeque","Roque"],"right":0,"why":"Só captura e lance de peão mudam a posição de forma definitiva."}
+ ]
+},
+{
+ "id": "material-insuficiente",
+ "name": "Material insuficiente",
+ "intl": "Insufficient material",
+ "aka": ["posição morta"],
+ "sub": "empates",
+ "level": 2,
+ "type": "regra",
+ "pieces": [],
+ "def": "A partida é empate quando nenhum dos lados consegue dar mate por nenhuma sequência legal, como rei contra rei, ou rei e bispo ou cavalo contra rei.",
+ "why": "Mostra o que buscar quando se está perdendo: trocar tudo até sobrar pouco.",
+ "how": "Dois cavalos não forçam o mate contra o rei sozinho, mas o mate é possível, então o empate não é automático.",
+ "mistakes": "Achar que uma peça menor sozinha dá mate.",
+ "summary": ["Rei e peça menor não ganham","Um peão muda tudo","Dois cavalos não forçam"],
+ "requires": ["xeque-mate"],
+ "related": ["fortaleza","sacrificio-empate"],
+ "examples": [
+  {"start":"4k3/8/8/8/8/8/8/2B1K3 w - - 0 1","line":[],"marks":[],"text":"Rei e bispo contra rei: empate imediato."}
+ ],
+ "exercises": [
+  {"id":"material-insuficiente-1","task":0,"start":"4k3/8/8/8/8/8/8/2B1K3 w - - 0 1","ask":"Qual destes finais NÃO é empate automático?","kind":"choice","options":["Rei e peão contra rei","Rei e bispo contra rei","Rei e cavalo contra rei"],"right":0,"why":"O peão pode virar dama."}
+ ]
+},
+{
+ "id": "xeque-perpetuo",
+ "name": "Xeque perpétuo",
+ "intl": "Perpetual check",
+ "aka": [],
+ "sub": "empates",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["Q"],
+ "def": "Sequência de xeques da qual o rei não consegue escapar, embora não haja mate. Leva ao empate por repetição.",
+ "why": "É o maior recurso defensivo de quem tem menos material e uma dama ativa.",
+ "how": "Procure quando o rei adversário perdeu peões da frente. A dama alterna entre duas ou três casas de xeque.",
+ "mistakes": "Continuar perdendo devagar sem procurar o empate forçado.",
+ "summary": ["Xeques sem fim","Exige rei exposto","Salva posições perdidas"],
+ "requires": ["xeque","dama"],
+ "related": ["repeticao","seguranca-rei","contra-ataque"],
+ "examples": [
+  {"start":"6k1/5p1p/8/8/7Q/8/q1r2PPP/6K1 w - - 0 1","line":["Qg5+","Kf8","Qd8+","Kg7","Qg5+"],"marks":["g5","d8"],"text":"As brancas têm uma torre a menos e a ameaça de mate em c1, mas os xeques não acabam."}
+ ],
+ "exercises": [
+  {"id":"xeque-perpetuo-1","task":9,"start":"6k1/5p1p/8/8/7Q/8/q1r2PPP/6K1 w - - 0 1","ask":"Você está com uma torre a menos. Force o empate.","kind":"move","accept":["Qg5+","Qd8+"],"then":[],"why":"Os xeques em g5 e d8 se alternam. O rei não tem onde se esconder."}
+ ]
+},
+{
+ "id": "competicao",
+ "name": "Regras de competição",
+ "intl": "Competition rules",
+ "aka": ["peça tocada","relógio","acordo de empate"],
+ "sub": "competicao",
+ "level": 2,
+ "type": "regra",
+ "pieces": [],
+ "def": "Conjunto de regras da FIDE para partidas oficiais: peça tocada, relógio, anotação dos lances e oferta de empate.",
+ "why": "Muita partida é perdida no primeiro torneio por desconhecê-las.",
+ "how": "Quem toca numa peça precisa movê-la, se houver lance legal; quem toca numa adversária precisa capturá-la, se puder. Diga \"ajeito\" antes de arrumar uma peça. O tempo esgotado perde, a não ser que o adversário não tenha como dar mate. O empate se oferece depois de fazer o lance e antes de apertar o relógio.",
+ "mistakes": "Soltar a peça e querer voltar atrás, ou parar de anotar no ritmo clássico.",
+ "summary": ["Tocou, jogou","Relógio com a mesma mão do lance","Ofereça empate após o seu lance"],
+ "requires": ["captura"],
+ "related": ["notacao","repeticao"],
+ "examples": [
+  {"start":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","line":[],"marks":[],"text":"No primeiro lance, tocar no cavalo de g1 já obriga a jogar com ele."}
+ ],
+ "exercises": [
+  {"id":"competicao-1","task":0,"start":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","ask":"Num torneio, você tocou no seu bispo de propósito. O que acontece?","kind":"choice","options":["É obrigado a movê-lo, se houver lance legal","Pode trocar de ideia","Perde a partida"],"right":0,"why":"É a regra da peça tocada, artigo 4 das Leis do Xadrez."}
+ ]
+},
+{
+ "id": "principios",
+ "name": "Princípios fundamentais",
+ "intl": "General principles",
+ "aka": [],
+ "sub": "principios",
+ "level": 1,
+ "type": "princípio",
+ "pieces": [],
+ "def": "Orientações para jogar bem sem decorar: dominar o centro, desenvolver as peças, proteger o rei e não perder tempo.",
+ "why": "Resolvem a maioria das decisões dos primeiros dez lances.",
+ "how": "São princípios, não regras: um lance forçado ou uma tática sempre tem prioridade.",
+ "mistakes": "Mover a mesma peça várias vezes na abertura, ou avançar muitos peões de lado.",
+ "summary": ["Centro","Desenvolvimento","Roque","Uma peça de cada vez"],
+ "requires": ["valor","roque"],
+ "related": ["centro","desenvolvimento","roque","dama-cedo"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 Bc4 Bc5","line":["O-O"],"marks":["e4","f3","c4","g1"],"text":"Quatro lances: peão no centro, duas peças ativas e rei protegido."}
+ ],
+ "exercises": [
+  {"id":"principios-1","task":2,"start":"e4 e5 Nf3 Nc6 Bc4 Bc5","ask":"Qual destes lances segue melhor os princípios?","kind":"choice","options":["Rocar","Avançar o peão de h","Levar a dama a h5"],"right":0,"why":"O roque protege o rei e aproxima a torre do centro."}
+ ],
+ "lesson": "abertura"
+}
+]

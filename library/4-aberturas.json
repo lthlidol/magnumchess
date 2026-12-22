@@ -1,0 +1,551 @@
+[
+{
+ "id": "abertas",
+ "name": "Aberturas abertas",
+ "intl": "Open games",
+ "aka": ["jogos abertos"],
+ "sub": "familias",
+ "level": 2,
+ "type": "abertura",
+ "pieces": [],
+ "def": "Partidas que começam com 1. e4 e5.",
+ "why": "O centro abre cedo e as táticas aparecem rápido. É a melhor escola para iniciantes.",
+ "how": "Os dois lados disputam d4 e miram f7 e f2. Italiana, Espanhola, Escocesa e os gambitos do rei estão aqui.",
+ "mistakes": "Atacar f7 com duas peças e esquecer o resto do desenvolvimento.",
+ "summary": ["1. e4 e5","Jogo tático","Desenvolvimento rápido"],
+ "requires": ["principios"],
+ "related": ["italiana","ruy","escocesa","semiabertas"],
+ "examples": [
+  {"start":"e4 e5","line":["Nf3","Nc6"],"marks":["e4","e5"],"text":"O lance 2. Nf3 ataca e5, e 2... Nc6 defende."}
+ ],
+ "exercises": [
+  {"id":"abertas-1","task":0,"start":"e4 e5 Nf3 Nc6","ask":"A que família pertence esta partida?","kind":"choice","options":["Aberta","Semiaberta","Fechada"],"right":0,"why":"Começou com 1. e4 e5."}
+ ],
+ "opening": "e4 e5"
+},
+{
+ "id": "semiabertas",
+ "name": "Aberturas semiabertas",
+ "intl": "Semi-open games",
+ "aka": ["jogos semiabertos"],
+ "sub": "familias",
+ "level": 2,
+ "type": "abertura",
+ "pieces": [],
+ "def": "Partidas em que as brancas jogam 1. e4 e as pretas respondem com outro lance que não e5.",
+ "why": "As pretas escolhem uma luta desequilibrada desde o começo.",
+ "how": "Siciliana (c5), Francesa (e6), Caro-Kann (c6), Escandinava (d5), Pirc (d6) e Alekhine (Nf6).",
+ "mistakes": "Jogar contra todas com o mesmo plano.",
+ "summary": ["1. e4 e outra resposta","Estrutura assimétrica","Cada defesa, um plano"],
+ "requires": ["abertas"],
+ "related": ["siciliana","francesa","caro-kann","abertas"],
+ "examples": [
+  {"start":"e4 c5","line":[],"marks":["e4","c5"],"text":"A Siciliana disputa d4 com um peão lateral."}
+ ],
+ "exercises": [
+  {"id":"semiabertas-1","task":0,"start":"e4 c6","ask":"A que família pertence 1. e4 c6?","kind":"choice","options":["Semiaberta","Aberta","Irregular"],"right":0,"why":"As brancas jogaram e4 e as pretas não responderam e5."}
+ ]
+},
+{
+ "id": "fechadas",
+ "name": "Aberturas fechadas",
+ "intl": "Closed games",
+ "aka": ["jogos fechados"],
+ "sub": "familias",
+ "level": 2,
+ "type": "abertura",
+ "pieces": [],
+ "def": "Partidas que começam com 1. d4 d5.",
+ "why": "O jogo é mais estratégico: tensão central e manobras.",
+ "how": "O tema é o avanço c4, que pressiona d5. Gambito da Dama, Eslava e Sistema Londres estão aqui.",
+ "mistakes": "Bloquear o peão c com o cavalo em c3 antes de jogar c4.",
+ "summary": ["1. d4 d5","Avanço c4","Jogo de planos"],
+ "requires": ["principios"],
+ "related": ["gambito-dama","londres","semifechadas"],
+ "examples": [
+  {"start":"d4 d5","line":["c4"],"marks":["d4","c4","d5"],"text":"O avanço c4 é a ideia central."}
+ ],
+ "exercises": [
+  {"id":"fechadas-1","task":0,"start":"d4 d5","ask":"Jogue o avanço temático das brancas.","kind":"move","accept":["c4"],"then":[],"rule":true,"why":"É o Gambito da Dama."}
+ ],
+ "opening": "d4 d5"
+},
+{
+ "id": "semifechadas",
+ "name": "Aberturas semifechadas",
+ "intl": "Semi-closed games",
+ "aka": ["defesas índias"],
+ "sub": "familias",
+ "level": 3,
+ "type": "abertura",
+ "pieces": [],
+ "def": "Partidas em que as brancas jogam 1. d4 e as pretas respondem com outro lance que não d5, quase sempre Nf6.",
+ "why": "As pretas cedem o centro para atacá-lo depois.",
+ "how": "Índia do Rei, Nimzoíndia, Índia da Dama, Grünfeld, Benoni e também a Holandesa (f5).",
+ "mistakes": "Deixar as brancas com o centro e nunca atacá-lo.",
+ "summary": ["1. d4 e outra resposta","Controle à distância","Ataque o centro depois"],
+ "requires": ["fechadas","centro"],
+ "related": ["india-rei","fianqueto","fechadas"],
+ "examples": [
+  {"start":"d4 Nf6 c4 e6 Nc3 Bb4","line":[],"marks":["b4","c3"],"text":"Nimzoíndia: o bispo crava o cavalo e luta por e4 sem peões."}
+ ],
+ "exercises": [
+  {"id":"semifechadas-1","task":0,"start":"d4 Nf6","ask":"A que família pertence 1. d4 Nf6?","kind":"choice","options":["Semifechada","Fechada","Aberta"],"right":0,"why":"As brancas jogaram d4 e as pretas não responderam d5."}
+ ],
+ "opening": "d4 Nf6"
+},
+{
+ "id": "irregulares",
+ "name": "Aberturas de flanco e irregulares",
+ "intl": "Flank and irregular openings",
+ "aka": [],
+ "sub": "familias",
+ "level": 3,
+ "type": "abertura",
+ "pieces": [],
+ "def": "Começos que não ocupam o centro com e4 ou d4 no primeiro lance.",
+ "why": "Podem ser sólidos, como a Inglesa e a Réti, ou só curiosos, como 1. g4.",
+ "how": "As boas controlam o centro de longe e costumam transpor para outras famílias.",
+ "mistakes": "Achar que fugir da teoria dispensa os princípios.",
+ "summary": ["Sem e4 nem d4","Controle à distância","Muitas transposições"],
+ "requires": ["centro"],
+ "related": ["inglesa","transposicao","fianqueto"],
+ "examples": [
+  {"start":"Nf3 d5","line":["c4"],"marks":["f3","c4","d5"],"text":"Réti: pressiona d5 pelo flanco."}
+ ],
+ "exercises": [
+  {"id":"irregulares-1","task":0,"start":"g4","ask":"Qual é o problema de 1. g4?","kind":"choice","options":["Enfraquece o rei e não disputa o centro","Perde uma peça na hora","É ilegal"],"right":0,"why":"É legal, mas abre a diagonal do rei e entrega o centro."}
+ ]
+},
+{
+ "id": "italiana",
+ "name": "Abertura Italiana",
+ "intl": "Italian Game",
+ "aka": ["Giuoco Piano"],
+ "sub": "principais",
+ "level": 1,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. e4 e5 2. Nf3 Nc6 3. Bc4.",
+ "why": "Segue todos os princípios e é a mais indicada para começar.",
+ "how": "Planos: c3 e d4 para ocupar o centro, ou d3 com jogo lento. As pretas respondem Bc5 (Giuoco Piano) ou Nf6 (Dois Cavalos).",
+ "mistakes": "Atacar f7 cedo com Ng5 sem saber a teoria.",
+ "summary": ["Bispo mira f7","c3 e d4","Roque cedo"],
+ "requires": ["principios"],
+ "related": ["abertas","ruy","armadilhas-abertura"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 Bc4 Bc5","line":["c3","Nf6","d3","d6","O-O"],"marks":["c4","f7"],"text":"A linha tranquila: centro apoiado e rei seguro."}
+ ],
+ "exercises": [
+  {"id":"italiana-1","task":2,"start":"e4 e5 Nf3 Nc6","ask":"Jogue a Italiana.","kind":"move","accept":["Bc4"],"then":[],"rule":true,"why":"O bispo mira f7, a casa que só o rei defende."}
+ ],
+ "opening": "e4 e5 Nf3 Nc6 Bc4"
+},
+{
+ "id": "ruy",
+ "name": "Abertura Espanhola",
+ "intl": "Ruy Lopez",
+ "aka": [],
+ "sub": "principais",
+ "level": 3,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. e4 e5 2. Nf3 Nc6 3. Bb5.",
+ "why": "É uma das aberturas mais estudadas da história e ensina a manter a pressão.",
+ "how": "O bispo pressiona o defensor de e5. Depois de a6 e Ba4, as brancas buscam c3 e d4. Variantes: Fechada, Berlinense, Aberta, Marshall e das Trocas.",
+ "mistakes": "Achar que Bxc6 e Nxe5 ganha um peão já no quarto lance: Qd4 o recupera.",
+ "summary": ["Pressão em c6","c3 e d4","Manobra lenta"],
+ "requires": ["italiana"],
+ "related": ["abertas","italiana","manobra","peca-presa"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5","line":["Qd4"],"marks":["d4","e5","e4"],"text":"A dama ataca cavalo e peão, e as pretas recuperam o material."}
+ ],
+ "exercises": [
+  {"id":"ruy-1","task":8,"start":"e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5","ask":"As brancas tomaram em e5. Recupere o peão.","kind":"move","accept":["Qd4","Qg5","Qe7"],"then":[],"why":"A dama ataca o cavalo e outro peão branco, e um dos dois cai."}
+ ],
+ "opening": "e4 e5 Nf3 Nc6 Bb5"
+},
+{
+ "id": "escocesa",
+ "name": "Abertura Escocesa",
+ "intl": "Scotch Game",
+ "aka": [],
+ "sub": "principais",
+ "level": 2,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. e4 e5 2. Nf3 Nc6 3. d4.",
+ "why": "Abre o centro na hora e evita muita teoria.",
+ "how": "Depois de exd4 e Nxd4, as pretas respondem Nf6 ou Bc5. Existe também o Gambito Escocês, com Bc4.",
+ "mistakes": "Tomar em d4 com a dama cedo e perder tempo com Nc6.",
+ "summary": ["d4 imediato","Centro aberto","Peças ativas"],
+ "requires": ["abertas"],
+ "related": ["abertas","centro-aberto"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 d4 exd4 Nxd4","line":["Bc5","Be3"],"marks":["d4","c5"],"text":"O bispo preto ataca d4 e as brancas defendem desenvolvendo."}
+ ],
+ "exercises": [
+  {"id":"escocesa-1","task":2,"start":"e4 e5 Nf3 Nc6 d4 exd4","ask":"Retome o peão com a peça certa.","kind":"move","accept":["Nxd4"],"then":[],"rule":true,"why":"O cavalo fica centralizado."}
+ ],
+ "opening": "e4 e5 Nf3 Nc6 d4"
+},
+{
+ "id": "siciliana",
+ "name": "Defesa Siciliana",
+ "intl": "Sicilian Defence",
+ "aka": [],
+ "sub": "principais",
+ "level": 3,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. e4 c5.",
+ "why": "É a resposta mais popular a 1. e4 e a que mais busca a vitória com pretas.",
+ "how": "Troca-se o peão c pelo d branco. As pretas ficam com maioria central e a coluna c. Variantes: Najdorf, Dragão, Clássica, Sveshnikov e Taimanov.",
+ "mistakes": "Desenvolver devagar com as pretas e levar um ataque direto.",
+ "summary": ["Peão c por d","Coluna c para as pretas","Ataque branco na ala do rei"],
+ "requires": ["semiabertas"],
+ "related": ["semiabertas","roques-opostos","sacrificio-qualidade"],
+ "examples": [
+  {"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3","line":["a6"],"marks":["d4","a6"],"text":"Posição inicial da Najdorf."}
+ ],
+ "exercises": [
+  {"id":"siciliana-1","task":18,"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3","ask":"Que coluna as torres pretas vão usar?","kind":"choice","options":["A coluna c semiaberta","A coluna e","A coluna h"],"right":0,"why":"O peão c foi trocado pelo d."}
+ ],
+ "opening": "e4 c5"
+},
+{
+ "id": "francesa",
+ "name": "Defesa Francesa",
+ "intl": "French Defence",
+ "aka": [],
+ "sub": "principais",
+ "level": 3,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. e4 e6, seguido de d5.",
+ "why": "É sólida e ensina a jogar contra cadeias de peões.",
+ "how": "As pretas atacam a base d4 com c5. O problema crônico é o bispo de c8. Variantes: Avanço, Clássica, Winawer, Tarrasch e das Trocas.",
+ "mistakes": "Não jogar c5 e ficar sem espaço.",
+ "summary": ["d5 e c5","Bispo de c8 preso","Ataque a base"],
+ "requires": ["semiabertas","cadeia"],
+ "related": ["cadeia","bispo-bom-mau","presente-grego"],
+ "examples": [
+  {"start":"e4 e6 d4 d5 e5","line":["c5","c3","Nc6","Nf3","Qb6"],"marks":["d4","c5","b6"],"text":"Todas as peças pretas miram d4."}
+ ],
+ "exercises": [
+  {"id":"francesa-1","task":2,"start":"e4 e6 d4 d5 e5","ask":"Ataque a base da cadeia.","kind":"move","accept":["c5"],"then":[],"rule":true,"why":"O contra-ataque típico da variante do Avanço."}
+ ],
+ "opening": "e4 e6"
+},
+{
+ "id": "caro-kann",
+ "name": "Defesa Caro-Kann",
+ "intl": "Caro-Kann Defence",
+ "aka": [],
+ "sub": "principais",
+ "level": 2,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. e4 c6, seguido de d5.",
+ "why": "Dá a solidez da Francesa sem prender o bispo de c8.",
+ "how": "Na linha clássica as pretas tomam em e4 e desenvolvem o bispo por f5. Variantes: Clássica, Avanço e Panov.",
+ "mistakes": "Jogar e6 antes de tirar o bispo de c8.",
+ "summary": ["c6 e d5","Bispo sai antes de e6","Estrutura sólida"],
+ "requires": ["semiabertas"],
+ "related": ["semiabertas","francesa"],
+ "examples": [
+  {"start":"e4 c6 d4 d5 Nc3 dxe4 Nxe4","line":["Bf5","Ng3","Bg6"],"marks":["f5","g6"],"text":"O bispo sai antes de e6."}
+ ],
+ "exercises": [
+  {"id":"caro-kann-1","task":2,"start":"e4 c6 d4","ask":"Siga o plano das pretas.","kind":"move","accept":["d5"],"then":[],"rule":true,"why":"O peão de c6 apoia o avanço."}
+ ],
+ "opening": "e4 c6"
+},
+{
+ "id": "gambito-dama",
+ "name": "Gambito da Dama",
+ "intl": "Queen's Gambit",
+ "aka": ["recusado","aceito","Eslava"],
+ "sub": "principais",
+ "level": 2,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. d4 d5 2. c4.",
+ "why": "Disputa o centro com um peão lateral e ensina jogo posicional.",
+ "how": "Recusado: e6. Eslava: c6. Aceito: dxc4, em que as pretas raramente conseguem segurar o peão.",
+ "mistakes": "Com pretas, tentar manter o peão de c4 a todo custo.",
+ "summary": ["c4 pressiona d5","Não é sacrifício real","Tensão central"],
+ "requires": ["fechadas"],
+ "related": ["fechadas","centro-dinamico","ataque-minoria","armadilha"],
+ "examples": [
+  {"start":"d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5","line":["Qf3"],"marks":["f3","a8"],"text":"Quem segura o peão perde material: a dama ataca a torre na diagonal."}
+ ],
+ "exercises": [
+  {"id":"gambito-dama-1","task":8,"start":"d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5","ask":"As pretas insistiram no peão. Castigue.","kind":"move","accept":["Qf3"],"then":[],"why":"A torre de a8 está presa e cai material."},
+  {"id":"gambito-dama-2","task":12,"start":"d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5","ask":"Onde as pretas erraram?","kind":"choice","options":["Tentar segurar o peão com b5","Tomar em c4","Jogar d5"],"right":0,"why":"Tomar em c4 é normal. O problema é querer manter o peão."}
+ ],
+ "opening": "d4 d5 c4"
+},
+{
+ "id": "londres",
+ "name": "Sistema Londres",
+ "intl": "London System",
+ "aka": [],
+ "sub": "principais",
+ "level": 1,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. d4 d5 2. Bf4 (ou 2. Nf3 e 3. Bf4).",
+ "why": "O mesmo esquema serve contra quase tudo, com pouca teoria.",
+ "how": "Peões em c3, d4 e e3 formam uma pirâmide, com o bispo fora dela. O plano comum é Ne5 e ataque na ala do rei.",
+ "mistakes": "Jogar e3 antes de tirar o bispo.",
+ "summary": ["Bispo antes de e3","Pirâmide c3, d4, e3","Cavalo em e5"],
+ "requires": ["fechadas"],
+ "related": ["fechadas","bispo-bom-mau"],
+ "examples": [
+  {"start":"d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3","line":["Nc6","Nbd2","Bd6","Bg3"],"marks":["f4","d4","e3","c3"],"text":"A pirâmide com o bispo ativo."}
+ ],
+ "exercises": [
+  {"id":"londres-1","task":2,"start":"d4 d5","ask":"Jogue o Sistema Londres.","kind":"move","accept":["Bf4"],"then":[],"rule":true,"why":"O bispo sai antes de os peões fecharem a diagonal."}
+ ],
+ "opening": "d4 d5 Bf4"
+},
+{
+ "id": "india-rei",
+ "name": "Defesa Índia do Rei",
+ "intl": "King's Indian Defence",
+ "aka": [],
+ "sub": "principais",
+ "level": 4,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7, com d6 e roque.",
+ "why": "É a escolha de quem quer atacar de pretas contra d4.",
+ "how": "As pretas deixam o centro, jogam e5 e, se ele fecha, atacam com f5, f4 e g5. As brancas correm pela ala da dama.",
+ "mistakes": "Esperar demais: sem o ataque, as pretas ficam apertadas.",
+ "summary": ["Cede o centro","e5 e f5","Corrida de ataques"],
+ "requires": ["semifechadas"],
+ "related": ["semifechadas","centro-fechado","fianqueto","tempestade"],
+ "examples": [
+  {"start":"d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2","line":["e5","O-O","Nc6","d5","Ne7"],"marks":["e5","g7"],"text":"A Variante Clássica."}
+ ],
+ "exercises": [
+  {"id":"india-rei-1","task":2,"start":"d4 Nf6 c4 g6 Nc3","ask":"Complete o fianqueto.","kind":"move","accept":["Bg7"],"then":[],"rule":true,"why":"O bispo controla a grande diagonal."}
+ ],
+ "opening": "d4 Nf6 c4 g6 Nc3 Bg7"
+},
+{
+ "id": "inglesa",
+ "name": "Abertura Inglesa",
+ "intl": "English Opening",
+ "aka": [],
+ "sub": "principais",
+ "level": 3,
+ "type": "abertura",
+ "pieces": [],
+ "def": "1. c4.",
+ "why": "É flexível e leva a uma Siciliana com cores invertidas ou a linhas de d4.",
+ "how": "Controla d5 pelo flanco, em geral com g3 e Bg2.",
+ "mistakes": "Jogar sem ideia de para onde transpor.",
+ "summary": ["c4 controla d5","Fianqueto comum","Transpõe fácil"],
+ "requires": ["irregulares"],
+ "related": ["irregulares","transposicao","fianqueto"],
+ "examples": [
+  {"start":"c4 e5 Nc3 Nf6 g3","line":["d5","cxd5","Nxd5","Bg2"],"marks":["g2","d5"],"text":"Siciliana com cores trocadas e um tempo a mais."}
+ ],
+ "exercises": [
+  {"id":"inglesa-1","task":0,"start":"c4 e5","ask":"1. c4 e5 lembra qual defesa com cores trocadas?","kind":"choice","options":["Siciliana","Francesa","Italiana"],"right":0,"why":"É 1. e4 c5 vista do outro lado."}
+ ],
+ "opening": "c4"
+},
+{
+ "id": "fianqueto",
+ "name": "Fianqueto",
+ "intl": "Fianchetto",
+ "aka": [],
+ "sub": "ideias",
+ "level": 2,
+ "type": "técnica",
+ "pieces": ["B"],
+ "def": "Desenvolver o bispo em b2, g2, b7 ou g7, depois de avançar o peão do cavalo uma casa.",
+ "why": "O bispo controla a grande diagonal e protege o roque.",
+ "how": "Preserve esse bispo: sem ele, as casas ao redor do rei ficam fracas.",
+ "mistakes": "Trocar o bispo do fianqueto por um cavalo sem motivo.",
+ "summary": ["Peão uma casa","Bispo na grande diagonal","Não o troque"],
+ "requires": ["bispo"],
+ "related": ["diagonais","casas-cor","india-rei"],
+ "examples": [
+  {"start":"g3 d5 Bg2 Nf6","line":["Nf3","e6","O-O"],"marks":["g2","d5"],"text":"Bispo ativo e rei protegido."}
+ ],
+ "exercises": [
+  {"id":"fianqueto-1","task":2,"start":"g3 d5","ask":"Complete o fianqueto.","kind":"move","accept":["Bg2"],"then":[],"rule":true,"why":"O bispo ataca d5 de longe."}
+ ]
+},
+{
+ "id": "roques-opostos",
+ "name": "Roques em lados opostos",
+ "intl": "Opposite-side castling",
+ "aka": [],
+ "sub": "ideias",
+ "level": 4,
+ "type": "conceito",
+ "pieces": ["K","P"],
+ "def": "Um rei no lado curto e o outro no longo.",
+ "why": "Vira corrida: cada um avança peões contra o rei rival sem expor o próprio.",
+ "how": "Velocidade é tudo. Conte tempos, abra linhas e não mova os peões do seu próprio roque.",
+ "mistakes": "Defender com lances lentos em vez de atacar mais rápido.",
+ "summary": ["Corrida de peões","Abra linhas","Não perca um tempo"],
+ "requires": ["roque","ataque-rei"],
+ "related": ["tempestade","ataque-rei","siciliana"],
+ "examples": [
+  {"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O","line":["d5"],"marks":["h2","g2","c1","g8"],"text":"Dragão: as brancas querem h4 e h5; as pretas, a coluna c ou a ruptura d5."}
+ ],
+ "exercises": [
+  {"id":"roques-opostos-1","task":18,"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O","ask":"Qual é o plano típico das brancas?","kind":"choice","options":["Avançar h4 e h5","Trocar as damas","Avançar a3 e b4"],"right":0,"why":"Abrir a coluna h contra o rei preto."}
+ ]
+},
+{
+ "id": "rei-centro",
+ "name": "Rei preso no centro",
+ "intl": "King stuck in the center",
+ "aka": [],
+ "sub": "ideias",
+ "level": 2,
+ "type": "conceito",
+ "pieces": ["K"],
+ "def": "O rei não rocou e as linhas centrais se abriram.",
+ "why": "É a causa mais comum de derrotas rápidas.",
+ "how": "Contra ele, abra colunas, mesmo com sacrifício, e impeça o roque atacando as casas por onde passa.",
+ "mistakes": "Ganhar peões na abertura e adiar o roque.",
+ "summary": ["Roque antes de abrir","Contra ele, abra","Colunas e e d"],
+ "requires": ["roque"],
+ "related": ["roque","desenvolvimento","centro-aberto"],
+ "examples": [
+  {"start":"e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7","line":["O-O-O","Rd8","Rxd7"],"marks":["e8","d7"],"text":"As pretas nunca conseguem rocar."},
+  {"game":"opera","ply":22,"text":"Todas as peças brancas atacam o rei que ficou em e8."}
+ ],
+ "exercises": [
+  {"id":"rei-centro-1","task":18,"start":"e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7","ask":"Traga mais uma peça contra d7, com o rei em segurança.","kind":"move","accept":["O-O-O"],"then":[],"rule":true,"why":"O roque longo põe a torre na coluna d em um lance."}
+ ]
+},
+{
+ "id": "dama-cedo",
+ "name": "Desenvolvimento prematuro da dama",
+ "intl": "Premature queen development",
+ "aka": [],
+ "sub": "ideias",
+ "level": 1,
+ "type": "princípio",
+ "pieces": ["Q"],
+ "def": "Sair com a dama antes das peças menores e perder tempo fugindo de ataques.",
+ "why": "Cada ataque à dama é um lance de desenvolvimento de graça para o rival.",
+ "how": "Contra isso, desenvolva atacando a dama.",
+ "mistakes": "Só perseguir a dama com peões e esquecer as peças.",
+ "summary": ["Peças menores primeiro","Ataque-a desenvolvendo","Conte os tempos"],
+ "requires": ["desenvolvimento"],
+ "related": ["desenvolvimento","mate-pastor","peca-presa"],
+ "examples": [
+  {"start":"e4 d5 exd5 Qxd5","line":["Nc3","Qa5","d4"],"marks":["c3","d5"],"text":"Escandinava: as brancas ganham um tempo. Aqui é aceitável, mas tem preço."}
+ ],
+ "exercises": [
+  {"id":"dama-cedo-1","task":2,"start":"e4 d5 exd5 Qxd5","ask":"Desenvolva ganhando tempo.","kind":"move","accept":["Nc3"],"then":[],"why":"O cavalo entra em jogo e a dama precisa sair."}
+ ]
+},
+{
+ "id": "armadilhas-abertura",
+ "name": "Armadilhas de abertura",
+ "intl": "Opening traps",
+ "aka": [],
+ "sub": "ideias",
+ "level": 2,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Erros naturais nos primeiros lances que perdem material ou levam mate.",
+ "why": "Conhecê-las evita derrotas em dez lances.",
+ "how": "Quase todas exploram f7 ou f2, cravadas falsas ou uma dama gulosa.",
+ "mistakes": "Jogar esperando a armadilha em vez de um lance bom.",
+ "summary": ["Vigie f7 e f2","Desconfie de peões grátis","Desenvolva"],
+ "requires": ["armadilha"],
+ "related": ["mate-pastor","mate-legal","armadilha","peca-presa"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 Bc4 Nd4","line":["Nxe5","Qg5","Nxf7","Qxg2","Rf1","Qxe4+","Be2","Nf3#"],"marks":["d4","e5","g5"],"text":"A Armadilha Blackburne: tomar em e5 parece ganhar um peão e termina em mate."}
+ ],
+ "exercises": [
+  {"id":"armadilhas-abertura-1","task":7,"start":"e4 e5 Nf3 Nc6 Bc4 Nd4","ask":"As brancas devem tomar em e5 com o cavalo?","kind":"choice","options":["Não, Qg5 ataca cavalo e g2","Sim, ganha um peão limpo","Sim, dá mate"],"right":0,"why":"O simples Nxd4 deixa as brancas melhor."},
+  {"id":"armadilhas-abertura-2","task":12,"start":"e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#","ask":"A partida acabou em mate. Qual lance das brancas foi o erro decisivo?","kind":"choice","options":["Nxf7, atrás de mais material","Bc4","Nf3"],"right":0,"why":"Com a dama preta em g5, o ponto g2 cai e o ataque chega primeiro."}
+ ]
+},
+{
+ "id": "mate-pastor",
+ "name": "Mate do pastor e mate do louco",
+ "intl": "Scholar's mate and fool's mate",
+ "aka": ["mate pastor","mate do louco"],
+ "sub": "ideias",
+ "level": 1,
+ "type": "padrão",
+ "pieces": ["Q","B"],
+ "def": "Pastor: dama e bispo dão mate em f7 no quarto lance. Louco: as brancas abrem o rei e levam mate no segundo.",
+ "why": "Todo iniciante enfrenta o pastor. Quem sabe defender já sai melhor.",
+ "how": "Defenda f7 e depois ataque a dama com ganho de tempo.",
+ "mistakes": "Responder Nf6 e esquecer que f7 continua sem defesa.",
+ "summary": ["f7 é o ponto fraco","Defenda antes de atacar","Depois, ganhe tempo na dama"],
+ "requires": ["xeque-mate"],
+ "related": ["dama-cedo","armadilhas-abertura","xeque-mate"],
+ "examples": [
+  {"start":"e4 e5 Qh5 Nc6 Bc4 Nf6","line":["Qxf7#"],"marks":["h5","c4","f7"],"text":"O mate do pastor."},
+  {"start":"f3 e5 g4","line":["Qh4#"],"marks":["h4","e1"],"text":"O mate do louco, a partida mais curta possível."}
+ ],
+ "exercises": [
+  {"id":"mate-pastor-1","task":7,"start":"e4 e5 Qh5 Nc6 Bc4","ask":"Evite o mate em f7 com um dos melhores lances.","kind":"move","accept":["g6","Qe7"],"then":[],"why":"Com g6, a dama ainda precisa recuar."},
+  {"id":"mate-pastor-2","task":12,"start":"e4 e5 Qh5 Nc6 Bc4 Nf6","ask":"Qual lance das pretas permite o mate?","kind":"choice","options":["Nf6","Nc6","e5"],"right":0,"why":"O cavalo ataca a dama, mas não defende f7. g6 ou Qe7 resolviam."}
+ ],
+ "lesson": "pastor"
+},
+{
+ "id": "transposicao",
+ "name": "Transposição",
+ "intl": "Transposition",
+ "aka": [],
+ "sub": "ideias",
+ "level": 3,
+ "type": "conceito",
+ "pieces": [],
+ "def": "Chegar à mesma posição por outra ordem de lances.",
+ "why": "Permite evitar linhas que você não conhece e surpreender o rival.",
+ "how": "Estude estruturas, não só sequências: assim você reconhece a posição venha de onde vier.",
+ "mistakes": "Decorar a ordem e se perder quando ela muda.",
+ "summary": ["Mesma posição, outro caminho","Conheça a estrutura","Use para escolher o rumo"],
+ "requires": ["principios"],
+ "related": ["inglesa","irregulares","gambito-dama"],
+ "examples": [
+  {"start":"c4 e6 d4 d5 Nc3 Nf6","line":[],"marks":["c4","d4"],"text":"Começou como Inglesa e virou Gambito da Dama Recusado."}
+ ],
+ "exercises": [
+  {"id":"transposicao-1","task":0,"start":"Nf3 d5 d4 Nf6 c4 e6","ask":"Esta ordem de lances chegou a qual abertura?","kind":"choice","options":["Gambito da Dama Recusado","Siciliana","Espanhola"],"right":0,"why":"É a mesma posição de 1. d4 d5 2. c4 e6 3. Nf3 Nf6."}
+ ]
+},
+{
+ "id": "gambito",
+ "name": "Gambito",
+ "intl": "Gambit",
+ "aka": ["aceitação de gambito","recusa de gambito","gambito do rei"],
+ "sub": "ideias",
+ "level": 2,
+ "type": "conceito",
+ "pieces": ["P"],
+ "def": "Entrega de material na abertura, quase sempre um peão, por tempo, centro ou ataque.",
+ "why": "Ensina iniciativa e como se defender dela.",
+ "how": "Aceitar: devolva o material na hora certa e desenvolva. Recusar: mantenha o centro sem gastar tempo. Existem dos dois lados.",
+ "mistakes": "Aceitar e tentar segurar tudo.",
+ "summary": ["Peão por tempo","Aceite e devolva","Ou recuse com calma"],
+ "requires": ["sacrificio-peao"],
+ "related": ["sacrificio-peao","compensacao","gambito-dama"],
+ "examples": [
+  {"start":"e4 e5 f4 exf4 Nf3","line":["d5"],"marks":["f4","d5"],"text":"Gambito do Rei aceito: as pretas devolvem o peão com d5 e se desenvolvem."},
+  {"game":"imortal","ply":4,"text":"A Imortal nasceu de um Gambito do Rei."}
+ ],
+ "exercises": [
+  {"id":"gambito-1","task":18,"start":"e4 e5 f4 exf4 Nf3","ask":"Qual é a forma mais confiável de enfrentar um gambito aceito?","kind":"choice","options":["Devolver o material para se desenvolver","Segurar o peão a todo custo","Trocar o rei de lado"],"right":0,"why":"Um peão a mais não serve se as peças não saem."}
+ ]
+}
+]

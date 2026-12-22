@@ -199,7 +199,7 @@
   }
 
   // ---------- Glossário ----------
-  const plain = MC.plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const plain = MC.plain;
 
   function renderGlossary() {
     const q = plain($("gl-q").value.trim());

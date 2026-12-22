@@ -7,7 +7,7 @@ global.document = { getElementById: () => null, documentElement: { setAttribute(
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
-for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "home"]) require(`../js/${f}.js`);
+for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "library", "home"]) require(`../js/${f}.js`);
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -103,6 +103,8 @@ const html = fs.readFileSync(root + "index.html", "utf8");
 const code = fs.readdirSync(root + "js").map((f) => fs.readFileSync(root + "js/" + f, "utf8")).join("\n");
 const used = [...html.matchAll(/(?:src|href)="([^"#]+)"/g), ...code.matchAll(/"([\w/.-]+\.(?:json|wasm))"/g)].map((m) => m[1]);
 for (const m of fs.readFileSync(root + "css/tokens.css", "utf8").matchAll(/url\("\.\.\/([^"]+)"\)/g)) used.push(m[1]);
+const libIndex = JSON.parse(fs.readFileSync(root + "library/index.json"));
+used.push(...libIndex.modules.map((m) => "library/" + m.file)); // opened by name from the index
 used.forEach((f) => assert(files.includes(f), f + " fora da lista de sw.js"));
 
 // animation choice: kept by a backup, and anything but true/false means "follow the system"
@@ -115,4 +117,34 @@ const day = (d, h) => MC.dailyPuzzle(set, new Date(2026, 11, d, h));
 assert(day(22, 0).themes.includes("mateIn1"));
 assert.equal(day(22, 0).id, day(22, 23).id);
 assert.notEqual(day(22, 12).id, day(23, 12).id);
+// Biblioteca: opening is not studying, repeating at once proves nothing, mastery needs two different days
+const L = MC.library;
+L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "library/" + m.file))));
+const c = L.byId.garfo, realNow = Date.now, later = (days) => { Date.now = () => realNow() + days * 86400000; };
+const solve = () => c.exercises.map((x) => L.record(x, true, 1000).counted);
+assert.equal(L.state(c), "novo");
+assert.deepEqual(solve(), c.exercises.map(() => true));
+assert.equal(L.state(c), "estudando");
+assert.deepEqual(solve(), c.exercises.map(() => false));
+later(1.1);
+assert.equal(L.state(c), "rever");
+solve();
+assert.equal(L.state(c), "dominado");
+later(9);
+assert.equal(L.state(c), "rever", "dominado também volta para revisão");
+L.record(c.exercises[0], false, 1000);
+assert.deepEqual(P.get().library.garfo.n - P.get().library.garfo.ok, 1);
+assert(L.due().includes(c.exercises[0]), "erro volta na hora");
+assert.equal(L.suggest().c, c, "revisão vem antes de conceito novo");
+const kept = MC.parseBackup(MC.makeBackup()).profile;
+assert.deepEqual([kept.library, kept.libLog], [P.get().library, P.get().libLog]);
+MC.srs.forget("lib:");
+assert.equal(L.state(c), "novo");
+Date.now = realNow;
+assert.equal(L.search({ q: "FORK" })[0].id, "garfo");
+assert.equal(L.search({ q: "xyzxyz" }).length, 0);
+assert(L.search({ piece: "N", level: "2" }).every((x) => x.pieces.includes("N") && x.level === 2));
+libIndex.challenges.forEach((t, i) => assert(L.pool(i, 0, set).length, t));
+for (const x of L.pool(1, 0, set).filter((x) => x.puzzle)) assert.equal(L.game(x.start).move(x.accept[0]).san, x.accept[0]);
+
 console.log(`ok: ${set.length} puzzles, ${MC.SKILLS.length} habilidades`);

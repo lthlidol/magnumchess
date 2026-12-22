@@ -1,0 +1,92 @@
+"use strict";
+// Biblioteca: loads library/*.json and keeps the study rules (progress, review, search). No screen code here.
+(function (MC) {
+  const DAY = 86400000;
+  // challenge number -> offline puzzle themes that train the same thing
+  const PUZZLES = { 1: ["mateIn1"], 3: ["hangingPiece"], 4: ["fork"], 5: ["pin"], 8: ["skewer", "discoveredAttack"], 11: ["mateIn2"], 20: ["mateIn3"] };
+  const PIECES = { P: "peão", N: "cavalo", B: "bispo", R: "torre", Q: "dama", K: "rei" };
+  const sid = (x) => "lib:" + x.id; // key in the spaced-repetition store
+  let loading = null;
+
+  const L = {
+    index: null, all: [], byId: {}, PIECES,
+
+    fill(index, lists) {
+      L.index = index;
+      L.all = index.modules.flatMap((m, i) => lists[i].map((c) => Object.assign(c, { module: m })));
+      L.byId = Object.fromEntries(L.all.map((c) => [c.id, c]));
+      L.all.forEach((c) => c.exercises.forEach((x) => (x.concept = c)));
+    },
+    load() {
+      const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+      return (loading = loading || json("library/index.json")
+        .then(async (index) => L.fill(index, await Promise.all(index.modules.map((m) => json("library/" + m.file)))))
+        .catch((e) => { loading = null; throw e; })); // the next visit retries
+    },
+
+    // start = FEN, or SAN moves from the initial position
+    game(start) {
+      const g = new Chess();
+      if (start.includes("/")) g.load(start);
+      else start.split(" ").filter(Boolean).forEach((s) => g.move(s));
+      return g;
+    },
+
+    // An answer counts only the first time and when its review is due: repeating at once proves nothing.
+    counts(x) { const st = MC.srs.state(sid(x)); return !st || st.due <= Date.now(); },
+    // ok = right at the first try, without help. Returns {counted, days until it comes back}
+    record(x, ok, ms) {
+      if (x.puzzle) {
+        if (!MC.srs.state(x.id)) MC.profile.rate(x.puzzle.themes, x.puzzle.rating, ok);
+        MC.profile.bump("puzzlesTried");
+        MC.profile.bump("puzzlesSolved");
+        MC.srs.record(x.id, ok);
+        return { counted: true };
+      }
+      const counted = L.counts(x);
+      if (counted) { MC.srs.record(sid(x), ok); MC.profile.study(x.concept.id, x.id, ok, ms); }
+      return { counted, days: Math.max(0, Math.ceil((MC.srs.state(sid(x)).due - Date.now()) / DAY)) };
+    },
+
+    // "novo", "estudando", "rever" (something is due) or "dominado" (every exercise right twice, on different days)
+    state(c, srs = MC.srs.all()) {
+      const st = c.exercises.map((x) => srs[sid(x)]);
+      if (!st.some(Boolean)) return "novo";
+      if (st.some((s) => s && s.due <= Date.now())) return "rever";
+      return st.every((s) => s && s.box >= 3) ? "dominado" : "estudando";
+    },
+    due() { const srs = MC.srs.all(); return L.all.flatMap((c) => c.exercises).filter((x) => srs[sid(x)] && srs[sid(x)].due <= Date.now()); },
+
+    // what to study now: reviews first, then the easiest new concept whose prerequisites were started
+    suggest() {
+      const srs = MC.srs.all(), is = (c, s) => L.state(c, srs) === s;
+      const review = L.all.find((c) => is(c, "rever"));
+      if (review) return { c: review, why: "Está na hora de rever" };
+      const next = L.all.filter((c) => is(c, "novo") && c.requires.every((id) => !is(L.byId[id], "novo"))).sort((a, b) => a.level - b.level)[0];
+      return next ? { c: next, why: "Próximo conceito novo" } : null;
+    },
+
+    // f = {q, module, level, piece, type, state}; empty = any. Name matches come first.
+    search(f) {
+      const q = MC.plain((f.q || "").trim()), srs = MC.srs.all();
+      const names = (c) => MC.plain([c.name, c.intl, ...c.aka].join(" "));
+      const rest = (c) => MC.plain([c.module.title, c.module.subs[c.sub], c.type, ...c.pieces.map((p) => PIECES[p]), L.index.levels[c.level - 1], c.def].join(" "));
+      const hits = L.all.filter((c) => (!f.module || c.module.id === f.module) && (!f.level || c.level === +f.level) && (!f.piece || c.pieces.includes(f.piece)) &&
+        (!f.type || c.type === f.type) && (!f.state || L.state(c, srs) === f.state));
+      return q ? [...hits.filter((c) => names(c).includes(q)), ...hits.filter((c) => !names(c).includes(q) && rest(c).includes(q))] : hits;
+    },
+
+    // exercises of one challenge (null = every one), up to a level, with the offline puzzles of the same theme
+    pool(task, level, puzzles) {
+      const own = L.all.filter((c) => !level || c.level <= level).flatMap((c) => c.exercises).filter((x) => task === null || x.task === task);
+      const themes = PUZZLES[task] || [];
+      return own.concat(puzzles.filter((p) => p.themes.some((t) => themes.includes(t))).map((p) => L.fromPuzzle(p, task)));
+    },
+    fromPuzzle(p, task) {
+      const g = new Chess(p.fen);
+      const sans = p.solution.map((u) => g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" }).san);
+      return { id: p.id, puzzle: p, task, kind: "move", start: p.fen, accept: [sans[0]], then: sans.slice(1), ask: `${L.index.challenges[task]}. ${p.fen.split(" ")[1] === "w" ? "Brancas" : "Pretas"} jogam.`, why: "Solução: " + sans.join(" ") + "." };
+    },
+  };
+  MC.library = L;
+})(window.MC);

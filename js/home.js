@@ -46,6 +46,8 @@
     if (!p.diag) todo.push(["target", "Fazer o diagnóstico", "12 perguntas mostram por onde começar", () => MC.goTo("diagnostico")]);
     if (next) todo.push(["book", next.title, "Próximo passo sugerido", () => MC.openSkill(next.id)]);
     if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
+    const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;
+    if (lib) todo.push(["repeat", `Rever ${lib} exercício${lib > 1 ? "s" : ""} da Biblioteca`, "Já está na hora de repetir", () => MC.openChallenges("rever")]);
     todo.push(["clock", "Jogar contra o motor", "Escolha a força e a cor", () => MC.goTo("treino")]);
     box.className = "tips";
     box.replaceChildren(...todo.map(([icon, title, why, open]) => {

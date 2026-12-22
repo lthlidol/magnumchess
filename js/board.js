@@ -1,6 +1,6 @@
 "use strict";
 // Reusable click-to-move board. Renders from a chess.js game supplied by the
-// owner via callbacks. Auto-queens promotions (beginner default).
+// owner via callbacks. Promotes to queen, or asks when opts.choosePromo is set.
 (function (MC) {
   const NAMES = { p: "peão", n: "cavalo", b: "bispo", r: "torre", q: "dama", k: "rei" };
   // "e4, peão branco"
@@ -49,6 +49,7 @@
       this.arrow = null;
       this.lastMove = null;
       this.hint = null;
+      this.marks = []; // squares to point out, with no other meaning
       MC.gridNav(boardEl);
     }
     setLastMove(m) { this.lastMove = m; }
@@ -63,6 +64,7 @@
       const el = this.el;
       const hadFocus = el.contains(document.activeElement);
       el.innerHTML = "";
+      if (this.ask) { this.ask.remove(); this.ask = null; }
       const targets = new Set();
       if (this.sel && this.opts.interactive !== false) {
         game.moves({ square: this.sel, verbose: true }).forEach((m) => targets.add(m.to));
@@ -77,12 +79,13 @@
           const d = document.createElement("div");
           d.className = "sq " + ((dr + dc) % 2 === 0 ? "l" : "d");
           d.dataset.sq = sq;
-          d.setAttribute("aria-label", MC.squareLabel(sq, cell) + (targets.has(sq) ? ", lance possível" : ""));
+          d.setAttribute("aria-label", MC.squareLabel(sq, cell) + (this.marks.includes(sq) ? ", marcada" : "") + (targets.has(sq) ? ", lance possível" : ""));
           d.setAttribute("aria-pressed", this.sel === sq);
           if (this.sel === sq) d.classList.add("sel");
           if (this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
           if (hang.has(sq)) d.classList.add("hang");
           if (this.hint === sq) d.classList.add("hintsq");
+          if (this.marks.includes(sq)) d.classList.add("marked");
           if (c === 0) d.insertAdjacentHTML("beforeend", `<span class="coord rank">${sq[1]}</span>`);
           if (r === 7) d.insertAdjacentHTML("beforeend", `<span class="coord file">${sq[0]}</span>`);
           if (cell) d.appendChild(MC.piece(cell.type, cell.color));
@@ -109,6 +112,7 @@
         let promo = undefined;
         const mv = game.get(from);
         if (mv && mv.type === "p" && (to[1] === "8" || to[1] === "1")) promo = "q";
+        if (promo && this.opts.choosePromo && game.moves({ square: from, verbose: true }).some((m) => m.to === to)) { this.render(); this.askPromo(from, to, mv.color); return; }
         const ok = this.opts.onMove(from, to, promo);
         if (!ok && piece && piece.color === game.turn()) this.sel = sq;
         this.render();
@@ -116,6 +120,24 @@
       }
       this.sel = piece && piece.color === game.turn() ? sq : null;
       this.render();
+    }
+
+    // four buttons over the board; Escape or a click on the board gives up
+    askPromo(from, to, color) {
+      const box = (this.ask = document.createElement("div"));
+      box.className = "promo";
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", "Promover a");
+      ["q", "r", "b", "n"].forEach((t) => {
+        const b = document.createElement("button");
+        b.setAttribute("aria-label", NAMES[t]);
+        b.appendChild(MC.piece(t, color));
+        b.onclick = () => { this.opts.onMove(from, to, t); this.render(); };
+        box.appendChild(b);
+      });
+      box.onkeydown = (e) => { if (e.key === "Escape") { this.render(); this.el.querySelector('[tabindex="0"]').focus(); } };
+      this.el.parentNode.appendChild(box);
+      box.firstChild.focus();
     }
 
     squareCenter(s, size) {

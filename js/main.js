@@ -5,11 +5,14 @@
   const SECTIONS = {
     inicio: { label: "Início", init: () => MC.initHome() },
     aulas: { label: "Aulas", init: () => MC.initLessons() },
+    biblioteca: { label: "Biblioteca", init: () => MC.initLibrary() },
+    conceito: { label: "Conceito", under: "biblioteca", init: () => MC.initConcept() }, // #biblioteca/<id>
     aberturas: { label: "Aberturas", init: () => MC.initOpenings() },
     glossario: { label: "Glossário", init: () => MC.initGlossary() },
     analise: { label: "Análise", init: () => MC.initAnalysis() },
     revisao: { label: "Revisão", init: () => MC.initReview() },
     puzzles: { label: "Puzzles", init: () => MC.initPuzzles() },
+    desafios: { label: "Desafios", init: () => MC.initChallenges() },
     treino: { label: "Treino", init: () => MC.initPlay() },
     lab: { label: "Laboratório", init: () => MC.initLab() },
     visao: { label: "Visualização", init: () => MC.initVision() },
@@ -20,8 +23,8 @@
     diario: { label: "Diário", init: () => MC.initDiary() },
   };
   const PILLARS = [
-    { id: "academia", icon: "book", label: "Academia", sections: ["aulas", "aberturas", "glossario"] },
-    { id: "treinamento", icon: "target", label: "Treinamento", sections: ["puzzles", "lab"] },
+    { id: "academia", icon: "book", label: "Academia", sections: ["aulas", "biblioteca", "aberturas", "glossario"] },
+    { id: "treinamento", icon: "target", label: "Treinamento", sections: ["puzzles", "desafios", "lab"] },
     { id: "inteligencia", icon: "eye", label: "Inteligência", sections: ["diagnostico", "visao", "calculo"] },
     { id: "competicao", icon: "clock", label: "Competição", sections: ["treino", "analise", "revisao"] },
     { id: "evolucao", icon: "chart", label: "Evolução", sections: ["perfil", "arvore", "diario"] },
@@ -29,7 +32,8 @@
 
   // Every screen has an address (#puzzles): links, reload and the back button work.
   function show(id) {
-    const pillar = PILLARS.find((p) => p.sections.includes(id)); // none for Início
+    const tab = SECTIONS[id].under || id;
+    const pillar = PILLARS.find((p) => p.sections.includes(tab)); // none for Início
     const mark = (b, on) => { b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
     $("pillars").querySelectorAll(".pillar").forEach((b) => mark(b, !!pillar && b.dataset.p === pillar.id));
     const ids = pillar ? pillar.sections : [];
@@ -44,16 +48,25 @@
         return b;
       }));
     }
-    $("subnav").querySelectorAll(".subtab").forEach((b) => mark(b, b.dataset.s === id));
+    $("subnav").querySelectorAll(".subtab").forEach((b) => mark(b, b.dataset.s === tab));
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
     SECTIONS[id].init();
   }
-  const fromAddress = () => { const id = location.hash.slice(1); return SECTIONS[id] ? id : "inicio"; };
+  // "#biblioteca/garfo" is the concept screen; null = the hash is not a screen
+  const screenOf = (hash) => {
+    const [id, concept] = hash.slice(1).split("/");
+    if (!hash || id === "") return "inicio";
+    if (id === "biblioteca" && concept) return "conceito";
+    return SECTIONS[id] && !SECTIONS[id].under ? id : null;
+  };
+  const fromAddress = () => screenOf(location.hash) || "inicio";
 
-  MC.goTo = function (id) {
-    if (fromAddress() !== id) { history.pushState(null, "", "#" + id); scrollTo(0, 0); }
-    show(id);
+  // address = a screen ("puzzles") or a concept ("biblioteca/garfo")
+  MC.goTo = function (address) {
+    const hash = "#" + address;
+    if ((location.hash || "#inicio") !== hash) { history.pushState(null, "", hash); scrollTo(0, 0); }
+    show(screenOf(hash));
   };
 
   // practise a lesson position against the engine
@@ -81,6 +94,7 @@
       { title: "Início", kind: "Posição do dia", open: () => MC.goTo("inicio") },
       ...PILLARS.flatMap((p) => p.sections.map((s) => ({ title: SECTIONS[s].label, kind: p.label, open: () => MC.goTo(s) }))),
       ...MC.LESSONS.map((l) => ({ title: l.title, kind: "Aula, " + l.level, open: () => MC.openLesson(l.id) })),
+      ...MC.library.all.map((c) => ({ title: c.name, kind: "Conceito: " + [c.intl, ...c.aka].join(", "), open: () => MC.openConcept(c.id) })),
       ...MC.OPENING_IDEAS.map((o) => ({ title: o.name, kind: "Abertura", open: () => MC.openOpening(o.moves) })),
       ...Object.entries(MC.GLOSSARY).map(([t, d]) => ({ title: t, kind: d, open: () => MC.openTerm(t) })),
     ];
@@ -92,6 +106,7 @@
     MC.motion.tabs($("pillars"), "pillar-ind");
     MC.motion.tabs($("subnav"), "subtab-ind");
     MC.motion.search($("gs"), find);
+    $("gs").addEventListener("focusin", () => MC.library.load().catch(() => {})); // concepts join the search once loaded
     MC.motion.menu($("menuBtn"), $("menu"), () => [
       ["Resolver puzzles", () => MC.goTo("puzzles")],
       ["Jogar contra o motor", () => MC.goTo("treino")],
@@ -99,7 +114,7 @@
       [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],
     ]);
     MC.motion.balloons();
-    MC.motion.magnet(["ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "themeBtn", "menuBtn"].map($));
+    MC.motion.magnet(["ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "themeBtn", "menuBtn"].map($));
   }
 
   window.addEventListener("DOMContentLoaded", () => {
@@ -121,7 +136,7 @@
     MC.loadOpenings();
     MC.engine.init();
     show(fromAddress());
-    addEventListener("popstate", () => { if ($("tab-" + location.hash.slice(1)) || !location.hash) show(fromAddress()); });
+    addEventListener("popstate", () => { if (screenOf(location.hash)) show(fromAddress()); });
     $("skip").onclick = (e) => { e.preventDefault(); $("conteudo").focus(); };
     const net = () => ($("offline").hidden = navigator.onLine);
     addEventListener("online", net);

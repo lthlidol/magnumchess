@@ -32,6 +32,7 @@ window.MC = window.MC || {};
     svg.appendChild(use);
     return svg;
   };
+  MC.plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); // for searching
   MC.esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   MC.VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 

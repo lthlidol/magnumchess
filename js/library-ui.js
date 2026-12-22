@@ -1,0 +1,354 @@
+"use strict";
+// Screens of the Biblioteca: list with filters, concept page and Desafios.
+(function (MC) {
+  const $ = MC.$, L = MC.library;
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const button = (cls, text, onclick) => Object.assign(el("button", cls, text), { onclick });
+  const FAIL = "Não foi possível carregar a biblioteca. Verifique a internet e abra a tela de novo.";
+  const STATES = { novo: "não iniciado", estudando: "em estudo", rever: "hora de rever", dominado: "dominado" };
+  const DISC = { novo: "s0", estudando: "s1", rever: "s1", dominado: "s2" };
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  // ---------- One exercise on a board: move, square or choice ----------
+  // p = id prefix of the screen; onDone() runs when the exercise ends
+  function player(p, board, onDone) {
+    const E = { x: null, game: new Chess(), step: 0, help: 0, failed: false, done: true, t0: 0 };
+    const say = (t, cls) => { $(p + "-status").textContent = t; $(p + "-dot").className = "dot " + cls; };
+    const buttons = () => { $(p + "-hint").disabled = $(p + "-solve").disabled = E.done; };
+
+    E.load = function (x) {
+      Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, done: false, t0: Date.now() });
+      Object.assign(board.opts, { getGame: () => E.game, interactive: x.kind === "move", onMove, onSquare: x.kind === "square" ? onSquare : null });
+      board.sel = board.hint = null;
+      board.marks = [];
+      board.flip = E.game.turn() === "b";
+      board.setLastMove(null);
+      board.setArrow(null);
+      board.render();
+      $(p + "-ask").textContent = x.ask;
+      // the right option comes first in the file, so shuffle
+      const order = x.kind === "choice" ? x.options.map((o, i) => ({ o, i, r: Math.random() })).sort((a, b) => a.r - b.r) : [];
+      $(p + "-opts").replaceChildren(...order.map(({ o, i }) => { const b = button("item", o, () => choose(b, i)); b.dataset.i = i; return b; }));
+      say({ move: "Faça o lance no tabuleiro.", square: "Clique na casa.", choice: "Escolha uma resposta." }[x.kind], "busy");
+      buttons();
+    };
+
+    function miss(text) { E.failed = true; say(text, "err"); return false; }
+
+    function finish() {
+      const ok = !E.failed && !E.help;
+      E.done = true;
+      board.opts.interactive = false;
+      board.opts.onSquare = null;
+      board.hint = null;
+      board.setArrow(null);
+      board.render();
+      const r = L.record(E.x, ok, Math.min(Date.now() - E.t0, 300000)); // a forgotten tab is not study time
+      const again = E.x.puzzle ? "" : !r.counted ? " Já contou: a próxima revisão vale de novo." : r.days ? ` Volta em ${plural(r.days, "dia", "dias")}.` : " Fica marcado para rever.";
+      say(`${ok ? "Certo!" : "Resposta mostrada ou com ajuda."} ${E.x.why}${again}`, ok ? "ok" : "");
+      buttons();
+      onDone();
+      return true;
+    }
+
+    const wanted = () => (E.step ? [E.x.then[E.step * 2 - 1]] : E.x.accept);
+    function advance() { // after a right move: play the reply, or end
+      const reply = E.x.then[E.step * 2];
+      if (E.game.in_checkmate() || !reply) return finish();
+      board.setLastMove(E.game.move(reply));
+      E.step++;
+      board.setArrow(null);
+      board.setHint(null);
+      say(`Certo. A resposta foi ${reply}. Continue.`, "busy");
+      return true;
+    }
+    function onMove(from, to, promotion) {
+      if (E.done) return false;
+      const mv = E.game.move({ from, to, promotion });
+      if (!mv) return false;
+      if (!wanted().includes(mv.san) && !(E.game.in_checkmate() && wanted()[0].endsWith("#"))) { E.game.undo(); return miss(`${mv.san} não é a resposta. Tente de novo.`); }
+      board.setLastMove(mv);
+      return advance();
+    }
+    function onSquare(sq) {
+      if (!E.x.squares.includes(sq)) return miss(`${sq} não é a casa pedida. Tente de novo.`);
+      board.marks = E.x.squares;
+      finish();
+    }
+    function choose(b, i) {
+      if (E.done) return;
+      if (i !== E.x.right) { b.disabled = true; miss("Não é essa. Tente de novo."); return; }
+      mark();
+      finish();
+    }
+    function mark() { $(p + "-opts").querySelectorAll("button").forEach((b) => { const right = +b.dataset.i === E.x.right; b.classList.toggle("on", right); b.disabled = !right; if (right) b.appendChild(MC.icon("check")); }); }
+
+    E.hint = function () {
+      E.help++;
+      if (E.x.kind === "choice") {
+        const wrong = [...$(p + "-opts").children].filter((b) => !b.disabled && +b.dataset.i !== E.x.right);
+        if (wrong.length > 1) { wrong[0].disabled = true; say("Uma opção errada saiu da lista.", "busy"); } else E.solve();
+      } else if (E.x.kind === "square") {
+        if (E.help > 1) E.solve(); else say(`Procure na coluna ${E.x.squares[0][0]}.`, "busy");
+      } else {
+        const mv = E.game.moves({ verbose: true }).find((m) => m.san === wanted()[0]);
+        if (board.hint === mv.from) { board.setArrow(mv.from + mv.to); say("Dica: este é o lance.", "busy"); }
+        else { board.setHint(mv.from); say("Dica: mova esta peça.", "busy"); }
+      }
+    };
+    E.solve = function () {
+      E.failed = true;
+      if (E.x.kind === "choice") mark();
+      else if (E.x.kind === "square") board.marks = E.x.squares;
+      else [wanted()[0], ...E.x.then.slice(E.step * 2)].forEach((s) => board.setLastMove(E.game.move(s)));
+      finish();
+    };
+    $(p + "-hint").onclick = E.hint;
+    $(p + "-solve").onclick = E.solve;
+    return E;
+  }
+
+  // ---------- List ----------
+  const FIELDS = ["module", "level", "type", "piece", "state"];
+
+  function conceptItem(c, srs) {
+    const st = L.state(c, srs), b = button("item", "", () => MC.openConcept(c.id)), t = el("span", "", c.name);
+    t.appendChild(el("small", "", `${c.intl}, ${L.index.levels[c.level - 1].toLowerCase()}`));
+    b.append(el("span", "disc " + DISC[st]), t);
+    if (st === "rever") b.append(el("span", "count", "rever"));
+    b.setAttribute("aria-label", `${c.name}, ${c.intl}, ${L.index.levels[c.level - 1]}: ${STATES[st]}`);
+    return b;
+  }
+
+  function renderList() {
+    const f = Object.fromEntries(FIELDS.map((k) => [k, $("bi-" + k).value]));
+    f.q = $("bi-q").value;
+    const hits = L.search(f), srs = MC.srs.all(), filtered = Object.values(f).some(Boolean);
+    $("bi-count").textContent = hits.length ? plural(hits.length, "conceito", "conceitos") : "Nada encontrado. Tente outra palavra ou limpe os filtros.";
+    $("bi-clear").hidden = !filtered;
+    if (f.q.trim()) { // by relevance, not by module
+      $("bi-list").replaceChildren(...hits.map((c) => conceptItem(c, srs)));
+      return;
+    }
+    $("bi-list").replaceChildren(...L.index.modules.map((m) => {
+      const list = hits.filter((c) => c.module === m);
+      if (!list.length) return null;
+      const d = el("details"), s = el("summary", "", m.title), box = el("div");
+      s.appendChild(el("span", "note", `${list.filter((c) => L.state(c, srs) === "dominado").length} de ${list.length} dominados`));
+      Object.entries(m.subs).forEach(([id, title]) => {
+        const sub = list.filter((c) => c.sub === id);
+        if (sub.length) box.append(el("h3", "list-title", title), ...sub.map((c) => conceptItem(c, srs)));
+      });
+      d.open = filtered;
+      d.append(s, box);
+      return d;
+    }).filter(Boolean));
+  }
+
+  function renderNext() {
+    const s = L.suggest(), box = $("bi-next");
+    box.hidden = !s;
+    if (!s) return;
+    box.replaceChildren(el("p", "note", s.why), button("primary", s.c.name, () => MC.openConcept(s.c.id)));
+  }
+
+  function renderProgress() {
+    const lib = MC.profile.get().library, srs = MC.srs.all(), sum = (list, k) => list.reduce((t, c) => t + ((lib[c.id] || {})[k] || 0), 0);
+    $("bi-stats").replaceChildren(...L.index.modules.map((m) => {
+      const list = L.all.filter((c) => c.module === m), n = sum(list, "n"), d = el("div");
+      const done = list.filter((c) => L.state(c, srs) === "dominado").length;
+      d.append(el("dt", "", m.title), el("dd", "", `${done}/${list.length} dominados` + (n ? `, ${Math.round((100 * sum(list, "ok")) / n)}% de acerto, ${Math.max(1, Math.round(sum(list, "ms") / 60000))} min` : "")));
+      return d;
+    }));
+    const weak = L.all.filter((c) => lib[c.id] && lib[c.id].ok < lib[c.id].n).sort((a, b) => lib[a.id].ok / lib[a.id].n - lib[b.id].ok / lib[b.id].n).slice(0, 5);
+    $("bi-weak").replaceChildren(...(weak.length ? weak.map((c) => conceptItem(c, srs)) : [el("p", "note", "Os conceitos em que você errar aparecem aqui.")]));
+    const log = MC.profile.get().libLog.slice(0, 10).map((e) => ({ e, c: L.all.find((c) => c.exercises.some((x) => x.id === e.ex)) })).filter((r) => r.c);
+    $("bi-log").replaceChildren(...log.map(({ e, c }) => el("li", "", `${new Date(e.at).toLocaleDateString("pt-BR")}: ${c.name}, ${e.ok ? "certo" : "errado"}`)));
+  }
+
+  MC.initLibrary = async function () {
+    if (!L.index) MC.motion.skeleton($("bi-list"), 5);
+    try { await L.load(); } catch (e) { $("bi-list").replaceChildren(el("p", "note", FAIL)); return; }
+    if ($("bi-module").options.length === 1) {
+      const add = (id, pairs) => pairs.forEach(([v, t]) => $(id).add(new Option(t, v)));
+      add("bi-module", L.index.modules.map((m) => [m.id, m.title]));
+      add("bi-level", L.index.levels.map((t, i) => [i + 1, t]));
+      add("bi-type", [...new Set(L.all.map((c) => c.type))].sort((a, b) => a.localeCompare(b, "pt")).map((t) => [t, t[0].toUpperCase() + t.slice(1)]));
+      add("bi-piece", Object.entries(L.PIECES).map(([v, t]) => [v, t[0].toUpperCase() + t.slice(1)]));
+      add("bi-state", Object.entries(STATES).map(([v, t]) => [v, t[0].toUpperCase() + t.slice(1)]));
+      FIELDS.forEach((k) => ($("bi-" + k).onchange = renderList));
+      $("bi-q").oninput = renderList;
+      $("bi-clear").onclick = () => { [...FIELDS, "q"].forEach((k) => ($("bi-" + k).value = "")); renderList(); $("bi-q").focus(); };
+    }
+    renderNext();
+    renderList();
+    renderProgress();
+  };
+
+  // ---------- Concept page: examples and exercises share the board ----------
+  const C = { c: null, i: 0, steps: [], board: null, ex: null, game: new Chess(), base: "", line: [], ply: 0, free: false };
+
+  function showPly(ply) {
+    const e = C.steps[C.i];
+    C.ply = Math.max(0, Math.min(C.line.length, ply));
+    C.free = false;
+    C.game = L.game(C.base);
+    let last = null;
+    C.line.slice(0, C.ply).forEach((s) => (last = C.game.move(s)));
+    const next = C.line[C.ply] && C.game.moves({ verbose: true }).find((m) => m.san === C.line[C.ply]);
+    C.board.sel = C.board.hint = null;
+    C.board.marks = C.ply === C.from ? e.marks || [] : [];
+    C.board.setLastMove(last);
+    C.board.render();
+    C.board.setArrow(next ? next.from + next.to : null);
+    navState();
+    $("co-status").textContent = !C.line.length ? "" : `Lance ${C.ply} de ${C.line.length}` + (last ? `: ${last.san}` : "") + (next ? `. A seta mostra o próximo, ${C.line[C.ply]}.` : ". Fim do exemplo.");
+    $("co-dot").className = "dot";
+  }
+  function navState() {
+    const ex = !!C.steps[C.i].kind;
+    $("co-first").disabled = $("co-prev").disabled = ex || (!C.free && C.ply === 0);
+    $("co-next").disabled = $("co-last").disabled = ex || (!C.free && C.ply === C.line.length);
+  }
+  // in an example every legal move may be tried
+  function tryMove(from, to, promotion) {
+    const mv = C.game.move({ from, to, promotion });
+    if (!mv) return false;
+    if (!C.free && mv.san === C.line[C.ply]) { showPly(C.ply + 1); return true; }
+    C.free = true;
+    C.board.marks = [];
+    C.board.setArrow(null);
+    C.board.setLastMove(mv);
+    navState();
+    $("co-status").textContent = `${mv.san}: você saiu do exemplo. Teste à vontade; os botões voltam à sequência.`;
+    return true;
+  }
+
+  function openStep(i) {
+    C.i = i;
+    const s = C.steps[i], exercise = !!s.kind, exs = C.c.examples.length;
+    $("co-steps").replaceChildren(...C.steps.map((x, n) => {
+      const b = button("chip" + (n === i ? " on" : ""), n < exs ? (exs > 1 ? `Exemplo ${n + 1}` : "Exemplo") : `Exercício ${n - exs + 1}`, () => openStep(n));
+      if (n === i) b.setAttribute("aria-current", "step");
+      return b;
+    }));
+    $("co-help").hidden = !exercise;
+    $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : "Próximo conceito";
+    $("co-go").classList.toggle("primary", !exercise);
+    if (exercise) { C.ex.load(s); navState(); return; }
+    Object.assign(C.board.opts, { getGame: () => C.game, onMove: tryMove, onSquare: null, interactive: true });
+    const g = s.game && L.index.games[s.game];
+    C.base = g ? "" : s.start;
+    C.line = g ? g.moves.split(" ") : s.line;
+    C.from = g ? s.ply : 0;
+    C.board.flip = L.game(C.base).turn() === "b";
+    $("co-opts").replaceChildren();
+    $("co-ask").textContent = (g ? `${g.title}: ${g.players}. ` : "") + s.text;
+    showPly(C.from);
+  }
+
+  function links(ids) { return ids.map((id) => button("chip", L.byId[id].name, () => MC.openConcept(id))); }
+
+  function renderState() {
+    const p = MC.profile.get().library[C.c.id];
+    $("co-state").textContent = `Situação: ${STATES[L.state(C.c)]}.` + (p ? ` Acertos de primeira: ${p.ok} de ${p.n}.` : " Resolva os exercícios para registrar progresso.");
+  }
+
+  MC.openConcept = function (id) { MC.goTo("biblioteca/" + id); };
+
+  MC.initConcept = async function () {
+    const id = location.hash.split("/")[1];
+    if (!C.board) {
+      C.board = new MC.Board($("co-board"), $("co-arrowLayer"), { getGame: () => C.game, onMove: tryMove, choosePromo: true });
+      C.ex = player("co", C.board, () => { renderState(); $("co-go").classList.add("primary"); });
+      $("co-first").onclick = () => showPly(0);
+      $("co-prev").onclick = () => showPly(C.free ? C.ply : C.ply - 1);
+      $("co-next").onclick = () => showPly(C.free ? C.ply : C.ply + 1);
+      $("co-last").onclick = () => showPly(C.line.length);
+      $("co-flip").onclick = () => C.board.toggleFlip();
+      $("co-analyse").onclick = () => MC.openFenInAnalysis(C.board.opts.getGame().fen());
+      $("co-go").onclick = () => {
+        if (C.i < C.steps.length - 1) { openStep(C.i + 1); return; }
+        const n = L.all[L.all.indexOf(C.c) + 1];
+        if (n) MC.openConcept(n.id); else MC.goTo("biblioteca");
+      };
+      C.board.render();
+    }
+    try { await L.load(); } catch (e) { $("co-def").textContent = FAIL; return; }
+    if (location.hash.split("/")[1] !== id) return; // left while loading
+    const c = L.byId[id];
+    $("co-body").hidden = !c;
+    if (!c) { C.c = null; $("co-name").textContent = "Conceito não encontrado"; $("co-def").textContent = "Este endereço não existe na Biblioteca. Volte à lista e use a busca."; return; }
+    document.title = c.name + " | MagnumChess";
+    $("co-name").textContent = c.name;
+    $("co-def").textContent = c.def;
+    $("co-meta").textContent = `${c.module.title}, ${c.module.subs[c.sub].toLowerCase()}. Nível ${c.level}: ${L.index.levels[c.level - 1].toLowerCase()}. Tipo: ${c.type}.`;
+    $("co-names").textContent = `Nome internacional: ${c.intl}.` + (c.aka.length ? ` Também chamado de: ${c.aka.join(", ")}.` : "");
+    $("co-why").textContent = c.why;
+    $("co-how").textContent = c.how;
+    $("co-mistakes").textContent = c.mistakes;
+    $("co-summary").replaceChildren(...c.summary.map((t) => el("li", "", t)));
+    $("co-requires").replaceChildren(...(c.requires.length ? links(c.requires) : [el("p", "note", "Nenhum. Pode começar por aqui.")]));
+    $("co-related").replaceChildren(...links(c.related));
+    const more = [];
+    if (c.lesson) more.push(button("", "Fazer a aula", () => MC.openLesson(c.lesson)));
+    if (c.theme) more.push(button("", "Puzzles deste tema", () => MC.openPuzzles(c.theme)));
+    if (c.opening) more.push(button("", "Ver na árvore de aberturas", () => MC.openOpening(c.opening)));
+    $("co-more").replaceChildren(...more);
+    if (C.c !== c) { C.c = c; C.steps = [...c.examples, ...c.exercises]; openStep(0); }
+    renderState();
+  };
+
+  // ---------- Desafios ----------
+  const D = { board: null, ex: null, x: null, puzzles: [] };
+
+  function nextChallenge() {
+    const task = $("de-task").value;
+    const pool = task === "rever" ? L.due() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
+    const fresh = pool.filter((x) => x !== D.x && (x.puzzle ? !MC.srs.state(x.id) : L.counts(x)));
+    const from = fresh.length ? fresh : pool.filter((x) => pool.length === 1 || x !== D.x);
+    const empty = !from.length;
+    $("de-help").hidden = empty;
+    $("de-info").textContent = empty ? "" : `${plural(pool.length, "exercício", "exercícios")} neste filtro, ${fresh.length} para contar agora.`;
+    if (empty) {
+      D.x = null;
+      D.board.opts.interactive = false;
+      D.board.opts.onSquare = null;
+      $("de-opts").replaceChildren();
+      $("de-study").hidden = true;
+      $("de-ask").textContent = task === "rever" ? "Nada para rever agora. Escolha um tipo de desafio." : "Nenhum exercício com este filtro. Aumente o nível.";
+      $("de-status").textContent = "";
+      $("de-dot").className = "dot";
+      return;
+    }
+    D.x = from[(Math.random() * from.length) | 0];
+    D.ex.load(D.x);
+    $("de-study").hidden = true; // the concept name would give the answer away
+  }
+
+  MC.openChallenges = async function (task) { MC.goTo("desafios"); await MC.initChallenges(); if (L.index) { $("de-task").value = task; nextChallenge(); } };
+
+  let starting = null;
+  MC.initChallenges = function () { return (starting = starting || startChallenges()); };
+  async function startChallenges() {
+    D.board = D.board || new MC.Board($("de-board"), $("de-arrowLayer"), { getGame: () => new Chess(), interactive: false, choosePromo: true });
+    D.board.render();
+    $("de-ask").textContent = "Carregando desafios…";
+    try { await L.load(); } catch (e) { starting = null; $("de-ask").textContent = FAIL; return; }
+    D.puzzles = await MC.puzzlesReady;
+    D.ex = player("de", D.board, () => {
+      const c = D.x.concept;
+      $("de-study").hidden = !c;
+      if (c) { $("de-study").textContent = "Estudar: " + c.name; $("de-study").onclick = () => MC.openConcept(c.id); }
+    });
+    L.index.challenges.forEach((t, i) => $("de-task").add(new Option(t, i)));
+    L.index.levels.forEach((t, i) => $("de-level").add(new Option("Até " + t.toLowerCase(), i + 1)));
+    $("de-task").onchange = $("de-level").onchange = $("de-new").onclick = nextChallenge;
+    nextChallenge();
+  }
+})(window.MC);

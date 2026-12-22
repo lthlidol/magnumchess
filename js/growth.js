@@ -37,6 +37,7 @@
     $("pf-motion").onchange = () => MC.setMotion($("pf-motion").checked);
     MC.motion.hold($("pf-reset"), "Zerar progresso", () => {
       MC.profile.reset();
+      MC.srs.forget("lib:");
       MC.motion.apply(MC.profile.get().settings.motion);
       MC.initPerfil();
       $("pf-status").textContent = "Progresso zerado. O diário foi mantido.";
@@ -52,6 +53,7 @@
 
     $("pf-stats").replaceChildren(...[
       ["Aulas concluídas", `${Object.keys(p.lessons).length} de ${MC.LESSONS.length}`],
+      ["Biblioteca, certos de primeira", `${Object.values(p.library).reduce((t, c) => t + c.ok, 0)} de ${Object.values(p.library).reduce((t, c) => t + c.n, 0)}`],
       ["Puzzles resolvidos", `${s.puzzlesSolved} de ${s.puzzlesTried}`],
       ["Visualizações certas", s.visSolved],
       ["Linhas calculadas", s.calcSolved],

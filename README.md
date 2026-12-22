@@ -6,8 +6,8 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 
 ## Navegação (5 pilares)
 
-- **Academia** — Aulas, Aberturas e Glossário.
-- **Treinamento** — Puzzles e Laboratório de posições.
+- **Academia** — Aulas, Biblioteca, Aberturas e Glossário.
+- **Treinamento** — Puzzles, Desafios e Laboratório de posições.
 - **Inteligência** — Diagnóstico, Visualização e Cálculo.
 - **Competição** — jogar contra o motor, Análise e Revisão de partidas.
 - **Evolução** — Perfil, Conhecimento (árvore de habilidades) e Diário.
@@ -16,6 +16,9 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 
 - **Início:** uma posição de mate em 1 por dia e o que estudar em seguida.
 - **Aulas:** 18 aulas interativas em trilha (Iniciante, Intermediário, Avançado e Finais). Os exercícios são resolvidos no tabuleiro, com dica em dois níveis; a maioria dos finais pode ser praticada contra o motor. O progresso fica no Perfil.
+- **Biblioteca:** 166 conceitos em cinco módulos (Fundamentos, Táticas, Estratégia, Aberturas, Meio-jogo e finais). Cada um traz definição, nome internacional, nível, pré-requisitos, exemplo lance a lance no tabuleiro, erro comum, resumo e exercícios. Busca em português ou inglês e filtros por módulo, nível, tipo, peça e situação.
+- **Desafios:** 20 tipos de exercício (mate, garfo, cravada, melhor troca, único lance defensivo, padrão de final e outros), tirados da Biblioteca e dos puzzles offline. Alguns tipos ainda têm poucos exercícios.
+- **Domínio de um conceito:** abrir a página não conta. É preciso acertar todos os exercícios dele de primeira em dois dias diferentes, e ele volta para revisão depois.
 - **Aberturas:** árvore navegável com 3865 linhas nomeadas e a ideia das 10 principais.
 - **Glossário:** termos de xadrez em português, com busca.
 - **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Bom/Imprecisão/Erro/Blunder), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.
@@ -70,6 +73,8 @@ js/
   analysis.js review.js puzzles.js play.js lab.js   seções
   lessons.js         conteúdo da Academia (aulas, ideias de abertura, glossário)
   academy.js         telas da Academia
+  library.js         Biblioteca: dados, progresso, revisão e busca (sem tela)
+  library-ui.js      telas da Biblioteca e dos Desafios
   think.js           Diagnóstico, Visualização e Cálculo
   growth.js          Perfil, Conhecimento e Diário
   backup.js          exportar e restaurar o progresso
@@ -79,6 +84,7 @@ engine/              stockfish.js + stockfish.wasm (GPL)
 fonts/               C059, a letra dos títulos
 lib/chess.js         regras/validação (BSD-2-Clause)
 test/                testes (Node, sem dependências)
+library/             conteúdo da Biblioteca em JSON, um arquivo por módulo
 openings.json        ~3865 aberturas (base lichess), por EPD
 openings-tree.json   árvore de lances das aberturas (base lichess)
 puzzles-offline.json 400 puzzles do lichess (CC0) + 50 mates em 1 gerados
@@ -92,11 +98,22 @@ puzzles-offline.json 400 puzzles do lichess (CC0) + 50 mates em 1 gerados
 node test/academia.js
 node test/progresso.js
 node test/design.js
+node test/biblioteca.js
 ```
 
 `progresso.js` executa a solução de cada puzzle e confere as regras de Elo, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
 
 `design.js` confere o contraste das cores nos dois temas (WCAG AA), se há cor fora de `tokens.css`, campo sem rótulo ou ícone inexistente.
+
+`biblioteca.js` joga todas as posições e linhas da Biblioteca pelas regras, confere campos e ligações entre conceitos e valida com o Stockfish as respostas de lance. Exercícios marcados com `"rule": true` pedem um lance de regra ou plano e só têm a legalidade conferida. `node test/biblioteca.js rapido` pula o motor.
+
+## Acrescentar conteúdo à Biblioteca
+
+O conteúdo fica fora do código. Para um conceito novo, acrescente um objeto ao arquivo do módulo em `library/`. Para um módulo novo, crie o arquivo, registre-o em `modules` de `library/index.json` e na lista de `sw.js`. Depois rode `node test/biblioteca.js`.
+
+- `start` é uma FEN completa ou os lances desde a posição inicial, em notação internacional.
+- Exemplo: `line` são os lances mostrados e `marks`, as casas destacadas. Com `game` e `ply`, mostra uma das partidas de `index.json`.
+- Exercício: `kind` é `move` (`accept` com os lances aceitos e `then` com a continuação, resposta e lance alternados), `square` (`squares`) ou `choice` (`options` e `right`). `task` é o número do desafio em `challenges`.
 
 ## Design
 

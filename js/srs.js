@@ -13,6 +13,9 @@
     intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(5, box)) - 1],
     nextBox: (box, success) => (success ? Math.min(5, (box || 1) + 1) : 1),
 
+    all: () => read(SRS_KEY, {}),
+    // drop every record whose id starts with the prefix
+    forget(prefix) { write(SRS_KEY, Object.fromEntries(Object.entries(read(SRS_KEY, {})).filter(([id]) => !id.startsWith(prefix)))); },
     state(id) { return read(SRS_KEY, {})[id] || null; },
 
     // success = solved with no hint/fail; updates box + due

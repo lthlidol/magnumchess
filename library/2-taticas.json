@@ -1,0 +1,852 @@
+[
+{
+ "id": "peca-indefesa",
+ "name": "Peça indefesa",
+ "intl": "Hanging piece",
+ "aka": ["peça pendurada","peça solta"],
+ "sub": "ameacas",
+ "level": 1,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Peça que pode ser capturada sem que o adversário recapture.",
+ "why": "Entre iniciantes, decide mais partidas do que qualquer combinação.",
+ "how": "A cada lance, percorra o tabuleiro e pergunte de cada peça: quem defende? Peças soltas também são alvo de ataques duplos.",
+ "mistakes": "Olhar só para as peças do adversário e esquecer as suas.",
+ "summary": ["Pergunte quem defende","Confira os dois lados","Peças soltas atraem táticas"],
+ "requires": ["captura","valor"],
+ "related": ["ataque-duplo","garfo","remocao-defensor"],
+ "examples": [
+  {"start":"6k1/pp3ppp/8/3n4/8/8/PP3PPP/3R2K1 w - - 0 1","line":["Rxd5"],"marks":["d5"],"text":"Nenhuma peça preta defende o cavalo."}
+ ],
+ "exercises": [
+  {"id":"peca-indefesa-1","task":3,"start":"6k1/5ppp/3pb3/n7/2N5/8/5PPP/4R1K1 w - - 0 1","ask":"Clique na peça preta sem defesa que o cavalo branco ataca.","kind":"square","squares":["a5"],"why":"O bispo de e6 tem a defesa de f7. O cavalo de a5 não tem nenhuma."},
+  {"id":"peca-indefesa-2","task":8,"start":"6k1/5ppp/3pb3/n7/2N5/8/5PPP/4R1K1 w - - 0 1","ask":"Ganhe uma peça.","kind":"move","accept":["Nxa5"],"then":[],"why":"O peão de d6 também está ao alcance, mas vale só 1."}
+ ],
+ "lesson": "pendurada",
+ "theme": "hangingPiece"
+},
+{
+ "id": "ataque-duplo",
+ "name": "Ataque duplo",
+ "intl": "Double attack",
+ "aka": [],
+ "sub": "ameacas",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["Q"],
+ "def": "Um só lance cria duas ameaças. O adversário só consegue responder a uma.",
+ "why": "É a ideia por trás de quase toda tática: garfo, descoberto e espeto são formas de ataque duplo.",
+ "how": "A dama é a especialista. Procure um xeque que ao mesmo tempo mire uma peça solta.",
+ "mistakes": "Criar duas ameaças que um único lance defende.",
+ "summary": ["Duas ameaças, uma resposta","Xeque mais peça solta","Procure peças indefesas"],
+ "requires": ["peca-indefesa"],
+ "related": ["garfo","ataque-descoberto","peca-indefesa"],
+ "examples": [
+  {"start":"6k1/5pp1/7p/n7/8/8/5PPP/3Q2K1 w - - 0 1","line":["Qd8+","Kh7","Qxa5"],"marks":["d8","g8","a5"],"text":"A dama ataca o rei e, na outra diagonal, o cavalo."}
+ ],
+ "exercises": [
+  {"id":"ataque-duplo-1","task":8,"start":"3q2k1/5ppp/8/8/N7/7P/5PP1/6K1 b - - 0 1","ask":"Pretas jogam. Ganhe uma peça com um ataque duplo.","kind":"move","accept":["Qd1+"],"then":[],"why":"Xeque em g1 e ataque ao cavalo de a4."}
+ ]
+},
+{
+ "id": "garfo",
+ "name": "Garfo",
+ "intl": "Fork",
+ "aka": ["duplo de cavalo"],
+ "sub": "ameacas",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["N","P"],
+ "def": "Uma peça ataca duas ou mais ao mesmo tempo.",
+ "why": "O garfo de cavalo é o mais comum porque nenhuma das peças atacadas consegue revidar.",
+ "how": "Procure peças adversárias na mesma cor de casa: são elas que o cavalo pode atacar juntas. Peões também dão garfos.",
+ "mistakes": "Dar o garfo numa casa defendida, ou contra peças que podem se defender mutuamente.",
+ "summary": ["Uma peça, dois alvos","Rei no garfo é o ideal","A casa precisa ser segura"],
+ "requires": ["cavalo","ataque-duplo"],
+ "related": ["ataque-duplo","atracao","cavalo"],
+ "examples": [
+  {"start":"r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1","line":["Nc7+","Kd7","Nxa8"],"marks":["c7","e8","a8"],"text":"Garfo no rei e na torre."},
+  {"start":"6k1/5ppp/8/2n1b3/8/2PP4/5PPP/6K1 w - - 0 1","line":["d4"],"marks":["d4","c5","e5"],"text":"O peão também dá garfo: ataca o cavalo e o bispo."}
+ ],
+ "exercises": [
+  {"id":"garfo-1","task":4,"start":"2q3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1","ask":"Encontre o garfo.","kind":"move","accept":["Ne7+"],"then":[],"why":"Rei em g8 e dama em c8 estão ao alcance de e7."},
+  {"id":"garfo-2","task":4,"start":"6k1/5ppp/8/2n1b3/8/2PP4/5PPP/6K1 w - - 0 1","ask":"Ganhe uma peça com um garfo.","kind":"move","accept":["d4"],"then":[],"why":"Uma das duas peças vai cair."}
+ ],
+ "lesson": "garfo",
+ "theme": "fork"
+},
+{
+ "id": "cravada-absoluta",
+ "name": "Cravada absoluta",
+ "intl": "Absolute pin",
+ "aka": [],
+ "sub": "linhas",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["B","R","Q"],
+ "def": "A peça cravada está na frente do próprio rei e não pode sair da linha: seria lance ilegal.",
+ "why": "Uma peça cravada não defende de verdade e pode ser atacada de novo até cair.",
+ "how": "Depois de cravar, some atacantes. Peões são ótimos para isso.",
+ "mistakes": "Capturar logo a peça cravada em vez de aumentar a pressão.",
+ "summary": ["Atrás está o rei","A peça não pode sair da linha","Ataque-a outra vez"],
+ "requires": ["bispo","torre","xeque"],
+ "related": ["cravada-relativa","espeto","peca-indefesa"],
+ "examples": [
+  {"start":"4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1","line":["Bb5"],"marks":["b5","c6","e8"],"text":"O cavalo não pode se mover: exporia o rei."}
+ ],
+ "exercises": [
+  {"id":"cravada-absoluta-1","task":5,"start":"r3k2r/ppp2ppp/2n5/1B6/8/8/PPP2PPP/R3K2R b KQkq - 0 1","ask":"Clique na peça cravada.","kind":"square","squares":["c6"],"why":"O bispo de b5 mira o rei de e8 através do cavalo."}
+ ],
+ "lesson": "cravada",
+ "theme": "pin"
+},
+{
+ "id": "cravada-relativa",
+ "name": "Cravada relativa",
+ "intl": "Relative pin",
+ "aka": [],
+ "sub": "linhas",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["B"],
+ "def": "A peça cravada pode sair legalmente, mas exporia outra mais valiosa, como a dama.",
+ "why": "É pressão constante, porém não é uma prisão: às vezes sair da cravada ganha.",
+ "how": "Antes de confiar nela, pergunte: se a peça sair com xeque ou ameaça de mate, o que acontece?",
+ "mistakes": "Tratar a cravada relativa como absoluta. É a base do mate de Légal e da armadilha do Elefante.",
+ "summary": ["Atrás está uma peça valiosa","Sair é legal","Desconfie de saídas com ameaça"],
+ "requires": ["cravada-absoluta"],
+ "related": ["cravada-absoluta","mate-legal","armadilha"],
+ "examples": [
+  {"start":"d4 d5 c4 e6 Nc3 Nf6","line":["Bg5"],"marks":["g5","f6","d8"],"text":"O cavalo de f6 protege a dama com o próprio corpo."}
+ ],
+ "exercises": [
+  {"id":"cravada-relativa-1","task":8,"start":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5","ask":"As brancas confiaram na cravada. Castigue.","kind":"move","accept":["Nxd5"],"then":[],"why":"Depois de Bxd8, Bb4+ recupera a dama e as pretas ficam com uma peça a mais."}
+ ]
+},
+{
+ "id": "espeto",
+ "name": "Espeto",
+ "intl": "Skewer",
+ "aka": ["raio-X ofensivo"],
+ "sub": "linhas",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["B","R","Q"],
+ "def": "Ataque em linha em que a peça mais valiosa está na frente. Quando ela sai, cai a de trás.",
+ "why": "É a cravada ao contrário e decide muitos finais com damas e torres.",
+ "how": "Procure rei e dama, ou rei e torre, na mesma linha ou diagonal.",
+ "mistakes": "Dar o xeque numa casa onde a peça pode ser capturada.",
+ "summary": ["A mais valiosa na frente","Ela sai, a outra cai","Comum em finais"],
+ "requires": ["cravada-absoluta"],
+ "related": ["cravada-absoluta","raio-x"],
+ "examples": [
+  {"start":"8/8/q3k3/8/8/8/3K4/7R w - - 0 1","line":["Rh6+","Kd5","Rxa6"],"marks":["h6","e6","a6"],"text":"Rei na frente, dama atrás, na sexta fileira."}
+ ],
+ "exercises": [
+  {"id":"espeto-1","task":8,"start":"8/1q3ppp/8/3k4/8/6P1/5P1P/5BK1 w - - 0 1","ask":"Ganhe a dama.","kind":"move","accept":["Bg2+"],"then":[],"why":"Rei e dama estão na mesma diagonal."}
+ ],
+ "lesson": "espeto",
+ "theme": "skewer"
+},
+{
+ "id": "raio-x",
+ "name": "Ataque de raio X",
+ "intl": "X-ray",
+ "aka": ["defesa de raio X"],
+ "sub": "linhas",
+ "level": 3,
+ "type": "padrão",
+ "pieces": ["R","Q","B"],
+ "def": "Uma peça de linha age através de outra: ataca ou defende uma casa que está atrás dela.",
+ "why": "Faz contar um defensor ou atacante que não se vê à primeira vista.",
+ "how": "Ao contar uma troca, inclua as torres, damas e bispos que entram depois que a da frente captura.",
+ "mistakes": "Contar só as peças com visão direta da casa.",
+ "summary": ["Conta através da peça","Some atacantes em fila","Vale para defesa também"],
+ "requires": ["espeto"],
+ "related": ["espeto","bateria","corredor"],
+ "examples": [
+  {"start":"1r4k1/1q3ppp/8/8/8/8/1Q3PPP/1R4K1 w - - 0 1","line":["Qxb7","Rxb7","Rxb7"],"marks":["b1","b2","b7","b8"],"text":"A torre de b1 apoia a dama através dela mesma."}
+ ],
+ "exercises": [
+  {"id":"raio-x-1","task":1,"start":"3r2k1/5ppp/8/8/8/3Q4/5PPP/3R2K1 w - - 0 1","ask":"Encontre o mate.","kind":"move","accept":["Qxd8#"],"then":[],"why":"A torre de d1 sustenta a dama em d8 pela coluna."}
+ ]
+},
+{
+ "id": "bateria",
+ "name": "Bateria",
+ "intl": "Battery",
+ "aka": [],
+ "sub": "linhas",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["Q","B","R"],
+ "def": "Duas peças de linha alinhadas na mesma coluna, fileira ou diagonal, uma apoiando a outra.",
+ "why": "Multiplica a força do ataque num ponto só, em geral junto ao rei.",
+ "how": "Contra o rei rocado, a dama vai na frente do bispo: é ela que dá mate apoiada.",
+ "mistakes": "Pôr a dama atrás do bispo quando o objetivo é mate em h7 ou g7.",
+ "summary": ["Duas peças em fila","Dama na frente para o mate","Mire o ponto fraco"],
+ "requires": ["dama","bispo"],
+ "related": ["raio-x","ataque-rei"],
+ "examples": [
+  {"start":"6k1/5ppp/8/8/8/2Q5/1B3PPP/6K1 w - - 0 1","line":["Qxg7#"],"marks":["b2","c3","g7"],"text":"A dama captura em g7 com o apoio do bispo."}
+ ],
+ "exercises": [
+  {"id":"bateria-1","task":18,"start":"r5k1/5ppp/8/8/8/8/1B1Q1PPP/6K1 w - - 0 1","ask":"Forme uma bateria na grande diagonal, com a dama na frente, ameaçando mate.","kind":"move","accept":["Qc3","Qd4"],"then":[],"rule":true,"why":"A ameaça é Qxg7 mate. As pretas precisam responder já."}
+ ]
+},
+{
+ "id": "ataque-descoberto",
+ "name": "Ataque descoberto",
+ "intl": "Discovered attack",
+ "aka": ["xeque descoberto","ataque duplo descoberto"],
+ "sub": "linhas",
+ "level": 3,
+ "type": "padrão",
+ "pieces": ["N","B","R"],
+ "def": "Uma peça sai do caminho e revela o ataque de outra que estava atrás.",
+ "why": "A peça que sai pode atacar o que quiser, pois o adversário já tem outro problema.",
+ "how": "Se o ataque revelado é um xeque, a peça da frente ganha um lance de graça.",
+ "mistakes": "Mover a peça da frente sem criar uma segunda ameaça.",
+ "summary": ["Duas peças, dois ataques","Xeque descoberto é o mais forte","Escolha bem o destino"],
+ "requires": ["ataque-duplo"],
+ "related": ["xeque-duplo","ataque-duplo","moinho"],
+ "examples": [
+  {"start":"r2qk2r/pp3ppp/8/4N3/8/8/PP3PPP/4R1K1 w kq - 0 1","line":["Nc6+","Kd7","Nxd8"],"marks":["e1","e8","c6","d8"],"text":"O cavalo sai com xeque da torre e ataca a dama."}
+ ],
+ "exercises": [
+  {"id":"ataque-descoberto-1","task":8,"start":"1q2k3/8/8/4N3/8/8/8/4RK2 w - - 0 1","ask":"Ganhe a dama com um xeque descoberto.","kind":"move","accept":["Nc6+"],"then":[],"why":"O rei precisa sair do xeque e a dama cai."}
+ ],
+ "lesson": "descoberto",
+ "theme": "discoveredAttack"
+},
+{
+ "id": "xeque-duplo",
+ "name": "Xeque duplo",
+ "intl": "Double check",
+ "aka": [],
+ "sub": "linhas",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Descoberto em que as duas peças dão xeque. A única resposta possível é mover o rei.",
+ "why": "É o lance mais forçado do xadrez: capturar ou bloquear uma das peças não adianta.",
+ "how": "As duas peças podem estar atacadas e indefesas, e mesmo assim o rei tem de sair.",
+ "mistakes": "Descartar a ideia porque uma das peças pode ser capturada.",
+ "summary": ["Só o rei pode responder","Peças podem estar en prise","Costuma levar a mate"],
+ "requires": ["ataque-descoberto"],
+ "related": ["ataque-descoberto","abafado"],
+ "examples": [
+  {"start":"e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Qd8+ Kxd8","line":["Bg5+","Kc7","Bd8#"],"marks":["g5","d1","d8"],"text":"Bispo e torre dão xeque juntos. O rei só pode andar, e leva mate."},
+  {"game":"reti","ply":16,"text":"Réti sacrifica a dama para chegar ao xeque duplo."}
+ ],
+ "exercises": [
+  {"id":"xeque-duplo-1","task":1,"start":"e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Qd8+ Kxd8","ask":"Dê mate em 2.","kind":"move","accept":["Bg5+"],"then":["Kc7","Bd8#"],"why":"Se o rei fosse a e8, a torre daria mate em d8."}
+ ]
+},
+{
+ "id": "remocao-defensor",
+ "name": "Remoção do defensor",
+ "intl": "Removing the defender",
+ "aka": ["eliminação da defesa","eliminar o defensor"],
+ "sub": "defensores",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Capturar, expulsar ou trocar a peça que segura uma casa ou outra peça importante.",
+ "why": "Transforma uma peça defendida em peça solta.",
+ "how": "Pergunte: o que impede minha ameaça? Se é uma peça só, ataque essa peça.",
+ "mistakes": "Atacar o alvo de novo quando o certo era atacar quem o defende.",
+ "summary": ["Ache o defensor único","Tire-o do caminho","Depois execute a ameaça"],
+ "requires": ["peca-indefesa"],
+ "related": ["desvio","sobrecarga","peca-indefesa"],
+ "examples": [
+  {"start":"r4rk1/ppq2ppp/5n2/6B1/8/2PQ4/PPB2PPP/4R1K1 w - - 0 1","line":["Bxf6","gxf6","Qxh7#"],"marks":["f6","h7"],"text":"O cavalo era o único que defendia h7."}
+ ],
+ "exercises": [
+  {"id":"remocao-defensor-1","task":8,"start":"6k1/5pp1/2n4p/b7/8/5B2/5PPP/R5K1 w - - 0 1","ask":"Quem defende o bispo de a5? Remova.","kind":"move","accept":["Bxc6"],"then":[],"why":"Sem o cavalo de c6, a torre também ameaça o bispo."}
+ ],
+ "lesson": "defensor"
+},
+{
+ "id": "desvio",
+ "name": "Desvio",
+ "intl": "Deflection",
+ "aka": ["sacrifício de desvio","desvio da peça defensora"],
+ "sub": "defensores",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Forçar uma peça defensora a abandonar a casa ou a linha que protegia.",
+ "why": "Permite atacar algo que parecia bem defendido.",
+ "how": "Difere da atração: no desvio importa a casa que a peça deixa; na atração, a casa para onde ela vai.",
+ "mistakes": "Sacrificar sem conferir se a peça é mesmo obrigada a aceitar.",
+ "summary": ["A peça sai do posto","Use xeques e capturas","O que importa é o que ela deixa"],
+ "requires": ["remocao-defensor"],
+ "related": ["atracao","sobrecarga","remocao-defensor"],
+ "examples": [
+  {"start":"rnbqkbnr/ppp2ppp/8/4p3/2B1P3/8/PPP2PPP/RNBQK1NR w KQkq - 0 1","line":["Bxf7+","Kxf7","Qxd8"],"marks":["f7","e8","d8"],"text":"O rei era o único defensor da dama. O xeque o tira de lá."}
+ ],
+ "exercises": [
+  {"id":"desvio-1","task":8,"start":"2r3k1/2q2pp1/7p/8/8/7P/2Q2PP1/4R1K1 w - - 0 1","ask":"A torre de c8 defende a dama. Desvie-a.","kind":"move","accept":["Re8+"],"then":[],"why":"Depois de Rxe8, Qxc7 ganha a dama por uma torre."}
+ ]
+},
+{
+ "id": "atracao",
+ "name": "Atração",
+ "intl": "Decoy",
+ "aka": ["sacrifício de atração","engodo"],
+ "sub": "defensores",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Forçar uma peça adversária a ir para uma casa ruim, onde ela será atacada ou atrapalhará.",
+ "why": "É o motor das grandes combinações: o rei é puxado para o garfo ou para o mate.",
+ "how": "Imagine a posição ideal do rei adversário para o seu golpe e procure um xeque que o leve até lá.",
+ "mistakes": "Entregar material sem ter calculado o lance seguinte até o fim.",
+ "summary": ["A peça vai para onde você quer","Quase sempre com xeque","Calcule o golpe final"],
+ "requires": ["garfo","sacrificio"],
+ "related": ["desvio","garfo","sacrificio"],
+ "examples": [
+  {"start":"3q2k1/5pp1/8/4N3/8/8/5PP1/6KR w - - 0 1","line":["Rh8+","Kxh8","Nxf7+","Kg8","Nxd8"],"marks":["h8","f7","d8"],"text":"O rei é atraído para h8 e cai no garfo."},
+  {"game":"reti","ply":16,"text":"A dama entregue em d8 atrai o rei para o xeque duplo."}
+ ],
+ "exercises": [
+  {"id":"atracao-1","task":1,"start":"e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4","ask":"Mate em 3. Traga o rei para a casa certa.","kind":"move","accept":["Qd8+"],"then":["Kxd8","Bg5+","Kc7","Bd8#"],"why":"Réti contra Tartakower, Viena, 1910."}
+ ]
+},
+{
+ "id": "sobrecarga",
+ "name": "Sobrecarga",
+ "intl": "Overloading",
+ "aka": ["peça sobrecarregada"],
+ "sub": "defensores",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Uma peça tem duas tarefas de defesa ao mesmo tempo. Ao cumprir uma, abandona a outra.",
+ "why": "Mostra que uma posição defendida pode estar por um fio.",
+ "how": "Para cada defensor adversário, conte quantas coisas ele segura. Se são duas, capture uma delas.",
+ "mistakes": "Contar a mesma peça como defensora de dois pontos na sua própria defesa.",
+ "summary": ["Duas tarefas, uma peça","Force-a a escolher","Confira também as suas"],
+ "requires": ["remocao-defensor"],
+ "related": ["desvio","remocao-defensor"],
+ "examples": [
+  {"start":"3q2k1/5ppp/8/6n1/8/6Q1/5PPP/4R1K1 w - - 0 1","line":["Qxg5","Qxg5","Re8#"],"marks":["d8","g5","e8"],"text":"A dama preta guarda o cavalo e a última fileira. Não dá para fazer as duas coisas."}
+ ],
+ "exercises": [
+  {"id":"sobrecarga-1","task":8,"start":"2r3k1/5ppp/8/8/8/2n5/2R2PPP/3R2K1 w - - 0 1","ask":"A torre de c8 tem duas tarefas. Aproveite.","kind":"move","accept":["Rxc3"],"then":[],"why":"Se Rxc3, vem Rd8+ e mate no corredor."}
+ ]
+},
+{
+ "id": "interferencia",
+ "name": "Interferência",
+ "intl": "Interference",
+ "aka": [],
+ "sub": "defensores",
+ "level": 4,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Colocar uma peça entre o defensor e o que ele defende, cortando a linha.",
+ "why": "É rara e difícil de ver, porque o lance costuma ser numa casa aparentemente absurda.",
+ "how": "Funciona melhor com xeque, ou com uma peça protegida, para que o corte não seja removido.",
+ "mistakes": "Interpor uma peça que pode ser tomada sem consequência.",
+ "summary": ["Corta a linha de defesa","Com tempo, de preferência","Procure defensores de longe"],
+ "requires": ["sobrecarga"],
+ "related": ["desvio","remocao-defensor","passado"],
+ "examples": [
+  {"start":"8/P3k3/8/8/1NP5/8/6b1/4K3 w - - 0 1","line":["Nd5+","Bxd5","cxd5"],"marks":["g2","d5","a8"],"text":"O bispo vigiava a8 de longe. O cavalo entra na diagonal com xeque."}
+ ],
+ "exercises": [
+  {"id":"interferencia-1","task":10,"start":"4k3/6B1/8/1np5/8/8/p3K3/8 b - - 0 1","ask":"Pretas jogam. O bispo de g7 impede a promoção em a1: corte a diagonal.","kind":"move","accept":["Nd4+"],"then":[],"why":"Se Bxd4, cxd4 e o peão promove."}
+ ]
+},
+{
+ "id": "bloqueio-tatico",
+ "name": "Bloqueio de fuga",
+ "intl": "Self-block",
+ "aka": ["bloqueio tático"],
+ "sub": "defensores",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Obrigar uma peça adversária a ocupar a casa por onde o próprio rei fugiria.",
+ "why": "É o que torna possíveis os mates abafados e muitos mates com poucas peças.",
+ "how": "Conte as casas de fuga do rei. Se falta só uma, procure um lance que force o adversário a preenchê-la.",
+ "mistakes": "Confundir com o bloqueio de peões, que é uma ideia estratégica.",
+ "summary": ["O rei preso pelas próprias peças","Force a ocupação da fuga","Depois, o golpe"],
+ "requires": ["xeque-mate"],
+ "related": ["abafado","atracao","bloqueio-peao"],
+ "examples": [
+  {"start":"5r1k/6pp/7N/8/2Q5/8/5PPP/6K1 w - - 0 1","line":["Qg8+","Rxg8","Nf7#"],"marks":["g8","h7","g7"],"text":"A torre é obrigada a ocupar g8, a última saída do rei."}
+ ],
+ "exercises": [
+  {"id":"bloqueio-tatico-1","task":1,"start":"6k1/5ppp/8/2q5/8/7n/6PP/5R1K b - - 0 1","ask":"Pretas dão mate em 2.","kind":"move","accept":["Qg1+"],"then":["Rxg1","Nf2#"],"why":"A torre toma em g1 e fecha o próprio rei."}
+ ]
+},
+{
+ "id": "lance-intermediario",
+ "name": "Lance intermediário",
+ "intl": "Zwischenzug",
+ "aka": ["ataque intermediário","intermezzo","entrelance"],
+ "sub": "tempo",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Em vez da resposta esperada, como recapturar, você faz antes um lance com ameaça maior.",
+ "why": "Muda o resultado de uma sequência que parecia forçada.",
+ "how": "Antes de recapturar, pergunte se há um xeque ou ameaça que melhore a situação. A peça a recapturar geralmente continua lá.",
+ "mistakes": "Recapturar no automático, ou calcular uma troca sem considerar o lance intermediário do rival.",
+ "summary": ["Não recapture sem pensar","Procure xeques antes","Vale para os dois lados"],
+ "requires": ["ataque-duplo"],
+ "related": ["cravada-relativa","calculo","armadilha"],
+ "examples": [
+  {"start":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8","line":["Bb4+","Qd2","Bxd2+","Kxd2","Kxd8"],"marks":["b4","e1","d8"],"text":"Antes de tomar o bispo, o xeque recupera a dama. Só depois as pretas capturam em d8."}
+ ],
+ "exercises": [
+  {"id":"lance-intermediario-1","task":2,"start":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8","ask":"As brancas tomaram a dama. Kxd8 é o lance óbvio. Há algo melhor?","kind":"move","accept":["Bb4+"],"then":[],"why":"A única defesa é Qd2, e a dama volta."}
+ ]
+},
+{
+ "id": "lance-silencioso",
+ "name": "Lance silencioso",
+ "intl": "Quiet move",
+ "aka": ["lance calmo"],
+ "sub": "tempo",
+ "level": 4,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Lance sem xeque nem captura que cria uma ameaça impossível de parar.",
+ "why": "É o mais difícil de achar, porque o olho procura golpes barulhentos.",
+ "how": "Quando os xeques não resolvem, pergunte que casa falta controlar e se você tem tempo para isso.",
+ "mistakes": "Só calcular lances forçados e desistir de um ataque ganho.",
+ "summary": ["Sem xeque nem captura","Tira a última fuga","Confira a resposta do rival"],
+ "requires": ["xeque-mate"],
+ "related": ["calculo","zugzwang"],
+ "examples": [
+  {"start":"k7/8/2K5/8/8/8/8/1R6 w - - 0 1","line":["Kc7","Ka7","Ra1#"],"marks":["c7","a8","a7"],"text":"O rei branco tira b8 e b7. As pretas são obrigadas a jogar Ka7."}
+ ],
+ "exercises": [
+  {"id":"lance-silencioso-1","task":1,"start":"7k/8/5K2/8/8/8/8/6R1 w - - 0 1","ask":"Mate em 2, e o primeiro lance não é xeque.","kind":"move","accept":["Kf7"],"then":["Kh7","Rh1#"],"why":"Depois de Kf7, o único lance preto é Kh7."}
+ ]
+},
+{
+ "id": "peca-presa",
+ "name": "Peça presa",
+ "intl": "Trapped piece",
+ "aka": [],
+ "sub": "ameacas",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Peça atacada, ou prestes a ser, que não tem casa segura para onde ir.",
+ "why": "Dá para ganhar uma dama só com peões, se ela entrar onde não devia.",
+ "how": "Antes de entrar no campo adversário com uma peça, conte as casas de saída.",
+ "mistakes": "Tomar um peão distante com o bispo ou a dama sem ver a volta.",
+ "summary": ["Conte as saídas","Peões prendem peças","Cuidado com peões distantes"],
+ "requires": ["peca-indefesa"],
+ "related": ["peca-envenenada","dama-cedo","cavalo-dominado"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4","line":["c5","Qd5","Be6","Qc6+","Bd7","Qd5","c4"],"marks":["b3","c4"],"text":"A Arca de Noé: os peões cercam o bispo de b3, que não tem saída."}
+ ],
+ "exercises": [
+  {"id":"peca-presa-1","task":8,"start":"2k5/Bpp2ppp/8/8/8/8/5PPP/6K1 b - - 0 1","ask":"O bispo tomou um peão em a7. Prenda-o.","kind":"move","accept":["b6"],"then":[],"why":"O bispo não sai mais, e o rei vai buscá-lo por b7."}
+ ]
+},
+{
+ "id": "peca-envenenada",
+ "name": "Peça envenenada",
+ "intl": "Poisoned piece",
+ "aka": ["peão envenenado"],
+ "sub": "ameacas",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Peça ou peão que parece de graça, mas cuja captura perde mais do que ganha.",
+ "why": "Ensina a desconfiar de presentes.",
+ "how": "Quando algo parece de graça, pergunte que casa ou linha a sua peça abandona ao capturar.",
+ "mistakes": "Não perguntar por que o adversário deixou a peça ali.",
+ "summary": ["Nada é de graça até conferir","Veja o que sua peça abandona","Procure o xeque de resposta"],
+ "requires": ["peca-indefesa"],
+ "related": ["peca-presa","corredor","armadilha"],
+ "examples": [
+  {"start":"2r3k1/5ppp/8/8/8/n7/5PPP/R5K1 w - - 0 1","line":["Rxa3","Rc1#"],"marks":["a3","c1"],"text":"A torre de a1 guardava a primeira fileira."}
+ ],
+ "exercises": [
+  {"id":"peca-envenenada-1","task":16,"start":"2r3k1/5ppp/8/8/8/n7/5PPP/R5K1 w - - 0 1","ask":"O que as pretas respondem se as brancas tomarem o cavalo em a3?","kind":"choice","options":["Rc1 mate","Nenhuma, o cavalo está solto","Rc8-a8, trocando as torres"],"right":0,"why":"A torre deixaria a primeira fileira sem defesa."}
+ ]
+},
+{
+ "id": "sacrificio",
+ "name": "Sacrifício",
+ "intl": "Sacrifice",
+ "aka": [],
+ "sub": "sacrificios",
+ "level": 3,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Entrega proposital de material em troca de algo maior: mate, material com juros, ataque ou promoção.",
+ "why": "Mostra que o valor das peças depende do que elas fazem.",
+ "how": "No sacrifício correto você calcula até o fim. No especulativo ou posicional, avalia a compensação.",
+ "mistakes": "Sacrificar por beleza, sem ver a resposta de quem recusa.",
+ "summary": ["Dê para receber mais","Calcule a aceitação e a recusa","Xeques facilitam o cálculo"],
+ "requires": ["valor","xeque-mate"],
+ "related": ["atracao","desvio","sacrificio-posicional","compensacao"],
+ "examples": [
+  {"start":"e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7","line":["Qb8+","Nxb8","Rd8#"],"marks":["b8","d8"],"text":"Morphy entrega a dama e dá mate com torre e bispo."},
+  {"game":"opera","ply":30,"text":"O sacrifício final da Partida da Ópera."}
+ ],
+ "exercises": [
+  {"id":"sacrificio-1","task":1,"start":"e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7","ask":"Paris, 1858. Mate em 2.","kind":"move","accept":["Qb8+"],"then":["Nxb8","Rd8#"],"why":"O cavalo é desviado de d7 e a torre dá mate em d8."}
+ ]
+},
+{
+ "id": "sacrificio-qualidade",
+ "name": "Sacrifício de qualidade",
+ "intl": "Exchange sacrifice",
+ "aka": [],
+ "sub": "sacrificios",
+ "level": 4,
+ "type": "conceito",
+ "pieces": ["R"],
+ "def": "Dar uma torre por um bispo ou cavalo, de propósito.",
+ "why": "Uma peça menor forte pode valer mais que uma torre sem colunas abertas.",
+ "how": "Motivos típicos: eliminar um defensor do rei, destruir a estrutura de peões ou dominar casas de uma cor.",
+ "mistakes": "Trocar a torre por uma peça menor sem receber nada em troca.",
+ "summary": ["Torre por peça menor","Busque estrutura ou casas","Melhor sem colunas abertas"],
+ "requires": ["valor","sacrificio"],
+ "related": ["sacrificio-posicional","valor","casas-cor"],
+ "examples": [
+  {"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5 Kb1 Nc4 Bxc4","line":["Rxc4"],"marks":["c4","c3"],"text":"Siciliana Dragão: a torre em c4 pressiona c3, e a entrega Rxc3 é uma ideia típica das pretas."}
+ ],
+ "exercises": [
+  {"id":"sacrificio-qualidade-1","task":18,"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5 Kb1 Nc4 Bxc4 Rxc4","ask":"Qual é o objetivo típico da entrega Rxc3 nesta estrutura?","kind":"choice","options":["Estragar os peões que protegem o rei branco","Ganhar um peão","Trocar as damas"],"right":0,"why":"Depois de bxc3 os peões diante do rei ficam quebrados e o bispo de g7 ganha força."}
+ ]
+},
+{
+ "id": "destruicao-roque",
+ "name": "Destruição da defesa do rei",
+ "intl": "Demolition of the king's shelter",
+ "aka": ["destruição da estrutura defensiva"],
+ "sub": "sacrificios",
+ "level": 4,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Eliminar os peões ou peças que protegem o rei, em geral com um sacrifício em f7, g7 ou h7.",
+ "why": "Um rei sem peões à frente perde a partida mesmo com material a mais.",
+ "how": "Só vale com peças suficientes por perto: conte pelo menos três atacantes contra os defensores.",
+ "mistakes": "Sacrificar com uma ou duas peças e ficar sem munição.",
+ "summary": ["Abra a posição do rei","Três atacantes ou mais","Conte os defensores"],
+ "requires": ["sacrificio"],
+ "related": ["presente-grego","ataque-rei","sacrificio"],
+ "examples": [
+  {"start":"e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 Bb4 Bd3 O-O","line":["Bxh7+","Kxh7","Ng5+"],"marks":["h7","g5"],"text":"O bispo arranca o peão de h7, e cavalo e dama entram."}
+ ],
+ "exercises": [
+  {"id":"destruicao-roque-1","task":18,"start":"e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 Bb4 Bd3 O-O","ask":"Quais peças brancas participam do ataque depois de Bxh7+?","kind":"choice","options":["Bispo, cavalo e dama","Só o bispo","As duas torres"],"right":0,"why":"O bispo se entrega, o cavalo vai a g5 e a dama a h5."}
+ ]
+},
+{
+ "id": "armadilha",
+ "name": "Armadilha tática",
+ "intl": "Trap",
+ "aka": ["cilada"],
+ "sub": "ameacas",
+ "level": 2,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Posição em que o lance natural do adversário perde. A isca parece boa.",
+ "why": "Conhecê-las protege você, principalmente na abertura.",
+ "how": "Uma boa armadilha usa um lance que já é bom por si. Se ele não cair, você não perdeu nada.",
+ "mistakes": "Fazer um lance ruim torcendo para o adversário errar.",
+ "summary": ["O lance natural perde","Só arme com lances bons","Desconfie do que é fácil"],
+ "requires": ["peca-indefesa"],
+ "related": ["cravada-relativa","armadilhas-abertura","peca-envenenada"],
+ "examples": [
+  {"start":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7","line":["cxd5","exd5","Nxd5","Nxd5","Bxd8","Bb4+"],"marks":["d5","b4"],"text":"A armadilha do Elefante: o peão de d5 parece solto por causa da cravada."}
+ ],
+ "exercises": [
+  {"id":"armadilha-1","task":2,"start":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5","ask":"As brancas podem tomar o peão de d5 com o cavalo?","kind":"choice","options":["Não, perde uma peça","Sim, ganha um peão","Sim, dá xeque-mate"],"right":0,"why":"Nxd5, Nxd5, Bxd8 e Bb4+ recuperam a dama com uma peça de lucro."}
+ ]
+},
+{
+ "id": "combinacao",
+ "name": "Combinação",
+ "intl": "Combination",
+ "aka": ["combinação tática"],
+ "sub": "sacrificios",
+ "level": 4,
+ "type": "conceito",
+ "pieces": [],
+ "def": "Sequência forçada de lances, geralmente com sacrifício, que une vários temas táticos.",
+ "why": "É o ponto em que o conhecimento dos padrões vira cálculo.",
+ "how": "Quebre em partes: qual é o padrão final? Que lances forçados levam até ele?",
+ "mistakes": "Começar a combinação e procurar o final no meio do caminho.",
+ "summary": ["Comece pelo padrão final","Só lances forçados","Confira cada resposta"],
+ "requires": ["garfo","sacrificio"],
+ "related": ["calculo","atracao","abafado","sacrificio"],
+ "examples": [
+  {"start":"5rk1/5Npp/8/8/2Q5/8/5PPP/6K1 w - - 0 1","line":["Nh6+","Kh8","Qg8+","Rxg8","Nf7#"],"marks":["h6","g8","f7"],"text":"Xeque duplo, sacrifício de dama e mate abafado: três temas seguidos."},
+  {"game":"sempreviva","ply":38,"text":"Anderssen une sacrifício, descoberto e xeque duplo."}
+ ],
+ "exercises": [
+  {"id":"combinacao-1","task":20,"start":"5rk1/5Npp/8/8/2Q5/8/5PPP/6K1 w - - 0 1","ask":"Mate em 3.","kind":"move","accept":["Nh6+"],"then":["Kh8","Qg8+","Rxg8","Nf7#"],"why":"É o legado de Philidor, conhecido há séculos."}
+ ],
+ "theme": "mateIn3"
+},
+{
+ "id": "desperado",
+ "name": "Desperado",
+ "intl": "Desperado",
+ "aka": ["peça desesperada"],
+ "sub": "tempo",
+ "level": 4,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Peça que já está perdida e captura o que puder antes de cair.",
+ "why": "Diminui o prejuízo ou até inverte a troca.",
+ "how": "Se a sua peça vai cair de qualquer jeito, procure a captura mais cara que ela ainda pode fazer.",
+ "mistakes": "Abandonar a peça perdida sem cobrar nada.",
+ "summary": ["Vai cair? Capture antes","Escolha o alvo mais caro","Lembre que o rival pode fazer o mesmo"],
+ "requires": ["captura"],
+ "related": ["lance-intermediario","peca-presa"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 Nc3 Nf6 Bc4 Nxe4 Nxe4 d5","line":["Bxd5","Qxd5","Nc3"],"marks":["c4","e4","d5"],"text":"O peão ataca bispo e cavalo. O bispo pode se vender por um peão antes de cair."}
+ ],
+ "exercises": [
+  {"id":"desperado-1","task":2,"start":"e4 e5 Nf3 Nc6 Nc3 Nf6 Bc4 Nxe4 Nxe4 d5","ask":"O que uma peça desesperada deve fazer?","kind":"choice","options":["Capturar algo antes de ser capturada","Ficar parada","Recuar para a casa inicial"],"right":0,"why":"Se ela vai cair de todo modo, cada peão levado é lucro."}
+ ]
+},
+{
+ "id": "moinho",
+ "name": "Moinho",
+ "intl": "Windmill",
+ "aka": ["gangorra"],
+ "sub": "linhas",
+ "level": 4,
+ "type": "padrão",
+ "pieces": ["R","B"],
+ "def": "Sequência de xeques descobertos em que a torre captura uma peça a cada volta.",
+ "why": "Pode varrer uma fileira inteira sem que o adversário consiga reagir.",
+ "how": "A torre dá xeque, o rei volta para o canto, a torre sai capturando com xeque do bispo, e tudo se repete.",
+ "mistakes": "Parar cedo, ou esquecer que a cada volta é possível escolher outra captura.",
+ "summary": ["Torre e bispo","Xeque, captura, xeque","Escolha a melhor hora de parar"],
+ "requires": ["ataque-descoberto"],
+ "related": ["ataque-descoberto","xeque-perpetuo"],
+ "examples": [
+  {"start":"4rn1k/pb3pR1/1p3B2/8/8/8/5PPP/6K1 w - - 0 1","line":["Rxf7+","Kg8","Rg7+","Kh8","Rxb7+","Kg8","Rg7+","Kh8","Rxa7+"],"marks":["f6","g7","h8"],"text":"Cada saída da torre é um xeque descoberto. Em três voltas caem dois peões e o bispo."}
+ ],
+ "exercises": [
+  {"id":"moinho-1","task":8,"start":"4rn1k/pb3pR1/1p3B2/8/8/8/5PPP/6K1 w - - 0 1","ask":"Ponha o moinho para funcionar.","kind":"move","accept":["Rxf7+"],"then":[],"why":"O rei só tem g8, e a torre volta a g7 com xeque."}
+ ]
+},
+{
+ "id": "limpeza",
+ "name": "Limpeza de linha",
+ "intl": "Clearance",
+ "aka": ["sacrifício de limpeza","desobstrução"],
+ "sub": "sacrificios",
+ "level": 4,
+ "type": "padrão",
+ "pieces": [],
+ "def": "Tirar a própria peça de uma casa ou linha, mesmo com sacrifício, para que outra a use.",
+ "why": "Às vezes quem atrapalha o seu ataque é você.",
+ "how": "Pergunte: que lance ganharia se a minha peça não estivesse ali? Depois tire-a com tempo.",
+ "mistakes": "Tirar a peça devagar e dar ao adversário um lance para se defender.",
+ "summary": ["A sua peça atrapalha","Saia com xeque","A outra entra"],
+ "requires": ["sacrificio"],
+ "related": ["atracao","sacrificio","ataque-descoberto"],
+ "examples": [
+  {"start":"5rk1/5pp1/6P1/8/8/8/4KPP1/Q6R w - - 0 1","line":["Rh8+","Kxh8","Qh1+","Kg8","Qh7#"],"marks":["h1","h8","h7"],"text":"A torre abre a coluna h para a dama, com xeque."}
+ ],
+ "exercises": [
+  {"id":"limpeza-1","task":20,"start":"5rk1/5pp1/6P1/8/8/8/4KPP1/Q6R w - - 0 1","ask":"Mate em 3. A dama precisa da coluna h.","kind":"move","accept":["Rh8+"],"then":["Kxh8","Qh1+","Kg8","Qh7#"],"why":"O peão de g6 cobre f7 e apoia a dama em h7."}
+ ]
+},
+{
+ "id": "calculo",
+ "name": "Xeques, capturas e ameaças",
+ "intl": "Checks, captures, threats",
+ "aka": ["lances candidatos"],
+ "sub": "tempo",
+ "level": 2,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Método de cálculo: em cada posição, examine primeiro os xeques, depois as capturas, depois as ameaças, dos dois lados.",
+ "why": "Reduz dezenas de lances possíveis a dois ou três que importam.",
+ "how": "Quanto mais forçado o lance, menos respostas para calcular. Só depois disso pense em planos.",
+ "mistakes": "Calcular o seu lance e esquecer a melhor resposta do adversário.",
+ "summary": ["Xeques","Capturas","Ameaças","Depois, o plano"],
+ "requires": ["xeque","captura"],
+ "related": ["combinacao","lance-silencioso","lance-intermediario"],
+ "examples": [
+  {"start":"1r4k1/5ppp/8/8/8/8/1Q3PPP/1R4K1 w - - 0 1","line":["Qxb8#"],"marks":["b8"],"text":"Há uma captura com xeque. Ela vem antes de qualquer plano, e é mate."}
+ ],
+ "exercises": [
+  {"id":"calculo-1","task":11,"start":"2r3k1/5ppp/8/8/8/8/2R2PPP/2R3K1 w - - 0 1","ask":"Comece pelos xeques e capturas. O que você acha?","kind":"move","accept":["Rxc8#"],"then":[],"why":"Captura com xeque, e é mate."}
+ ],
+ "theme": "mateIn2"
+},
+{
+ "id": "corredor",
+ "name": "Mate do corredor",
+ "intl": "Back-rank mate",
+ "aka": ["mate na última fileira"],
+ "sub": "mates",
+ "level": 1,
+ "type": "padrão",
+ "pieces": ["R","Q"],
+ "def": "Torre ou dama dá mate na última fileira porque os próprios peões prendem o rei.",
+ "why": "É o mate mais frequente nas partidas reais, em qualquer nível.",
+ "how": "Previne-se com uma casa de fuga: avançar h3 ou g3 (h6 ou g6) na hora certa.",
+ "mistakes": "Trocar a última torre da defesa e deixar o rei sem saída.",
+ "summary": ["Peões prendem o rei","Abra uma saída a tempo","Vigie a última fileira"],
+ "requires": ["xeque-mate"],
+ "related": ["raio-x","sobrecarga","escada"],
+ "examples": [
+  {"start":"6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1","line":["Rd8#"],"marks":["f7","g7","h7","d8"],"text":"Nenhuma peça guarda a oitava fileira."}
+ ],
+ "exercises": [
+  {"id":"corredor-1","task":1,"start":"1r4k1/5ppp/8/8/8/8/1Q3PPP/1R4K1 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Qxb8#"],"then":[],"why":"A torre preta era a única guarda, e a dama tem apoio de b1."},
+  {"id":"corredor-2","task":7,"start":"3r2k1/5ppp/8/8/8/8/1P3PPP/6K1 w - - 0 1","ask":"As pretas ameaçam Rd1 mate. Qual lance evita?","kind":"choice","options":["h3, abrindo uma saída","b4, avançando o peão","Kh1, saindo do centro"],"right":0,"why":"Com h3 o rei ganha a casa h2."}
+ ]
+},
+{
+ "id": "escada",
+ "name": "Mate da escada",
+ "intl": "Ladder mate",
+ "aka": ["mate das duas torres"],
+ "sub": "mates",
+ "level": 1,
+ "type": "técnica",
+ "pieces": ["R","Q"],
+ "def": "Duas peças pesadas empurram o rei para a borda, fechando uma fileira de cada vez.",
+ "why": "É a forma mais simples de ganhar com duas torres ou dama e torre.",
+ "how": "Uma peça corta a fileira, a outra dá xeque na seguinte. Se o rei se aproxima de uma torre, leve-a para o outro lado.",
+ "mistakes": "Dar xeque com a torre que estava cortando a fileira e deixar o rei voltar.",
+ "summary": ["Uma corta, outra dá xeque","Alterne","Afaste a torre atacada"],
+ "requires": ["xeque-mate"],
+ "related": ["corredor","mate-torre"],
+ "examples": [
+  {"start":"8/8/3k4/R7/8/8/8/1R4K1 w - - 0 1","line":["Rb6+","Kc7","Rg6","Kb7","Rh5"],"marks":["a5","b6"],"text":"A torre de a5 corta a quinta fileira. Atacada, a torre de b6 vai para longe e a escada segue."}
+ ],
+ "exercises": [
+  {"id":"escada-1","task":1,"start":"4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1","ask":"Complete a escada.","kind":"move","accept":["Rb8#"],"then":[],"why":"A sétima está fechada e o golpe vem na oitava."}
+ ]
+},
+{
+ "id": "abafado",
+ "name": "Mate abafado",
+ "intl": "Smothered mate",
+ "aka": ["legado de Philidor"],
+ "sub": "mates",
+ "level": 3,
+ "type": "padrão",
+ "pieces": ["N"],
+ "def": "O cavalo dá mate num rei cercado pelas próprias peças.",
+ "why": "É um dos padrões mais bonitos e aparece com o rei no canto.",
+ "how": "A forma clássica: xeque duplo do cavalo, dama entregue em g8, a torre captura e o cavalo volta a f7.",
+ "mistakes": "Esquecer que a dama só pode ser entregue se o rei não puder capturá-la.",
+ "summary": ["Rei cercado pelas próprias peças","Cavalo em f7","Dama entregue em g8"],
+ "requires": ["cavalo","xeque-mate"],
+ "related": ["bloqueio-tatico","xeque-duplo","combinacao"],
+ "examples": [
+  {"start":"5r1k/6pp/7N/8/2Q5/8/5PPP/6K1 w - - 0 1","line":["Qg8+","Rxg8","Nf7#"],"marks":["g8","f7"],"text":"O rei não pode tomar em g8 porque o cavalo de h6 protege a dama."}
+ ],
+ "exercises": [
+  {"id":"abafado-1","task":1,"start":"6rk/6pp/8/6N1/8/8/5PPP/6K1 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Nf7#"],"then":[],"why":"Torre e peões tiraram todas as saídas do rei."}
+ ]
+},
+{
+ "id": "dama-apoiada",
+ "name": "Mate com dama apoiada",
+ "intl": "Supported queen mate",
+ "aka": ["beijo da morte"],
+ "sub": "mates",
+ "level": 1,
+ "type": "padrão",
+ "pieces": ["Q"],
+ "def": "A dama encosta no rei adversário protegida por outra peça, e ele não pode capturá-la.",
+ "why": "É a forma de mate mais comum em ataques e em finais de dama.",
+ "how": "Qualquer peça serve de apoio: rei, bispo, cavalo ou peão.",
+ "mistakes": "Encostar a dama sem apoio.",
+ "summary": ["Dama encostada","Apoio de outra peça","Confira se alguém pode tomá-la"],
+ "requires": ["xeque-mate"],
+ "related": ["bateria","mate-dama"],
+ "examples": [
+  {"start":"6k1/5ppp/8/8/8/2Q5/1B3PPP/6K1 w - - 0 1","line":["Qxg7#"],"marks":["g7","b2"],"text":"O bispo apoia."}
+ ],
+ "exercises": [
+  {"id":"dama-apoiada-1","task":1,"start":"6k1/5p2/5PpQ/8/8/8/5PPP/6K1 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Qg7#"],"then":[],"why":"O peão de f6 apoia a dama."}
+ ]
+},
+{
+ "id": "mate-arabe",
+ "name": "Mate árabe",
+ "intl": "Arabian mate",
+ "aka": [],
+ "sub": "mates",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["R","N"],
+ "def": "Torre e cavalo dão mate no canto: o cavalo de f6 cobre g8 e apoia a torre em h7.",
+ "why": "É um dos padrões mais antigos registrados.",
+ "how": "O cavalo em f6 (ou c6, do outro lado) faz todo o trabalho. A torre só precisa chegar à sétima.",
+ "mistakes": "Dar xeque pela oitava, onde o rei escapa.",
+ "summary": ["Cavalo em f6","Torre em h7","Rei no canto"],
+ "requires": ["cavalo","torre","xeque-mate"],
+ "related": ["escada","setima"],
+ "examples": [
+  {"start":"7k/1R6/5N2/8/8/8/8/6K1 w - - 0 1","line":["Rh7#"],"marks":["f6","h7","g8"],"text":"O cavalo defende a torre e tira g8."}
+ ],
+ "exercises": [
+  {"id":"mate-arabe-1","task":1,"start":"5r1k/R7/5N2/8/8/8/5PPP/6K1 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Rh7#"],"then":[],"why":"A torre de f8 não ajuda: f7 e g7 estão cobertas pela torre branca."}
+ ]
+},
+{
+ "id": "mate-boden",
+ "name": "Mate de Boden",
+ "intl": "Boden's mate",
+ "aka": ["mate dos dois bispos cruzados"],
+ "sub": "mates",
+ "level": 3,
+ "type": "padrão",
+ "pieces": ["B"],
+ "def": "Dois bispos em diagonais cruzadas dão mate num rei que fez o roque longo.",
+ "why": "Mostra a força do par de bispos contra o rei em c8.",
+ "how": "Em geral um sacrifício em c6 abre a diagonal a6 a c8.",
+ "mistakes": "Não considerar a entrega da dama em c6.",
+ "summary": ["Bispos cruzados","Rei em c8","Abra a diagonal com sacrifício"],
+ "requires": ["bispo","xeque-mate"],
+ "related": ["par-bispos","sacrificio","roques-opostos"],
+ "examples": [
+  {"start":"2kr4/pp1n4/2p5/8/5B2/5Q2/4B1PP/6K1 w - - 0 1","line":["Qxc6+","bxc6","Ba6#"],"marks":["c6","a6","f4"],"text":"A dama abre a diagonal e os bispos se cruzam."}
+ ],
+ "exercises": [
+  {"id":"mate-boden-1","task":1,"start":"2kr4/p2n4/2p5/8/5B2/8/4B1PP/6K1 w - - 0 1","ask":"Dê mate em 1.","kind":"move","accept":["Ba6#"],"then":[],"why":"O bispo de f4 cobre b8 e c7."}
+ ]
+},
+{
+ "id": "mate-legal",
+ "name": "Mate de Légal",
+ "intl": "Légal's mate",
+ "aka": [],
+ "sub": "mates",
+ "level": 2,
+ "type": "padrão",
+ "pieces": ["N","B"],
+ "def": "Mate de abertura em que as brancas ignoram a cravada, entregam a dama e dão mate com peças menores.",
+ "why": "Prova que a cravada relativa não prende de verdade.",
+ "how": "Requisitos: cavalo em c3, bispo em c4, bispo preto em g4 e o peão de e5 capturável com efeito.",
+ "mistakes": "Tentar quando o cavalo de c6 pode tomar em e5: aí só se perde uma peça.",
+ "summary": ["Cavalo sai da cravada","Bxf7+ e Nd5 mate","Confira quem defende e5"],
+ "requires": ["cravada-relativa"],
+ "related": ["cravada-relativa","armadilhas-abertura"],
+ "examples": [
+  {"start":"e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6","line":["Nxe5","Bxd1","Bxf7+","Ke7","Nd5#"],"marks":["e5","f7","d5"],"text":"O melhor para as pretas era dxe5, ficando com um peão a menos."}
+ ],
+ "exercises": [
+  {"id":"mate-legal-1","task":1,"start":"e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1","ask":"As pretas tomaram a dama. Mate em 2.","kind":"move","accept":["Bxf7+"],"then":["Ke7","Nd5#"],"why":"Três peças menores bastam."},
+  {"id":"mate-legal-2","task":12,"start":"e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1","ask":"Qual foi o erro decisivo das pretas?","kind":"choice","options":["Tomar a dama em d1","Jogar d6","Jogar e5"],"right":0,"why":"Com dxe5 elas perderiam só um peão. Tomar a dama leva mate em 2."}
+ ]
+}
+]

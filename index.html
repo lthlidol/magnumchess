@@ -30,6 +30,8 @@
   <script src="js/think.js" defer></script>
   <script src="js/growth.js" defer></script>
   <script src="js/backup.js" defer></script>
+  <script src="js/library.js" defer></script>
+  <script src="js/library-ui.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
@@ -58,7 +60,7 @@
     <nav class="pillars" id="pillars" aria-label="Áreas"></nav>
     <div class="tools">
       <div class="search" id="gs" role="search">
-        <button aria-label="Buscar no site" data-tip="Buscar aulas, aberturas e termos"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+        <button aria-label="Buscar no site" data-tip="Buscar aulas, conceitos, aberturas e termos"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
         <input id="gs-q" type="text" placeholder="Buscar no site" aria-label="Buscar no site" autocomplete="off">
         <div class="results"></div>
       </div>
@@ -195,6 +197,28 @@
   </section>
 
   <!-- ============ TREINO ============ -->
+  <section class="section study" id="tab-desafios">
+    <header class="intro"><h1>Desafios</h1><p>Vinte tipos de exercício, da peça indefesa ao padrão de final.</p></header>
+    <div class="board-col">
+      <div class="board-stage"><div class="board" id="de-board"></div><svg class="arrow-layer" id="de-arrowLayer"></svg></div>
+    </div>
+    <div class="panel">
+      <div class="block">
+        <p class="lesson-text" id="de-ask"></p>
+        <div class="library" id="de-opts"></div>
+        <div class="status" role="status"><span class="dot" id="de-dot"></span><span id="de-status"></span></div>
+        <div class="ctrl" id="de-help"><button id="de-hint">Dica</button><button id="de-solve">Ver resposta</button></div>
+        <button class="primary" id="de-new">Novo desafio</button>
+        <button id="de-study" hidden></button>
+      </div>
+      <div class="block">
+        <div class="field"><label for="de-task">Tipo de desafio</label><select id="de-task"><option value="">Todos, da Biblioteca</option><option value="rever">Só o que está para rever</option></select></div>
+        <div class="field"><label for="de-level">Nível</label><select id="de-level"><option value="0">Todos</option></select></div>
+        <div class="meta" id="de-info"></div>
+        <p class="note">Conta a primeira resposta e as revisões na data certa. Dica e resposta mostrada contam como erro.</p>
+      </div>
+    </div>
+  </section>
   <section class="section study" id="tab-treino">
     <header class="intro"><h1>Treino</h1><p>Jogue contra o motor na força que quiser. Depois, veja onde errou.</p></header>
     <div class="board-col">
@@ -279,6 +303,70 @@
   </section>
 
   <!-- ============ ABERTURAS ============ -->
+  <section class="section doc" id="tab-biblioteca">
+    <header class="intro"><h1>Biblioteca</h1><p>Conceitos do xadrez com exemplo no tabuleiro, exercícios e ligações entre eles.</p></header>
+    <div class="panel">
+      <div class="block" id="bi-next" hidden></div>
+      <div class="block">
+        <div class="field"><label for="bi-q">Buscar conceito, em português ou inglês</label><input id="bi-q" type="search" placeholder="ex.: cravada, fork, final de torre"></div>
+        <div class="row">
+          <div class="field"><label for="bi-module">Módulo</label><select id="bi-module"><option value="">Todos</option></select></div>
+          <div class="field"><label for="bi-level">Nível</label><select id="bi-level"><option value="">Todos</option></select></div>
+          <div class="field"><label for="bi-type">Tipo</label><select id="bi-type"><option value="">Todos</option></select></div>
+          <div class="field"><label for="bi-piece">Peça</label><select id="bi-piece"><option value="">Todas</option></select></div>
+          <div class="field"><label for="bi-state">Situação</label><select id="bi-state"><option value="">Todas</option></select></div>
+        </div>
+        <div class="row"><div class="meta" id="bi-count" role="status"></div><button class="chip" id="bi-clear" hidden>Limpar filtros</button></div>
+        <div class="legend"><span><i class="disc"></i>não iniciado</span><span><i class="disc s1"></i>em estudo</span><span><i class="disc s2"></i>dominado</span></div>
+        <div class="library" id="bi-list"></div>
+      </div>
+      <div class="block">
+        <details>
+          <summary>Meu progresso na Biblioteca</summary>
+          <div>
+            <dl class="figures" id="bi-stats"></dl>
+            <h3>Para reforçar</h3>
+            <div class="library" id="bi-weak"></div>
+            <h3>Últimas respostas</h3>
+            <ul class="tips" id="bi-log"></ul>
+            <p class="note">Um conceito fica dominado quando você acerta todos os exercícios dele de primeira em dois dias diferentes.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section class="section study" id="tab-conceito">
+    <header class="intro"><h1 id="co-name">Conceito</h1><p id="co-def"></p></header>
+    <div class="board-col">
+      <div class="board-stage"><div class="board" id="co-board"></div><svg class="arrow-layer" id="co-arrowLayer"></svg></div>
+      <div class="ctrl"><button id="co-first">Início</button><button id="co-prev">Anterior</button><button id="co-next">Próximo</button><button id="co-last">Fim</button></div>
+      <div class="ctrl"><button id="co-flip">Virar</button><button id="co-analyse">Abrir na Análise</button></div>
+    </div>
+    <div class="panel" id="co-body">
+      <div class="block">
+        <div class="chips" id="co-steps"></div>
+        <p class="lesson-text" id="co-ask"></p>
+        <div class="library" id="co-opts"></div>
+        <div class="status" role="status"><span class="dot" id="co-dot"></span><span id="co-status"></span></div>
+        <div class="ctrl" id="co-help"><button id="co-hint">Dica</button><button id="co-solve">Ver resposta</button></div>
+        <button class="primary" id="co-go">Continuar</button>
+        <div class="meta" id="co-state"></div>
+      </div>
+      <div class="block"><h2>Como funciona</h2><p id="co-how"></p></div>
+      <div class="block"><h2>Por que importa</h2><p id="co-why"></p></div>
+      <div class="block"><h2>Erro comum</h2><p id="co-mistakes"></p></div>
+      <div class="block"><h2>Resumo</h2><ul id="co-summary"></ul></div>
+      <div class="block">
+        <h2>Continue por aqui</h2>
+        <div class="chips" id="co-related"></div>
+        <div class="row" id="co-more"></div>
+        <h3>Antes deste</h3>
+        <div class="chips" id="co-requires"></div>
+        <p class="note" id="co-names"></p>
+        <p class="note" id="co-meta"></p>
+      </div>
+    </div>
+  </section>
   <section class="section study" id="tab-aberturas">
     <header class="intro"><h1>Aberturas</h1><p>Navegue pelo livro de aberturas, lance por lance.</p></header>
     <div class="board-col">

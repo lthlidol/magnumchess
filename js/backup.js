@@ -18,6 +18,8 @@
       settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark", motion: typeof obj(p.settings).motion === "boolean" ? p.settings.motion : null },
       stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved"].map((k) => [k, num(stats[k])])),
       lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),
+      library: mapObj(p.library, (k, v) => /^[a-z-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), ms: num(v.ms), last: num(v.last) })),
+      libLog: arr(p.libLog).filter((e) => e && typeof e.ex === "string" && Number.isFinite(e.at)).slice(0, 200).map((e) => ({ at: e.at, ex: e.ex, ok: e.ok === true })),
       elo: { r: num(elo.r, 800), n: num(elo.n) },
       themes: mapObj(p.themes, (k, v) => themes.has(k) && num(obj(v).n) > 0, score),
       days: mapObj(p.days, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
