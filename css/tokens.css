@@ -1,0 +1,65 @@
+/* Design tokens. Every colour, size and radius of the site lives here; other files only use var().
+   Idea: the tournament scoresheet. Blue ink is the identity, the yellow copy marks what matters now,
+   the pink copy marks mistakes. test/design.js checks the contrast of each pair. */
+@font-face { font-family: "C059"; src: url("../fonts/c059-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #141b3c;
+  --surface: #1c2550;        /* panels, menus */
+  --surface-2: #283269;      /* fields, hover */
+  --line: #3a4683;           /* rules between blocks */
+  --control: #7d8bd0;        /* outline of fields and buttons, 3:1 */
+  --text: #f1f3fc;
+  --text-2: #b9c2e8;
+  --primary: #aebcff;        /* links, active tab, focus */
+  --accent: #ffd24a;         /* the one main action, current move */
+  --on-accent: #1a2250;
+  --success: #74e0a5;
+  --warning: #ffb866;
+  --error: #ff9fb6;
+  --error-soft: #7d2c49;     /* fills behind text */
+  --shadow: 0 12px 32px rgba(5, 8, 25, .5);
+
+  /* the board looks the same in both themes */
+  --sq-light: #e6eaf9;
+  --sq-dark: #8596d6;
+  --sq-text: #141b3c;
+  --sq-select: #ffd24a;
+  --sq-last-light: #f8e39a;
+  --sq-last-dark: #dcbc4c;
+  --mark: #1f2e86;           /* hint, arrow, legal moves, keyboard cursor */
+  --hang: #c2185b;
+  --pc-white: #ffffff;
+  --pc-black: #141b3c;
+
+  --font-display: "C059", "Century Schoolbook", "Georgia", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;
+  --fs-caption: 13px;
+  --fs-small: 14px;
+  --fs-body: 16px;
+  --fs-h3: 18px;
+  --fs-h2: 22px;
+  --fs-h1: clamp(28px, 1.4rem + 1.2vw, 40px);
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
+  --r-control: 5px;
+  --r-panel: 10px;
+  --tap: 44px;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef1fb;
+  --surface: #ffffff;
+  --surface-2: #e6ebfa;
+  --line: #ccd4ef;
+  --control: #7280ba;
+  --text: #1a2250;
+  --text-2: #4a5587;
+  --primary: #2f45b5;
+  --success: #146b3c;
+  --warning: #874a00;
+  --error: #ad2149;
+  --error-soft: #f9cdd9;
+  --shadow: 0 12px 32px rgba(26, 34, 80, .22);
+}

@@ -7,7 +7,7 @@ global.document = { getElementById: () => null, documentElement: { setAttribute(
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
-for (const f of ["util", "profile", "lessons", "think", "growth", "backup"]) require(`../js/${f}.js`);
+for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "home"]) require(`../js/${f}.js`);
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -101,7 +101,8 @@ const files = eval(/const FILES = (\[[^\]]*\])/.exec(fs.readFileSync(root + "sw.
 files.filter((f) => f !== "./").forEach((f) => assert(fs.existsSync(root + f), f));
 const html = fs.readFileSync(root + "index.html", "utf8");
 const code = fs.readdirSync(root + "js").map((f) => fs.readFileSync(root + "js/" + f, "utf8")).join("\n");
-const used = [...html.matchAll(/(?:src|href)="([^"]+)"/g), ...code.matchAll(/"([\w/.-]+\.(?:json|wasm))"/g)].map((m) => m[1]);
+const used = [...html.matchAll(/(?:src|href)="([^"#]+)"/g), ...code.matchAll(/"([\w/.-]+\.(?:json|wasm))"/g)].map((m) => m[1]);
+for (const m of fs.readFileSync(root + "css/tokens.css", "utf8").matchAll(/url\("\.\.\/([^"]+)"\)/g)) used.push(m[1]);
 used.forEach((f) => assert(files.includes(f), f + " fora da lista de sw.js"));
 
 // animation choice: kept by a backup, and anything but true/false means "follow the system"
@@ -109,4 +110,9 @@ for (const [saved, want] of [[true, true], [false, false], ["x", null], [undefin
   P.set("settings.motion", saved);
   assert.equal(MC.parseBackup(MC.makeBackup()).profile.settings.motion, want);
 }
+// daily position: a mate in 1, the same all day, another one tomorrow
+const day = (d, h) => MC.dailyPuzzle(set, new Date(2026, 11, d, h));
+assert(day(22, 0).themes.includes("mateIn1"));
+assert.equal(day(22, 0).id, day(22, 23).id);
+assert.notEqual(day(22, 12).id, day(23, 12).id);
 console.log(`ok: ${set.length} puzzles, ${MC.SKILLS.length} habilidades`);

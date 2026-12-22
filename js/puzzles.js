@@ -59,7 +59,7 @@
     rate(success);
     MC.profile.bump("puzzlesSolved");
     MC.srs.record(P.id, success);
-    setStatus(success ? "Resolvido! 🎉" : "Resolvido (com ajuda). Próximo!", "ok");
+    setStatus(success ? "Resolvido!" : "Resolvido com ajuda. Ele volta na revisão espaçada.", "ok");
     updateSrInfo();
     return true;
   }
@@ -81,7 +81,7 @@
     if (src === "mistakes") {
       const m = MC.srs.mistakes();
       p = m[(Math.random() * m.length) | 0];
-      meta = "Seu erro — ache o melhor lance";
+      meta = "Posição de uma partida sua, em que você errou.";
     } else if (src === "srs") {
       p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes()))[0];
       meta = "Revisão espaçada";
@@ -96,14 +96,14 @@
         // initialPly is the index of the opponent's last move; the solution starts with yours
         g.history({ verbose: true }).slice(0, d.puzzle.initialPly + 1).forEach((m) => pos.move(m));
         p = { id: d.puzzle.id, fen: pos.fen(), solution: d.puzzle.solution, themes: d.puzzle.themes, rating: d.puzzle.rating };
-        meta = `lichess · rating ${p.rating}`;
+        meta = `lichess.org, rating ${p.rating}`;
       } catch (e) {
         p = pickOffline(theme) || pickOffline("");
-        meta = "Online indisponível → offline";
+        meta = "O lichess não respondeu. Este puzzle é do próprio site.";
       }
     } else {
       p = pickOffline(theme);
-      meta = p && `Offline · rating ${p.rating}`;
+      meta = p && `Rating ${p.rating}`;
     }
     if (req !== P.req) return;
     MC.motion.unveil(stage);
@@ -139,16 +139,20 @@
 
   function updateSrInfo() {
     const pool = offlineSet.concat(MC.srs.mistakes());
-    $("pz-srinfo").textContent = `A revisar agora: ${MC.srs.dueQueue(pool, true).length} · erros guardados: ${MC.srs.mistakes().length}`;
+    $("pz-srinfo").textContent = `Para rever agora: ${MC.srs.dueQueue(pool, true).length}. Erros guardados: ${MC.srs.mistakes().length}.`;
   }
 
-  // open the tab on a given offline theme (Diagnóstico and Conhecimento link here)
-  MC.openPuzzles = function (theme) {
+  // open the tab on a theme or source (Início, Diagnóstico and Conhecimento link here)
+  MC.openPuzzles = function (theme, source) {
     MC.goTo("puzzles");
-    $("pz-source").value = "offline";
+    $("pz-source").value = source || "offline";
     $("pz-theme").value = theme;
+    syncTheme();
     newPuzzle();
   };
+
+  // mistakes and spaced repetition have their own order, not a theme
+  function syncTheme() { $("pz-theme").disabled = ["mistakes", "srs"].includes($("pz-source").value); }
 
   MC.initPuzzles = function () {
     if (P.board) { updateSrInfo(); return; }
@@ -157,6 +161,8 @@
       onMove: onUserMove,
     });
     $("pz-new").onclick = newPuzzle;
+    $("pz-source").onchange = () => { syncTheme(); newPuzzle(); };
+    $("pz-theme").onchange = newPuzzle;
     $("pz-hint").onclick = hint;
     $("pz-solve").onclick = solve;
     updateSrInfo();

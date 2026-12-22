@@ -23,9 +23,11 @@
       if (l.level !== level) {
         level = l.level;
         const all = MC.LESSONS.filter((x) => x.level === level);
-        box.appendChild(el("div", "lbl", `${level} · ${all.filter((x) => isDone(x.id)).length}/${all.length}`));
+        box.appendChild(el("h2", "list-title", `${level} ${all.filter((x) => isDone(x.id)).length}/${all.length}`));
       }
-      const b = el("button", "item" + (l === L.lesson ? " on" : ""), (isDone(l.id) ? "✓ " : "") + l.title);
+      const b = el("button", "item" + (l === L.lesson ? " on" : ""), l.title);
+      if (isDone(l.id)) { b.appendChild(MC.icon("check")); b.setAttribute("aria-label", l.title + ", concluída"); }
+      if (l === L.lesson) b.setAttribute("aria-current", "true");
       b.onclick = () => openLesson(l);
       box.appendChild(b);
     });
@@ -129,7 +131,7 @@
     O.board.setLastMove(mv);
     O.board.render();
 
-    $("op-name").textContent = name ? `${name.eco} · ${name.name}` : "Posição inicial";
+    $("op-name").textContent = name ? `${name.name} (${name.eco})` : "Posição inicial";
     $("op-path").textContent = path.map((m, i) => (i % 2 ? "" : i / 2 + 1 + ". ") + m).join(" ");
     const line = path.join(" ") + " ";
     const idea = MC.OPENING_IDEAS.filter((o) => line.startsWith(o.moves + " ")).sort((a, b) => b.moves.length - a.moves.length)[0];

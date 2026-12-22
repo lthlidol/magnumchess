@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MagnumChess — estudo de xadrez</title>
-  <meta name="theme-color" content="#0f1115">
+  <meta name="theme-color" content="#141b3c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="description" content="Estude xadrez no navegador: aulas, puzzles, partidas contra o motor e análise. Sem conta e de graça.">
+  <link rel="preload" href="fonts/c059-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/motion.css">
   <script src="lib/chess.js" defer></script>
@@ -27,99 +30,153 @@
   <script src="js/think.js" defer></script>
   <script src="js/growth.js" defer></script>
   <script src="js/backup.js" defer></script>
+  <script src="js/home.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
+  <svg hidden>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M2 9h20v11H2zM7 9V5M17 9V6M5 5h4"/><circle cx="7.5" cy="14.5" r="2.5"/><circle cx="16.5" cy="14.5" r="2.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M12 16V8M18 16V4"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M7 4v16M7 4 3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="M9 20h11M4 15 14 5l6 6-9 9H8z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></symbol>
+  </svg>
+  <a class="skip" href="#conteudo" id="skip">Pular para o conteúdo</a>
   <header class="top">
-    <span class="logo"><span class="logo-a">Magnum</span><span class="logo-b">Chess</span></span>
-    <nav class="pillars" id="pillars"></nav>
+    <a class="logo" href="#inicio" aria-label="MagnumChess, início"><img src="icons/icon-192.png" alt="" width="32" height="32">MagnumChess</a>
+    <nav class="pillars" id="pillars" aria-label="Áreas"></nav>
     <div class="tools">
       <div class="search" id="gs" role="search">
-        <button aria-label="Buscar no site" data-tip="Buscar aulas, aberturas e termos"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg></button>
+        <button aria-label="Buscar no site" data-tip="Buscar aulas, aberturas e termos"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
         <input id="gs-q" type="text" placeholder="Buscar no site" aria-label="Buscar no site" autocomplete="off">
         <div class="results"></div>
       </div>
-      <button class="theme-btn" id="themeBtn" aria-label="Alternar tema" data-tip="Tema claro ou escuro">◐</button>
+      <button class="icon-btn" id="themeBtn" aria-label="Alternar tema" data-tip="Tema claro ou escuro"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
       <div class="menu-wrap">
-        <button class="theme-btn menu-btn" id="menuBtn" aria-label="Atalhos" data-tip="Atalhos"><span aria-hidden="true">＋</span></button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Atalhos" data-tip="Atalhos"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
         <div class="menu" id="menu"></div>
       </div>
     </div>
   </header>
-  <nav class="subnav" id="subnav"></nav>
+  <nav class="subnav" id="subnav" aria-label="Seções da área"></nav>
+  <div class="notice" id="offline" role="status" hidden>Sem internet. Revisão e puzzles Online precisam de rede; o resto funciona.</div>
+  <main id="conteudo" tabindex="-1">
 
-  <!-- ============ ANÁLISE ============ -->
-  <main class="section on" id="tab-analise">
+  <!-- ============ INÍCIO ============ -->
+  <section class="section study" id="tab-inicio">
+    <header class="intro">
+      <h1 id="hm-title">Ache o mate em 1</h1>
+      <p id="hm-ask"></p>
+    </header>
     <div class="board-col">
-      <div class="board-wrap">
-        <div class="evalbar" data-tip="Vantagem: quanto mais claro, melhor para as brancas"><div class="evalfill" id="evalfill"></div><span class="evalnum" id="evalnum">0.0</span></div>
-        <div class="board-stage"><div class="board" id="a-board"></div><svg class="arrow-layer" id="a-arrowLayer"></svg></div>
-      </div>
-      <div class="ctrl">
-        <button id="a-flip">Girar</button><button id="a-start">Inicial</button>
-        <button id="a-prev">◀</button><button id="a-next">▶</button>
-      </div>
-      <div class="feedback" id="a-feedback"></div>
+      <div class="board-stage"><div class="board" id="hm-board"></div><svg class="arrow-layer" id="hm-arrowLayer"></svg></div>
+      <div class="status" role="status"><span class="dot" id="hm-dot"></span><span id="hm-status"></span></div>
     </div>
     <div class="panel">
-      <div class="card">
+      <div class="block">
+        <h2>Seu estudo hoje</h2>
+        <div class="figures" id="hm-todo"></div>
+        <p class="note" id="hm-streak"></p>
+      </div>
+      <div class="block">
+        <p class="note">Aulas, puzzles, partidas contra o motor e análise para quem está aprendendo. Sem conta e de graça; o progresso fica neste navegador.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANÁLISE ============ -->
+  <section class="section study" id="tab-analise">
+    <header class="intro"><h1>Análise</h1><p>Mova as peças ou cole uma partida. O motor mostra o melhor lance e comenta o que você jogou.</p></header>
+    <div class="board-col">
+      <div class="evalbar" id="evalbar" role="img" aria-label="Avaliação" data-tip="Vantagem: quanto mais branco, melhor para as brancas"><div class="evalfill" id="evalfill"></div><span class="evalnum" id="evalnum">0.0</span></div>
+      <div class="board-stage"><div class="board" id="a-board"></div><svg class="arrow-layer" id="a-arrowLayer"></svg></div>
+      <div class="ctrl">
+        <button id="a-prev" aria-label="Lance anterior"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="a-next" aria-label="Próximo lance"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button id="a-start">Recomeçar</button><button id="a-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button>
+      </div>
+      <div class="feedback" id="a-feedback" role="status"></div>
+    </div>
+    <div class="panel">
+      <div class="block">
         <div class="opening" id="a-opening"></div>
-        <div class="best"><span class="best-k">Melhor lance</span><span class="best-v" id="a-best">—</span></div>
+        <div class="best"><span class="label">Melhor lance</span><span class="best-v" id="a-best">—</span></div>
         <ul class="lines" id="a-lines"></ul>
         <div class="status" role="status"><span class="dot" id="a-dot"></span><span id="a-status">Carregando motor…</span></div>
       </div>
-      <div class="card">
-        <div class="lbl">Dicas de abertura</div>
+      <div class="block">
+        <h2>Planilha</h2>
+        <div class="sheet-box" id="a-sheet"></div>
         <ul class="tips" id="a-tips"></ul>
       </div>
-      <div class="card">
-        <label class="lbl">Tempo/lance (ms)</label><input class="num" id="a-movetime" type="number" min="100" max="5000" step="100" value="600">
-        <label class="lbl">Linhas</label><input class="num" id="a-multipv" type="number" min="1" max="5" value="2">
-        <label class="chk"><input type="checkbox" id="a-arrow" checked> Seta do melhor lance</label>
-      </div>
-      <div class="card">
-        <label class="lbl">Carregar FEN</label><textarea id="a-fenIn" rows="2"></textarea><button id="a-loadFen">Carregar FEN</button>
-        <label class="lbl">Carregar PGN</label><textarea id="a-pgnIn" rows="3"></textarea><button id="a-loadPgn">Carregar PGN</button>
+      <div class="block">
+        <details id="a-load">
+          <summary>Carregar partida ou posição</summary>
+          <div>
+            <p class="err" id="a-loadmsg" role="alert"></p>
+            <div class="field"><label for="a-pgnIn">Partida (PGN)</label><textarea id="a-pgnIn" rows="3" placeholder="1. e4 e5 2. Nf3 Nc6"></textarea></div>
+            <button id="a-loadPgn">Carregar partida</button>
+            <div class="field"><label for="a-fenIn">Posição (FEN)</label><textarea id="a-fenIn" rows="2"></textarea></div>
+            <button id="a-loadFen">Carregar posição</button>
+          </div>
+        </details>
+        <details>
+          <summary>Ajustes do motor</summary>
+          <div>
+            <div class="row"><div class="field"><label for="a-movetime">Tempo por lance (ms)</label><input id="a-movetime" type="number" min="100" max="5000" step="100" value="600"></div>
+            <div class="field"><label for="a-multipv">Linhas mostradas</label><input id="a-multipv" type="number" min="1" max="5" value="2"></div></div>
+            <label class="chk"><input type="checkbox" id="a-arrow" checked> Seta do melhor lance</label>
+          </div>
+        </details>
       </div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ REVISÃO ============ -->
-  <main class="section" id="tab-revisao">
-    <div class="panel wide">
-      <div class="card">
-        <div class="lbl">Revisar suas partidas públicas (sem login)</div>
+  <section class="section doc" id="tab-revisao">
+    <header class="intro"><h1>Revisão</h1><p>Descubra onde você perde pontos nas suas partidas públicas. Só o nome de usuário, sem login.</p></header>
+    <div class="panel">
+      <div class="block">
         <div class="row">
-          <input class="num" id="r-user" placeholder="usuário">
-          <select class="num" id="r-site"><option value="lichess">lichess.org</option><option value="chesscom">chess.com</option></select>
-          <button id="r-search">Buscar</button>
+          <div class="field"><label for="r-user">Usuário</label><input id="r-user" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+          <div class="field"><label for="r-site">Site</label><select id="r-site"><option value="lichess">lichess.org</option><option value="chesscom">chess.com</option></select></div>
+          <button class="primary" id="r-search">Buscar</button>
         </div>
-        <label class="lbl">Tempo/posição (ms) — menor = mais rápido</label>
-        <input class="num" id="r-movetime" type="number" min="80" max="1000" step="20" value="180">
-        <div class="status"><span id="r-status">Digite um usuário e busque.</span></div>
+        <details><summary>Ajustes</summary><div><div class="field"><label for="r-movetime">Tempo por posição (ms). Menor é mais rápido e menos preciso.</label><input id="r-movetime" type="number" min="80" max="1000" step="20" value="180"></div></div></details>
+        <div class="status" role="status"><span id="r-status">Digite seu usuário e busque as últimas partidas.</span></div>
         <ul class="gamelist" id="r-list"></ul>
       </div>
       <div id="r-report"></div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ PUZZLES ============ -->
-  <main class="section" id="tab-puzzles">
+  <section class="section study" id="tab-puzzles">
+    <header class="intro"><h1>Puzzles</h1><p>Ache o melhor lance. Quem joga fica na parte de baixo do tabuleiro.</p></header>
     <div class="board-col">
-      <div class="board-wrap"><div class="board-stage"><div class="board" id="pz-board"></div><svg class="arrow-layer" id="pz-arrowLayer"></svg></div></div>
+      <div class="board-stage"><div class="board" id="pz-board"></div><svg class="arrow-layer" id="pz-arrowLayer"></svg></div>
+      <div class="ctrl"><button id="pz-hint">Dica</button><button id="pz-solve">Ver solução</button><button class="primary" id="pz-new">Novo puzzle</button></div>
       <div class="status" role="status"><span class="dot" id="pz-dot"></span><span id="pz-status">—</span></div>
     </div>
     <div class="panel">
-      <div class="card">
-        <label class="lbl">Fonte</label>
-        <select class="num" id="pz-source">
-          <option value="offline">Offline (450 puzzles)</option>
-          <option value="online">Online (lichess)</option>
+      <div class="block">
+        <div class="field"><label for="pz-source">Fonte</label><select id="pz-source">
+          <option value="offline">No site (450 puzzles)</option>
+          <option value="online">Online (lichess.org)</option>
           <option value="mistakes">Meus erros</option>
           <option value="srs">Revisão espaçada</option>
-        </select>
-        <label class="lbl">Tema</label>
-        <select class="num" id="pz-theme">
+        </select></div>
+        <div class="field"><label for="pz-theme">Tema</label><select id="pz-theme">
           <option value="">Qualquer</option>
           <option value="mateIn1">Mate em 1</option>
           <option value="mateIn2">Mate em 2</option>
@@ -129,220 +186,195 @@
           <option value="skewer">Espeto</option>
           <option value="discoveredAttack">Ataque descoberto</option>
           <option value="hangingPiece">Peça pendurada</option>
-        </select>
-        <button id="pz-new">Novo puzzle</button>
-        <button id="pz-hint">Dica</button>
-        <button id="pz-solve">Ver solução</button>
+        </select></div>
         <div class="meta" id="pz-meta"></div>
         <div class="meta" id="pz-srinfo"></div>
         <p class="note">Só o primeiro contato com cada puzzle conta para o Elo de treino. Pedir dica conta como erro.</p>
       </div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ TREINO ============ -->
-  <main class="section" id="tab-treino">
+  <section class="section study" id="tab-treino">
+    <header class="intro"><h1>Treino</h1><p>Jogue contra o motor na força que quiser. Depois, veja onde errou.</p></header>
     <div class="board-col">
-      <div class="clocks"><span class="clock" id="p-clock-b">–</span><span class="clock" id="p-clock-w">–</span></div>
-      <div class="board-wrap"><div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg></div></div>
+      <div class="clocks" id="p-clocks" hidden><span class="clock" id="p-clock-b">Pretas <b></b></span><span class="clock" id="p-clock-w">Brancas <b></b></span></div>
+      <div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg></div>
       <div class="ctrl"><button id="p-hint">Dica</button><button id="p-undo">Desfazer</button><button id="p-flip">Girar</button></div>
       <div class="status" role="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
     </div>
     <div class="panel">
-      <div class="card">
-        <label class="lbl">Posição</label>
-        <select class="num" id="p-preset">
+      <div class="block">
+        <h2>Planilha</h2>
+        <div class="sheet-box" id="p-sheet"></div>
+        <button id="p-analyze">Analisar partida</button>
+        <div id="p-graph"></div>
+        <ul class="tips" id="p-review"></ul>
+      </div>
+      <div class="block">
+        <div class="field"><label for="p-preset">Posição</label><select id="p-preset">
           <option value="start">Partida nova</option>
           <option value="kq">Final: Rei+Dama vs Rei</option>
           <option value="kr">Final: Rei+Torre vs Rei</option>
           <option value="kp">Final: Rei+Peão vs Rei</option>
           <option value="aula" hidden>Posição da aula</option>
-        </select>
-        <label class="lbl">Você joga de</label>
-        <select class="num" id="p-color"><option value="w">Brancas</option><option value="b">Pretas</option></select>
-        <label class="lbl">Estilo do bot</label>
-        <select class="num" id="p-style">
+        </select></div>
+        <div class="field"><label for="p-color">Você joga de</label><select id="p-color"><option value="w">Brancas</option><option value="b">Pretas</option></select></div>
+        <div class="field"><label for="p-style">Estilo do bot</label><select id="p-style">
           <option value="equilibrado">Equilibrado</option>
           <option value="agressivo">Agressivo</option>
           <option value="defensivo">Defensivo</option>
           <option value="posicional">Posicional</option>
           <option value="tatico">Tático</option>
-        </select>
-        <label class="lbl">Força (Skill 0–20)</label>
-        <div class="row"><input id="p-skill" type="range" min="0" max="20" value="3" style="flex:1"><span id="p-skillVal">3</span></div>
-        <label class="chk"><input type="checkbox" id="p-clockon"> Com relógio</label>
-        <div class="row"><input class="num" id="p-clockmin" type="number" min="1" max="60" value="5" aria-label="Minutos por jogador" data-tip="Minutos por jogador"><input class="num" id="p-clockinc" type="number" min="0" max="60" value="0" aria-label="Segundos ganhos por lance" data-tip="Segundos ganhos por lance"></div>
-        <button id="p-start">Começar</button>
-      </div>
-      <div class="card">
-        <div class="lbl">Análise pós-jogo</div>
-        <button id="p-analyze">Analisar partida</button>
-        <div id="p-graph"></div>
-        <ul class="tips" id="p-review"></ul>
+        </select></div>
+        <div class="field"><label for="p-skill">Força do motor (0 a 20)</label><div class="row"><input id="p-skill" type="range" min="0" max="20" value="3"><output id="p-skillVal" for="p-skill">3</output></div></div>
+        <label class="chk"><input type="checkbox" id="p-clockon"> Jogar com relógio</label>
+        <div class="row" id="p-clockset" hidden><div class="field"><label for="p-clockmin">Minutos</label><input id="p-clockmin" type="number" min="1" max="60" value="5" data-tip="Minutos por jogador"></div><div class="field"><label for="p-clockinc">Bônus (s)</label><input id="p-clockinc" type="number" min="0" max="60" value="0" data-tip="Segundos ganhos por lance"></div></div>
+        <button class="primary" id="p-start">Nova partida</button>
       </div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ LABORATÓRIO ============ -->
-  <main class="section" id="tab-lab">
+  <section class="section study" id="tab-lab">
+    <header class="intro"><h1>Laboratório</h1><p>Monte uma posição: escolha uma peça e clique nas casas.</p></header>
     <div class="board-col">
-      <div class="board-wrap"><div class="board-stage"><div class="board" id="lab-board"></div></div></div>
+      <div class="board-stage"><div class="board" id="lab-board"></div></div>
       <div class="ctrl">
-        <button id="lab-side">Lado: Brancas</button>
+        <button id="lab-side">Jogam: brancas</button>
         <button id="lab-clear">Limpar</button>
         <button id="lab-start">Inicial</button>
       </div>
-      <div class="status"><span id="lab-status">Clique numa peça da paleta e depois numa casa.</span></div>
+      <div class="status" role="status"><span id="lab-status">Escolha uma peça e clique numa casa.</span></div>
     </div>
     <div class="panel">
-      <div class="card">
-        <div class="lbl">Paleta (✖ apaga)</div>
+      <div class="block">
+        <h2>Peças</h2>
         <div class="palette" id="lab-palette"></div>
       </div>
-      <div class="card">
-        <label class="lbl">FEN</label>
-        <textarea id="lab-fen" rows="2" readonly></textarea>
-        <button id="lab-open">Abrir na Análise</button>
+      <div class="block">
+        <div class="field"><label for="lab-fen">FEN</label><textarea id="lab-fen" rows="2" readonly></textarea></div>
+        <button class="primary" id="lab-open">Abrir na Análise</button>
       </div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ AULAS ============ -->
-  <main class="section" id="tab-aulas">
+  <section class="section study" id="tab-aulas">
+    <header class="intro"><h1>Aulas</h1><p>Leia, faça o lance no tabuleiro e avance.</p></header>
     <div class="board-col">
-      <div class="board-wrap"><div class="board-stage"><div class="board" id="ac-board"></div><svg class="arrow-layer" id="ac-arrowLayer"></svg></div></div>
-      <div class="ctrl"><button id="ac-prev">Anterior</button><button id="ac-hint">Dica</button><button id="ac-next">Próximo</button></div>
+      <div class="board-stage"><div class="board" id="ac-board"></div><svg class="arrow-layer" id="ac-arrowLayer"></svg></div>
+      <div class="ctrl"><button id="ac-prev">Anterior</button><button id="ac-hint">Dica</button><button class="primary" id="ac-next">Próximo</button></div>
     </div>
     <div class="panel">
-      <div class="card">
-        <h2 class="lesson-title" id="ac-title"></h2>
+      <div class="block">
+        <h2 id="ac-title"></h2>
         <div class="meta" id="ac-step"></div>
         <p class="lesson-text" id="ac-text"></p>
-        <div class="status lesson-status" role="status"><span class="dot" id="ac-dot"></span><span id="ac-status"></span></div>
+        <div class="status" role="status"><span class="dot" id="ac-dot"></span><span id="ac-status"></span></div>
         <button id="ac-play" hidden>Praticar contra o motor</button>
       </div>
-      <div class="card" id="ac-list"></div>
+      <div class="block" id="ac-list"></div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ ABERTURAS ============ -->
-  <main class="section" id="tab-aberturas">
+  <section class="section study" id="tab-aberturas">
+    <header class="intro"><h1>Aberturas</h1><p>Navegue pelo livro de aberturas, lance por lance.</p></header>
     <div class="board-col">
-      <div class="board-wrap"><div class="board-stage"><div class="board" id="op-board"></div></div></div>
+      <div class="board-stage"><div class="board" id="op-board"></div></div>
       <div class="ctrl"><button id="op-back">Voltar</button><button id="op-reset">Início</button><button id="op-flip">Girar</button></div>
       <div class="status" role="status"><span id="op-status"></span></div>
     </div>
     <div class="panel">
-      <div class="card">
-        <div class="lbl">Principais</div>
+      <div class="block">
+        <h2>Principais</h2>
         <div class="chips" id="op-main"></div>
       </div>
-      <div class="card">
-        <h2 class="lesson-title" id="op-name"></h2>
+      <div class="block">
+        <h2 id="op-name"></h2>
         <div class="meta" id="op-path"></div>
         <p class="lesson-text" id="op-idea"></p>
         <button id="op-open">Abrir na Análise</button>
       </div>
-      <div class="card">
-        <div class="lbl">Continuações (nº de posições no livro)</div>
+      <div class="block">
+        <h2>Continuações</h2>
+        <p class="note">O número é quantas posições o livro tem a partir do lance.</p>
         <div class="scroll" id="op-moves"></div>
       </div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ GLOSSÁRIO ============ -->
-  <main class="section" id="tab-glossario">
-    <div class="panel wide">
-      <div class="card">
-        <label class="lbl" for="gl-q">Buscar termo</label>
-        <input class="num" id="gl-q" type="search" placeholder="ex.: garfo">
+  <section class="section doc" id="tab-glossario">
+    <header class="intro"><h1>Glossário</h1><p>Os termos do xadrez em português simples.</p></header>
+    <div class="panel">
+      <div class="block">
+        <div class="field"><label for="gl-q">Buscar termo</label><input id="gl-q" type="search" placeholder="ex.: garfo"></div>
         <div class="meta" id="gl-count"></div>
         <dl class="glossary" id="gl-list"></dl>
       </div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ INTELIGÊNCIA ============ -->
-  <main class="section" id="tab-diagnostico">
+  <section class="section study" id="tab-diagnostico">
+    <header class="intro"><h1>Diagnóstico</h1><p>Teste curto para achar seus pontos fortes e fracos. Uma tentativa por pergunta; as respostas não são mostradas.</p></header>
     <div class="board-col">
-      <div class="board-wrap"><div class="board-stage"><div class="board" id="di-board"></div></div></div>
-      <div class="ctrl"><button id="di-start">Começar</button><button id="di-skip">Não sei</button></div>
-      <div class="status lesson-status" role="status"><span class="dot" id="di-dot"></span><span id="di-status"></span></div>
+      <div class="board-stage"><div class="board" id="di-board"></div></div>
+      <div class="ctrl"><button class="primary" id="di-start">Começar</button><button id="di-skip">Não sei</button></div>
+      <div class="status" role="status"><span class="dot" id="di-dot"></span><span id="di-status"></span></div>
     </div>
     <div class="panel">
-      <div class="card">
-        <h2 class="lesson-title">Diagnóstico</h2>
-        <p class="lesson-text">Teste curto para achar seus pontos fortes e fracos. Uma tentativa por pergunta; as respostas não são mostradas.</p>
-      </div>
-      <div class="card" id="di-result" aria-live="polite"></div>
+            <div class="block" id="di-result" aria-live="polite"></div>
     </div>
-  </main>
+  </section>
 
-  <main class="section" id="tab-visao">
+  <section class="section study" id="tab-visao">
+    <header class="intro"><h1>Visualização</h1><p>Imagine os lances sem mexer no tabuleiro.</p></header>
     <div class="board-col">
-      <div class="board-wrap"><div class="board-stage"><div class="board" id="vi-board"></div><svg class="arrow-layer" id="vi-arrowLayer"></svg></div></div>
-      <div class="ctrl"><button id="vi-new">Nova posição</button></div>
-      <div class="status lesson-status" role="status"><span class="dot" id="vi-dot"></span><span id="vi-status"></span></div>
+      <div class="board-stage"><div class="board" id="vi-board"></div><svg class="arrow-layer" id="vi-arrowLayer"></svg></div>
+      <div class="ctrl"><button class="primary" id="vi-new">Nova posição</button></div>
+      <div class="status" role="status"><span class="dot" id="vi-dot"></span><span id="vi-status"></span></div>
     </div>
     <div class="panel">
-      <div class="card">
-        <label class="lbl" for="vi-n">Lances para imaginar</label>
-        <select class="num" id="vi-n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select>
+      <div class="block">
+        <div class="field"><label for="vi-n">Lances para imaginar</label><select id="vi-n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select></div>
       </div>
-      <div class="card">
-        <div class="lbl">Lances</div>
+      <div class="block">
+        <h2>Lances</h2>
         <div class="line" id="vi-moves"></div>
-        <p class="lesson-text" id="vi-ask"></p>
+        <p id="vi-ask"></p>
         <div class="scroll" id="vi-options"></div>
       </div>
     </div>
-  </main>
+  </section>
 
-  <main class="section" id="tab-calculo">
+  <section class="section study" id="tab-calculo">
+    <header class="intro"><h1>Cálculo</h1><p>O tabuleiro fica parado. Clique na origem e no destino de cada lance seu; o adversário responde na lista. Do segundo lance em diante, clique onde a peça estaria.</p></header>
     <div class="board-col">
-      <div class="board-wrap"><div class="board-stage"><div class="board" id="ca-board"></div></div></div>
-      <div class="ctrl"><button id="ca-new">Novo exercício</button><button id="ca-solve">Ver solução</button></div>
-      <div class="status lesson-status" role="status"><span class="dot" id="ca-dot"></span><span id="ca-status"></span></div>
+      <div class="board-stage"><div class="board" id="ca-board"></div></div>
+      <div class="ctrl"><button class="primary" id="ca-new">Novo exercício</button><button id="ca-solve">Ver solução</button></div>
+      <div class="status" role="status"><span class="dot" id="ca-dot"></span><span id="ca-status"></span></div>
     </div>
     <div class="panel">
-      <div class="card">
-        <h2 class="lesson-title">Calcule a linha toda</h2>
-        <p class="lesson-text">O tabuleiro fica parado. Clique na origem e no destino de cada lance seu; o adversário responde na lista. Do segundo lance em diante, clique onde a peça estaria.</p>
-      </div>
-      <div class="card">
-        <div class="lbl">Linha</div>
+            <div class="block">
+        <h2>Sua linha</h2>
+        <p class="note" id="ca-empty">Os lances que você calcular aparecem aqui.</p>
         <div class="line" id="ca-line" aria-live="polite"></div>
       </div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ PERFIL ============ -->
-  <main class="section" id="tab-perfil">
-    <div class="panel wide">
-      <div class="card">
-        <div class="lbl">Perfil (salvo neste navegador)</div>
-        <label class="lbl">Nome</label><input class="num" id="pf-name" placeholder="seu nome">
-        <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
-        <label class="chk"><input type="checkbox" id="pf-motion"> Animações</label>
-        <button id="pf-reset">Zerar progresso</button>
-        <div class="status"><span id="pf-status"></span></div>
-      </div>
-      <div class="card">
-        <div class="lbl">Backup</div>
-        <p class="note">O progresso existe só neste navegador. Baixe um backup para guardar ou levar a outro aparelho.</p>
-        <div class="row">
-          <button id="bk-export">Baixar backup</button>
-          <button id="bk-import">Restaurar de um arquivo</button>
-          <input type="file" id="bk-file" accept=".json,application/json" hidden>
-        </div>
-        <div class="status" role="status"><span id="bk-status"></span></div>
-        <button id="bk-apply" hidden>Substituir meu progresso</button>
-      </div>
-      <div class="card">
+  <section class="section doc two" id="tab-perfil">
+    <header class="intro"><h1>Perfil</h1><p>Seu progresso, salvo só neste navegador.</p></header>
+    <div class="panel">
+      <div class="block">
         <div class="level">
           <div class="liquid" id="pf-orb" aria-hidden="true"><span></span></div>
           <div>
-            <h2 class="lesson-title" id="pf-level"></h2>
+            <h2 id="pf-level"></h2>
             <div class="meta" id="pf-xp"></div>
             <div id="pf-streak"></div>
             <div id="pf-elo"></div>
@@ -350,43 +382,72 @@
         </div>
         <p class="note">O Elo de treino é uma estimativa a partir dos exercícios, não um rating oficial.</p>
       </div>
-      <div class="card">
-        <div class="lbl">Fraquezas primeiro</div>
+      <div class="block">
+        <h2>Fraquezas primeiro</h2>
         <ul class="tips" id="pf-themes"></ul>
       </div>
-      <div class="card">
-        <div class="lbl">Conquistas</div>
-        <ul class="tips ach" id="pf-ach"></ul>
-      </div>
-      <div class="card">
-        <div class="lbl">Estatísticas</div>
-        <ul class="tips" id="pf-stats"></ul>
+      <div class="block">
+        <h2>Números</h2>
+        <dl class="figures" id="pf-stats"></dl>
       </div>
     </div>
-  </main>
+    <div class="panel">
+      <div class="block">
+        <h2>Conquistas</h2>
+        <ul class="tips ach" id="pf-ach"></ul>
+      </div>
+      <div class="block">
+        <h2>Preferências</h2>
+        <div class="field"><label for="pf-name">Nome</label><input id="pf-name" autocomplete="nickname"></div>
+        <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
+        <label class="chk"><input type="checkbox" id="pf-motion"> Animações</label>
+      </div>
+      <div class="block">
+        <h2>Backup</h2>
+        <p class="note">Baixe um arquivo com o progresso para guardar ou levar a outro aparelho.</p>
+        <div class="row">
+          <button id="bk-export">Baixar backup</button>
+          <button id="bk-import">Restaurar de um arquivo</button>
+          <input type="file" id="bk-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="status" role="status"><span id="bk-status"></span></div>
+        <button class="danger" id="bk-apply" hidden>Substituir meu progresso</button>
+      </div>
+      <div class="block">
+        <h2>Recomeçar do zero</h2>
+        <p class="note">Apaga aulas, puzzles e Elo. O diário fica.</p>
+        <button class="danger" id="pf-reset">Zerar progresso</button>
+        <div class="status" role="status"><span id="pf-status"></span></div>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ CONHECIMENTO ============ -->
-  <main class="section" id="tab-arvore">
-    <div class="panel wide">
-      <div class="card">
-        <p class="lesson-text" id="kt-next"></p>
-        <p class="note">○ não iniciado · ◐ em andamento · ● dominado. Dominar exige a aula e, quando há puzzles do tema, 5 acertos de primeira com 70% de aproveitamento.</p>
+  <section class="section doc" id="tab-arvore">
+    <header class="intro"><h1>Conhecimento</h1><p>O que estudar e em que ordem.</p></header>
+    <div class="panel">
+      <div class="block">
+        <p id="kt-next"></p>
+        <div class="legend"><span><i class="disc"></i>não iniciado</span><span><i class="disc s1"></i>em andamento</span><span><i class="disc s2"></i>dominado</span></div>
+        <p class="note">Dominar exige a aula e, quando há puzzles do tema, 5 acertos de primeira com 70% de aproveitamento.</p>
         <div id="kt-tree"></div>
       </div>
     </div>
-  </main>
+  </section>
 
   <!-- ============ DIÁRIO ============ -->
-  <main class="section" id="tab-diario">
-    <div class="panel wide">
-      <div class="card">
-        <label class="lbl" for="dy-text">O que você aprendeu hoje? Que erro se repetiu?</label>
-        <textarea id="dy-text" rows="4"></textarea>
-        <button id="dy-save">Salvar anotação</button>
+  <section class="section doc" id="tab-diario">
+    <header class="intro"><h1>Diário</h1><p>Anote o que aprendeu e os erros que se repetem.</p></header>
+    <div class="panel">
+      <div class="block">
+        <div class="field"><label for="dy-text">O que você aprendeu hoje? Que erro se repetiu?</label><textarea id="dy-text" rows="4"></textarea></div>
+        <button class="primary" id="dy-save">Salvar anotação</button>
         <div class="status" role="status"><span id="dy-status"></span></div>
       </div>
-      <div class="card" id="dy-list"></div>
+      <div class="block" id="dy-list"></div>
     </div>
+  </section>
+
   </main>
 </body>
 </html>

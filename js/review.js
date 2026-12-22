@@ -31,7 +31,7 @@
 
   async function search() {
     const u = $("r-user").value.trim();
-    if (!u) return;
+    if (!u) { $("r-status").textContent = "Digite o nome de usuário."; $("r-user").focus(); return; }
     const site = $("r-site").value;
     MC.motion.skeleton($("r-list"), 6);
     $("r-report").innerHTML = "";
@@ -54,7 +54,7 @@
       $("r-status").textContent = `${games.length} partidas. Escolha uma para revisar.`;
     } catch (e) {
       $("r-list").innerHTML = "";
-      $("r-status").textContent = "Erro: " + e.message + " (usuário existe? partidas públicas?)";
+      $("r-status").textContent = (navigator.onLine ? "Não foi possível buscar as partidas. Confira o usuário e o site escolhido, ou tente daqui a pouco." : "Sem internet. A Revisão precisa de rede para buscar as partidas.") + ` (${e.message})`;
     }
   }
 
@@ -143,21 +143,22 @@
     if (count.blunder + count.mistake >= 5) tips.push("Muitos erros grandes: baixe o ritmo e cheque capturas/ameaças a cada lance.");
     if (!tips.length) tips.push("Base sólida. Foque em táticas (Puzzles) para subir.");
 
-    const sevRow = (k, lbl) => `<span class="sev ${k}">${lbl}: ${count[k]}</span>`;
+    const sevRow = (k, lbl) => `<div class="sev"><b>${count[k]}</b>${lbl}</div>`;
     $("r-report").innerHTML = `
-      <div class="card">
-        <h3>${g.label} — você jogou de ${userColor === "w" ? "brancas" : "pretas"}</h3>
+      <div class="panel report block">
+        <h2>${MC.esc(g.label)}</h2>
+        <p>Você jogou de ${userColor === "w" ? "brancas" : "pretas"}.</p>
         <div class="sevs">
           ${sevRow("best", "Melhor")} ${sevRow("great", "Ótimo")} ${sevRow("good", "Bom")}
-          ${sevRow("inacc", "Imprecisão")} ${sevRow("mistake", "Erro")} ${sevRow("blunder", "Blunder")}
+          ${sevRow("inacc", "Imprecisão")} ${sevRow("mistake", "Erro")} ${sevRow("blunder", "Capivarada")}
         </div>
-        <p>Perda média (ACPL): <b>${acpl}</b> centipawns${worstPhase ? ` · fase mais fraca: <b>${worstPhase}</b>` : ""}</p>
-        <h4>Onde focar</h4>
+        <p>Perda média por lance: <b>${(acpl / 100).toFixed(2).replace(".", ",")}</b> peões (ACPL ${acpl}).${worstPhase ? ` Fase mais fraca: <b>${worstPhase}</b>.` : ""}</p>
+        <h3>Onde focar</h3>
         <ul>${tips.map((t) => `<li>${t}</li>`).join("")}</ul>
-        <h4>Piores lances</h4>
+        <h3>Piores lances</h3>
         <ul class="worst">${worst.map((m) =>
-          `<li><b>${m.n}. ${m.san}</b> (${m.cl.label}, -${(m.loss / 100).toFixed(1)})${m.best ? ` — melhor: ${m.best}` : ""}
-           <button data-fen="${m.fenBefore}" class="mini-open">abrir</button></li>`).join("")}</ul>
+          `<li><span><b>${m.n}. ${m.san}</b> ${m.cl.label}.${m.best ? ` Melhor era ${m.best}.` : ""}</span>
+           <button data-fen="${m.fenBefore}" class="mini-open" aria-label="Abrir o lance ${m.n} na Análise">Abrir</button></li>`).join("")}</ul>
       </div>`;
     $("r-report").querySelectorAll(".mini-open").forEach((b) =>
       (b.onclick = () => MC.openFenInAnalysis(b.dataset.fen)));

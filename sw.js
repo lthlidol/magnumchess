@@ -3,12 +3,12 @@
 // the cache only answers when the network fails.
 const CACHE = "magnumchess";
 const FILES = [
-  "./", "index.html", "manifest.webmanifest", "css/style.css", "css/motion.css", "icons/icon-192.png", "icons/icon-512.png",
+  "./", "index.html", "manifest.webmanifest", "css/tokens.css", "css/style.css", "css/motion.css", "icons/icon-192.png", "icons/icon-512.png", "fonts/c059-bold.woff2",
   "lib/chess.js", "engine/stockfish.js", "engine/stockfish.wasm",
   "openings.json", "openings-tree.json", "puzzles-offline.json",
   "js/util.js", "js/engine.js", "js/board.js", "js/profile.js", "js/srs.js", "js/analysis.js", "js/review.js",
   "js/puzzles.js", "js/play.js", "js/lab.js", "js/lessons.js", "js/academy.js", "js/think.js", "js/growth.js",
-  "js/backup.js", "js/motion.js", "js/main.js",
+  "js/backup.js", "js/motion.js", "js/home.js", "js/main.js",
 ];
 
 self.addEventListener("install", (e) => {

@@ -21,8 +21,9 @@
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
   function renderClocks() {
-    $("p-clock-w").textContent = P.clockOn ? fmt(P.time.w) : "–";
-    $("p-clock-b").textContent = P.clockOn ? fmt(P.time.b) : "–";
+    $("p-clocks").hidden = !P.clockOn;
+    $("p-clock-w").lastElementChild.textContent = fmt(P.time.w);
+    $("p-clock-b").lastElementChild.textContent = fmt(P.time.b);
     $("p-clock-w").classList.toggle("active", P.clockOn && !P.over && P.game.turn() === "w");
     $("p-clock-b").classList.toggle("active", P.clockOn && !P.over && P.game.turn() === "b");
   }
@@ -44,10 +45,16 @@
     setStatus((color === P.human ? "Seu tempo acabou. Você perdeu." : "Tempo do motor acabou. Você venceu."), "ok");
   }
 
+  function renderSheet(marks) {
+    const sans = P.game.history();
+    MC.sheet($("p-sheet"), sans, { start: P.start, ply: sans.length, marks });
+  }
+
   function refresh() {
     P.board.setHanging(MC.hangingSquares(P.game.fen()));
     P.board.render();
     renderClocks();
+    renderSheet();
     if (P.game.game_over()) {
       P.over = true; stopTimer();
       let r = "Fim de jogo.";
@@ -121,6 +128,7 @@
   function start() {
     stopTimer(); P.over = false; P.counted = false; P.thinking = false;
     P.game.load(PRESETS[$("p-preset").value] || PRESETS.start);
+    P.start = P.game.fen();
     P.human = $("p-color").value;
     P.clockOn = $("p-clockon").checked;
     const mins = Math.max(1, Math.min(60, +$("p-clockmin").value || 5));
@@ -156,9 +164,9 @@
   // ---- post-game analysis: eval graph + blunders ----
   async function analyzeGame() {
     const verbose = P.game.history({ verbose: true });
-    if (!verbose.length) { setStatus("Nada para analisar ainda.", "err"); return; }
+    if (!verbose.length) { setStatus("Jogue pelo menos um lance antes de analisar.", "err"); return; }
     stopTimer();
-    const rep = new Chess(); const fens = [rep.fen()];
+    const rep = new Chess(P.start); const fens = [rep.fen()];
     for (const m of verbose) { rep.move(m); fens.push(rep.fen()); }
     const ev = new Array(fens.length), best = new Array(fens.length);
     const bar = MC.motion.progress($("p-analyze"));
@@ -172,15 +180,17 @@
     bar.end(true);
     drawGraph(ev);
     // human blunders
-    const items = [];
+    const items = [], marks = {};
     for (let i = 0; i < verbose.length; i++) {
       if (verbose[i].color !== P.human) continue;
       const s = verbose[i].color, toS = (w) => (s === "w" ? w : -w);
       const loss = Math.max(0, toS(ev[i]) - toS(ev[i + 1]));
       const cl = MC.classify(loss, best[i] === verbose[i].from + verbose[i].to + (verbose[i].promotion || ""));
+      marks[i] = { inacc: "?!", mistake: "?", blunder: "??" }[cl.k];
       if (cl.k === "mistake" || cl.k === "blunder")
-        items.push(`${Math.floor(i / 2) + 1}. ${verbose[i].san} — ${cl.label}${best[i] ? ", melhor " + MC.sanOf(fens[i], best[i]) : ""}`);
+        items.push(`${fens[i].split(" ")[5]}. ${verbose[i].san}: ${cl.label}${best[i] ? ". Melhor era " + MC.sanOf(fens[i], best[i]) : ""}`);
     }
+    renderSheet(marks);
     $("p-review").innerHTML = items.length ? items.map((t) => `<li>${t}</li>`).join("") : "<li>Sem erros graves. Bom jogo!</li>";
     MC.motion.reveal($("p-review"));
     setStatus("Análise da partida pronta.", "ok");
@@ -194,8 +204,8 @@
       return x.toFixed(1) + "," + y.toFixed(1);
     }).join(" ");
     $("p-graph").innerHTML =
-      `<svg width="${w}" height="${h}" class="evalgraph"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#555"/>` +
-      `<polyline points="${pts}" fill="none" stroke="#ff9f1c" stroke-width="2"/></svg>`;
+      `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="evalgraph" role="img" aria-label="Avaliação ao longo da partida: acima da linha, melhor para as brancas"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}"/>` +
+      `<polyline points="${pts}"/></svg><p class="note">Acima da linha, melhor para as brancas.</p>`;
   }
 
   // full strength: endgame practice only teaches if the defence is good
@@ -217,6 +227,7 @@
     $("p-skillVal").textContent = $("p-skill").value;
     $("p-skill").addEventListener("input", () => ($("p-skillVal").textContent = $("p-skill").value));
     $("p-start").onclick = start;
+    $("p-clockon").onchange = () => ($("p-clockset").hidden = !$("p-clockon").checked);
     $("p-hint").onclick = hint;
     $("p-flip").onclick = () => P.board.toggleFlip();
     $("p-undo").onclick = undo;

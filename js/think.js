@@ -119,8 +119,11 @@
     C.board.setLastMove(null);
     C.board.render();
     $("ca-line").textContent = "";
+    $("ca-empty").hidden = false;
     setStatus("ca", `${C.game.turn() === "w" ? "Brancas" : "Pretas"} jogam. São ${(C.p.solution.length + 1) / 2} lances seus.`, "busy");
   }
+
+  function showLine() { $("ca-line").textContent = moveText(C.p.fen, C.sans); $("ca-empty").hidden = true; }
 
   function onCalcSquare(sq) {
     if (C.over) return;
@@ -133,7 +136,7 @@
     if (!r.ok) return endCalc(false, `${r.sans[0]} não resolve.`);
     C.idx = r.idx;
     C.sans.push(...r.sans);
-    $("ca-line").textContent = moveText(C.p.fen, C.sans);
+    showLine();
     if (r.done) return endCalc(true, "Linha completa!");
     setStatus("ca", "Certo. O adversário respondeu; continue de cabeça.", "busy");
   }
@@ -149,7 +152,7 @@
         C.sans.push(C.game.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" }).san);
       }
     }
-    $("ca-line").textContent = moveText(C.p.fen, C.sans);
+    showLine();
     C.shown.load(C.game.fen());
     C.board.render();
     setStatus("ca", msg + (ok ? "" : " Veja a linha completa."), ok ? "ok" : "err");
@@ -235,14 +238,14 @@
     box.innerHTML = "";
     if (!d) return;
     const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; box.appendChild(e); return e; };
-    add("div", "lbl", "Resultado de " + new Date(d.at).toLocaleDateString("pt-BR"));
+    add("h2", "", "Resultado de " + new Date(d.at).toLocaleDateString("pt-BR"));
     d.areas.forEach((a) => add("div", "area " + (a.ok === a.n ? "ok" : a.ok ? "warn" : "err"), `${a.title}: ${a.ok}/${a.n}`));
     add("p", "note", `Elo de treino estimado: ${MC.profile.get().elo.r}. É aproximado: são só ${PER_AREA} perguntas por área.`);
     const min = Math.min(...d.areas.map((a) => a.ok / a.n));
-    if (min === 1) { add("p", "lesson-text", "Nenhuma fraqueza nesta amostra. Treine cálculo e mate em 3."); return; }
+    if (min === 1) { add("p", "", "Nenhuma fraqueza nesta amostra. Treine cálculo e mate em 3."); return; }
     const weak = AREAS[d.areas.findIndex((a) => a.ok / a.n === min)];
-    add("p", "lesson-text", `Comece por: ${weak.title}.`);
-    add("button", "", "Estudar agora").onclick = () => MC.openSkill(weak.skill);
+    add("p", "", `Comece por: ${weak.title}.`);
+    add("button", "primary", "Estudar agora").onclick = () => MC.openSkill(weak.skill);
   }
 
   MC.initDiag = function () {

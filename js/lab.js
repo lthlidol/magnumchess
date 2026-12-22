@@ -51,12 +51,7 @@
         d.dataset.sq = sq;
         const ch = L.grid[sq];
         d.setAttribute("aria-label", MC.squareLabel(sq, ch && { type: ch.toLowerCase(), color: ch === ch.toUpperCase() ? "w" : "b" }));
-        if (ch) {
-          const p = document.createElement("span");
-          p.className = "pc " + (ch === ch.toUpperCase() ? "w" : "b");
-          p.textContent = MC.GLYPH[ch.toLowerCase()];
-          d.appendChild(p);
-        }
+        if (ch) d.appendChild(MC.piece(ch.toLowerCase(), ch === ch.toUpperCase() ? "w" : "b"));
         d.onclick = () => {
           if (L.sel === "x" || !L.sel) delete L.grid[sq];
           else L.grid[sq] = L.sel;
@@ -75,12 +70,13 @@
     chars.forEach((ch) => {
       const b = document.createElement("button");
       b.className = "pal";
-      b.setAttribute("aria-label", ch === "x" ? "Apagar" : MC.squareLabel("", { type: ch.toLowerCase(), color: ch === ch.toUpperCase() ? "w" : "b" }).slice(2));
-      b.textContent = ch === "x" ? "✖" : MC.GLYPH[ch.toLowerCase()];
-      if (ch !== "x") b.classList.add(ch === ch.toUpperCase() ? "w" : "b");
+      b.setAttribute("aria-pressed", "false");
+      if (ch !== "x") b.setAttribute("aria-label", MC.squareLabel("", { type: ch.toLowerCase(), color: ch === ch.toUpperCase() ? "w" : "b" }).slice(2));
+      if (ch === "x") { b.classList.add("erase"); b.append(MC.icon("erase"), "Apagar peça"); }
+      else b.append(MC.piece(ch.toLowerCase(), ch === ch.toUpperCase() ? "w" : "b"));
       b.onclick = () => {
         L.sel = ch;
-        [...pal.children].forEach((x) => x.classList.toggle("on", x === b));
+        [...pal.children].forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
       };
       pal.appendChild(b);
     });
@@ -94,11 +90,11 @@
     MC.gridNav($("lab-board"));
     $("lab-side").onclick = () => {
       L.side = L.side === "w" ? "b" : "w";
-      $("lab-side").textContent = "Lado: " + (L.side === "w" ? "Brancas" : "Pretas");
+      $("lab-side").textContent = "Jogam: " + (L.side === "w" ? "brancas" : "pretas");
       $("lab-fen").value = fen();
     };
     $("lab-clear").onclick = () => { L.grid = {}; render(); };
-    $("lab-start").onclick = () => { L.grid = placementToGrid(START.placement); L.side = "w"; $("lab-side").textContent = "Lado: Brancas"; render(); };
+    $("lab-start").onclick = () => { L.grid = placementToGrid(START.placement); L.side = "w"; $("lab-side").textContent = "Jogam: brancas"; render(); };
     $("lab-open").onclick = () => {
       const f = fen();
       try {
@@ -106,7 +102,7 @@
         if (!t.load(f)) throw new Error("ilegal");
         MC.openFenInAnalysis(f);
       } catch (e) {
-        $("lab-status").textContent = "Posição ilegal (confira reis, peões na 1ª/8ª, etc).";
+        $("lab-status").textContent = "Posição impossível. Confira: um rei de cada cor e nenhum peão na primeira ou na última fileira.";
       }
     };
     render();

@@ -85,12 +85,7 @@
           if (this.hint === sq) d.classList.add("hintsq");
           if (c === 0) d.insertAdjacentHTML("beforeend", `<span class="coord rank">${sq[1]}</span>`);
           if (r === 7) d.insertAdjacentHTML("beforeend", `<span class="coord file">${sq[0]}</span>`);
-          if (cell) {
-            const p = document.createElement("span");
-            p.className = "pc " + cell.color;
-            p.textContent = MC.GLYPH[cell.type];
-            d.appendChild(p);
-          }
+          if (cell) d.appendChild(MC.piece(cell.type, cell.color));
           if (targets.has(sq)) {
             const dot = document.createElement("span");
             dot.className = "dot-move" + (cell ? " cap" : "");
@@ -143,10 +138,53 @@
       const bx = b.x - (dx / len) * head, by = b.y - (dy / len) * head;
       svg.innerHTML =
         '<defs><marker id="ah" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
-        '<path d="M0,0 L4,2 L0,4 z" fill="#ff9f1c"/></marker></defs>' +
-        `<line x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="#ff9f1c" stroke-width="${size * 0.16}" ` +
+        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
+        `<line x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
         'stroke-linecap="round" opacity="0.85" marker-end="url(#ah)"/>';
     }
   }
   MC.Board = Board;
+
+  // The game as a tournament scoresheet: number, White, Black.
+  // opts: { start: FEN of the first position, ply: moves already on the board,
+  //         marks: { moveIndex: "??" }, onPick(ply): makes each move a button }
+  const MARKS = { "??": "erro grave", "?": "erro", "?!": "imprecisão" };
+  MC.sheet = function (box, sans, opts) {
+    const o = opts || {}, f = (o.start || "").split(" ");
+    const offset = f[1] === "b" ? 1 : 0, first = +f[5] || 1;
+    if (!sans.length) {
+      const p = document.createElement("p");
+      p.className = "note";
+      p.textContent = "Os lances aparecem aqui.";
+      box.replaceChildren(p);
+      return;
+    }
+    const table = document.createElement("table"), body = document.createElement("tbody");
+    table.className = "sheet";
+    table.innerHTML = '<thead><tr><th scope="col">Nº</th><th scope="col">Brancas</th><th scope="col">Pretas</th></tr></thead>';
+    let cur = null;
+    for (let row = 0; row * 2 < sans.length + offset; row++) {
+      const tr = document.createElement("tr"), th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = first + row;
+      tr.appendChild(th);
+      for (const i of [row * 2 - offset, row * 2 + 1 - offset]) {
+        const td = document.createElement("td");
+        if (i >= 0 && i < sans.length) {
+          const c = document.createElement(o.onPick ? "button" : "span"), mark = (o.marks || {})[i];
+          c.textContent = sans[i] + (mark || "");
+          if (mark) { c.classList.toggle("bad", mark !== "?!"); c.setAttribute("aria-label", `${sans[i]}, ${MARKS[mark]}`); if (!o.onPick) c.setAttribute("role", "img"); }
+          if (o.onPick) c.onclick = () => { o.onPick(i + 1); box.querySelector(".cur").focus({ preventScroll: true }); };
+          if (i === o.ply - 1) { cur = c; c.classList.add("cur"); c.setAttribute("aria-current", "true"); }
+          td.appendChild(c);
+        }
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+    table.appendChild(body);
+    box.replaceChildren(table);
+    // scroll inside the box only, never the page
+    if (cur) box.scrollTop = cur.closest("tr").offsetTop - box.clientHeight / 2;
+  };
 })(window.MC);

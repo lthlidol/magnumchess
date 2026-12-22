@@ -23,8 +23,9 @@
   };
   MC.setEvalBar = function (line, turn) {
     const w = MC.toWhiteCp(line, turn);
-    $("evalfill").style.height = (MC.winProb(w) * 100).toFixed(1) + "%";
+    $("evalfill").style.setProperty("--adv", MC.winProb(w).toFixed(3));
     $("evalnum").textContent = MC.evalLabel(line, turn);
+    $("evalbar").setAttribute("aria-label", "Avaliação: " + MC.evalLabel(line, turn));
   };
   MC.renderLines = function (ul, fen, lines) {
     ul.innerHTML = "";
@@ -38,6 +39,7 @@
 
   const A = {
     game: new Chess(),
+    start: new Chess().fen(), // where the moves begin; a loaded FEN changes it
     moves: [],
     ply: 0,
     prev: null, // {evalWhite, bestUci, turn} of the position before the last move
@@ -45,7 +47,7 @@
   };
 
   function rebuild() {
-    A.game.reset();
+    A.game.load(A.start);
     for (let i = 0; i < A.ply; i++) A.game.move(A.moves[i]);
   }
   function lastMove() { return A.ply > 0 ? A.moves[A.ply - 1] : null; }
@@ -53,7 +55,7 @@
   function tryMove(from, to, promo) {
     const mv = A.game.move({ from, to, promotion: promo || "q" });
     if (!mv) return false;
-    A.moves = A.game.history({ verbose: true });
+    A.moves = A.moves.slice(0, A.ply).concat(mv); // playing from the past replaces what followed
     A.ply = A.moves.length;
     afterChange(mv);
     return true;
@@ -66,6 +68,7 @@
     showOpening();
     showTips();
     updateNav();
+    MC.sheet($("a-sheet"), A.moves.map((m) => m.san), { start: A.start, ply: A.ply, onPick: goPly });
     $("a-status").textContent = "Analisando…";
     $("a-dot").className = "dot busy";
 
@@ -87,7 +90,7 @@
       const isBest = A.prev.bestUci === playedUci;
       const cl = MC.classify(loss, isBest);
       let txt = cl.label;
-      if (!isBest && A.prev.bestUci) txt += " — melhor era " + MC.sanOf(A.prev.fen, A.prev.bestUci);
+      if (!isBest && A.prev.bestUci) txt += ". Melhor era " + MC.sanOf(A.prev.fen, A.prev.bestUci);
       const fb = $("a-feedback");
       fb.textContent = txt;
       fb.className = "feedback " + cl.cls;
@@ -111,11 +114,16 @@
     $("a-opening").innerHTML = op ? `<span class="eco">${op.eco}</span>${op.name}` : "";
   }
   function showTips() {
-    const verbose = A.moves.slice(0, A.ply);
+    // the principles only make sense from the normal starting position
+    const verbose = A.start === new Chess().fen() ? A.moves.slice(0, A.ply) : [];
     const w = MC.openingTips(verbose, "w"), b = MC.openingTips(verbose, "b");
     const all = w.map((t) => "Brancas: " + t).concat(b.map((t) => "Pretas: " + t));
     $("a-tips").innerHTML = all.map((t) => `<li>${t}</li>`).join("");
   }
+  function goPly(ply) { A.ply = ply; rebuild(); A.prev = null; afterChange(null); }
+  function loadGame(start, moves) { A.start = start; A.moves = moves; goPly(moves.length); }
+  function invalid(field, text) { $("a-loadmsg").textContent = text; $(field).setAttribute("aria-invalid", "true"); $(field).focus(); }
+  function clearInvalid() { $("a-loadmsg").textContent = ""; ["a-fenIn", "a-pgnIn"].forEach((f) => $(f).removeAttribute("aria-invalid")); }
   function updateNav() {
     $("a-prev").disabled = A.ply <= 0;
     $("a-next").disabled = A.ply >= A.moves.length;
@@ -130,18 +138,20 @@
     A.board.render();
     showOpening();
     $("a-flip").onclick = () => A.board.toggleFlip();
-    $("a-start").onclick = () => { A.game.reset(); A.moves = []; A.ply = 0; A.prev = null; afterChange(null); };
-    $("a-prev").onclick = () => { if (A.ply > 0) { A.ply--; rebuild(); A.prev = null; afterChange(null); } };
-    $("a-next").onclick = () => { if (A.ply < A.moves.length) { A.ply++; rebuild(); A.prev = null; afterChange(null); } };
+    $("a-start").onclick = () => loadGame(new Chess().fen(), []);
+    $("a-prev").onclick = () => { if (A.ply > 0) goPly(A.ply - 1); };
+    $("a-next").onclick = () => { if (A.ply < A.moves.length) goPly(A.ply + 1); };
     $("a-loadFen").onclick = () => {
-      if (A.game.load($("a-fenIn").value.trim())) { A.moves = []; A.ply = 0; A.prev = null; afterChange(null); }
-      else { $("a-status").textContent = "FEN inválido"; $("a-dot").className = "dot err"; }
+      const fen = $("a-fenIn").value.trim();
+      clearInvalid();
+      if (new Chess().load(fen)) loadGame(new Chess(fen).fen(), []);
+      else invalid("a-fenIn", "Posição inválida. O FEN tem 8 fileiras separadas por / e depois w ou b, quem joga.");
     };
     $("a-loadPgn").onclick = () => {
       const g = new Chess();
-      if (g.load_pgn($("a-pgnIn").value.trim())) {
-        A.moves = g.history({ verbose: true }); A.ply = A.moves.length; rebuild(); A.prev = null; afterChange(null);
-      } else { $("a-status").textContent = "PGN inválido"; $("a-dot").className = "dot err"; }
+      clearInvalid();
+      if ($("a-pgnIn").value.trim() && g.load_pgn($("a-pgnIn").value.trim())) loadGame(g.header().FEN || new Chess().fen(), g.history({ verbose: true }));
+      else invalid("a-pgnIn", "Partida inválida. Cole os lances assim: 1. e4 e5 2. Nf3 Nc6.");
     };
     afterChange(null);
   };

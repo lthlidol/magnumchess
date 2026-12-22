@@ -3,6 +3,7 @@
   const $ = MC.$;
 
   const SECTIONS = {
+    inicio: { label: "Início", init: () => MC.initHome() },
     aulas: { label: "Aulas", init: () => MC.initLessons() },
     aberturas: { label: "Aberturas", init: () => MC.initOpenings() },
     glossario: { label: "Glossário", init: () => MC.initGlossary() },
@@ -19,43 +20,40 @@
     diario: { label: "Diário", init: () => MC.initDiary() },
   };
   const PILLARS = [
-    { id: "academia", label: "Academia", sections: ["aulas", "aberturas", "glossario"] },
-    { id: "treinamento", label: "Treinamento", sections: ["puzzles", "lab"] },
-    { id: "inteligencia", label: "Inteligência", sections: ["diagnostico", "visao", "calculo"] },
-    { id: "competicao", label: "Competição", sections: ["treino", "analise", "revisao"] },
-    { id: "evolucao", label: "Evolução", sections: ["perfil", "arvore", "diario"] },
+    { id: "academia", icon: "book", label: "Academia", sections: ["aulas", "aberturas", "glossario"] },
+    { id: "treinamento", icon: "target", label: "Treinamento", sections: ["puzzles", "lab"] },
+    { id: "inteligencia", icon: "eye", label: "Inteligência", sections: ["diagnostico", "visao", "calculo"] },
+    { id: "competicao", icon: "clock", label: "Competição", sections: ["treino", "analise", "revisao"] },
+    { id: "evolucao", icon: "chart", label: "Evolução", sections: ["perfil", "arvore", "diario"] },
   ];
 
-  function showSection(id) {
+  // Every screen has an address (#puzzles): links, reload and the back button work.
+  function show(id) {
+    const pillar = PILLARS.find((p) => p.sections.includes(id)); // none for Início
+    const mark = (b, on) => { b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); };
+    $("pillars").querySelectorAll(".pillar").forEach((b) => mark(b, !!pillar && b.dataset.p === pillar.id));
+    const ids = pillar ? pillar.sections : [];
+    if (ids.join() !== $("subnav").dataset.ids) {
+      $("subnav").dataset.ids = ids.join();
+      $("subnav").replaceChildren(...ids.map((sid) => {
+        const b = document.createElement("button");
+        b.className = "subtab";
+        b.dataset.s = sid;
+        b.textContent = SECTIONS[sid].label;
+        b.onclick = () => MC.goTo(sid);
+        return b;
+      }));
+    }
+    $("subnav").querySelectorAll(".subtab").forEach((b) => mark(b, b.dataset.s === id));
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
-    if (SECTIONS[id] && SECTIONS[id].init) SECTIONS[id].init();
+    document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
+    SECTIONS[id].init();
   }
-
-  function buildSubnav(pillar) {
-    const sn = $("subnav");
-    sn.innerHTML = "";
-    pillar.sections.forEach((sid, i) => {
-      const b = document.createElement("button");
-      b.className = "subtab" + (i === 0 ? " on" : "");
-      b.textContent = SECTIONS[sid].label;
-      b.onclick = () => {
-        sn.querySelectorAll(".subtab").forEach((x) => x.classList.toggle("on", x === b));
-        showSection(sid);
-      };
-      sn.appendChild(b);
-    });
-    showSection(pillar.sections[0]);
-  }
-
-  function activatePillar(p) {
-    $("pillars").querySelectorAll(".pillar").forEach((x) => x.classList.toggle("on", x.dataset.p === p.id));
-    buildSubnav(p);
-  }
+  const fromAddress = () => { const id = location.hash.slice(1); return SECTIONS[id] ? id : "inicio"; };
 
   MC.goTo = function (id) {
-    activatePillar(PILLARS.find((p) => p.sections.includes(id)));
-    $("subnav").querySelectorAll(".subtab").forEach((x) => x.classList.toggle("on", x.textContent === SECTIONS[id].label));
-    showSection(id);
+    if (fromAddress() !== id) { history.pushState(null, "", "#" + id); scrollTo(0, 0); }
+    show(id);
   };
 
   // practise a lesson position against the engine
@@ -68,7 +66,7 @@
   MC.openFenInAnalysis = function (fen) {
     MC.goTo("analise");
     $("a-fenIn").value = fen;
-    $("a-loadFen").click();
+    $("a-loadFen").onclick();
   };
 
   MC.setMotion = function (on) {
@@ -80,8 +78,9 @@
   // everything the header search can open; titles that match come before descriptions
   function find(q) {
     const all = [
+      { title: "Início", kind: "Posição do dia", open: () => MC.goTo("inicio") },
       ...PILLARS.flatMap((p) => p.sections.map((s) => ({ title: SECTIONS[s].label, kind: p.label, open: () => MC.goTo(s) }))),
-      ...MC.LESSONS.map((l) => ({ title: l.title, kind: "Aula · " + l.level, open: () => MC.openLesson(l.id) })),
+      ...MC.LESSONS.map((l) => ({ title: l.title, kind: "Aula, " + l.level, open: () => MC.openLesson(l.id) })),
       ...MC.OPENING_IDEAS.map((o) => ({ title: o.name, kind: "Abertura", open: () => MC.openOpening(o.moves) })),
       ...Object.entries(MC.GLOSSARY).map(([t, d]) => ({ title: t, kind: d, open: () => MC.openTerm(t) })),
     ];
@@ -109,18 +108,24 @@
     // offline copy; the site works the same without it
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     const nav = $("pillars");
-    PILLARS.forEach((p, i) => {
+    PILLARS.forEach((p) => {
       const b = document.createElement("button");
-      b.className = "pillar" + (i === 0 ? "" : "");
+      b.className = "pillar";
       b.dataset.p = p.id;
-      b.textContent = p.label;
-      b.onclick = () => activatePillar(p);
+      b.append(MC.icon(p.icon), p.label);
+      b.onclick = () => MC.goTo(p.sections[0]);
       nav.appendChild(b);
     });
     $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); };
     initHeader();
     MC.loadOpenings();
     MC.engine.init();
-    activatePillar(PILLARS.find((p) => p.id === "competicao")); // start on Análise/Treino
+    show(fromAddress());
+    addEventListener("popstate", () => { if ($("tab-" + location.hash.slice(1)) || !location.hash) show(fromAddress()); });
+    $("skip").onclick = (e) => { e.preventDefault(); $("conteudo").focus(); };
+    const net = () => ($("offline").hidden = navigator.onLine);
+    addEventListener("online", net);
+    addEventListener("offline", net);
+    net();
   });
 })(window.MC);

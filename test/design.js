@@ -1,0 +1,46 @@
+// node test/design.js — design system: contrast, colours only in tokens, labelled fields, ids and icons that exist.
+const assert = require("assert"), fs = require("fs");
+const read = (f) => fs.readFileSync(__dirname + "/../" + f, "utf8");
+const tokens = read("css/tokens.css"), html = read("index.html");
+const js = fs.readdirSync(__dirname + "/../js").map((f) => ({ f, code: read("js/" + f) }));
+
+const vars = (css) => Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+const [darkCss, lightCss] = tokens.split('html[data-theme="light"]');
+const dark = vars(darkCss), light = { ...dark, ...vars(lightCss) };
+const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+// WCAG 2.2 AA: 4.5 for text, 3 for outlines and marks
+const PAIRS = [];
+for (const bg of ["bg", "surface", "surface-2"]) {
+  for (const fg of ["text", "text-2", "primary"]) PAIRS.push([fg, bg, 4.5]);
+  PAIRS.push(["control", bg, 3]);
+}
+for (const fg of ["success", "warning", "error"]) PAIRS.push([fg, "surface", 4.5], [fg, "bg", 4.5]);
+PAIRS.push(["on-accent", "accent", 4.5], ["text", "error-soft", 4.5], ["sq-text", "sq-light", 4.5], ["sq-text", "sq-dark", 4.5],
+  ["mark", "sq-light", 3], ["mark", "sq-dark", 3], ["sq-text", "sq-last-dark", 4.5], ["mark", "sq-last-dark", 3], ["pc-black", "sq-dark", 3], ["hang", "sq-light", 3]);
+for (const [name, t] of [["escuro", dark], ["claro", light]])
+  for (const [fg, bg, min] of PAIRS) assert(ratio(t[fg], t[bg]) >= min, `${name}: ${fg} sobre ${bg} = ${ratio(t[fg], t[bg]).toFixed(2)}, mínimo ${min}`);
+
+// colours live in tokens.css only, and every var() exists
+const defined = new Set([...(tokens + read("css/style.css") + read("css/motion.css") + js.map((x) => x.code).join()).matchAll(/["'\s{;](--[\w-]+)["']?\s*[:,]/g)].map((m) => m[1]));
+for (const f of ["css/style.css", "css/motion.css"]) {
+  const css = read(f);
+  assert(!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css.replace(/\/\*[\s\S]*?\*\//g, "")), f + ": cor fora de tokens.css");
+  for (const m of css.matchAll(/var\((--[\w-]+)/g)) assert(defined.has(m[1]), `${f}: ${m[1]} não existe`);
+}
+for (const { f, code } of js) assert(!/["'][^"']*#[0-9a-f]{6}\b/i.test(code), f + ": cor fora de tokens.css");
+
+// markup
+const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+assert.equal(new Set(ids).size, ids.length, "id repetido");
+for (const { f, code } of js) for (const m of code.matchAll(/\$\("([\w-]+)"\)/g)) assert(ids.includes(m[1]), `${f}: #${m[1]} não existe no HTML`);
+for (const m of html.matchAll(/<(?:input|select|textarea)\b[^>]*>/g)) {
+  if (/hidden|type="checkbox"|aria-label=/.test(m[0])) continue; // checkboxes sit inside their label
+  assert(html.includes(`<label for="${/ id="([^"]+)"/.exec(m[0])[1]}"`), "campo sem rótulo: " + m[0]);
+}
+for (const m of (html + js.map((x) => x.code.replace(/MC\.icon\("([\w-]+)"\)/g, 'href="#i-$1"')).join()).matchAll(/href="#i-([\w-]+)"/g)) assert(ids.includes("i-" + m[1]), "ícone " + m[1]);
+assert.equal((html.match(/<section /g) || []).length, (html.match(/<h1/g) || []).length, "cada tela tem um título");
+console.log(`ok: ${PAIRS.length * 2} contrastes, ${ids.length} ids`);

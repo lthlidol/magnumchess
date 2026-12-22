@@ -1,0 +1,73 @@
+"use strict";
+// Início: one position a day and what to study next. Nothing here changes rating or progress.
+(function (MC) {
+  const $ = MC.$;
+  const H = { board: null, game: new Chess(), p: null, day: "", idx: 0 };
+  const say = (t, cls) => { $("hm-status").textContent = t; $("hm-dot").className = "dot " + cls; };
+
+  // same position for the whole local day, a different one tomorrow
+  MC.dailyPuzzle = function (all, date) {
+    const pool = all.filter((p) => p.themes.includes("mateIn1"));
+    return pool[Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) % pool.length];
+  };
+
+  function onMove(from, to) {
+    if (!H.p || H.idx >= H.p.solution.length) return false;
+    const r = MC.stepLine(H.game, H.p.solution, H.idx, from, to);
+    if (!r) return false;
+    if (!r.ok) { say(`${r.sans ? r.sans[0] : "Esse lance"} não dá mate. Tente de novo.`, "err"); return false; }
+    H.idx = H.p.solution.length;
+    H.board.opts.interactive = false;
+    H.board.setLastMove(r.last);
+    say("Xeque-mate! Amanhã tem outra posição.", "ok");
+    return true;
+  }
+
+  function loadDaily(all) {
+    const now = new Date(), day = now.toDateString();
+    if (H.day === day) return;
+    if (!all.length) { say("Não foi possível carregar a posição. Recarregue a página.", "err"); return; }
+    H.day = day;
+    H.p = MC.dailyPuzzle(all, now);
+    H.idx = 0;
+    H.game.load(H.p.fen);
+    H.board.opts.interactive = true;
+    H.board.flip = H.game.turn() === "b";
+    H.board.setLastMove(null);
+    H.board.render();
+    $("hm-ask").textContent = `Posição de hoje: as ${H.game.turn() === "w" ? "brancas" : "pretas"} jogam e ganham em um lance.`;
+    say("Clique na peça e depois na casa de destino.", "busy");
+  }
+
+  function renderTodo(all) {
+    const box = $("hm-todo"), next = MC.nextSkill(), p = MC.profile.get(), days = MC.profile.streak();
+    const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
+    const todo = [];
+    if (!p.diag) todo.push(["target", "Fazer o diagnóstico", "12 perguntas mostram por onde começar", () => MC.goTo("diagnostico")]);
+    if (next) todo.push(["book", next.title, "Próximo passo sugerido", () => MC.openSkill(next.id)]);
+    if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
+    todo.push(["clock", "Jogar contra o motor", "Escolha a força e a cor", () => MC.goTo("treino")]);
+    box.className = "tips";
+    box.replaceChildren(...todo.map(([icon, title, why, open]) => {
+      const b = document.createElement("button"), t = document.createElement("span"), s = document.createElement("small");
+      b.className = "item";
+      s.textContent = why;
+      t.append(title, s);
+      b.append(MC.icon(icon), t);
+      b.onclick = open;
+      return b;
+    }));
+    $("hm-streak").textContent = days ? `${days} dia${days > 1 ? "s" : ""} seguido${days > 1 ? "s" : ""} de estudo.` : "Estude hoje para começar uma sequência.";
+  }
+
+  MC.initHome = async function () {
+    if (!H.board) {
+      H.board = new MC.Board($("hm-board"), $("hm-arrowLayer"), { getGame: () => H.game, onMove, interactive: false });
+      H.board.render();
+      say("Carregando a posição de hoje…", "busy");
+    }
+    const all = await MC.puzzlesReady;
+    loadDaily(all);
+    renderTodo(all);
+  };
+})(window.MC);

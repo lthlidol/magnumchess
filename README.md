@@ -14,13 +14,14 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 
 ## O que já funciona
 
+- **Início:** uma posição de mate em 1 por dia e o que estudar em seguida.
 - **Aulas:** 18 aulas interativas em trilha (Iniciante, Intermediário, Avançado e Finais). Os exercícios são resolvidos no tabuleiro, com dica em dois níveis; a maioria dos finais pode ser praticada contra o motor. O progresso fica no Perfil.
 - **Aberturas:** árvore navegável com 3865 linhas nomeadas e a ideia das 10 principais.
 - **Glossário:** termos de xadrez em português, com busca.
-- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Bom/Imprecisão/Erro/Blunder), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e navegar lance a lance.
+- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Bom/Imprecisão/Erro/Blunder), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.
 - **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e gera um perfil de fraqueza (ACPL, fase mais fraca, piores lances). Os seus erros viram puzzles.
 - **Puzzles:** 450 offline em 8 temas (mate em 1/2/3, peça pendurada, garfo, cravada, espeto, ataque descoberto), mais Online (lichess), Meus erros e Revisão espaçada (Leitner). Dicas graduais (casa → seta → solução).
-- **Treino (jogar):** motor com força ajustável (Skill 0–20) e estilos (equilibrado/agressivo/defensivo/posicional/tático), relógio opcional, desfazer, finais básicos e **análise pós-jogo** com gráfico de avaliação.
+- **Treino (jogar):** motor com força ajustável (Skill 0–20) e estilos (equilibrado/agressivo/defensivo/posicional/tático), relógio opcional, desfazer, finais básicos e **análise pós-jogo** com gráfico de avaliação e os erros marcados na planilha (`?!`, `?`, `??`).
 - **Diagnóstico:** 12 perguntas em 6 áreas apontam por onde começar a estudar.
 - **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
 - **Cálculo:** resolva a linha inteira com o tabuleiro parado.
@@ -31,6 +32,7 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Backup:** baixa e restaura todo o progresso em um arquivo JSON (Perfil).
 - **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
 - **Teclado:** no tabuleiro, setas andam pelas casas e Enter escolhe a peça e o destino. Cada casa tem rótulo para leitor de tela.
+- **Endereços:** cada tela tem o seu (`#puzzles`, `#analise`), então links e o botão Voltar funcionam.
 - **Animações:** seguem a preferência do sistema ("reduzir movimento" começa desligado). Para mudar, use o botão ＋ do topo ou o Perfil.
 - **Ações sem volta** (zerar progresso, restaurar backup) exigem segurar o botão. Por leitor de tela, são dois cliques.
 
@@ -54,7 +56,9 @@ index.html          entrada + layout
 sw.js                cópia offline (rede primeiro, cache se falhar)
 manifest.webmanifest instalação como aplicativo
 LICENSE              GPL-3.0
-css/style.css        estilos e temas
+404.html             página não encontrada
+css/tokens.css       cores, letras, espaços e temas (única fonte de cores)
+css/style.css        layout e componentes
 css/motion.css       animações (parte visual)
 js/
   motion.js          animações (parte lógica), sem dependência do resto do site
@@ -69,8 +73,10 @@ js/
   think.js           Diagnóstico, Visualização e Cálculo
   growth.js          Perfil, Conhecimento e Diário
   backup.js          exportar e restaurar o progresso
-  main.js            navegação dos pilares
+  home.js            tela inicial
+  main.js            navegação e endereços das telas
 engine/              stockfish.js + stockfish.wasm (GPL)
+fonts/               C059, a letra dos títulos
 lib/chess.js         regras/validação (BSD-2-Clause)
 test/                testes (Node, sem dependências)
 openings.json        ~3865 aberturas (base lichess), por EPD
@@ -85,9 +91,22 @@ puzzles-offline.json 400 puzzles do lichess (CC0) + 50 mates em 1 gerados
 ```
 node test/academia.js
 node test/progresso.js
+node test/design.js
 ```
 
 `progresso.js` executa a solução de cada puzzle e confere as regras de Elo, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
+
+`design.js` confere o contraste das cores nos dois temas (WCAG AA), se há cor fora de `tokens.css`, campo sem rótulo ou ícone inexistente.
+
+## Design
+
+A referência é a planilha de torneio: tinta azul como identidade, a via amarela para a ação principal e o lance atual, a via rosa para erros. Regras ao mexer na interface:
+
+- Cores, tamanhos e raios só por `var()` de `css/tokens.css`.
+- Botão é contornado por padrão. `.primary` só para a ação principal da tela; `.danger` para o que não tem volta.
+- Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. Cada uma abre com `.intro` (título e propósito).
+- Ícones vêm dos `<symbol>` no começo do `index.html`; peças, de `MC.piece`.
+- Até 860 px a navegação desce para o rodapé; a partir de 960 px o painel fica ao lado do tabuleiro.
 
 ## Privacidade
 
@@ -95,4 +114,4 @@ Só dados públicos, por nome de usuário que você digita. Nunca pede login, se
 
 ## Licenças
 
-Inclui Stockfish.js (**GPL**) e chess.js (**BSD-2-Clause**). Por conter Stockfish, o projeto é distribuído sob **GPL-3.0** (ver `LICENSE`).
+Inclui Stockfish.js (**GPL**), chess.js (**BSD-2-Clause**), a fonte C059 da URW (**AGPL-3.0**, sem alterações, de [urw-base35-fonts](https://github.com/ArtifexSoftware/urw-base35-fonts)) e o desenho das peças da DejaVu Sans (licença livre). Os textos das licenças das fontes estão em `fonts/`. Por conter Stockfish, o projeto é distribuído sob **GPL-3.0** (ver `LICENSE`).

@@ -83,11 +83,11 @@
       } catch (e) {
         pending = null;
         $("bk-apply").hidden = true;
-        say("Este arquivo não é um backup do MagnumChess.");
+        say("Este arquivo não é um backup do MagnumChess. Escolha um .json baixado por esta tela.");
         return;
       }
       const p = pending.profile;
-      say(`No backup — aulas: ${Object.keys(p.lessons).length}, puzzles resolvidos: ${p.stats.puzzlesSolved}, anotações: ${p.diary.length}. ` +
+      say(`No backup há aulas: ${Object.keys(p.lessons).length}, puzzles resolvidos: ${p.stats.puzzlesSolved}, anotações: ${p.diary.length}. ` +
         "Restaurar substitui todo o progresso e o diário atuais, sem volta.");
       $("bk-apply").hidden = false;
     };

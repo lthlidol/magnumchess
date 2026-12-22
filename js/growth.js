@@ -46,17 +46,18 @@
     $("pf-level").textContent = `Nível ${lv}`;
     $("pf-orb").firstElementChild.textContent = lv;
     $("pf-orb").style.setProperty("--fill", (xp - 50 * (lv - 1) ** 2) / (50 * (2 * lv - 1)));
-    $("pf-xp").textContent = `${xp} XP · faltam ${50 * lv * lv - xp} para o nível ${lv + 1}`;
+    $("pf-xp").textContent = `${xp} XP. Faltam ${50 * lv * lv - xp} para o nível ${lv + 1}.`;
     $("pf-streak").textContent = days ? `${days} dia${days > 1 ? "s" : ""} seguido${days > 1 ? "s" : ""} de estudo` : "Estude hoje para começar uma sequência.";
     $("pf-elo").textContent = p.elo.n ? `Elo de treino: ${p.elo.r} (${p.elo.n} resultado${p.elo.n > 1 ? "s" : ""})` : "Elo de treino: faça o Diagnóstico para estimar.";
 
-    $("pf-stats").innerHTML =
-      `<li>Aulas concluídas: ${Object.keys(p.lessons).length}/${MC.LESSONS.length}</li>` +
-      `<li>Puzzles resolvidos: ${s.puzzlesSolved}/${s.puzzlesTried}</li>` +
-      `<li>Visualizações certas: ${s.visSolved}</li>` +
-      `<li>Linhas calculadas: ${s.calcSolved}</li>` +
-      `<li>Partidas revisadas: ${s.gamesReviewed}</li>` +
-      `<li>Partidas jogadas: ${s.gamesPlayed}</li>`;
+    $("pf-stats").replaceChildren(...[
+      ["Aulas concluídas", `${Object.keys(p.lessons).length} de ${MC.LESSONS.length}`],
+      ["Puzzles resolvidos", `${s.puzzlesSolved} de ${s.puzzlesTried}`],
+      ["Visualizações certas", s.visSolved],
+      ["Linhas calculadas", s.calcSolved],
+      ["Partidas revisadas", s.gamesReviewed],
+      ["Partidas jogadas", s.gamesPlayed],
+    ].map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
 
     const themes = $("pf-themes");
     themes.innerHTML = "";
@@ -69,7 +70,9 @@
     ach.innerHTML = "";
     MC.ACHIEVEMENTS.forEach(([name, how, test]) => {
       const got = test(p);
-      ach.appendChild(el("li", got ? "got" : "", `${got ? "★" : "☆"} ${name}: ${how}`));
+      const li = el("li", got ? "got" : "");
+      li.append(MC.icon("star"), `${name}: ${how}${got ? " (conquistada)" : ""}`);
+      ach.appendChild(li);
     });
   };
 
@@ -78,10 +81,10 @@
     const box = $("dy-list");
     box.innerHTML = "";
     const list = MC.profile.get().diary;
-    if (!list.length) box.appendChild(el("p", "note", "Nenhuma anotação ainda."));
+    if (!list.length) box.appendChild(el("p", "note", "Nenhuma anotação ainda. Comece com uma frase sobre o último erro que você percebeu."));
     list.forEach((e) => {
       const card = el("article", "entry");
-      const del = el("button", "chip");
+      const del = el("button", "chip danger");
       MC.motion.hold(del, "Excluir", () => { MC.profile.set("diary", MC.profile.get().diary.filter((x) => x !== e)); renderDiary(); });
       const head = el("div", "row");
       head.append(el("span", "meta", new Date(e.at).toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" })), del);
@@ -133,8 +136,8 @@
       const ul = el("ul", "tree");
       kids.forEach((k) => {
         const st = MC.skillState(k), t = MC.profile.get().themes[k.theme];
-        const li = el("li"), b = el("button", "item s" + st + (k === next ? " on" : ""));
-        b.append(["○", "◐", "●"][st] + " " + k.title);
+        const li = el("li"), b = el("button", "item" + (k === next ? " on" : ""));
+        b.append(el("span", "disc s" + st), k.title);
         if (k.theme) b.append(el("span", "count", t ? `${t.ok}/${t.n}` : "0/0"));
         b.setAttribute("aria-label", `${k.title}: ${["não iniciado", "em andamento", "dominado"][st]}`);
         b.onclick = () => MC.openSkill(k.id);
