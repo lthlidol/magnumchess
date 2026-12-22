@@ -200,22 +200,25 @@
 
   <!-- ============ TREINO ============ -->
   <section class="section study" id="tab-desafios">
-    <header class="intro"><h1>Desafios</h1><p>Vinte tipos de exercício, da peça indefesa ao padrão de final.</p></header>
+    <header class="intro"><h1>Desafios</h1><p>Vinte tipos de exercício, da peça indefesa ao padrão de final, e posições completas em 5 etapas.</p></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="de-board"></div><svg class="arrow-layer" id="de-arrowLayer"></svg></div>
     </div>
     <div class="panel">
       <div class="block">
+        <span class="clock" id="de-clock" role="timer" hidden>Tempo <b></b></span>
         <p class="lesson-text" id="de-ask"></p>
         <div class="library" id="de-opts"></div>
         <div class="status" role="status"><span class="dot" id="de-dot"></span><span id="de-status"></span></div>
         <div class="ctrl" id="de-help"><button id="de-hint">Dica</button><button id="de-solve">Ver resposta</button></div>
         <button class="primary" id="de-new">Novo desafio</button>
         <button id="de-study" hidden></button>
+        <div class="library" id="de-result"></div>
       </div>
       <div class="block">
-        <div class="field"><label for="de-task">Tipo de desafio</label><select id="de-task"><option value="">Todos, da Biblioteca</option><option value="rever">Só o que está para rever</option></select></div>
+        <div class="field"><label for="de-task">Tipo de desafio</label><select id="de-task"><option value="">Todos, da Biblioteca</option><option value="rever">Só o que está para rever</option><option value="i">Integrado: uma posição em 5 etapas</option></select></div>
         <div class="field"><label for="de-level">Nível</label><select id="de-level"><option value="0">Todos</option></select></div>
+        <label class="chk"><input type="checkbox" id="de-timed"> Contra o relógio (30 s a 2 min, pelo nível)</label>
         <div class="meta" id="de-info"></div>
         <p class="note">Conta a primeira resposta e as revisões na data certa. Dica e resposta mostrada contam como erro.</p>
       </div>

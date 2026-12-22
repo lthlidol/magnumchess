@@ -74,6 +74,7 @@
       if (data.evid.some((x) => x.id === e.id && dayKey(new Date(x.at)) === today)) return;
       // shortcut: 2000 answers (about 200 KB); a competency left alone while 2000 others come in loses its oldest ones
       data.evid = [...data.evid, { at, ...e }].slice(-2000);
+      data.days[today] = true;
       P.save();
     },
     // one first-try result against an item of known rating

@@ -9,24 +9,26 @@
   let loading = null;
 
   const L = {
-    index: null, all: [], byId: {}, exercises: [], exById: {}, PIECES,
+    index: null, all: [], byId: {}, exercises: [], exById: {}, integrated: [], PIECES,
 
     // practice = extra exercises of a concept, each with its own level: they train, but the concept page and its mastery do not ask for them
-    fill(index, lists, practice) {
+    // integrated = one position asked in steps, each step measuring one competency
+    fill(index, lists, practice, integrated) {
       L.index = index;
       L.all = index.modules.flatMap((m, i) => lists[i].map((c) => Object.assign(c, { module: m })));
       L.byId = Object.fromEntries(L.all.map((c) => [c.id, c]));
       L.all.forEach((c) => c.exercises.forEach((x) => Object.assign(x, { concept: c, level: c.level })));
       practice.forEach((x) => (x.concept = L.byId[x.concept]));
       L.exercises = [...L.all.flatMap((c) => c.exercises), ...practice];
-      L.exById = Object.fromEntries(L.exercises.map((x) => [x.id, x]));
+      L.integrated = integrated.map((g) => ({ ...g, steps: g.steps.map((s) => ({ ...s, id: `${g.id}-${s.comp}`, start: g.start, level: g.level, comps: [s.comp], step: true })) }));
+      L.exById = Object.fromEntries([...L.exercises, ...L.integrated.flatMap((g) => g.steps)].map((x) => [x.id, x]));
     },
     load() {
       const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
       return (loading = loading || json("library/index.json")
         .then(async (index) => {
-          const [skills, practice, ...lists] = await Promise.all([json("library/competencies.json"), json("library/pratica.json"), ...index.modules.map((m) => json("library/" + m.file))]);
-          L.fill(index, lists, practice);
+          const [skills, practice, integrated, ...lists] = await Promise.all([json("library/competencies.json"), json("library/pratica.json"), json("library/integrados.json"), ...index.modules.map((m) => json("library/" + m.file))]);
+          L.fill(index, lists, practice, integrated);
           MC.skills.fill(skills);
         })
         .catch((e) => { loading = null; throw e; })); // the next visit retries
@@ -52,6 +54,7 @@
         MC.profile.evidence({ id: x.id, ok, by: "puz", d: MC.ratingLevel(x.puzzle.rating), t: x.puzzle.themes });
         return { counted: true };
       }
+      if (x.step) { MC.profile.evidence({ id: x.id, ok, by: "lib" }); return { counted: true }; } // not in the spaced review: a step alone makes no sense
       const counted = L.counts(x);
       if (counted) { MC.srs.record(sid(x), ok); MC.profile.study(x.concept.id, x.id, ok, ms); }
       MC.profile.evidence({ id: x.id, ok, by: "lib" });
@@ -97,7 +100,7 @@
     fromPuzzle(p, task) {
       const g = new Chess(p.fen);
       const sans = p.solution.map((u) => g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" }).san);
-      return { id: p.id, puzzle: p, task, kind: "move", start: p.fen, accept: [sans[0]], then: sans.slice(1), ask: `${L.index.challenges[task]}. ${p.fen.split(" ")[1] === "w" ? "Brancas" : "Pretas"} jogam.`, why: "Solução: " + sans.join(" ") + "." };
+      return { id: p.id, puzzle: p, level: MC.ratingLevel(p.rating), task, kind: "move", start: p.fen, accept: [sans[0]], then: sans.slice(1), ask: `${L.index.challenges[task]}. ${p.fen.split(" ")[1] === "w" ? "Brancas" : "Pretas"} jogam.`, why: "Solução: " + sans.join(" ") + "." };
     },
   };
   MC.library = L;

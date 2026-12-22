@@ -114,7 +114,7 @@ assert.notEqual(day(22, 12).id, day(23, 12).id);
 // Biblioteca: opening is not studying, repeating at once proves nothing, mastery needs two different days
 const L = MC.library;
 const skillData = JSON.parse(fs.readFileSync(root + "library/competencies.json"));
-L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "library/" + m.file))), JSON.parse(fs.readFileSync(root + "library/pratica.json")));
+L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "library/" + m.file))), JSON.parse(fs.readFileSync(root + "library/pratica.json")), JSON.parse(fs.readFileSync(root + "library/integrados.json")));
 MC.skills.fill(skillData);
 const c = L.byId.garfo, realNow = Date.now, later = (days) => { Date.now = () => realNow() + days * 86400000; };
 const solve = () => c.exercises.map((x) => L.record(x, true, 1000).counted);
@@ -219,6 +219,18 @@ for (const strong of [true, false]) {
   const b = MC.parseBackup(MC.makeBackup()).profile;
   assert.deepEqual([b.diag, b.habits], [P.get().diag, { tempo: [0, null, 2] }]);
 }
+clean();
+L.record(firstConcept.exercises[0], true, 10);
+// integrated: each step is evidence for its own competency only, and stays out of the review
+clean();
+const run = L.integrated[0], before = L.due().length;
+run.steps.forEach((x) => L.record(x, x.comp !== "calculo", 10));
+assert.deepEqual(S.list.filter((k) => S.stats(k).n).map((k) => k.id).sort(), run.steps.map((x) => x.comp).sort());
+assert.equal(S.stats(S.byId.calculo).ok, 0);
+assert.equal(L.due().length, before);
+assert.equal(MC.parseBackup(MC.makeBackup()).profile.evid.length, run.steps.length);
+P.evidence({ id: "t:x", ok: true, by: "puz", d: 2, t: ["relogio"] });
+assert.equal(S.stats(S.byId.tempo).n, 1, "exercício com relógio mede tempo");
 clean();
 L.record(firstConcept.exercises[0], true, 10);
 // profile and backup from before the competencies: Biblioteca answers become evidence

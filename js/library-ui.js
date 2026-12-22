@@ -59,7 +59,7 @@
     }
     function miss(text) { if (test) return endTest(false); E.failed = true; say(text, "err"); return false; }
 
-    function finish() {
+    function finish(late) {
       if (test) return endTest(true);
       const ok = !E.failed && !E.help;
       E.done = true;
@@ -69,8 +69,8 @@
       board.setArrow(null);
       board.render();
       const r = L.record(E.x, ok, time());
-      const again = E.x.puzzle ? "" : !r.counted ? " Já contou: a próxima revisão vale de novo." : r.days ? ` Volta em ${plural(r.days, "dia", "dias")}.` : " Fica marcado para rever.";
-      say(`${ok ? "Certo!" : "Resposta mostrada ou com ajuda."} ${E.x.why}${again}`, ok ? "ok" : "");
+      const again = E.x.puzzle || E.x.step ? "" : !r.counted ? " Já contou: a próxima revisão vale de novo." : r.days ? ` Volta em ${plural(r.days, "dia", "dias")}.` : " Fica marcado para rever.";
+      say(`${ok ? "Certo!" : late ? "O tempo acabou." : "Resposta mostrada ou com ajuda."} ${E.x.why}${again}`, ok ? "ok" : "");
       buttons();
       onDone(ok, time());
       return true;
@@ -141,17 +141,18 @@
         else { board.setHint(mv.from); say("Dica: mova esta peça.", "busy"); }
       }
     };
-    E.solve = function () {
+    E.solve = function (late) {
+      if (E.done) return;
       E.failed = true;
       if (E.x.kind === "choice") mark();
       else if (E.x.kind === "square") board.marks = E.x.squares;
       else [wanted()[0], ...E.x.then.slice(E.step * 2)].forEach((s) => board.setLastMove(E.game.move(s)));
-      finish();
+      finish(late);
     };
     E.skip = () => { if (!E.done) endTest(false); };
     if (test) return E;
     $(p + "-hint").onclick = E.hint;
-    $(p + "-solve").onclick = E.solve;
+    $(p + "-solve").onclick = () => E.solve();
     return E;
   }
   MC.exercisePlayer = player;
@@ -354,7 +355,8 @@
   };
 
   // ---------- Desafios ----------
-  const D = { board: null, ex: null, x: null, puzzles: [] };
+  const D = { board: null, ex: null, x: null, puzzles: [], run: null, left: 0, timer: 0 };
+  const SECONDS = [30, 45, 60, 90, 120]; // by level of the exercise
 
   const same = (x) => !!D.x && x.id === D.x.id;
   // at the level the student is ready for; half the time from the Biblioteca, so 450 puzzles do not hide it
@@ -363,9 +365,73 @@
     const gap = Math.min(...from.map((x) => Math.abs(x.level - level))), best = from.filter((x) => Math.abs(x.level - level) === gap);
     return best[(Math.random() * best.length) | 0];
   }
+  // ---- against the clock: running out of time is a miss, and the answer also measures "Gestão de tempo"
+  const showClock = () => { $("de-clock").lastElementChild.textContent = `${Math.floor(D.left / 60)}:${String(D.left % 60).padStart(2, "0")}`; };
+  function stopClock() { clearInterval(D.timer); D.timer = 0; }
+  function startClock() {
+    stopClock();
+    const on = $("de-timed").checked && !!D.x && !D.run;
+    $("de-clock").hidden = !on;
+    if (!on) return;
+    D.left = SECONDS[D.x.level - 1];
+    showClock();
+    D.timer = setInterval(() => {
+      if (!$("tab-desafios").classList.contains("on") || document.hidden) return; // another screen: paused
+      D.left--;
+      showClock();
+      if (D.left <= 0) D.ex.solve(true);
+    }, 1000);
+  }
+
+  // ---- integrated: one position in steps
+  function newRun() {
+    const max = +$("de-level").value, done = new Set(MC.profile.get().evid.map((e) => e.id));
+    const pool = L.integrated.filter((g) => !max || g.level <= max), fresh = pool.filter((g) => !done.has(g.steps[0].id));
+    const from = fresh.length ? fresh : pool.length > 1 && D.run ? pool.filter((g) => g !== D.run.g) : pool;
+    if (!from.length) return false;
+    D.run = { g: from[(Math.random() * from.length) | 0], i: -1, ok: [] };
+    $("de-info").textContent = `${plural(pool.length, "posição", "posições")} neste filtro, ${fresh.length} ainda não ${fresh.length === 1 ? "feita" : "feitas"}.`;
+    $("de-help").hidden = false;
+    $("de-study").hidden = true;
+    nextStep();
+    return true;
+  }
+  function nextStep() {
+    const r = D.run;
+    D.x = r.g.steps[++r.i];
+    D.ex.load(D.x);
+    $("de-ask").textContent = `Etapa ${r.i + 1} de ${r.g.steps.length}. ${D.x.ask}`;
+    $("de-new").textContent = "Próxima etapa";
+    $("de-new").disabled = true;
+    startClock();
+  }
+  function endStep(ok) {
+    const r = D.run, last = r.i === r.g.steps.length - 1;
+    r.ok.push(ok);
+    $("de-new").disabled = false;
+    if (!last) return;
+    $("de-new").textContent = "Nova posição";
+    const failed = r.g.steps.filter((s, i) => !r.ok[i]).map((s) => MC.skills.byId[s.comp]);
+    $("de-result").replaceChildren(el("h2", "", `${r.ok.filter(Boolean).length} de ${r.ok.length} etapas certas de primeira`),
+      el("p", "note", failed.length ? "A posição travou nestas competências. Abra uma para treinar:" : "Você resolveu a posição inteira."),
+      ...failed.map((c) => MC.skillItem(c)));
+  }
+
+  function advanceChallenge() { if (D.run && D.run.i < D.run.g.steps.length - 1) nextStep(); else nextChallenge(); }
   function nextChallenge() {
+    const steps = $("de-task").value === "i";
+    $("de-result").replaceChildren();
+    $("de-timed").disabled = steps;
+    $("de-new").disabled = false;
+    if (steps && newRun()) return;
+    D.run = null;
+    $("de-new").textContent = "Novo desafio";
+    pickChallenge();
+    startClock();
+  }
+  function pickChallenge() {
     const task = $("de-task").value, skill = task.startsWith("c:") && MC.skills.byId[task.slice(2)];
-    const pool = skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
+    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
     const fresh = pool.filter((x) => !same(x) && (x.puzzle ? !MC.srs.state(x.id) : L.counts(x)));
     const from = fresh.length ? fresh : pool.filter((x) => pool.length === 1 || !same(x));
     const empty = !from.length;
@@ -398,7 +464,9 @@
     $("de-ask").textContent = "Carregando desafios…";
     try { await L.load(); } catch (e) { starting = null; $("de-ask").textContent = FAIL; return; }
     D.puzzles = await MC.puzzlesReady;
-    D.ex = player("de", D.board, () => {
+    D.ex = player("de", D.board, (ok) => {
+      if (D.run) { endStep(ok); return; }
+      if (D.timer) { stopClock(); MC.profile.evidence({ id: "t:" + D.x.id, ok, by: "puz", d: D.x.level, t: ["relogio"] }); }
       const c = D.x.concept;
       $("de-study").hidden = !c;
       if (c) { $("de-study").textContent = "Estudar: " + c.name; $("de-study").onclick = () => MC.openConcept(c.id); }
@@ -409,7 +477,8 @@
     group.append(...MC.skills.list.filter(MC.skills.measurable).map((c) => new Option(c.name, "c:" + c.id)));
     $("de-task").appendChild(group);
     L.index.levels.forEach((t, i) => $("de-level").add(new Option("Até " + t.toLowerCase(), i + 1)));
-    $("de-task").onchange = $("de-level").onchange = $("de-new").onclick = nextChallenge;
+    $("de-task").onchange = $("de-level").onchange = $("de-timed").onchange = nextChallenge;
+    $("de-new").onclick = advanceChallenge;
     nextChallenge();
   }
 })(window.MC);

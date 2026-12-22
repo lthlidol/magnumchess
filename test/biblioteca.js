@@ -5,6 +5,7 @@ const { Chess } = require("../lib/chess.js");
 const DIR = __dirname + "/../library/", index = JSON.parse(fs.readFileSync(DIR + "index.json"));
 const all = index.modules.flatMap((m) => JSON.parse(fs.readFileSync(DIR + m.file)).map((c) => ({ ...c, module: m })));
 const practice = JSON.parse(fs.readFileSync(DIR + "pratica.json"));
+const integrated = JSON.parse(fs.readFileSync(DIR + "integrados.json"));
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 // start = FEN, or SAN moves from the initial position ("" = initial position)
@@ -87,12 +88,19 @@ const quick = () => {
     for (const x of c.exercises) check(() => exercise(x));
   }
   for (const x of practice) check(() => { assert(all.some((c) => c.id === x.concept), x.id + ": conceito"); assert(x.level >= 1 && x.level <= 5, x.id + ": nível"); exercise(x); });
+  for (const g of integrated) check(() => {
+    assert.equal(new Set(g.steps.map((s) => s.comp)).size, g.steps.length, g.id);
+    g.steps.forEach((s) => { assert(skills.list.some((c) => c.id === s.comp), g.id); exercise({ task: 0, ...s, id: `${g.id}-${s.comp}`, start: g.start }); });
+    const [see, , choose, line] = g.steps, by = (sq) => load(g.start, g.id).get(sq);
+    see.squares.forEach((sq) => assert(by(sq) && by(sq).color !== load(g.start, g.id).turn(), `${g.id}: ${sq}`));
+    assert.equal(choose.options[choose.right], line.accept[0], g.id);
+  });
   index.challenges.forEach((n, i) => { if (!all.some((c) => c.exercises.some((x) => x.task === i))) errs.push("desafio sem exercício: " + n); });
   return errs;
 };
 
 // every position where the student has to find a move
-const makeJobs = () => [...all.flatMap((c) => c.exercises), ...practice].filter((x) => x.kind === "move" && !x.rule).flatMap((x) => {
+const makeJobs = () => [...all.flatMap((c) => c.exercises), ...practice, ...integrated.flatMap((g) => g.steps.map((s) => ({ ...s, id: `${g.id}-${s.comp}`, start: g.start })))].filter((x) => x.kind === "move" && !x.rule).flatMap((x) => {
   const g = load(x.start, x.id), out = [{ tag: x.id, fen: g.fen(), ok: x.accept }];
   if (x.then.length) { g.move(x.accept[0]); for (let i = 0; i < x.then.length; i += 2) { g.move(x.then[i]); out.push({ tag: `${x.id} lance ${i / 2 + 2}`, fen: g.fen(), ok: [x.then[i + 1]] }); g.move(x.then[i + 1]); } }
   return out;
