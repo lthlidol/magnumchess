@@ -28,7 +28,11 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Conhecimento:** árvore de 20 habilidades com o próximo passo sugerido.
 - **Diário:** anotações de estudo.
 
-Todo o progresso fica no `localStorage` do navegador: não sincroniza entre aparelhos e some se os dados do site forem apagados.
+- **Backup:** baixa e restaura todo o progresso em um arquivo JSON (Perfil).
+- **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
+- **Teclado:** no tabuleiro, setas andam pelas casas e Enter escolhe a peça e o destino. Cada casa tem rótulo para leitor de tela.
+
+Todo o progresso fica no `localStorage` do navegador: não sincroniza entre aparelhos e some se os dados do site forem apagados. Para levar a outro aparelho, use o backup.
 
 ## Rodar localmente
 
@@ -45,6 +49,9 @@ Abra `http://localhost:8000`.
 
 ```
 index.html          entrada + layout
+sw.js                cópia offline (rede primeiro, cache se falhar)
+manifest.webmanifest instalação como aplicativo
+LICENSE              GPL-3.0
 css/style.css        estilos e temas
 js/
   util.js            FEN/SAN, aberturas, peças penduradas, classificação
@@ -57,6 +64,7 @@ js/
   academy.js         telas da Academia
   think.js           Diagnóstico, Visualização e Cálculo
   growth.js          Perfil, Conhecimento e Diário
+  backup.js          exportar e restaurar o progresso
   main.js            navegação dos pilares
 engine/              stockfish.js + stockfish.wasm (GPL)
 lib/chess.js         regras/validação (BSD-2-Clause)
@@ -75,7 +83,7 @@ node test/academia.js
 node test/progresso.js
 ```
 
-`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, sequência de dias e visualização.
+`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
 
 ## Privacidade
 
@@ -83,4 +91,4 @@ Só dados públicos, por nome de usuário que você digita. Nunca pede login, se
 
 ## Licenças
 
-Inclui Stockfish.js (**GPL**) e chess.js (**BSD-2-Clause**). Por conter Stockfish, o projeto é distribuído sob **GPL**.
+Inclui Stockfish.js (**GPL**) e chess.js (**BSD-2-Clause**). Por conter Stockfish, o projeto é distribuído sob **GPL-3.0** (ver `LICENSE`).

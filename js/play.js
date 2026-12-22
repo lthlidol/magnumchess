@@ -115,7 +115,7 @@
     const mv = P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: "q" });
     if (P.clockOn) P.time[P.human === "w" ? "b" : "w"] += P.inc;
     P.board.setLastMove(mv);
-    if (refresh()) { startTimer(); setStatus("Seu lance.", "busy"); }
+    if (refresh()) { startTimer(); setStatus(`Motor jogou ${mv.san}. Seu lance.`, "busy"); }
   }
 
   function start() {

@@ -43,6 +43,7 @@
     const p = MC.profile.get(), s = p.stats;
     $("pf-name").value = p.name || "";
     $("pf-name").oninput = () => MC.profile.set("name", $("pf-name").value);
+    MC.initBackup();
     MC.syncThemeUI();
     $("pf-theme").onchange = () => MC.profile.toggleTheme();
     confirmClick($("pf-reset"), "Zerar progresso", () => {

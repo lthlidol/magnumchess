@@ -4,10 +4,10 @@ const { Chess } = require("../lib/chess.js");
 const store = {};
 global.Chess = Chess;
 global.document = { getElementById: () => null, documentElement: { setAttribute() {} } };
-global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
-for (const f of ["util", "profile", "lessons", "think", "growth"]) require(`../js/${f}.js`);
+for (const f of ["util", "profile", "lessons", "think", "growth", "backup"]) require(`../js/${f}.js`);
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -75,4 +75,32 @@ P.set("diary", [{ at: 1, text: "x" }]);
 P.reset();
 assert.equal(P.get().diary.length, 1, "zerar não apaga o diário");
 assert.equal(P.xp(), 0);
+// backup: round trip, and nothing unexpected gets in
+P.set("stats", { ...P.get().stats, puzzlesSolved: 7 });
+MC.parseBackup(MC.makeBackup());
+store.mc_srs_v1 = JSON.stringify({ a: { box: 3, due: 5, seen: 2 } });
+const back = MC.parseBackup(MC.makeBackup());
+assert.deepEqual(back.profile, JSON.parse(JSON.stringify(P.get())));
+assert.deepEqual(back.srs, { a: { box: 3, due: 5, seen: 2 } });
+assert.throws(() => MC.parseBackup("{}"));
+assert.throws(() => MC.parseBackup("null"));
+assert.throws(() => MC.parseBackup("oi"));
+const evil = MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: { stats: { gamesPlayed: "<img>" }, lessons: { nope: true, valor: true }, elo: { r: "9" }, diary: [{ at: 1 }, null], diag: 3 },
+  srs: { x: null }, mistakes: [{ id: "m", fen: "lixo", solution: ["e2e4"] }, { id: "n", fen: new Chess().fen(), solution: ["<b>"] }] }));
+assert.deepEqual([evil.profile.stats.gamesPlayed, evil.profile.lessons, evil.profile.elo.r, evil.profile.diary, evil.profile.diag, evil.srs, evil.mistakes], [0, { valor: true }, 800, [], null, {}, []]);
+const realSet = localStorage.setItem, saved = { ...store };
+let writes = 0;
+localStorage.setItem = (k, v) => { if (++writes === 2) throw new Error("quota"); store[k] = v; };
+assert.equal(MC.restoreBackup(evil), false);
+assert.deepEqual(store, saved, "restauração pela metade");
+localStorage.setItem = realSet;
+
+// everything the site loads must be in the offline list, and exist
+const fs = require("fs"), root = __dirname + "/../";
+const files = eval(/const FILES = (\[[^\]]*\])/.exec(fs.readFileSync(root + "sw.js", "utf8"))[1]);
+files.filter((f) => f !== "./").forEach((f) => assert(fs.existsSync(root + f), f));
+const html = fs.readFileSync(root + "index.html", "utf8");
+const code = fs.readdirSync(root + "js").map((f) => fs.readFileSync(root + "js/" + f, "utf8")).join("\n");
+const used = [...html.matchAll(/(?:src|href)="([^"]+)"/g), ...code.matchAll(/"([\w/.-]+\.(?:json|wasm))"/g)].map((m) => m[1]);
+used.forEach((f) => assert(files.includes(f), f + " fora da lista de sw.js"));
 console.log(`ok: ${set.length} puzzles, ${MC.SKILLS.length} habilidades`);

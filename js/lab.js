@@ -41,13 +41,16 @@
 
   function render() {
     const el = $("lab-board");
+    const hadFocus = el.contains(document.activeElement);
     el.innerHTML = "";
     for (let r = 0; r < 8; r++)
       for (let c = 0; c < 8; c++) {
         const sq = MC.FILES[c] + (8 - r);
         const d = document.createElement("div");
         d.className = "sq " + ((r + c) % 2 === 0 ? "l" : "d");
+        d.dataset.sq = sq;
         const ch = L.grid[sq];
+        d.setAttribute("aria-label", MC.squareLabel(sq, ch && { type: ch.toLowerCase(), color: ch === ch.toUpperCase() ? "w" : "b" }));
         if (ch) {
           const p = document.createElement("span");
           p.className = "pc " + (ch === ch.toUpperCase() ? "w" : "b");
@@ -61,6 +64,7 @@
         };
         el.appendChild(d);
       }
+    MC.gridRestore(el, hadFocus);
     $("lab-fen").value = fen();
   }
 
@@ -71,6 +75,7 @@
     chars.forEach((ch) => {
       const b = document.createElement("button");
       b.className = "pal";
+      b.setAttribute("aria-label", ch === "x" ? "Apagar" : MC.squareLabel("", { type: ch.toLowerCase(), color: ch === ch.toUpperCase() ? "w" : "b" }).slice(2));
       b.textContent = ch === "x" ? "✖" : MC.GLYPH[ch.toLowerCase()];
       if (ch !== "x") b.classList.add(ch === ch.toUpperCase() ? "w" : "b");
       b.onclick = () => {
@@ -86,6 +91,7 @@
     MC._labInit = true;
     L.grid = placementToGrid(START.placement);
     buildPalette();
+    MC.gridNav($("lab-board"));
     $("lab-side").onclick = () => {
       L.side = L.side === "w" ? "b" : "w";
       $("lab-side").textContent = "Lado: " + (L.side === "w" ? "Brancas" : "Pretas");

@@ -2,6 +2,41 @@
 // Reusable click-to-move board. Renders from a chess.js game supplied by the
 // owner via callbacks. Auto-queens promotions (beginner default).
 (function (MC) {
+  const NAMES = { p: "peão", n: "cavalo", b: "bispo", r: "torre", q: "dama", k: "rei" };
+  // "e4, peão branco"
+  MC.squareLabel = function (sq, piece) {
+    if (!piece) return sq + ", vazia";
+    const end = "rq".includes(piece.type) ? "a" : "o";
+    return `${sq}, ${NAMES[piece.type]} ${piece.color === "w" ? "branc" : "pret"}${end}`;
+  };
+
+  // Keyboard use of an 8x8 grid: one tab stop, arrows move, Enter/Space clicks.
+  MC.gridNav = function (el) {
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-label", "Tabuleiro. Setas para andar, Enter para escolher a casa.");
+    el.addEventListener("focusin", (e) => {
+      [...el.children].forEach((d) => (d.tabIndex = d === e.target ? 0 : -1));
+      el.dataset.cursor = e.target.dataset.sq;
+    });
+    el.addEventListener("keydown", (e) => {
+      const squares = [...el.children], i = squares.indexOf(document.activeElement);
+      if (i < 0) return;
+      const row = i >> 3, col = i & 7;
+      const to = { ArrowLeft: [row, col - 1], ArrowRight: [row, col + 1], ArrowUp: [row - 1, col], ArrowDown: [row + 1, col] }[e.key];
+      if (to) { if (to.every((x) => x >= 0 && x < 8)) squares[to[0] * 8 + to[1]].focus(); }
+      else if (e.key === "Enter" || e.key === " ") squares[i].click();
+      else return;
+      e.preventDefault();
+    });
+  };
+  // after a re-render: restore the tab stop, and the focus if it was on the board
+  MC.gridRestore = function (el, hadFocus) {
+    const squares = [...el.children];
+    const cur = squares.find((d) => d.dataset.sq === (el.dataset.cursor || "e2"));
+    squares.forEach((d) => { d.tabIndex = d === cur ? 0 : -1; d.setAttribute("role", "button"); });
+    if (hadFocus) cur.focus({ preventScroll: true });
+  };
+
   class Board {
     // opts: { getGame():Chess, onMove(from,to,promo)->bool, interactive:bool }
     constructor(boardEl, arrowEl, opts) {
@@ -14,6 +49,7 @@
       this.arrow = null;
       this.lastMove = null;
       this.hint = null;
+      MC.gridNav(boardEl);
     }
     setLastMove(m) { this.lastMove = m; }
     setHint(sq) { this.hint = sq || null; this.render(); }
@@ -25,6 +61,7 @@
       const game = this.opts.getGame();
       const b = game.board();
       const el = this.el;
+      const hadFocus = el.contains(document.activeElement);
       el.innerHTML = "";
       const targets = new Set();
       if (this.sel && this.opts.interactive !== false) {
@@ -40,6 +77,8 @@
           const d = document.createElement("div");
           d.className = "sq " + ((dr + dc) % 2 === 0 ? "l" : "d");
           d.dataset.sq = sq;
+          d.setAttribute("aria-label", MC.squareLabel(sq, cell) + (targets.has(sq) ? ", lance possível" : ""));
+          d.setAttribute("aria-pressed", this.sel === sq);
           if (this.sel === sq) d.classList.add("sel");
           if (this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
           if (hang.has(sq)) d.classList.add("hang");
@@ -61,6 +100,7 @@
           el.appendChild(d);
         }
       }
+      MC.gridRestore(el, hadFocus);
     }
 
     onClick(sq) {

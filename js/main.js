@@ -73,6 +73,8 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     MC.profile.applyTheme();
+    // offline copy; the site works the same without it
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     const nav = $("pillars");
     PILLARS.forEach((p, i) => {
       const b = document.createElement("button");

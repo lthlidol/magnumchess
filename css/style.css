@@ -125,3 +125,6 @@ textarea { font-family: ui-monospace, monospace; font-size: 12px; resize: vertic
 .entry:first-child { border-top: 0; padding-top: 0; }
 .entry .row { justify-content: space-between; }
 .entry-text { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sq:focus { outline: none; }
+.sq:focus-visible { outline: 4px solid #1f6feb; outline-offset: -4px; z-index: 4; }
+[hidden] { display: none !important; }

@@ -1,0 +1,100 @@
+"use strict";
+// Export and import of all progress as one JSON file.
+(function (MC) {
+  const $ = MC.$;
+  const KEYS = { profile: "mc_profile_v1", srs: "mc_srs_v1", mistakes: "mc_mistakes_v1" };
+
+  // A backup is an outside file: copy only known fields, with the expected types.
+  const num = (v, def) => (Number.isFinite(v) && v >= 0 ? v : def || 0);
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const mapObj = (o, keep, conv) => Object.fromEntries(Object.entries(obj(o)).filter(([k, v]) => keep(k, v)).map(([k, v]) => [k, conv(v)]));
+  const score = (v) => ({ ok: num(obj(v).ok), n: num(obj(v).n) });
+
+  function cleanProfile(p) {
+    const stats = obj(p.stats), elo = obj(p.elo), themes = new Set(MC.SKILLS.map((s) => s.theme));
+    return {
+      name: typeof p.name === "string" ? p.name : "",
+      settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark" },
+      stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved"].map((k) => [k, num(stats[k])])),
+      lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),
+      elo: { r: num(elo.r, 800), n: num(elo.n) },
+      themes: mapObj(p.themes, (k, v) => themes.has(k) && num(obj(v).n) > 0, score),
+      days: mapObj(p.days, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
+      diary: arr(p.diary).filter((e) => e && typeof e.text === "string" && Number.isFinite(e.at)).map((e) => ({ at: e.at, text: e.text })),
+      diag: p.diag && Number.isFinite(p.diag.at) && arr(p.diag.areas).length
+        ? { at: p.diag.at, areas: p.diag.areas.map((a) => Object.assign({ title: String(obj(a).title) }, score(a))) } : null,
+    };
+  }
+  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(5, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen) }));
+  const cleanMistakes = (list) => arr(list)
+    .filter((m) => m && typeof m.id === "string" && typeof m.fen === "string" && new Chess().load(m.fen) &&
+      arr(m.solution).length && m.solution.every((u) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)))
+    .slice(0, 200)
+    .map((m) => ({ id: m.id, fen: m.fen, solution: m.solution, themes: ["meusErros"], theme: "meusErros", rating: null }));
+
+  // text -> {profile, srs, mistakes}; throws if it is not a MagnumChess backup
+  MC.parseBackup = function (text) {
+    const b = JSON.parse(text);
+    if (!b || b.app !== "magnumchess" || !b.profile) throw new Error("not a backup");
+    return { profile: cleanProfile(obj(b.profile)), srs: cleanSrs(b.srs), mistakes: cleanMistakes(b.mistakes) };
+  };
+
+  MC.makeBackup = function () {
+    const out = { app: "magnumchess", savedAt: new Date().toISOString() };
+    for (const k in KEYS) out[k] = JSON.parse(localStorage.getItem(KEYS[k]));
+    out.profile = MC.profile.get(); // exists even before the first save
+    return JSON.stringify(out, null, 1);
+  };
+
+  // all or nothing: a full storage must not leave half a backup behind
+  MC.restoreBackup = function (data) {
+    const before = Object.values(KEYS).map((k) => [k, localStorage.getItem(k)]);
+    try {
+      for (const k in KEYS) localStorage.setItem(KEYS[k], JSON.stringify(data[k]));
+      return true;
+    } catch (e) {
+      before.forEach(([k, v]) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)));
+      return false;
+    }
+  };
+
+  let pending = null;
+  const say = (t) => { $("bk-status").textContent = t; };
+
+  MC.initBackup = function () {
+    pending = null;
+    $("bk-apply").hidden = true;
+    $("bk-export").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([MC.makeBackup()], { type: "application/json" }));
+      a.download = `magnumchess-${new Date().toLocaleDateString("en-CA")}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      say("Backup baixado. Guarde o arquivo: ele contém o seu diário.");
+    };
+    $("bk-import").onclick = () => $("bk-file").click();
+    $("bk-file").onchange = async () => {
+      const file = $("bk-file").files[0];
+      $("bk-file").value = ""; // choosing the same file again must fire
+      if (!file) return;
+      try {
+        pending = MC.parseBackup(await file.text());
+      } catch (e) {
+        pending = null;
+        $("bk-apply").hidden = true;
+        say("Este arquivo não é um backup do MagnumChess.");
+        return;
+      }
+      const p = pending.profile;
+      say(`No backup — aulas: ${Object.keys(p.lessons).length}, puzzles resolvidos: ${p.stats.puzzlesSolved}, anotações: ${p.diary.length}. ` +
+        "Restaurar substitui todo o progresso e o diário atuais, sem volta.");
+      $("bk-apply").hidden = false;
+    };
+    $("bk-apply").onclick = () => {
+      if (!pending) return;
+      if (MC.restoreBackup(pending)) location.reload();
+      else say("Não foi possível restaurar: o navegador recusou o armazenamento. Nada mudou.");
+    };
+  };
+})(window.MC);

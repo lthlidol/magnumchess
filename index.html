@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MagnumChess — estudo de xadrez</title>
+  <meta name="theme-color" content="#0f1115">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
   <script src="lib/chess.js" defer></script>
   <script src="js/util.js" defer></script>
@@ -20,13 +24,14 @@
   <script src="js/academy.js" defer></script>
   <script src="js/think.js" defer></script>
   <script src="js/growth.js" defer></script>
+  <script src="js/backup.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
   <header class="top">
     <span class="logo"><span class="logo-a">Magnum</span><span class="logo-b">Chess</span></span>
     <nav class="pillars" id="pillars"></nav>
-    <button class="theme-btn" id="themeBtn" title="Alternar tema">◐</button>
+    <button class="theme-btn" id="themeBtn" title="Alternar tema" aria-label="Alternar tema">◐</button>
   </header>
   <nav class="subnav" id="subnav"></nav>
 
@@ -48,7 +53,7 @@
         <div class="opening" id="a-opening"></div>
         <div class="best"><span class="best-k">Melhor lance</span><span class="best-v" id="a-best">—</span></div>
         <ul class="lines" id="a-lines"></ul>
-        <div class="status"><span class="dot" id="a-dot"></span><span id="a-status">Carregando motor…</span></div>
+        <div class="status" role="status"><span class="dot" id="a-dot"></span><span id="a-status">Carregando motor…</span></div>
       </div>
       <div class="card">
         <div class="lbl">Dicas de abertura</div>
@@ -89,7 +94,7 @@
   <main class="section" id="tab-puzzles">
     <div class="board-col">
       <div class="board-wrap"><div class="board-stage"><div class="board" id="pz-board"></div><svg class="arrow-layer" id="pz-arrowLayer"></svg></div></div>
-      <div class="status"><span class="dot" id="pz-dot"></span><span id="pz-status">—</span></div>
+      <div class="status" role="status"><span class="dot" id="pz-dot"></span><span id="pz-status">—</span></div>
     </div>
     <div class="panel">
       <div class="card">
@@ -128,7 +133,7 @@
       <div class="clocks"><span class="clock" id="p-clock-b">–</span><span class="clock" id="p-clock-w">–</span></div>
       <div class="board-wrap"><div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg></div></div>
       <div class="ctrl"><button id="p-hint">Dica</button><button id="p-undo">Desfazer</button><button id="p-flip">Girar</button></div>
-      <div class="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
+      <div class="status" role="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
     </div>
     <div class="panel">
       <div class="card">
@@ -307,6 +312,17 @@
         <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
         <button id="pf-reset">Zerar progresso</button>
         <div class="status"><span id="pf-status"></span></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Backup</div>
+        <p class="note">O progresso existe só neste navegador. Baixe um backup para guardar ou levar a outro aparelho.</p>
+        <div class="row">
+          <button id="bk-export">Baixar backup</button>
+          <button id="bk-import">Restaurar de um arquivo</button>
+          <input type="file" id="bk-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="status" role="status"><span id="bk-status"></span></div>
+        <button id="bk-apply" hidden>Substituir meu progresso</button>
       </div>
       <div class="card">
         <h2 class="lesson-title" id="pf-level"></h2>
