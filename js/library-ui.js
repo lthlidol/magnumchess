@@ -142,7 +142,7 @@
       s.appendChild(el("span", "note", `${list.filter((c) => L.state(c, srs) === "dominado").length} de ${list.length} dominados`));
       Object.entries(m.subs).forEach(([id, title]) => {
         const sub = list.filter((c) => c.sub === id);
-        if (sub.length) box.append(el("h3", "list-title", title), ...sub.map((c) => conceptItem(c, srs)));
+        if (sub.length) box.append(el("h2", "list-title", title), ...sub.map((c) => conceptItem(c, srs)));
       });
       d.open = filtered;
       d.append(s, box);
