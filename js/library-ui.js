@@ -8,6 +8,16 @@
     if (text !== undefined) e.textContent = text;
     return e;
   };
+  const NEAR = 30; // centipawns: a move this close to the best one is as good
+  // Stockfish's opinion on a move outside the answer list. No answer in 6 s = not good.
+  async function asGood(fen, after) {
+    if (after.in_checkmate()) return true;
+    const turn = fen.split(" ")[1], side = turn === "w" ? 1 : -1;
+    const ask = (f) => Promise.race([MC.engine.analyze(f, { movetime: 400 }), new Promise((r) => setTimeout(r, 6000, {}))]);
+    const best = (await ask(fen)).top, reply = after.in_draw() ? { cp: 0 } : (await ask(after.fen())).top;
+    if (!best || !reply) return false;
+    return side * MC.toWhiteCp(best, turn) - side * MC.toWhiteCp(reply, after.turn()) <= NEAR;
+  }
   const button = (cls, text, onclick) => Object.assign(el("button", cls, text), { onclick });
   const FAIL = "Não foi possível carregar a biblioteca. Verifique a internet e abra a tela de novo.";
   const STATES = { novo: "não iniciado", estudando: "em estudo", rever: "hora de rever", dominado: "dominado" };
@@ -17,12 +27,12 @@
   // ---------- One exercise on a board: move, square or choice ----------
   // p = id prefix of the screen; onDone() runs when the exercise ends
   function player(p, board, onDone) {
-    const E = { x: null, game: new Chess(), step: 0, help: 0, failed: false, done: true, t0: 0 };
+    const E = { x: null, game: new Chess(), step: 0, help: 0, failed: false, done: true, checking: false, t0: 0 };
     const say = (t, cls) => { $(p + "-status").textContent = t; $(p + "-dot").className = "dot " + cls; };
     const buttons = () => { $(p + "-hint").disabled = $(p + "-solve").disabled = E.done; };
 
     E.load = function (x) {
-      Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, done: false, t0: Date.now() });
+      Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, done: false, checking: false, t0: Date.now() });
       Object.assign(board.opts, { getGame: () => E.game, interactive: x.kind === "move", onMove, onSquare: x.kind === "square" ? onSquare : null });
       board.sel = board.hint = null;
       board.marks = [];
@@ -68,12 +78,30 @@
       return true;
     }
     function onMove(from, to, promotion) {
-      if (E.done) return false;
-      const mv = E.game.move({ from, to, promotion });
+      if (E.done || E.checking) return false;
+      const fen = E.game.fen(), mv = E.game.move({ from, to, promotion });
       if (!mv) return false;
-      if (!wanted().includes(mv.san) && !(E.game.in_checkmate() && wanted()[0].endsWith("#"))) { E.game.undo(); return miss(`${mv.san} não é a resposta. Tente de novo.`); }
+      if (!wanted().includes(mv.san) && !(E.game.in_checkmate() && wanted()[0].endsWith("#"))) {
+        const after = new Chess(E.game.fen());
+        E.game.undo();
+        if (E.x.rule || E.x.puzzle) return miss(`${mv.san} não é a resposta. Tente de novo.`); // these have a single answer
+        judge(fen, mv.san, after);
+        return false;
+      }
       board.setLastMove(mv);
       return advance();
+    }
+    // a good move that is not the answer must not count as a mistake
+    async function judge(fen, san, after) {
+      const x = E.x;
+      E.checking = true;
+      say(`Conferindo ${san}…`, "busy");
+      const good = await asGood(fen, after).catch(() => false);
+      if (E.x !== x || !E.checking) return; // another exercise was opened
+      E.checking = false;
+      if (E.done || E.game.fen() !== fen) return; // the answer was shown meanwhile
+      if (good) say(`${san} também é um bom lance, mas o exercício pede outra ideia. Não contou como erro.`, "busy");
+      else miss(`${san} não é a resposta. Tente de novo.`);
     }
     function onSquare(sq) {
       if (!E.x.squares.includes(sq)) return miss(`${sq} não é a casa pedida. Tente de novo.`);
@@ -124,6 +152,8 @@
     b.setAttribute("aria-label", `${c.name}, ${c.intl}, ${L.index.levels[c.level - 1]}: ${STATES[st]}`);
     return b;
   }
+
+  MC.conceptItem = conceptItem;
 
   function renderList() {
     const f = Object.fromEntries(FIELDS.map((k) => [k, $("bi-" + k).value]));
@@ -201,6 +231,7 @@
     let last = null;
     C.line.slice(0, C.ply).forEach((s) => (last = C.game.move(s)));
     const next = C.line[C.ply] && C.game.moves({ verbose: true }).find((m) => m.san === C.line[C.ply]);
+    if (C.line.length && C.ply === C.line.length) markSeen();
     C.board.sel = C.board.hint = null;
     C.board.marks = C.ply === C.from ? e.marks || [] : [];
     C.board.setLastMove(last);
@@ -210,6 +241,7 @@
     $("co-status").textContent = !C.line.length ? "" : `Lance ${C.ply} de ${C.line.length}` + (last ? `: ${last.san}` : "") + (next ? `. A seta mostra o próximo, ${C.line[C.ply]}.` : ". Fim do exemplo.");
     $("co-dot").className = "dot";
   }
+  function markSeen() { if (!MC.profile.get().seen[C.c.id]) MC.profile.set("seen." + C.c.id, true); }
   function navState() {
     const ex = !!C.steps[C.i].kind;
     $("co-first").disabled = $("co-prev").disabled = ex || (!C.free && C.ply === 0);
@@ -273,6 +305,7 @@
       $("co-flip").onclick = () => C.board.toggleFlip();
       $("co-analyse").onclick = () => MC.openFenInAnalysis(C.board.opts.getGame().fen());
       $("co-go").onclick = () => {
+        if (!C.steps[C.i].kind) markSeen();
         if (C.i < C.steps.length - 1) { openStep(C.i + 1); return; }
         const n = L.all[L.all.indexOf(C.c) + 1];
         if (n) MC.openConcept(n.id); else MC.goTo("biblioteca");
@@ -307,11 +340,18 @@
   // ---------- Desafios ----------
   const D = { board: null, ex: null, x: null, puzzles: [] };
 
+  const same = (x) => !!D.x && x.id === D.x.id;
+  // at the level the student is ready for; half the time from the Biblioteca, so 450 puzzles do not hide it
+  function nearest(list, level) {
+    const kind = Math.random() < 0.5, part = list.filter((x) => !!x.puzzle === kind), from = part.length ? part : list;
+    const gap = Math.min(...from.map((x) => Math.abs(x.level - level))), best = from.filter((x) => Math.abs(x.level - level) === gap);
+    return best[(Math.random() * best.length) | 0];
+  }
   function nextChallenge() {
-    const task = $("de-task").value;
-    const pool = task === "rever" ? L.due() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
-    const fresh = pool.filter((x) => x !== D.x && (x.puzzle ? !MC.srs.state(x.id) : L.counts(x)));
-    const from = fresh.length ? fresh : pool.filter((x) => pool.length === 1 || x !== D.x);
+    const task = $("de-task").value, skill = task.startsWith("c:") && MC.skills.byId[task.slice(2)];
+    const pool = skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
+    const fresh = pool.filter((x) => !same(x) && (x.puzzle ? !MC.srs.state(x.id) : L.counts(x)));
+    const from = fresh.length ? fresh : pool.filter((x) => pool.length === 1 || !same(x));
     const empty = !from.length;
     $("de-help").hidden = empty;
     $("de-info").textContent = empty ? "" : `${plural(pool.length, "exercício", "exercícios")} neste filtro, ${fresh.length} para contar agora.`;
@@ -326,7 +366,8 @@
       $("de-dot").className = "dot";
       return;
     }
-    D.x = from[(Math.random() * from.length) | 0];
+    D.x = skill ? nearest(from, MC.skills.target(skill)) : from[(Math.random() * from.length) | 0];
+    if (skill && D.x.puzzle) D.x = L.fromPuzzle(D.x.puzzle, L.taskOf(D.x.puzzle)); // only the chosen one is converted
     D.ex.load(D.x);
     $("de-study").hidden = true; // the concept name would give the answer away
   }
@@ -347,6 +388,10 @@
       if (c) { $("de-study").textContent = "Estudar: " + c.name; $("de-study").onclick = () => MC.openConcept(c.id); }
     });
     L.index.challenges.forEach((t, i) => $("de-task").add(new Option(t, i)));
+    const group = document.createElement("optgroup");
+    group.label = "Por competência, no seu nível";
+    group.append(...MC.skills.list.filter(MC.skills.measurable).map((c) => new Option(c.name, "c:" + c.id)));
+    $("de-task").appendChild(group);
     L.index.levels.forEach((t, i) => $("de-level").add(new Option("Até " + t.toLowerCase(), i + 1)));
     $("de-task").onchange = $("de-level").onchange = $("de-new").onclick = nextChallenge;
     nextChallenge();

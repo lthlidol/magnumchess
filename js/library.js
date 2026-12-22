@@ -20,7 +20,11 @@
     load() {
       const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
       return (loading = loading || json("library/index.json")
-        .then(async (index) => L.fill(index, await Promise.all(index.modules.map((m) => json("library/" + m.file)))))
+        .then(async (index) => {
+          const [skills, ...lists] = await Promise.all([json("library/competencies.json"), ...index.modules.map((m) => json("library/" + m.file))]);
+          L.fill(index, lists);
+          MC.skills.fill(skills);
+        })
         .catch((e) => { loading = null; throw e; })); // the next visit retries
     },
 
@@ -41,10 +45,12 @@
         MC.profile.bump("puzzlesTried");
         MC.profile.bump("puzzlesSolved");
         MC.srs.record(x.id, ok);
+        MC.profile.evidence({ id: x.id, ok, by: "puz", d: MC.ratingLevel(x.puzzle.rating), t: x.puzzle.themes });
         return { counted: true };
       }
       const counted = L.counts(x);
       if (counted) { MC.srs.record(sid(x), ok); MC.profile.study(x.concept.id, x.id, ok, ms); }
+      MC.profile.evidence({ id: x.id, ok, by: "lib" });
       return { counted, days: Math.max(0, Math.ceil((MC.srs.state(sid(x)).due - Date.now()) / DAY)) };
     },
 
@@ -82,6 +88,8 @@
       const themes = PUZZLES[task] || [];
       return own.concat(puzzles.filter((p) => p.themes.some((t) => themes.includes(t))).map((p) => L.fromPuzzle(p, task)));
     },
+    // the challenge a puzzle belongs to, from its theme
+    taskOf: (p) => +Object.keys(PUZZLES).find((t) => PUZZLES[t].some((h) => p.themes.includes(h))),
     fromPuzzle(p, task) {
       const g = new Chess(p.fen);
       const sans = p.solution.map((u) => g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" }).san);

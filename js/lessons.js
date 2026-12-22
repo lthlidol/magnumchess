@@ -175,29 +175,11 @@
     { name: "Inglesa", moves: "c4", idea: "Controla d5 pelo flanco. Flexível, muitas vezes transpõe para linhas de d4." },
   ];
 
-  // Knowledge tree. `theme` = puzzle theme that proves the skill.
-  MC.SKILLS = [
-    { id: "s-valor", title: "Valor das peças", lesson: "valor" },
-    { id: "s-solta", title: "Peças penduradas", lesson: "pendurada", theme: "hangingPiece", parent: "s-valor" },
-    { id: "s-garfo", title: "Garfo", lesson: "garfo", theme: "fork", parent: "s-solta" },
-    { id: "s-cravada", title: "Cravada", lesson: "cravada", theme: "pin", parent: "s-solta" },
-    { id: "s-espeto", title: "Espeto", lesson: "espeto", theme: "skewer", parent: "s-cravada" },
-    { id: "s-descoberto", title: "Ataque descoberto", lesson: "descoberto", theme: "discoveredAttack", parent: "s-cravada" },
-    { id: "s-defensor", title: "Eliminar o defensor", lesson: "defensor", parent: "s-garfo" },
-    { id: "s-xeque", title: "Saídas do xeque", lesson: "xeque" },
-    { id: "s-mate1", title: "Mate em 1", lesson: "mates", theme: "mateIn1", parent: "s-xeque" },
-    { id: "s-mate2", title: "Mate em 2", theme: "mateIn2", parent: "s-mate1" },
-    { id: "s-mate3", title: "Mate em 3", theme: "mateIn3", parent: "s-mate2" },
-    { id: "s-abertura", title: "Princípios da abertura", lesson: "abertura" },
-    { id: "s-pastor", title: "Defender o mate do pastor", lesson: "pastor", parent: "s-abertura" },
-    { id: "s-dama", title: "Final de dama", lesson: "f-dama" },
-    { id: "s-torre", title: "Final de torre", lesson: "f-torre", parent: "s-dama" },
-    { id: "s-peao", title: "Casas-chave", lesson: "f-peao", parent: "s-dama" },
-    { id: "s-quadrado", title: "Regra do quadrado", lesson: "f-quadrado", parent: "s-peao" },
-    { id: "s-ruptura", title: "Ruptura de peões", lesson: "ruptura", parent: "s-quadrado" },
-    { id: "s-lucena", title: "Lucena", lesson: "f-lucena", parent: "s-torre" },
-    { id: "s-philidor", title: "Philidor", lesson: "f-philidor", parent: "s-torre" },
-  ];
+  // offline puzzle themes
+  MC.THEMES = {
+    mateIn1: "Mate em 1", mateIn2: "Mate em 2", mateIn3: "Mate em 3", hangingPiece: "Peças penduradas",
+    fork: "Garfo", pin: "Cravada", skewer: "Espeto", discoveredAttack: "Ataque descoberto",
+  };
 
   // Endgame questions for the diagnostic (one correct move each).
   MC.ENDGAMES = [

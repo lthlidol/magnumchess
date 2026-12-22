@@ -35,6 +35,20 @@ const quick = () => {
   const tree = require("../openings-tree.json"), themes = new Set(require("../puzzles-offline.json").flatMap((p) => p.themes));
   check(() => assert.equal(ids.size, all.length, "id repetido"));
   for (const [id, g] of Object.entries(index.games)) check(() => { const x = load(g.moves, id); assert(x.in_checkmate(), id + ": não termina em mate"); });
+  const skills = JSON.parse(fs.readFileSync(DIR + "competencies.json"));
+  check(() => {
+    assert.equal(skills.list.length, 15);
+    for (const s of skills.list) {
+      assert(s.name && s.def && s.topics.length && skills.levels[s.level - 1], s.id);
+      s.concepts.forEach((id) => assert(ids.has(id), `${s.id}: conceito ${id}`));
+      s.lessons.forEach((id) => assert(lessons.has(id), `${s.id}: aula ${id}`));
+      s.tasks.forEach((t) => assert(index.challenges[t], `${s.id}: desafio ${t}`));
+      s.goals.forEach((g) => assert(g.text && g.right > 0 && g.right <= 60 && g.days > 0 && g.level >= 1 && g.level <= 5, s.id + ": meta"));
+    }
+    const has = (key) => new Set(skills.list.flatMap((s) => s[key]));
+    assert.deepEqual([...ids].filter((id) => !has("concepts").has(id)), [], "conceito sem competência");
+    assert.deepEqual([...lessons].filter((id) => !has("lessons").has(id)), [], "aula sem competência");
+  });
   for (const c of all) {
     check(() => {
       for (const k of ["id", "name", "intl", "sub", "type", "def", "why", "how", "mistakes"]) assert(c[k], `${c.id}: falta ${k}`);

@@ -10,7 +10,7 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Treinamento** — Puzzles, Desafios e Laboratório de posições.
 - **Inteligência** — Diagnóstico, Visualização e Cálculo.
 - **Competição** — jogar contra o motor, Análise e Revisão de partidas.
-- **Evolução** — Perfil, Conhecimento (árvore de habilidades) e Diário.
+- **Evolução** — Competências, Perfil e Diário.
 
 ## O que já funciona
 
@@ -19,6 +19,7 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Biblioteca:** 166 conceitos em cinco módulos (Fundamentos, Táticas, Estratégia, Aberturas, Meio-jogo e finais). Cada um traz definição, nome internacional, nível, pré-requisitos, exemplo lance a lance no tabuleiro, erro comum, resumo e exercícios. Busca em português ou inglês e filtros por módulo, nível, tipo, peça e situação.
 - **Desafios:** 20 tipos de exercício (mate, garfo, cravada, melhor troca, único lance defensivo, padrão de final e outros), tirados da Biblioteca e dos puzzles offline. Alguns tipos ainda têm poucos exercícios.
 - **Domínio de um conceito:** abrir a página não conta. É preciso acertar todos os exercícios dele de primeira em dois dias diferentes, e ele volta para revisão depois.
+- **Lance bom fora da resposta:** nos exercícios da Biblioteca o Stockfish confere o lance antes de marcar erro. Se for tão bom quanto o melhor, você tenta de novo sem perder o acerto.
 - **Aberturas:** árvore navegável com 3865 linhas nomeadas e a ideia das 10 principais.
 - **Glossário:** termos de xadrez em português, com busca.
 - **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Bom/Imprecisão/Erro/Blunder), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.
@@ -29,9 +30,10 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
 - **Cálculo:** resolva a linha inteira com o tabuleiro parado.
 - **Perfil:** nível, sequência de dias, conquistas, fraquezas por tema e Elo de treino (estimativa pelos exercícios, não é rating oficial); tema claro/escuro.
-- **Conhecimento:** árvore de 20 habilidades com o próximo passo sugerido.
+- **Competências:** as 15 habilidades do xadrez em quatro níveis, com nota de 0 a 100, etapas (Aprender, Reconhecer, Aplicar, Dominar), gráfico de evolução, metas e a próxima atividade com o motivo dela. "Gestão de tempo" e "Psicologia" ainda não têm medição e aparecem como planejadas.
+- **Treino por competência:** em Desafios, exercícios da competência escolhida na dificuldade em que você está.
 - **Diário:** anotações de estudo.
-- **Busca:** a lupa do topo encontra telas, aulas, aberturas e termos.
+- **Busca:** a lupa do topo encontra telas, aulas, conceitos, competências, aberturas e termos.
 - **Backup:** baixa e restaura todo o progresso em um arquivo JSON (Perfil).
 - **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
 - **Teclado:** no tabuleiro, setas andam pelas casas e Enter escolhe a peça e o destino. Cada casa tem rótulo para leitor de tela.
@@ -75,8 +77,10 @@ js/
   academy.js         telas da Academia
   library.js         Biblioteca: dados, progresso, revisão e busca (sem tela)
   library-ui.js      telas da Biblioteca e dos Desafios
+  skills.js          Competências: evidências, nota, etapas, metas e recomendação (sem tela)
+  skills-ui.js       telas das Competências
   think.js           Diagnóstico, Visualização e Cálculo
-  growth.js          Perfil, Conhecimento e Diário
+  growth.js          Perfil e Diário
   backup.js          exportar e restaurar o progresso
   home.js            tela inicial
   main.js            navegação e endereços das telas
@@ -84,7 +88,7 @@ engine/              stockfish.js + stockfish.wasm (GPL)
 fonts/               C059, a letra dos títulos
 lib/chess.js         regras/validação (BSD-2-Clause)
 test/                testes (Node, sem dependências)
-library/             conteúdo da Biblioteca em JSON, um arquivo por módulo
+library/             conteúdo da Biblioteca em JSON, um arquivo por módulo, e competencies.json
 openings.json        ~3865 aberturas (base lichess), por EPD
 openings-tree.json   árvore de lances das aberturas (base lichess)
 puzzles-offline.json 400 puzzles do lichess (CC0) + 50 mates em 1 gerados
@@ -101,15 +105,29 @@ node test/design.js
 node test/biblioteca.js
 ```
 
-`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
+`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, metas, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
 
 `design.js` confere o contraste das cores nos dois temas (WCAG AA), se há cor fora de `tokens.css`, campo sem rótulo ou ícone inexistente.
 
 `biblioteca.js` joga todas as posições e linhas da Biblioteca pelas regras, confere campos e ligações entre conceitos e valida com o Stockfish as respostas de lance. Exercícios marcados com `"rule": true` pedem um lance de regra ou plano e só têm a legalidade conferida. `node test/biblioteca.js rapido` pula o motor.
 
+## Como a nota das competências é calculada
+
+Cada resposta de primeira vira uma evidência, com data, dificuldade (1 a 5) e origem. Valem os exercícios da Biblioteca, puzzles, Cálculo, Visualização e Diagnóstico. A mesma posição conta uma vez por dia. As regras estão em `js/skills.js`:
+
+1. Vale a última resposta a cada exercício, nos 60 mais recentes. Repetir um exercício não soma.
+2. Taxa de acerto ponderada: a dificuldade pesa de 1 (nível 1) a 2 (nível 5), e o peso cai pela metade a cada 60 dias.
+3. Teto pela maior dificuldade vencida: 25 (nenhuma), 40, 55, 70, 85 e 100. Vencer um nível exige 3 acertos nele ou acima, com 60% de aproveitamento.
+4. Nota = teto × taxa de acerto. Com menos de 5 exercícios não há nota.
+5. A nota é **estimada** até haver 12 exercícios, em 3 dias, com um acerto repetido depois de 7 dias. Aí é **comprovada**. Comprovada e com 70 ou mais, a competência está dominada.
+
+As constantes foram escolhidas para este site, não vêm de um teste padronizado. O navegador guarda as 2000 respostas mais recentes.
+
+Os níveis só orientam a ordem: nada fica trancado. Para mudar ou acrescentar uma competência, edite `library/competencies.json`: `concepts` são conceitos da Biblioteca, `tasks` os números de desafio, `themes` os temas de puzzle e `goals` as metas (`right` acertos, em `days` dias, no nível `level` ou acima).
+
 ## Acrescentar conteúdo à Biblioteca
 
-O conteúdo fica fora do código. Para um conceito novo, acrescente um objeto ao arquivo do módulo em `library/`. Para um módulo novo, crie o arquivo, registre-o em `modules` de `library/index.json` e na lista de `sw.js`. Depois rode `node test/biblioteca.js`.
+O conteúdo fica fora do código. Para um conceito novo, acrescente um objeto ao arquivo do módulo em `library/` e ligue-o a uma competência em `competencies.json`. Para um módulo novo, crie o arquivo, registre-o em `modules` de `library/index.json` e na lista de `sw.js`. Depois rode `node test/biblioteca.js`.
 
 - `start` é uma FEN completa ou os lances desde a posição inicial, em notação internacional.
 - Exemplo: `line` são os lances mostrados e `marks`, as casas destacadas. Com `game` e `ply`, mostra uma das partidas de `index.json`.

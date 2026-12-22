@@ -31,7 +31,9 @@
   <script src="js/growth.js" defer></script>
   <script src="js/backup.js" defer></script>
   <script src="js/library.js" defer></script>
-  <script src="js/library-ui.js" defer></script>
+  <script src="js/skills.js" defer></script>
+<script src="js/library-ui.js" defer></script>
+<script src="js/skills-ui.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
@@ -511,14 +513,67 @@
   </section>
 
   <!-- ============ CONHECIMENTO ============ -->
-  <section class="section doc" id="tab-arvore">
-    <header class="intro"><h1>Conhecimento</h1><p>O que estudar e em que ordem.</p></header>
+  <section class="section doc" id="tab-competencias">
+    <header class="intro"><h1>Competências</h1><p>As 15 habilidades do xadrez, medidas pelas suas respostas.</p></header>
     <div class="panel">
       <div class="block">
-        <p id="kt-next"></p>
-        <div class="legend"><span><i class="disc"></i>não iniciado</span><span><i class="disc s1"></i>em andamento</span><span><i class="disc s2"></i>dominado</span></div>
-        <p class="note">Dominar exige a aula e, quando há puzzles do tema, 5 acertos de primeira com 70% de aproveitamento.</p>
-        <div id="kt-tree"></div>
+        <h2>Próxima atividade</h2>
+        <div class="library" id="cs-next"></div>
+      </div>
+      <div class="block">
+        <h2 id="cs-overall"></h2>
+        <p id="cs-stage"></p>
+        <div class="legend"><span><i class="swatch"></i>nota estimada</span><span><i class="swatch proven"></i>nota comprovada</span></div>
+        <div class="library" id="cs-list"></div>
+      </div>
+      <div class="block">
+        <h2>Metas</h2>
+        <div class="library" id="cs-goals"></div>
+      </div>
+      <div class="block">
+        <h2>Números</h2>
+        <dl class="figures" id="cs-stats"></dl>
+      </div>
+      <div class="block">
+        <details>
+          <summary>Como a nota é calculada</summary>
+          <div>
+            <p>Conta a última resposta a cada exercício. Repetir o mesmo não soma. Exercícios difíceis pesam mais, e uma resposta de dois meses atrás pesa metade.</p>
+            <p>A taxa de acerto é multiplicada por um teto, que sobe com a dificuldade vencida: 25 no começo, depois 40, 55, 70, 85 e 100 para os níveis 1 a 5. Vencer um nível exige 3 acertos nele ou acima, com 60% de aproveitamento.</p>
+            <p>Com menos de 5 exercícios não há nota. Ela é estimada até haver 12 exercícios, em 3 dias, com um acerto repetido depois de 7 dias. Então passa a comprovada, e com 70 ou mais a competência está dominada.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section doc" id="tab-competencia">
+    <header class="intro"><h1 id="cp-name">Competência</h1><p id="cp-def"></p></header>
+    <div class="panel" id="cp-body">
+      <div class="block">
+        <div id="cp-score"></div>
+        <p class="note" id="cp-state"></p>
+        <div class="row"><button class="primary" id="cp-train"></button><button id="cp-study"></button></div>
+      </div>
+      <div class="block">
+        <h2>Etapas</h2>
+        <ol class="stages" id="cp-stages"></ol>
+        <p class="note" id="cp-proof"></p>
+      </div>
+      <div class="block" id="cp-trend"></div>
+      <div class="block" id="cp-goalbox">
+        <h2>Metas</h2>
+        <div class="library" id="cp-goals"></div>
+      </div>
+      <div class="block">
+        <h2>O que esta competência inclui</h2>
+        <ul id="cp-topics"></ul>
+        <div class="chips" id="cp-lessons"></div>
+        <details id="cp-conceptbox"><summary>Conceitos na Biblioteca</summary><div class="library" id="cp-concepts"></div></details>
+      </div>
+      <div class="block" id="cp-relbox">
+        <h2>Trabalha junto com</h2>
+        <div class="chips" id="cp-related"></div>
       </div>
     </div>
   </section>

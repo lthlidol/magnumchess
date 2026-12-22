@@ -9,6 +9,9 @@
     lessons: {}, // lesson id -> true when finished
     library: {}, // concept id -> {ok, n, ms, last}: answers that counted
     libLog: [], // {at, ex, ok}, newest first, up to 200
+    evid: [], // answers behind the competency scores, oldest first: {at, id, ok, by, d: level, t: themes}; Biblioteca answers need only the id
+    seen: {}, // concept id -> true when its example was followed
+    goals: [], // {c: competency, i: goal number, at, done}
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it
     themes: {}, // puzzle theme -> {ok, n}
     days: {}, // local "YYYY-MM-DD" -> true when something was studied
@@ -18,7 +21,10 @@
 
   function load() {
     try {
-      const p = Object.assign(structuredClone(DEFAULT), JSON.parse(localStorage.getItem(KEY)));
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      const p = Object.assign(structuredClone(DEFAULT), saved);
+      // profile from before the competencies: its Biblioteca answers are evidence too
+      if (saved && !saved.evid) p.evid = p.libLog.map((e) => ({ at: e.at, id: e.ex, ok: e.ok, by: "lib" })).reverse();
       p.settings = Object.assign({}, DEFAULT.settings, p.settings);
       p.stats = Object.assign({}, DEFAULT.stats, p.stats);
       return p;
@@ -61,6 +67,14 @@
       data.days[dayKey(new Date())] = true;
       P.save();
     },
+    // One answer for the competency scores. Only the first of the day counts for each exercise.
+    evidence(e) {
+      const at = Date.now(), today = dayKey(new Date(at));
+      if (data.evid.some((x) => x.id === e.id && dayKey(new Date(x.at)) === today)) return;
+      // shortcut: 2000 answers (about 200 KB); a competency left alone while 2000 others come in loses its oldest ones
+      data.evid = [...data.evid, { at, ...e }].slice(-2000);
+      P.save();
+    },
     // one first-try result against an item of known rating
     rate(themes, rating, success) {
       const e = data.elo;
@@ -68,7 +82,7 @@
       const expected = 1 / (1 + Math.pow(10, (rating - e.r) / 400));
       e.r = Math.max(100, Math.round(e.r + k * ((success ? 1 : 0) - expected)));
       e.n++;
-      const known = new Set(MC.SKILLS.map((s) => s.theme));
+      const known = new Set(Object.keys(MC.THEMES));
       themes.filter((t) => known.has(t)).forEach((t) => {
         const st = (data.themes[t] = data.themes[t] || { ok: 0, n: 0 });
         st.n++;
@@ -107,5 +121,7 @@
     return data.settings.theme;
   };
 
+  // puzzle rating -> level 1 to 5; positions from the user's own games have no rating
+  MC.ratingLevel = (r) => (!r ? 3 : r < 800 ? 1 : r < 1000 ? 2 : r < 1300 ? 3 : r < 1700 ? 4 : 5);
   MC.profile = P;
 })(window.MC);

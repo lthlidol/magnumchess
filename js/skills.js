@@ -1,0 +1,145 @@
+"use strict";
+// The 15 competencies: evidence, score, stages, goals and recommendations. No screen code here.
+// Every number comes from answers kept in the profile (`evid`); the method is described in the README.
+(function (MC) {
+  const DAY = 86400000;
+  const MIN = 5, PROOF = { items: 12, days: 3, gap: 7, score: 70 };
+  const CEILING = [25, 40, 55, 70, 85, 100]; // best possible score by hardest level already cleared (0 = none)
+  const HALF_LIFE = 60 * DAY; // an answer from two months ago weighs half
+  const dayOf = (at) => new Date(at).toLocaleDateString("en-CA");
+  const distinct = (a) => new Set(a).size;
+
+  const S = {
+    levels: [], list: [], byId: {}, MIN, PROOF, CEILING,
+
+    fill(data) {
+      S.levels = data.levels;
+      S.list = data.list;
+      S.byId = Object.fromEntries(S.list.map((c) => [c.id, c]));
+      S.exercises = {};
+      MC.library.all.forEach((k) => k.exercises.forEach((x) => {
+        S.exercises[x.id] = x;
+        x.level = k.level;
+        x.comps = S.list.filter((c) => c.concepts.includes(k.id) || c.tasks.includes(x.task)).map((c) => c.id);
+      }));
+      S.list.forEach((c) => (c.items = Object.values(S.exercises).filter((x) => x.comps.includes(c.id))));
+    },
+    measurable: (c) => c.items.length + c.themes.length > 0,
+
+    // saved answer -> {at, id, ok, by, level, kind: "r" recognise | "a" apply, comps}; null = content that no longer exists
+    read(e) {
+      if (e.by === "lib") {
+        const x = S.exercises[e.id];
+        return x ? { ...e, level: x.level, kind: x.kind === "move" ? "a" : "r", comps: x.comps } : null;
+      }
+      return { ...e, level: e.d, kind: e.by === "vis" ? "r" : "a", comps: S.list.filter((c) => c.themes.some((t) => e.t.includes(t))).map((c) => c.id) };
+    },
+    evidence: (c, until = Infinity) => MC.profile.get().evid.filter((e) => e.at <= until).map(S.read).filter((e) => e && e.comps.includes(c.id)),
+
+    // everything known about one competency at a moment
+    stats(c, until = Date.now()) {
+      const all = S.evidence(c, until), first = {}, last = new Map();
+      let kept = false;
+      for (const e of all) { // oldest first
+        first[e.id] = first[e.id] || e.at;
+        if (e.ok && e.at - first[e.id] >= PROOF.gap * DAY) kept = true;
+        last.delete(e.id);
+        last.set(e.id, e); // only the latest answer to each exercise counts, so repeating one adds nothing
+      }
+      const items = [...last.values()].slice(-60);
+      let sum = 0, right = 0;
+      items.forEach((e) => { const w = (1 + (e.level - 1) / 4) * Math.pow(0.5, (until - e.at) / HALF_LIFE); sum += w; if (e.ok) right += w; });
+      let cleared = 0;
+      for (let d = 1; d <= 5; d++) {
+        const hard = items.filter((e) => e.level >= d), ok = hard.filter((e) => e.ok).length;
+        if (ok >= 3 && ok / hard.length >= 0.6) cleared = d;
+      }
+      const score = items.length >= MIN ? Math.round((CEILING[cleared] * right) / sum) : null;
+      const days = distinct(all.map((e) => dayOf(e.at)));
+      const proven = items.length >= PROOF.items && days >= PROOF.days && kept;
+      const state = !S.measurable(c) ? "planejada" : score === null ? "sem dados" : proven && score >= PROOF.score ? "dominada" : "em desenvolvimento";
+      const recent = all.slice(-5);
+      return { items, n: items.length, ok: items.filter((e) => e.ok).length, score, cleared, days, kept, proven, state, recent: recent.length, wrong: recent.filter((e) => !e.ok).length };
+    },
+
+    // [{at, score}] one point for each day with answers
+    history(c) {
+      const ends = new Map(S.evidence(c).map((e) => [dayOf(e.at), e.at]));
+      return [...ends.values()].slice(-30).map((at) => ({ at, score: S.stats(c, at).score })).filter((p) => p.score !== null);
+    },
+
+    // learn, recognise, apply: half of the available content, at most 10. The fourth stage is the proof.
+    stages(c, st = S.stats(c)) {
+      const p = MC.profile.get(), target = (n) => Math.min(10, Math.ceil(n / 2));
+      const seen = c.concepts.filter((id) => p.seen[id] || p.library[id]).length + c.lessons.filter((id) => p.lessons[id]).length;
+      const right = (kind) => st.items.filter((e) => e.ok && e.kind === kind).length;
+      const own = (move) => c.items.filter((x) => (x.kind === "move") === move).length;
+      const row = (id, title, done, need) => ({ id, title, done: Math.min(done, need), need, ok: done >= need });
+      return [
+        row("aprender", "Aprender", seen, target(c.concepts.length + c.lessons.length)),
+        row("reconhecer", "Reconhecer", right("r"), target(own(false))),
+        row("aplicar", "Aplicar", right("a"), target(own(true) + (c.themes.length ? 20 : 0))),
+        { id: "dominar", title: "Dominar", ok: st.state === "dominada" },
+      ].filter((s) => s.need !== 0);
+    },
+
+    // easiest concept of this competency not seen yet, prerequisites first
+    nextConcept(c) {
+      const p = MC.profile.get(), seen = (id) => p.seen[id] || p.library[id];
+      const left = c.concepts.map((id) => MC.library.byId[id]).filter((k) => !seen(k.id)).sort((a, b) => a.level - b.level);
+      return left.find((k) => k.requires.every(seen)) || left[0] || null;
+    },
+
+    // level to train now: one above the hardest already cleared
+    target: (c) => Math.min(5, S.stats(c).cleared + 1),
+    pool(c, level, puzzles) {
+      return c.items.concat(puzzles.filter((p) => p.themes.some((t) => c.themes.includes(t))).map((p) => ({ id: p.id, puzzle: p, level: MC.ratingLevel(p.rating) })))
+        .filter((x) => !level || x.level <= level);
+    },
+
+    // first development level with a competency still below 40; planned ones do not hold anyone back
+    levelNow() {
+      const low = S.list.filter((c) => S.measurable(c) && (S.stats(c).score || 0) < 40).map((c) => c.level);
+      return low.length ? Math.min(...low) : S.levels.length;
+    },
+    overall() {
+      const scores = S.list.map((c) => S.stats(c).score).filter((s) => s !== null);
+      return { n: scores.length, score: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null };
+    },
+
+    // up to three [{c, why}], most urgent first, each competency once
+    recommend() {
+      const now = S.levelNow(), due = MC.library.due();
+      const rows = S.list.filter(S.measurable).map((c) => ({ c, st: S.stats(c), due: due.filter((x) => x.comps.includes(c.id)).length }));
+      const picks = [
+        ...rows.filter((r) => r.st.wrong >= 2).sort((a, b) => b.st.wrong - a.st.wrong || a.c.level - b.c.level).slice(0, 1)
+          .map((r) => ({ c: r.c, why: `Você errou ${r.st.wrong} das últimas ${r.st.recent} respostas.` })),
+        ...rows.filter((r) => r.due).sort((a, b) => b.due - a.due).slice(0, 1)
+          .map((r) => ({ c: r.c, why: r.due > 1 ? `${r.due} exercícios já podem ser revistos.` : "Um exercício já pode ser revisto." })),
+        ...rows.filter((r) => r.st.score === null && r.c.level <= now)
+          .map((r) => ({ c: r.c, why: `${r.st.n ? `Faltam ${MIN - r.st.n} respostas para ter nota` : "Ainda sem dados"}. É do nível ${r.c.level}, ${S.levels[r.c.level - 1].title.toLowerCase()}.` })),
+        ...rows.filter((r) => r.st.score !== null && r.st.state !== "dominada").sort((a, b) => (a.c.level > now) - (b.c.level > now) || a.st.score - b.st.score)
+          .map((r) => ({ c: r.c, why: `Está entre as suas notas mais baixas: ${r.st.score} de 100.` })),
+      ];
+      return picks.filter((p, i) => picks.findIndex((x) => x.c === p.c) === i).slice(0, 3);
+    },
+
+    // ---- goals: profile.goals = [{c, i, at, done}], i = position in the competency's list ----
+    goal(g) {
+      const def = S.byId[g.c].goals[g.i];
+      const right = [...new Map(S.evidence(S.byId[g.c], g.done || Infinity).filter((e) => e.at >= g.at && e.ok && e.level >= def.level).map((e) => [e.id, e])).values()];
+      const days = right.map((e) => dayOf(e.at));
+      const perDay = [...new Set(days)].map((d) => ({ day: d, n: days.filter((x) => x === d).length }));
+      return { def, right: right.length, perDay, reached: right.length >= def.right && perDay.length >= def.days };
+    },
+    goals() {
+      const list = MC.profile.get().goals.filter((g) => S.byId[g.c] && S.byId[g.c].goals[g.i]);
+      const fresh = list.filter((g) => !g.done && S.goal(g).reached);
+      if (fresh.length) { fresh.forEach((g) => (g.done = Date.now())); MC.profile.save(); }
+      return list;
+    },
+    addGoal(c, i) { MC.profile.set("goals", [{ c: c.id, i, at: Date.now(), done: 0 }, ...MC.profile.get().goals]); },
+    dropGoal(g) { MC.profile.set("goals", MC.profile.get().goals.filter((x) => x !== g)); },
+  };
+  MC.skills = S;
+})(window.MC);

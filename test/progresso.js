@@ -7,7 +7,7 @@ global.document = { getElementById: () => null, documentElement: { setAttribute(
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
-for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "library", "home"]) require(`../js/${f}.js`);
+for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "library", "skills", "home"]) require(`../js/${f}.js`);
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -24,12 +24,7 @@ for (const p of [...set, ...MC.ENDGAMES]) {
   const mate = /^mateIn(\d)/.exec(p.themes.find((t) => /^mateIn/.test(t)) || "");
   if (mate) { assert(g.in_checkmate(), p.id + ": não termina em mate"); assert.equal(p.solution.length, 2 * mate[1] - 1, p.id); }
 }
-for (const k of MC.SKILLS) {
-  if (k.theme) assert(set.filter((p) => p.themes.includes(k.theme)).length >= 20, k.theme + ": poucos puzzles");
-  if (k.lesson) assert(MC.LESSONS.some((l) => l.id === k.lesson), k.lesson);
-  if (k.parent) assert(MC.SKILLS.some((x) => x.id === k.parent), k.parent);
-}
-assert.deepEqual(MC.LESSONS.filter((l) => !MC.SKILLS.some((k) => k.lesson === l.id)), [], "aula fora da árvore");
+for (const t in MC.THEMES) assert(set.filter((p) => p.themes.includes(t)).length >= 20, t + ": poucos puzzles");
 
 // stepLine: wrong move undone, illegal is null, any mate accepted
 const g = new Chess("6k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1");
@@ -70,7 +65,6 @@ P.set("days", { "2026-02-27": true });
 assert.equal(P.streak(now), 0);
 
 P.set("lessons", { valor: true });
-assert.equal(MC.nextSkill().id, "s-solta");
 P.set("diary", [{ at: 1, text: "x" }]);
 P.reset();
 assert.equal(P.get().diary.length, 1, "zerar não apaga o diário");
@@ -119,7 +113,9 @@ assert.equal(day(22, 0).id, day(22, 23).id);
 assert.notEqual(day(22, 12).id, day(23, 12).id);
 // Biblioteca: opening is not studying, repeating at once proves nothing, mastery needs two different days
 const L = MC.library;
+const skillData = JSON.parse(fs.readFileSync(root + "library/competencies.json"));
 L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "library/" + m.file))));
+MC.skills.fill(skillData);
 const c = L.byId.garfo, realNow = Date.now, later = (days) => { Date.now = () => realNow() + days * 86400000; };
 const solve = () => c.exercises.map((x) => L.record(x, true, 1000).counted);
 assert.equal(L.state(c), "novo");
@@ -137,7 +133,7 @@ assert.deepEqual(P.get().library.garfo.n - P.get().library.garfo.ok, 1);
 assert(L.due().includes(c.exercises[0]), "erro volta na hora");
 assert.equal(L.suggest().c, c, "revisão vem antes de conceito novo");
 const kept = MC.parseBackup(MC.makeBackup()).profile;
-assert.deepEqual([kept.library, kept.libLog], [P.get().library, P.get().libLog]);
+assert.deepEqual([kept.library, kept.libLog, kept.evid, kept.seen], [P.get().library, P.get().libLog, P.get().evid, P.get().seen]);
 MC.srs.forget("lib:");
 assert.equal(L.state(c), "novo");
 Date.now = realNow;
@@ -147,4 +143,70 @@ assert(L.search({ piece: "N", level: "2" }).every((x) => x.pieces.includes("N") 
 libIndex.challenges.forEach((t, i) => assert(L.pool(i, 0, set).length, t));
 for (const x of L.pool(1, 0, set).filter((x) => x.puzzle)) assert.equal(L.game(x.start).move(x.accept[0]).san, x.accept[0]);
 
-console.log(`ok: ${set.length} puzzles, ${MC.SKILLS.length} habilidades`);
+// ---- competencies ----
+const S = MC.skills, clean = () => { P.reset(); MC.srs.forget("lib:"); };
+clean();
+Date.now = realNow;
+const vis = S.byId.visao, tat = S.byId.tatica;
+assert.equal(S.stats(vis).score, null, "sem respostas não há nota");
+assert.equal(S.levelNow(), 1);
+assert.deepEqual(S.recommend().map((r) => r.c.level).slice(0, 2), [1, 1], "iniciante começa pelo nível 1");
+const put = (n, ok, d, from = 0) => { for (let i = from; i < from + n; i++) P.evidence({ id: "p" + d + "-" + i, ok, by: "puz", d, t: ["fork"] }); };
+put(4, true, 1);
+assert.equal(S.stats(tat).score, null, "4 exercícios ainda não dão nota");
+put(16, true, 1, 4);
+assert.equal(S.stats(tat).score, 40, "só exercício fácil não passa de 40");
+assert.equal(S.stats(tat).proven, false, "um dia só não comprova");
+put(1, true, 1);
+assert.equal(P.get().evid.length, 20, "a mesma posição conta uma vez por dia");
+put(4, true, 5);
+assert.equal(S.stats(tat).score, 100);
+later(8);
+put(1, true, 1);
+assert.equal(S.stats(tat).kept, true);
+assert.equal(S.stats(tat).n, 24, "repetir não soma exercício");
+assert.equal(S.stats(tat).state, "em desenvolvimento");
+later(9);
+put(1, true, 1, 1);
+assert.equal(S.stats(tat).state, "dominada", "3 dias, 12 exercícios e retenção");
+put(4, false, 5, 10);
+assert.equal(S.stats(tat).wrong, 4);
+assert(S.stats(tat).score < 100 && S.stats(tat).state !== "sem dados");
+assert.equal(S.recommend()[0].why, "Você errou 4 das últimas 5 respostas.");
+assert.equal(S.history(tat).length, 3);
+assert.equal(S.stats(vis).n, 0, "garfo não mede visão de tabuleiro");
+// goals: only answers after the goal was adopted, on the days asked for
+clean(); Date.now = realNow;
+put(8, true, 1);
+later(0.001);
+S.addGoal(tat, 0);
+assert.equal(S.goal(P.get().goals[0]).right, 0);
+later(1); put(8, true, 2);
+later(2); put(1, true, 2, 8);
+assert.equal(S.goals()[0].done, 0);
+put(1, true, 2, 9);
+assert(S.goals()[0].done > 0, "10 acertos em 2 dias");
+// stages and what to study next
+clean(); Date.now = realNow;
+assert.deepEqual(S.stages(vis).map((s) => s.id), ["aprender", "reconhecer", "aplicar", "dominar"]);
+const firstConcept = S.nextConcept(vis);
+assert.equal(firstConcept.level, 1);
+P.set("seen." + firstConcept.id, true);
+assert.equal(S.stages(vis)[0].done, 1);
+assert.notEqual(S.nextConcept(vis), firstConcept);
+L.record(firstConcept.exercises[0], true, 10);
+assert.equal(P.get().evid[0].id, firstConcept.exercises[0].id);
+S.list.filter(S.measurable).forEach((k) => assert(S.pool(k, 0, set).length, k.id + ": sem exercícios"));
+assert.deepEqual(S.list.filter((k) => !S.measurable(k)).map((k) => k.id), ["tempo", "psicologia"]);
+// profile and backup from before the competencies: Biblioteca answers become evidence
+const old = JSON.parse(JSON.stringify(P.get()));
+delete old.evid; delete old.seen; delete old.goals;
+old.libLog = [{ at: 20, ex: "garfo-1", ok: false }, { at: 10, ex: "garfo-2", ok: true }];
+const oldBack = MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: old })).profile;
+assert(!("evid" in oldBack));
+store.mc_profile_v1 = JSON.stringify(oldBack);
+delete require.cache[require.resolve("../js/profile.js")];
+require("../js/profile.js");
+assert.deepEqual(MC.profile.get().evid, [{ at: 10, id: "garfo-2", ok: true, by: "lib" }, { at: 20, id: "garfo-1", ok: false, by: "lib" }]);
+
+console.log(`ok: ${set.length} puzzles, ${S.list.length} competências`);

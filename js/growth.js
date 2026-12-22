@@ -1,5 +1,5 @@
 "use strict";
-// Evolução: profile and achievements, study diary, knowledge tree.
+// Evolução: profile and achievements, study diary.
 (function (MC) {
   const $ = MC.$;
   const el = (tag, cls, text) => {
@@ -63,9 +63,8 @@
 
     const themes = $("pf-themes");
     themes.innerHTML = "";
-    MC.SKILLS.filter((k) => p.themes[k.theme]).map((k) => ({ k, t: p.themes[k.theme] }))
-      .sort((a, b) => a.t.ok / a.t.n - b.t.ok / b.t.n)
-      .forEach(({ k, t }) => themes.appendChild(el("li", "", `${k.title}: ${Math.round((100 * t.ok) / t.n)}% de primeira (${t.ok}/${t.n})`)));
+    Object.entries(p.themes).sort(([, a], [, b]) => a.ok / a.n - b.ok / b.n)
+      .forEach(([k, t]) => themes.appendChild(el("li", "", `${MC.THEMES[k]}: ${Math.round((100 * t.ok) / t.n)}% de primeira (${t.ok}/${t.n})`)));
     if (!themes.children.length) themes.appendChild(el("li", "", "Resolva puzzles para ver seus pontos fortes e fracos."));
 
     const ach = $("pf-ach");
@@ -110,47 +109,5 @@
       renderDiary();
     };
     renderDiary();
-  };
-
-  // ---------- Conhecimento ----------
-  // 0 = not started, 1 = in progress, 2 = mastered
-  MC.skillState = function (k) {
-    const p = MC.profile.get(), t = p.themes[k.theme] || { ok: 0, n: 0 };
-    const lesson = !k.lesson || !!p.lessons[k.lesson];
-    const proven = !k.theme || (t.ok >= 5 && t.ok / t.n >= 0.7);
-    if (lesson && proven) return 2;
-    return (k.lesson && lesson) || t.n ? 1 : 0;
-  };
-  // first unmastered skill whose prerequisite is mastered
-  MC.nextSkill = () => MC.SKILLS.find((k) => MC.skillState(k) < 2 && (!k.parent || MC.skillState(MC.SKILLS.find((x) => x.id === k.parent)) === 2));
-
-  MC.openSkill = function (id) {
-    const k = MC.SKILLS.find((x) => x.id === id);
-    if (k.lesson && (!k.theme || !MC.profile.get().lessons[k.lesson])) MC.openLesson(k.lesson);
-    else MC.openPuzzles(k.theme);
-  };
-
-  MC.initTree = function () {
-    const next = MC.nextSkill();
-    const branch = (parent) => {
-      const kids = MC.SKILLS.filter((k) => k.parent === parent);
-      if (!kids.length) return null;
-      const ul = el("ul", "tree");
-      kids.forEach((k) => {
-        const st = MC.skillState(k), t = MC.profile.get().themes[k.theme];
-        const li = el("li"), b = el("button", "item" + (k === next ? " on" : ""));
-        b.append(el("span", "disc s" + st), k.title);
-        if (k.theme) b.append(el("span", "count", t ? `${t.ok}/${t.n}` : "0/0"));
-        b.setAttribute("aria-label", `${k.title}: ${["não iniciado", "em andamento", "dominado"][st]}`);
-        b.onclick = () => MC.openSkill(k.id);
-        li.appendChild(b);
-        const sub = branch(k.id);
-        if (sub) li.appendChild(sub);
-        ul.appendChild(li);
-      });
-      return ul;
-    };
-    $("kt-tree").replaceChildren(branch(undefined));
-    $("kt-next").textContent = next ? `Próximo passo sugerido: ${next.title}` : "Você dominou toda a árvore.";
   };
 })(window.MC);

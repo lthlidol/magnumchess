@@ -93,6 +93,8 @@
     V.board.render();
     V.board.setArrow(mv.from + mv.to);
     if (ok) MC.profile.bump("visSolved");
+    // every question is new, so the time is its id; 1, 2, 3-4, 6 and 8 moves are levels 1 to 5
+    MC.profile.evidence({ id: "vis:" + Date.now(), ok, by: "vis", d: { 1: 1, 2: 2, 3: 3, 4: 3, 6: 4, 8: 5 }[q.sans.length], t: ["visao"] });
     setStatus("vi", ok ? "Certo! Esta é a posição final." : `O lance possível era ${q.answer}. Esta é a posição final.`, ok ? "ok" : "err");
   }
 
@@ -145,6 +147,7 @@
     C.over = true;
     if (!MC.srs.state(C.p.id)) MC.profile.rate(C.p.themes, C.p.rating, ok);
     MC.srs.record(C.p.id, ok);
+    MC.profile.evidence({ id: C.p.id, ok, by: "calc", d: MC.ratingLevel(C.p.rating), t: ["calculo", ...C.p.themes] });
     if (ok) MC.profile.bump("calcSolved");
     else {
       for (; C.idx < C.p.solution.length; C.idx++) {
@@ -169,12 +172,12 @@
 
   // ---------- Diagnóstico ----------
   const AREAS = [
-    { title: "Mate em 1", theme: "mateIn1", skill: "s-mate1" },
-    { title: "Peças penduradas", theme: "hangingPiece", skill: "s-solta" },
-    { title: "Garfo", theme: "fork", skill: "s-garfo" },
-    { title: "Cravada", theme: "pin", skill: "s-cravada" },
-    { title: "Mate em 2", theme: "mateIn2", skill: "s-mate2" },
-    { title: "Finais", skill: "s-peao" },
+    { title: "Mate em 1", theme: "mateIn1", skill: "padroes" },
+    { title: "Peças penduradas", theme: "hangingPiece", skill: "visao" },
+    { title: "Garfo", theme: "fork", skill: "padroes" },
+    { title: "Cravada", theme: "pin", skill: "padroes" },
+    { title: "Mate em 2", theme: "mateIn2", skill: "calculo" },
+    { title: "Finais", skill: "finais" },
   ];
   const PER_AREA = 2;
   const D = { board: null, game: new Chess(), qs: [], i: 0, idx: 0, score: [], over: true };
@@ -224,6 +227,7 @@
     const { p, area } = D.qs[D.i];
     if (ok) D.score[area]++;
     MC.profile.rate(p.themes, p.rating, ok);
+    MC.profile.evidence({ id: p.id, ok, by: "diag", d: MC.ratingLevel(p.rating), t: AREAS[area].theme ? p.themes : ["finais"] });
     if (++D.i < D.qs.length) return showQuestion();
     D.over = true;
     D.board.opts.interactive = false;
@@ -245,7 +249,7 @@
     if (min === 1) { add("p", "", "Nenhuma fraqueza nesta amostra. Treine cálculo e mate em 3."); return; }
     const weak = AREAS[d.areas.findIndex((a) => a.ok / a.n === min)];
     add("p", "", `Comece por: ${weak.title}.`);
-    add("button", "primary", "Estudar agora").onclick = () => MC.openSkill(weak.skill);
+    add("button", "primary", "Estudar agora").onclick = () => MC.goTo("competencias/" + weak.skill);
   }
 
   MC.initDiag = function () {

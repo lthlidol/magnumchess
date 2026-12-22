@@ -19,7 +19,8 @@
     calculo: { label: "Cálculo", init: () => MC.initCalc() },
     diagnostico: { label: "Diagnóstico", init: () => MC.initDiag() },
     perfil: { label: "Perfil", init: () => MC.initPerfil() },
-    arvore: { label: "Conhecimento", init: () => MC.initTree() },
+    competencias: { label: "Competências", init: () => MC.initSkills() },
+    competencia: { label: "Competência", under: "competencias", init: () => MC.initSkill() }, // #competencias/<id>
     diario: { label: "Diário", init: () => MC.initDiary() },
   };
   const PILLARS = [
@@ -27,7 +28,7 @@
     { id: "treinamento", icon: "target", label: "Treinamento", sections: ["puzzles", "desafios", "lab"] },
     { id: "inteligencia", icon: "eye", label: "Inteligência", sections: ["diagnostico", "visao", "calculo"] },
     { id: "competicao", icon: "clock", label: "Competição", sections: ["treino", "analise", "revisao"] },
-    { id: "evolucao", icon: "chart", label: "Evolução", sections: ["perfil", "arvore", "diario"] },
+    { id: "evolucao", icon: "chart", label: "Evolução", sections: ["competencias", "perfil", "diario"] },
   ];
 
   // Every screen has an address (#puzzles): links, reload and the back button work.
@@ -58,11 +59,13 @@
     const [id, concept] = hash.slice(1).split("/");
     if (!hash || id === "") return "inicio";
     if (id === "biblioteca" && concept) return "conceito";
+    if (id === "competencias" && concept) return "competencia";
+    if (id === "arvore") return "competencias"; // address of the old knowledge tree
     return SECTIONS[id] && !SECTIONS[id].under ? id : null;
   };
   const fromAddress = () => screenOf(location.hash) || "inicio";
 
-  // address = a screen ("puzzles") or a concept ("biblioteca/garfo")
+  // address = a screen ("puzzles"), a concept ("biblioteca/garfo") or a competency ("competencias/visao")
   MC.goTo = function (address) {
     const hash = "#" + address;
     if ((location.hash || "#inicio") !== hash) { history.pushState(null, "", hash); scrollTo(0, 0); }
@@ -95,6 +98,7 @@
       ...PILLARS.flatMap((p) => p.sections.map((s) => ({ title: SECTIONS[s].label, kind: p.label, open: () => MC.goTo(s) }))),
       ...MC.LESSONS.map((l) => ({ title: l.title, kind: "Aula, " + l.level, open: () => MC.openLesson(l.id) })),
       ...MC.library.all.map((c) => ({ title: c.name, kind: "Conceito: " + [c.intl, ...c.aka].join(", "), open: () => MC.openConcept(c.id) })),
+      ...MC.skills.list.map((c) => ({ title: c.name, kind: "Competência: " + c.def, open: () => MC.goTo("competencias/" + c.id) })),
       ...MC.OPENING_IDEAS.map((o) => ({ title: o.name, kind: "Abertura", open: () => MC.openOpening(o.moves) })),
       ...Object.entries(MC.GLOSSARY).map(([t, d]) => ({ title: t, kind: d, open: () => MC.openTerm(t) })),
     ];
@@ -114,7 +118,7 @@
       [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],
     ]);
     MC.motion.balloons();
-    MC.motion.magnet(["ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "themeBtn", "menuBtn"].map($));
+    MC.motion.magnet(["ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "cp-train", "themeBtn", "menuBtn"].map($));
   }
 
   window.addEventListener("DOMContentLoaded", () => {

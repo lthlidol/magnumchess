@@ -39,12 +39,14 @@
     say("Clique na peça e depois na casa de destino.", "busy");
   }
 
-  function renderTodo(all) {
-    const box = $("hm-todo"), next = MC.nextSkill(), p = MC.profile.get(), days = MC.profile.streak();
+  async function renderTodo(all) {
+    let next = null;
+    try { await MC.library.load(); next = MC.skills.recommend()[0]; } catch (e) {} // without the Biblioteca the other suggestions still show
+    const box = $("hm-todo"), p = MC.profile.get(), days = MC.profile.streak();
     const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
     const todo = [];
     if (!p.diag) todo.push(["target", "Fazer o diagnóstico", "12 perguntas mostram por onde começar", () => MC.goTo("diagnostico")]);
-    if (next) todo.push(["book", next.title, "Próximo passo sugerido", () => MC.openSkill(next.id)]);
+    if (next) todo.push(["book", "Treinar: " + next.c.name, next.why, () => MC.goTo("competencias/" + next.c.id)]);
     if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
     const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;
     if (lib) todo.push(["repeat", `Rever ${lib} exercício${lib > 1 ? "s" : ""} da Biblioteca`, "Já está na hora de repetir", () => MC.openChallenges("rever")]);
@@ -70,6 +72,6 @@
     }
     const all = await MC.puzzlesReady;
     loadDaily(all);
-    renderTodo(all);
+    await renderTodo(all);
   };
 })(window.MC);

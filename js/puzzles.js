@@ -19,6 +19,7 @@
     P.failed = false;
     // only the first encounter counts for the rating; repeats would inflate it
     P.rated = !p.rating || !!MC.srs.state(p.id);
+    P.logged = false; // evidence: the first result of this attempt
     P.board.sel = null;
     P.board.flip = P.game.turn() === "b";
     P.board.setHint(null);
@@ -29,6 +30,8 @@
   }
 
   function rate(success) {
+    if (!P.logged) MC.profile.evidence({ id: P.id, ok: success, by: "puz", d: MC.ratingLevel(P.puzzle.rating), t: P.puzzle.themes });
+    P.logged = true;
     if (P.rated) return;
     P.rated = true;
     MC.profile.rate(P.puzzle.themes, P.puzzle.rating, success);
@@ -142,7 +145,7 @@
     $("pz-srinfo").textContent = `Para rever agora: ${MC.srs.dueQueue(pool, true).length}. Erros guardados: ${MC.srs.mistakes().length}.`;
   }
 
-  // open the tab on a theme or source (Início, Diagnóstico and Conhecimento link here)
+  // open the tab on a theme or source (Início and Biblioteca link here)
   MC.openPuzzles = function (theme, source) {
     MC.goTo("puzzles");
     $("pz-source").value = source || "offline";
