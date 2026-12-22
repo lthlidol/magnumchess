@@ -10,6 +10,7 @@
   <script src="js/engine.js" defer></script>
   <script src="js/board.js" defer></script>
   <script src="js/profile.js" defer></script>
+  <script src="js/srs.js" defer></script>
   <script src="js/analysis.js" defer></script>
   <script src="js/review.js" defer></script>
   <script src="js/puzzles.js" defer></script>
@@ -88,6 +89,13 @@
     </div>
     <div class="panel">
       <div class="card">
+        <label class="lbl">Fonte</label>
+        <select class="num" id="pz-source">
+          <option value="offline">Offline (mate em 1)</option>
+          <option value="online">Online (lichess, todos os temas)</option>
+          <option value="mistakes">Meus erros</option>
+          <option value="srs">Revisão espaçada</option>
+        </select>
         <label class="lbl">Tema</label>
         <select class="num" id="pz-theme">
           <option value="">Qualquer (mais fácil)</option>
@@ -101,7 +109,8 @@
         <button id="pz-hint">Dica</button>
         <button id="pz-solve">Ver solução</button>
         <div class="meta" id="pz-meta"></div>
-        <p class="note">Puzzles vêm do lichess (precisa de internet). Sem rede, cai em mate em 1 offline.</p>
+        <div class="meta" id="pz-srinfo"></div>
+        <p class="note">Offline = mate em 1 gerado localmente. Temas táticos e mate 2/3 vêm do lichess (precisa de internet).</p>
       </div>
     </div>
   </main>

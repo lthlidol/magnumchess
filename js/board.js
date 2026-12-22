@@ -13,8 +13,10 @@
       this.hanging = [];
       this.arrow = null;
       this.lastMove = null;
+      this.hint = null;
     }
     setLastMove(m) { this.lastMove = m; }
+    setHint(sq) { this.hint = sq || null; this.render(); }
     setHanging(list) { this.hanging = list || []; this.render(); }
     setArrow(uci) { this.arrow = uci || null; this.drawArrow(); }
     toggleFlip() { this.flip = !this.flip; this.render(); this.drawArrow(); }
@@ -41,6 +43,7 @@
           if (this.sel === sq) d.classList.add("sel");
           if (this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
           if (hang.has(sq)) d.classList.add("hang");
+          if (this.hint === sq) d.classList.add("hintsq");
           if (cell) {
             const p = document.createElement("span");
             p.className = "pc " + cell.color;
