@@ -6,6 +6,7 @@
     name: "",
     settings: { theme: "dark" },
     stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0 },
+    lessons: {}, // lesson id -> true when finished
   };
 
   function load() {
@@ -14,6 +15,7 @@
       if (!raw) return structuredClone(DEFAULT);
       const p = JSON.parse(raw);
       p.settings = Object.assign({}, DEFAULT.settings, p.settings);
+      p.lessons = p.lessons || {};
       p.stats = Object.assign({}, DEFAULT.stats, p.stats);
       return p;
     } catch (e) {

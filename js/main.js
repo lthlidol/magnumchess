@@ -3,6 +3,9 @@
   const $ = MC.$;
 
   const SECTIONS = {
+    aulas: { label: "Aulas", init: () => MC.initLessons() },
+    aberturas: { label: "Aberturas", init: () => MC.initOpenings() },
+    glossario: { label: "Glossário", init: () => MC.initGlossary() },
     analise: { label: "Análise", init: () => MC.initAnalysis() },
     revisao: { label: "Revisão", init: () => MC.initReview() },
     puzzles: { label: "Puzzles", init: () => MC.initPuzzles() },
@@ -11,7 +14,7 @@
     perfil: { label: "Perfil", init: () => initPerfil() },
   };
   const PILLARS = [
-    { id: "academia", label: "Academia", sections: [] },
+    { id: "academia", label: "Academia", sections: ["aulas", "aberturas", "glossario"] },
     { id: "treinamento", label: "Treinamento", sections: ["puzzles", "lab"] },
     { id: "inteligencia", label: "Inteligência", sections: [] },
     { id: "competicao", label: "Competição", sections: ["treino", "analise", "revisao"] },
@@ -55,13 +58,21 @@
     buildSubnav(p);
   }
 
+  function openCompetition(id) {
+    activatePillar(PILLARS.find((p) => p.id === "competicao"));
+    $("subnav").querySelectorAll(".subtab").forEach((x) => x.classList.toggle("on", x.textContent === SECTIONS[id].label));
+    showSection(id);
+  }
+
+  // practise a lesson position against the engine
+  MC.playFen = function (fen, color) {
+    openCompetition("treino");
+    MC.startPlayFrom(fen, color);
+  };
+
   // open a FEN in Analysis from anywhere (used by Review "abrir")
   MC.openFenInAnalysis = function (fen) {
-    const comp = PILLARS.find((p) => p.id === "competicao");
-    activatePillar(comp);
-    const sn = $("subnav");
-    sn.querySelectorAll(".subtab").forEach((x) => x.classList.toggle("on", x.textContent === "Análise"));
-    showSection("analise");
+    openCompetition("analise");
     $("a-fenIn").value = fen;
     $("a-loadFen").click();
   };
@@ -80,6 +91,7 @@
     };
     const s = p.stats;
     $("pf-stats").innerHTML =
+      `<li>Aulas concluídas: ${Object.keys(p.lessons).length}/${MC.LESSONS.length}</li>` +
       `<li>Puzzles resolvidos: ${s.puzzlesSolved}/${s.puzzlesTried}</li>` +
       `<li>Partidas revisadas: ${s.gamesReviewed}</li>` +
       `<li>Partidas jogadas: ${s.gamesPlayed}</li>`;

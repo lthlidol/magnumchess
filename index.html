@@ -16,6 +16,8 @@
   <script src="js/puzzles.js" defer></script>
   <script src="js/play.js" defer></script>
   <script src="js/lab.js" defer></script>
+  <script src="js/lessons.js" defer></script>
+  <script src="js/academy.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -131,6 +133,7 @@
           <option value="kq">Final: Rei+Dama vs Rei</option>
           <option value="kr">Final: Rei+Torre vs Rei</option>
           <option value="kp">Final: Rei+Peão vs Rei</option>
+          <option value="aula" hidden>Posição da aula</option>
         </select>
         <label class="lbl">Você joga de</label>
         <select class="num" id="p-color"><option value="w">Brancas</option><option value="b">Pretas</option></select>
@@ -177,6 +180,61 @@
         <label class="lbl">FEN</label>
         <textarea id="lab-fen" rows="2" readonly></textarea>
         <button id="lab-open">Abrir na Análise</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ AULAS ============ -->
+  <main class="section" id="tab-aulas">
+    <div class="board-col">
+      <div class="board-wrap"><div class="board-stage"><div class="board" id="ac-board"></div><svg class="arrow-layer" id="ac-arrowLayer"></svg></div></div>
+      <div class="ctrl"><button id="ac-prev">Anterior</button><button id="ac-hint">Dica</button><button id="ac-next">Próximo</button></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <h2 class="lesson-title" id="ac-title"></h2>
+        <div class="meta" id="ac-step"></div>
+        <p class="lesson-text" id="ac-text"></p>
+        <div class="status lesson-status" role="status"><span class="dot" id="ac-dot"></span><span id="ac-status"></span></div>
+        <button id="ac-play" hidden>Praticar contra o motor</button>
+      </div>
+      <div class="card" id="ac-list"></div>
+    </div>
+  </main>
+
+  <!-- ============ ABERTURAS ============ -->
+  <main class="section" id="tab-aberturas">
+    <div class="board-col">
+      <div class="board-wrap"><div class="board-stage"><div class="board" id="op-board"></div></div></div>
+      <div class="ctrl"><button id="op-back">Voltar</button><button id="op-reset">Início</button><button id="op-flip">Girar</button></div>
+      <div class="status" role="status"><span id="op-status"></span></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <div class="lbl">Principais</div>
+        <div class="chips" id="op-main"></div>
+      </div>
+      <div class="card">
+        <h2 class="lesson-title" id="op-name"></h2>
+        <div class="meta" id="op-path"></div>
+        <p class="lesson-text" id="op-idea"></p>
+        <button id="op-open">Abrir na Análise</button>
+      </div>
+      <div class="card">
+        <div class="lbl">Continuações (nº de posições no livro)</div>
+        <div class="scroll" id="op-moves"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ GLOSSÁRIO ============ -->
+  <main class="section" id="tab-glossario">
+    <div class="panel wide">
+      <div class="card">
+        <label class="lbl" for="gl-q">Buscar termo</label>
+        <input class="num" id="gl-q" type="search" placeholder="ex.: garfo">
+        <div class="meta" id="gl-count"></div>
+        <dl class="glossary" id="gl-list"></dl>
       </div>
     </div>
   </main>

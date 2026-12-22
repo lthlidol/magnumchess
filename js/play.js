@@ -194,6 +194,16 @@
       `<polyline points="${pts}" fill="none" stroke="#ff9f1c" stroke-width="2"/></svg>`;
   }
 
+  // full strength: endgame practice only teaches if the defence is good
+  MC.startPlayFrom = function (fen, color) {
+    PRESETS.aula = fen;
+    $("p-preset").value = "aula";
+    $("p-color").value = color;
+    $("p-skill").value = 20;
+    $("p-skillVal").textContent = 20;
+    start();
+  };
+
   MC.initPlay = function () {
     if (P.board) return;
     P.board = new MC.Board($("p-board"), $("p-arrowLayer"), {

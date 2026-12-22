@@ -44,6 +44,8 @@
           if (this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
           if (hang.has(sq)) d.classList.add("hang");
           if (this.hint === sq) d.classList.add("hintsq");
+          if (c === 0) d.insertAdjacentHTML("beforeend", `<span class="coord rank">${sq[1]}</span>`);
+          if (r === 7) d.insertAdjacentHTML("beforeend", `<span class="coord file">${sq[0]}</span>`);
           if (cell) {
             const p = document.createElement("span");
             p.className = "pc " + cell.color;
