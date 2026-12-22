@@ -106,6 +106,7 @@
       });
     }
     renderReport(g, userColor, userMoves);
+    if (MC.profile) MC.profile.bump("gamesReviewed");
     $("r-status").textContent = "Revisão concluída.";
   }
 

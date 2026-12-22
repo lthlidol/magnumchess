@@ -44,6 +44,7 @@
     P.board.setLastMove({ from: want.slice(0, 2), to: want.slice(2, 4) });
     if (P.idx >= P.solution.length) {
       P.board.render();
+      if (MC.profile) MC.profile.bump("puzzlesSolved");
       setStatus("Resolvido! 🎉 Clique em Novo puzzle.", "ok");
       return true;
     }
@@ -58,6 +59,7 @@
   }
 
   async function newPuzzle() {
+    if (MC.profile) MC.profile.bump("puzzlesTried");
     setStatus("Carregando puzzle…", "busy");
     const angle = $("pz-theme").value;
     try {

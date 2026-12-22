@@ -49,6 +49,7 @@
   }
 
   function start() {
+    if (MC.profile) MC.profile.bump("gamesPlayed");
     const fen = PRESETS[$("p-preset").value] || PRESETS.start;
     P.game.load(fen);
     P.human = $("p-color").value;
