@@ -16,7 +16,8 @@
     themes: {}, // puzzle theme -> {ok, n}
     days: {}, // local "YYYY-MM-DD" -> true when something was studied
     diary: [], // {at: epochMs, text}, newest first
-    diag: null, // {at, areas: [{title, ok, n}]}
+    diag: null, // {at, end, answers}: answers in the format of `evid`, end = 0 while unfinished. {at, areas} is the old 12-question test
+    habits: {}, // competency -> answers of the self-report, 0 to 2 or null
   };
 
   function load() {

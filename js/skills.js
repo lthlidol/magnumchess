@@ -111,6 +111,7 @@
     recommend() {
       const now = S.levelNow(), due = MC.library.due();
       const rows = S.list.filter(S.measurable).map((c) => ({ c, st: S.stats(c), due: due.filter((x) => x.comps.includes(c.id)).length }));
+      const urgent = (r) => r.c.level <= now && r.st.score < 40; // holds back the current level
       const picks = [
         ...rows.filter((r) => r.st.wrong >= 2).sort((a, b) => b.st.wrong - a.st.wrong || a.c.level - b.c.level).slice(0, 1)
           .map((r) => ({ c: r.c, why: `Você errou ${r.st.wrong} das últimas ${r.st.recent} respostas.` })),
@@ -118,11 +119,43 @@
           .map((r) => ({ c: r.c, why: r.due > 1 ? `${r.due} exercícios já podem ser revistos.` : "Um exercício já pode ser revisto." })),
         ...rows.filter((r) => r.st.score === null && r.c.level <= now)
           .map((r) => ({ c: r.c, why: `${r.st.n ? `Faltam ${MIN - r.st.n} respostas para ter nota` : "Ainda sem dados"}. É do nível ${r.c.level}, ${S.levels[r.c.level - 1].title.toLowerCase()}.` })),
-        ...rows.filter((r) => r.st.score !== null && r.st.state !== "dominada").sort((a, b) => (a.c.level > now) - (b.c.level > now) || a.st.score - b.st.score)
+        ...rows.filter((r) => r.st.score !== null && r.st.state !== "dominada").sort((a, b) => urgent(b) - urgent(a) || a.st.score - b.st.score)
           .map((r) => ({ c: r.c, why: `Está entre as suas notas mais baixas: ${r.st.score} de 100.` })),
       ];
       return picks.filter((p, i) => picks.findIndex((x) => x.c === p.c) === i).slice(0, 3);
     },
+
+    // ---- diagnostic: 4 blocks, one per development level. diag = {at, end, answers}, answers in the format of `evid` ----
+    // {n, ok, level} for each competency in the diagnostic; level = difficulty of its next question
+    tally(answers) {
+      const t = {};
+      answers.map(S.read).filter(Boolean).forEach((e) => e.comps.forEach((id) => {
+        const r = (t[id] = t[id] || { n: 0, ok: 0, level: e.level });
+        r.n++;
+        if (e.ok) r.ok++;
+        r.level = Math.min(5, Math.max(1, e.ok ? Math.max(r.level, e.level) + 1 : Math.min(r.level, e.level) - 1));
+      }));
+      return t;
+    },
+    // next question of a block (1 to 4), or null when each of its competencies has MIN answers or no exercise left
+    question(answers, block, puzzles) {
+      const t = S.tally(answers), used = new Set(answers.map((e) => e.id)), count = (id) => (t[id] ? t[id].n : 0);
+      const open = S.list.filter((c) => c.level === block && S.measurable(c) && count(c.id) < MIN)
+        .map((c) => ({ c, pool: S.pool(c, 0, puzzles).filter((x) => !used.has(x.id)) })).filter((r) => r.pool.length);
+      if (!open.length) return null;
+      const { c, pool } = open.sort((a, b) => count(a.c.id) - count(b.c.id))[0];
+      const levels = Object.values(t).map((r) => r.level);
+      const want = t[c.id] ? t[c.id].level : levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : 1;
+      const best = (list, f) => { const v = list.map(f), m = Math.max(...v); return list.filter((x, i) => v[i] === m); };
+      const known = new Set(MC.profile.get().evid.map((e) => e.id));
+      const comps = (x) => x.comps || S.list.filter((k) => k.themes.some((h) => x.puzzle.themes.includes(h))).map((k) => k.id);
+      let left = best(pool, (x) => -Math.abs(x.level - want)); // right difficulty, then not seen before, then useful to more competencies
+      left = best(left, (x) => (known.has(x.id) ? 0 : 1));
+      left = best(left, (x) => comps(x).filter((id) => count(id) < MIN).length);
+      return left[(Math.random() * left.length) | 0];
+    },
+    // competencies with a score, best first
+    ranking: () => S.list.map((c) => ({ c, st: S.stats(c) })).filter((r) => r.st.score !== null).sort((a, b) => b.st.score - a.st.score),
 
     // ---- goals: profile.goals = [{c, i, at, done}], i = position in the competency's list ----
     goal(g) {

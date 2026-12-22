@@ -328,6 +328,11 @@
    "tasks": [],
    "themes": [],
    "lessons": [],
+   "habits": [
+    {"text": "Quando a posição é simples, jogo sem gastar muito tempo.", "good": 2, "tip": "Em posição simples, confira ameaças e capturas e jogue. Guarde o relógio para a hora difícil."},
+    {"text": "Paro para pensar mais quando há capturas, xeques ou um rei exposto.", "good": 2, "tip": "Capturas, xeques e rei exposto são sinais de posição crítica: é ali que vale gastar tempo."},
+    {"text": "Fico com pouco tempo e jogo os últimos lances correndo.", "good": 0, "tip": "Divida o tempo: em 10 minutos, chegue ao lance 20 com pelo menos 4 no relógio."}
+   ],
    "goals": []
   },
   {
@@ -340,6 +345,11 @@
    "tasks": [],
    "themes": [],
    "lessons": [],
+   "habits": [
+    {"text": "Depois de um erro, jogo o lance seguinte depressa.", "good": 0, "tip": "Depois de um erro, pare e olhe a posição como se ela começasse agora."},
+    {"text": "Antes de mover, confiro o que o adversário ameaça.", "good": 2, "tip": "Antes de cada lance, pergunte: o que o último lance dele ameaça?"},
+    {"text": "Quando estou ganhando, relaxo e presto menos atenção.", "good": 0, "tip": "Com vantagem, troque peças e procure primeiro a melhor defesa do adversário."}
+   ],
    "goals": []
   },
   {

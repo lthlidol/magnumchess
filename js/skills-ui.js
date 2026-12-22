@@ -41,6 +41,36 @@
     return row;
   }
 
+  MC.skillItem = skillItem;
+
+  // Self-report about time and emotions: tips, never a score
+  const OPTIONS = ["Quase nunca", "Às vezes", "Quase sempre"];
+  MC.habits = function (c) {
+    const box = el("div", "library");
+    c.habits.forEach((h, i) => {
+      const f = el("fieldset", "habit"), row = el("div", "chips"), tip = el("p", "note"), id = `habit-${c.id}-${i}`;
+      f.appendChild(el("legend", "", h.text));
+      const show = () => { const v = (MC.profile.get().habits[c.id] || [])[i]; tip.textContent = v === undefined || v === null ? "" : v === h.good ? "Bom hábito. Mantenha." : h.tip; };
+      OPTIONS.forEach((t, v) => {
+        const label = el("label", "chk"), input = el("input");
+        Object.assign(input, { type: "radio", name: id, checked: (MC.profile.get().habits[c.id] || [])[i] === v });
+        input.onchange = () => {
+          const all = c.habits.map((_, k) => (MC.profile.get().habits[c.id] || [])[k] ?? null);
+          all[i] = v;
+          MC.profile.set("habits." + c.id, all);
+          show();
+        };
+        label.append(input, " " + t);
+        row.appendChild(label);
+      });
+      tip.setAttribute("role", "status");
+      show();
+      f.append(row, tip);
+      box.appendChild(f);
+    });
+    return box;
+  };
+
   // ---------- Panel ----------
   function renderPanel() {
     const p = MC.profile.get(), rec = S.recommend(), all = S.list.map((c) => S.stats(c)), o = S.overall(), now = S.levelNow();
@@ -168,6 +198,8 @@
     $("cp-concepts").replaceChildren(...c.concepts.map((id) => L.byId[id]).sort((a, b) => a.level - b.level).map((x) => MC.conceptItem(x, srs)));
     // competencies that share the most exercises with this one
     const rel = S.list.filter((o) => o !== c).map((o) => ({ o, n: o.items.filter((x) => x.comps.includes(c.id)).length })).filter((r) => r.n).sort((a, b) => b.n - a.n).slice(0, 4);
+    $("cp-habits").hidden = !c.habits;
+    if (c.habits) $("cp-habits").replaceChildren(el("h2", "", "Seus hábitos"), el("p", "note", "Autoavaliação: não é nota nem avaliação psicológica. Serve para escolher o que observar na próxima partida."), MC.habits(c));
     $("cp-relbox").hidden = !rel.length;
     $("cp-related").replaceChildren(...rel.map((r) => button("chip", r.o.name, () => open(r.o))));
   }

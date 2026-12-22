@@ -181,14 +181,6 @@
     fork: "Garfo", pin: "Cravada", skewer: "Espeto", discoveredAttack: "Ataque descoberto",
   };
 
-  // Endgame questions for the diagnostic (one correct move each).
-  MC.ENDGAMES = [
-    { id: "eg1", fen: "8/8/8/8/3k4/3p4/3K4/8 w - - 0 1", solution: ["d2d1"], themes: [], rating: 1000 },
-    { id: "eg2", fen: "8/8/8/8/P4k2/8/8/7K w - - 0 1", solution: ["a4a5"], themes: [], rating: 700 },
-    { id: "eg3", fen: "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1", solution: ["d6e6"], themes: [], rating: 1000 },
-    { id: "eg4", fen: "3k4/8/3K4/8/8/8/8/7R w - - 0 1", solution: ["h1h8"], themes: [], rating: 600 },
-  ];
-
   MC.GLOSSARY = {
     "Abertura": "Fase inicial: ocupar o centro, desenvolver peças e proteger o rei.",
     "Afogamento": "O lado da vez não está em xeque, mas não tem lance legal. É empate.",

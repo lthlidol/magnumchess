@@ -26,7 +26,7 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e gera um perfil de fraqueza (ACPL, fase mais fraca, piores lances). Os seus erros viram puzzles.
 - **Puzzles:** 450 offline em 8 temas (mate em 1/2/3, peça pendurada, garfo, cravada, espeto, ataque descoberto), mais Online (lichess), Meus erros e Revisão espaçada (Leitner). Dicas graduais (casa → seta → solução).
 - **Treino (jogar):** motor com força ajustável (Skill 0–20) e estilos (equilibrado/agressivo/defensivo/posicional/tático), relógio opcional, desfazer, finais básicos e **análise pós-jogo** com gráfico de avaliação e os erros marcados na planilha (`?!`, `?`, `??`).
-- **Diagnóstico:** 12 perguntas em 6 áreas apontam por onde começar a estudar.
+- **Diagnóstico:** cerca de 30 perguntas em 4 blocos medem as competências. A dificuldade se ajusta às respostas, dá para parar e continuar outro dia, e no fim saem pontos fortes, pontos a melhorar e por onde começar. "Análise e autocrítica" ainda tem poucos exercícios para dar nota só com ele. Tempo e emoções entram como autoavaliação de hábitos, sem nota.
 - **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
 - **Cálculo:** resolva a linha inteira com o tabuleiro parado.
 - **Perfil:** nível, sequência de dias, conquistas, fraquezas por tema e Elo de treino (estimativa pelos exercícios, não é rating oficial); tema claro/escuro.
@@ -99,13 +99,13 @@ puzzles-offline.json 400 puzzles do lichess (CC0) + 50 mates em 1 gerados
 `academia.js` confere as aulas (posições, lances aceitos, mates) contra as regras e o Stockfish, e a árvore de aberturas contra as regras:
 
 ```
-node test/academia.js
+node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
 node test/design.js
 node test/biblioteca.js
 ```
 
-`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, metas, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
+`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
 
 `design.js` confere o contraste das cores nos dois temas (WCAG AA), se há cor fora de `tokens.css`, campo sem rótulo ou ícone inexistente.
 
@@ -123,7 +123,7 @@ Cada resposta de primeira vira uma evidência, com data, dificuldade (1 a 5) e o
 
 As constantes foram escolhidas para este site, não vêm de um teste padronizado. O navegador guarda as 2000 respostas mais recentes.
 
-Os níveis só orientam a ordem: nada fica trancado. Para mudar ou acrescentar uma competência, edite `library/competencies.json`: `concepts` são conceitos da Biblioteca, `tasks` os números de desafio, `themes` os temas de puzzle e `goals` as metas (`right` acertos, em `days` dias, no nível `level` ou acima).
+Os níveis só orientam a ordem: nada fica trancado. Para mudar ou acrescentar uma competência, edite `library/competencies.json`: `concepts` são conceitos da Biblioteca, `tasks` os números de desafio, `themes` os temas de puzzle e `habits` as perguntas de autoavaliação e `goals` as metas (`right` acertos, em `days` dias, no nível `level` ou acima).
 
 ## Acrescentar conteúdo à Biblioteca
 

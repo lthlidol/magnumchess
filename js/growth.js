@@ -14,7 +14,7 @@
     ["Primeira aula", "conclua uma aula", (p) => Object.keys(p.lessons).length >= 1],
     ["Base sólida", "conclua a trilha Iniciante", (p) => MC.LESSONS.every((l) => l.level !== "Iniciante" || p.lessons[l.id])],
     ["Formado", "conclua todas as aulas", (p) => MC.LESSONS.every((l) => p.lessons[l.id])],
-    ["Autoconhecimento", "faça o diagnóstico", (p) => !!p.diag],
+    ["Autoconhecimento", "faça o diagnóstico", (p) => !!p.diag && !!(p.diag.end || p.diag.areas)],
     ["Caçador de mates", "acerte 10 mates em 1 de primeira", (p) => (p.themes.mateIn1 || { ok: 0 }).ok >= 10],
     ["Tático", "resolva 50 puzzles", (p) => p.stats.puzzlesSolved >= 50],
     ["Olhos fechados", "acerte 20 visualizações", (p) => p.stats.visSolved >= 20],

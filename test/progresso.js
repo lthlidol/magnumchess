@@ -13,7 +13,7 @@ const MC = window.MC, P = MC.profile;
 // puzzles: replaying the solution through stepLine must finish the line
 const set = require("../puzzles-offline.json");
 assert.equal(new Set(set.map((p) => p.id)).size, set.length, "id repetido");
-for (const p of [...set, ...MC.ENDGAMES]) {
+for (const p of set) {
   const g = new Chess();
   assert(g.load(p.fen), p.id);
   let r = { idx: 0 };
@@ -198,6 +198,28 @@ L.record(firstConcept.exercises[0], true, 10);
 assert.equal(P.get().evid[0].id, firstConcept.exercises[0].id);
 S.list.filter(S.measurable).forEach((k) => assert(S.pool(k, 0, set).length, k.id + ": sem exercícios"));
 assert.deepEqual(S.list.filter((k) => !S.measurable(k)).map((k) => k.id), ["tempo", "psicologia"]);
+// diagnostic: every block ends, difficulty follows the answers, and each measurable competency gets enough of them
+for (const strong of [true, false]) {
+  clean();
+  const given = [];
+  for (let b = 1; b <= 4; b++) for (let x; (x = S.question(given, b, set)); ) {
+    assert(!given.some((e) => e.id === x.id), "pergunta repetida");
+    const e = x.puzzle ? { id: x.id, ok: strong, by: "diag", d: MC.ratingLevel(x.puzzle.rating), t: x.puzzle.themes } : { id: x.id, ok: strong, by: "lib" };
+    given.push({ at: Date.now(), ...e });
+    P.evidence(e);
+  }
+  assert(given.length >= 25 && given.length <= 45, given.length + " perguntas");
+  const t = S.tally(given);
+  for (const k of S.list.filter(S.measurable)) assert(t[k.id].n >= Math.min(S.MIN, k.items.length), k.id);
+  assert(S.ranking().length >= 12);
+  assert(S.ranking().every((r) => (strong ? r.st.score > 40 : r.st.score === 0)), "nota não acompanha o resultado");
+  P.set("diag", { at: 1, end: 2, answers: given });
+  P.set("habits", { tempo: [0, null, 2] });
+  const b = MC.parseBackup(MC.makeBackup()).profile;
+  assert.deepEqual([b.diag, b.habits], [P.get().diag, { tempo: [0, null, 2] }]);
+}
+clean();
+L.record(firstConcept.exercises[0], true, 10);
 // profile and backup from before the competencies: Biblioteca answers become evidence
 const old = JSON.parse(JSON.stringify(P.get()));
 delete old.evid; delete old.seen; delete old.goals;

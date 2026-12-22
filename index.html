@@ -32,8 +32,8 @@
   <script src="js/backup.js" defer></script>
   <script src="js/library.js" defer></script>
   <script src="js/skills.js" defer></script>
-<script src="js/library-ui.js" defer></script>
-<script src="js/skills-ui.js" defer></script>
+  <script src="js/library-ui.js" defer></script>
+  <script src="js/skills-ui.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
@@ -409,14 +409,19 @@
 
   <!-- ============ INTELIGÊNCIA ============ -->
   <section class="section study" id="tab-diagnostico">
-    <header class="intro"><h1>Diagnóstico</h1><p>Teste curto para achar seus pontos fortes e fracos. Uma tentativa por pergunta; as respostas não são mostradas.</p></header>
+    <header class="intro"><h1>Diagnóstico</h1><p>Mede as suas competências. Uma tentativa por pergunta; as respostas certas não são mostradas.</p></header>
     <div class="board-col">
-      <div class="board-stage"><div class="board" id="di-board"></div></div>
-      <div class="ctrl"><button class="primary" id="di-start">Começar</button><button id="di-skip">Não sei</button></div>
-      <div class="status" role="status"><span class="dot" id="di-dot"></span><span id="di-status"></span></div>
+      <div class="board-stage"><div class="board" id="di-board"></div><svg class="arrow-layer" id="di-arrowLayer" aria-hidden="true"></svg></div>
     </div>
     <div class="panel">
-            <div class="block" id="di-result" aria-live="polite"></div>
+      <div class="block">
+        <p id="di-ask"></p>
+        <div class="library" id="di-opts"></div>
+        <div class="status" role="status"><span class="dot" id="di-dot"></span><span id="di-status"></span></div>
+        <div class="ctrl"><button class="primary" id="di-start">Começar</button><button id="di-skip" hidden>Não sei</button></div>
+        <p class="note" id="di-meta"></p>
+      </div>
+      <div class="block" id="di-result"></div>
     </div>
   </section>
 
@@ -571,6 +576,7 @@
         <div class="chips" id="cp-lessons"></div>
         <details id="cp-conceptbox"><summary>Conceitos na Biblioteca</summary><div class="library" id="cp-concepts"></div></details>
       </div>
+      <div class="block" id="cp-habits" hidden></div>
       <div class="block" id="cp-relbox">
         <h2>Trabalha junto com</h2>
         <div class="chips" id="cp-related"></div>

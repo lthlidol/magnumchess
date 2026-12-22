@@ -11,6 +11,9 @@
   const mapObj = (o, keep, conv) => Object.fromEntries(Object.entries(obj(o)).filter(([k, v]) => keep(k, v)).map(([k, v]) => [k, conv(v)]));
   const score = (v) => ({ ok: num(obj(v).ok), n: num(obj(v).n) });
 
+  const cleanAnswers = (list) => list.filter((e) => e && typeof e.id === "string" && Number.isFinite(e.at) && ["lib", "puz", "vis", "calc", "diag"].includes(e.by))
+    .map((e) => ({ at: e.at, id: e.id, ok: e.ok === true, by: e.by, ...(e.by === "lib" ? {} : { d: Math.min(5, Math.max(1, Math.round(num(e.d, 1)))), t: arr(e.t).filter((t) => typeof t === "string") }) }));
+
   function cleanProfile(p) {
     const stats = obj(p.stats), elo = obj(p.elo), themes = new Set(Object.keys(MC.THEMES));
     return {
@@ -21,16 +24,17 @@
       library: mapObj(p.library, (k, v) => /^[a-z-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), ms: num(v.ms), last: num(v.last) })),
       libLog: arr(p.libLog).filter((e) => e && typeof e.ex === "string" && Number.isFinite(e.at)).slice(0, 200).map((e) => ({ at: e.at, ex: e.ex, ok: e.ok === true })),
       // absent in backups older than the competencies: then the profile rebuilds it from libLog
-      ...(Array.isArray(p.evid) ? { evid: p.evid.filter((e) => e && typeof e.id === "string" && Number.isFinite(e.at) && ["lib", "puz", "vis", "calc", "diag"].includes(e.by)).slice(-2000)
-        .map((e) => ({ at: e.at, id: e.id, ok: e.ok === true, by: e.by, ...(e.by === "lib" ? {} : { d: Math.min(5, Math.max(1, Math.round(num(e.d, 1)))), t: arr(e.t).filter((t) => typeof t === "string") }) })) } : {}),
+      ...(Array.isArray(p.evid) ? { evid: cleanAnswers(p.evid).slice(-2000) } : {}),
       seen: mapObj(p.seen, (k, v) => v === true && /^[a-z-]+$/.test(k), () => true),
       goals: arr(p.goals).filter((g) => g && typeof g.c === "string" && Number.isInteger(g.i) && Number.isFinite(g.at)).map((g) => ({ c: g.c, i: g.i, at: g.at, done: num(g.done) })),
       elo: { r: num(elo.r, 800), n: num(elo.n) },
       themes: mapObj(p.themes, (k, v) => themes.has(k) && num(obj(v).n) > 0, score),
       days: mapObj(p.days, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
       diary: arr(p.diary).filter((e) => e && typeof e.text === "string" && Number.isFinite(e.at)).map((e) => ({ at: e.at, text: e.text })),
-      diag: p.diag && Number.isFinite(p.diag.at) && arr(p.diag.areas).length
-        ? { at: p.diag.at, areas: p.diag.areas.map((a) => Object.assign({ title: String(obj(a).title) }, score(a))) } : null,
+      diag: !p.diag || !Number.isFinite(p.diag.at) ? null
+        : Array.isArray(p.diag.answers) ? { at: p.diag.at, end: num(p.diag.end), answers: cleanAnswers(p.diag.answers).slice(0, 100) }
+        : arr(p.diag.areas).length ? { at: p.diag.at, areas: p.diag.areas.map((a) => Object.assign({ title: String(obj(a).title) }, score(a))) } : null,
+      habits: mapObj(p.habits, (k, v) => /^[a-z-]+$/.test(k) && Array.isArray(v), (v) => v.slice(0, 10).map((x) => ([0, 1, 2].includes(x) ? x : null))),
     };
   }
   const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(5, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen) }));

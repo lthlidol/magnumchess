@@ -25,11 +25,12 @@
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
   // ---------- One exercise on a board: move, square or choice ----------
-  // p = id prefix of the screen; onDone() runs when the exercise ends
-  function player(p, board, onDone) {
+  // p = id prefix of the screen; onDone(ok, ms) runs when the exercise ends
+  // test = one try, nothing revealed and nothing recorded here (Diagnóstico)
+  function player(p, board, onDone, test) {
     const E = { x: null, game: new Chess(), step: 0, help: 0, failed: false, done: true, checking: false, t0: 0 };
     const say = (t, cls) => { $(p + "-status").textContent = t; $(p + "-dot").className = "dot " + cls; };
-    const buttons = () => { $(p + "-hint").disabled = $(p + "-solve").disabled = E.done; };
+    const buttons = () => { if (!test) $(p + "-hint").disabled = $(p + "-solve").disabled = E.done; };
 
     E.load = function (x) {
       Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, done: false, checking: false, t0: Date.now() });
@@ -48,9 +49,18 @@
       buttons();
     };
 
-    function miss(text) { E.failed = true; say(text, "err"); return false; }
+    const time = () => Math.min(Date.now() - E.t0, 300000); // a forgotten tab is not study time
+    function endTest(ok) {
+      E.done = true;
+      board.opts.interactive = false;
+      board.opts.onSquare = null;
+      onDone(ok, time());
+      return ok;
+    }
+    function miss(text) { if (test) return endTest(false); E.failed = true; say(text, "err"); return false; }
 
     function finish() {
+      if (test) return endTest(true);
       const ok = !E.failed && !E.help;
       E.done = true;
       board.opts.interactive = false;
@@ -58,11 +68,11 @@
       board.hint = null;
       board.setArrow(null);
       board.render();
-      const r = L.record(E.x, ok, Math.min(Date.now() - E.t0, 300000)); // a forgotten tab is not study time
+      const r = L.record(E.x, ok, time());
       const again = E.x.puzzle ? "" : !r.counted ? " Já contou: a próxima revisão vale de novo." : r.days ? ` Volta em ${plural(r.days, "dia", "dias")}.` : " Fica marcado para rever.";
       say(`${ok ? "Certo!" : "Resposta mostrada ou com ajuda."} ${E.x.why}${again}`, ok ? "ok" : "");
       buttons();
-      onDone();
+      onDone(ok, time());
       return true;
     }
 
@@ -104,12 +114,14 @@
       else miss(`${san} não é a resposta. Tente de novo.`);
     }
     function onSquare(sq) {
+      if (E.done) return;
       if (!E.x.squares.includes(sq)) return miss(`${sq} não é a casa pedida. Tente de novo.`);
       board.marks = E.x.squares;
       finish();
     }
     function choose(b, i) {
       if (E.done) return;
+      if (test) { endTest(i === E.x.right); return; }
       if (i !== E.x.right) { b.disabled = true; miss("Não é essa. Tente de novo."); return; }
       mark();
       finish();
@@ -136,10 +148,13 @@
       else [wanted()[0], ...E.x.then.slice(E.step * 2)].forEach((s) => board.setLastMove(E.game.move(s)));
       finish();
     };
+    E.skip = () => { if (!E.done) endTest(false); };
+    if (test) return E;
     $(p + "-hint").onclick = E.hint;
     $(p + "-solve").onclick = E.solve;
     return E;
   }
+  MC.exercisePlayer = player;
 
   // ---------- List ----------
   const FIELDS = ["module", "level", "type", "piece", "state"];

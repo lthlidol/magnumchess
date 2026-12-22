@@ -171,96 +171,97 @@
   };
 
   // ---------- Diagnóstico ----------
-  const AREAS = [
-    { title: "Mate em 1", theme: "mateIn1", skill: "padroes" },
-    { title: "Peças penduradas", theme: "hangingPiece", skill: "visao" },
-    { title: "Garfo", theme: "fork", skill: "padroes" },
-    { title: "Cravada", theme: "pin", skill: "padroes" },
-    { title: "Mate em 2", theme: "mateIn2", skill: "calculo" },
-    { title: "Finais", skill: "finais" },
-  ];
-  const PER_AREA = 2;
-  const D = { board: null, game: new Chess(), qs: [], i: 0, idx: 0, score: [], over: true };
+  // One block for each development level. Every answer is saved, so the test can stop and go on another day.
+  const D = { board: null, ex: null, x: null, puzzles: [], block: 0 };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text || ""; return e; };
+  const answers = () => { const d = MC.profile.get().diag; return d && d.answers ? d.answers : []; };
+  const nextBlock = () => [1, 2, 3, 4].find((b) => MC.skills.question(answers(), b, D.puzzles)) || 0;
 
-  async function startDiag() {
-    const all = await MC.puzzlesReady;
-    if (!all.length) { setStatus("di", "Não foi possível carregar as perguntas.", "err"); return; }
-    const used = new Set();
-    D.qs = AREAS.flatMap((a, area) => {
-      const pool = a.theme ? all.filter((p) => p.themes.includes(a.theme) && !used.has(p.id)) : MC.ENDGAMES;
-      return shuffle(pool).slice(0, PER_AREA).map((p) => { used.add(p.id); return { p, area }; });
-    });
-    D.score = AREAS.map(() => 0);
-    D.i = 0;
-    D.over = false;
-    $("di-start").textContent = "Recomeçar";
-    $("di-result").innerHTML = "";
-    showQuestion();
-  }
-
-  function showQuestion() {
-    const { p } = D.qs[D.i];
-    D.game.load(p.fen);
-    D.idx = 0;
-    D.board.sel = null;
-    D.board.opts.interactive = true;
-    D.board.flip = D.game.turn() === "b";
-    D.board.setLastMove(null);
-    D.board.render();
+  function ask() {
+    const S = MC.skills, x = S.question(answers(), D.block, D.puzzles);
+    if (!x) { endBlock(); return; }
+    D.x = x.puzzle ? MC.library.fromPuzzle(x.puzzle, MC.library.taskOf(x.puzzle)) : x;
+    D.ex.load(D.x);
     $("di-skip").disabled = false;
-    setStatus("di", `Pergunta ${D.i + 1} de ${D.qs.length}. ${D.game.turn() === "w" ? "Brancas" : "Pretas"} jogam: ache o melhor lance.`, "busy");
-  }
-
-  function onDiagMove(from, to) {
-    const r = MC.stepLine(D.game, D.qs[D.i].p.solution, D.idx, from, to);
-    if (!r) return false;
-    if (!r.ok) { answered(false); return true; }
-    D.idx = r.idx;
-    D.board.setLastMove(r.last);
-    if (r.done) answered(true);
-    else setStatus("di", "Certo. Continue a sequência.", "busy");
-    return true;
+    const t = S.tally(answers()), comps = S.list.filter((c) => c.level === D.block && S.measurable(c));
+    const done = comps.reduce((n, c) => n + Math.min(S.MIN, t[c.id] ? t[c.id].n : 0), 0);
+    $("di-meta").textContent = `Bloco ${D.block} de 4, ${S.levels[D.block - 1].title.toLowerCase()}: ${Math.round((100 * done) / (comps.length * S.MIN))}% feito.`;
   }
 
   // no feedback per question: it is a test, and answers would teach the next ones
-  function answered(ok) {
-    const { p, area } = D.qs[D.i];
-    if (ok) D.score[area]++;
-    MC.profile.rate(p.themes, p.rating, ok);
-    MC.profile.evidence({ id: p.id, ok, by: "diag", d: MC.ratingLevel(p.rating), t: AREAS[area].theme ? p.themes : ["finais"] });
-    if (++D.i < D.qs.length) return showQuestion();
-    D.over = true;
-    D.board.opts.interactive = false;
-    $("di-skip").disabled = true;
-    MC.profile.set("diag", { at: Date.now(), areas: AREAS.map((a, i) => ({ title: a.title, ok: D.score[i], n: PER_AREA })) });
-    setStatus("di", "Diagnóstico concluído.", "ok");
+  function answered(ok, ms) {
+    const x = D.x, p = x.puzzle, d = MC.profile.get().diag;
+    const e = p ? { id: p.id, ok, by: "diag", d: MC.ratingLevel(p.rating), t: p.themes } : { id: x.id, ok, by: "lib" };
+    MC.profile.set("diag", { ...d, answers: [...d.answers, { at: Date.now(), ...e }] });
+    if (p) { MC.profile.rate(p.themes, p.rating, ok); MC.profile.evidence(e); } else MC.library.record(x, ok, ms); // a miss comes back in the review
+    ask();
+  }
+
+  function startBlock() {
+    const d = MC.profile.get().diag;
+    if (!d || !d.answers || d.end) MC.profile.set("diag", { at: Date.now(), end: 0, answers: [] });
+    D.block = nextBlock();
+    $("di-start").hidden = true;
+    $("di-skip").hidden = false;
+    $("di-result").replaceChildren();
+    ask();
+  }
+
+  function endBlock() {
+    D.block = 0;
+    D.x = null;
+    if (!nextBlock()) MC.profile.set("diag", { ...MC.profile.get().diag, end: Date.now() });
     renderDiag();
+    scrollTo(0, 0);
   }
 
   function renderDiag() {
-    const box = $("di-result"), d = MC.profile.get().diag;
-    box.innerHTML = "";
-    if (!d) return;
-    const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; box.appendChild(e); return e; };
-    add("h2", "", "Resultado de " + new Date(d.at).toLocaleDateString("pt-BR"));
-    d.areas.forEach((a) => add("div", "area " + (a.ok === a.n ? "ok" : a.ok ? "warn" : "err"), `${a.title}: ${a.ok}/${a.n}`));
-    add("p", "note", `Elo de treino estimado: ${MC.profile.get().elo.r}. É aproximado: são só ${PER_AREA} perguntas por área.`);
-    const min = Math.min(...d.areas.map((a) => a.ok / a.n));
-    if (min === 1) { add("p", "", "Nenhuma fraqueza nesta amostra. Treine cálculo e mate em 3."); return; }
-    const weak = AREAS[d.areas.findIndex((a) => a.ok / a.n === min)];
-    add("p", "", `Comece por: ${weak.title}.`);
-    add("button", "primary", "Estudar agora").onclick = () => MC.goTo("competencias/" + weak.skill);
+    const S = MC.skills, d = MC.profile.get().diag, box = $("di-result"), next = nextBlock(), open = d && d.answers && !d.end;
+    D.board.opts.interactive = false;
+    D.board.opts.onSquare = null;
+    $("di-opts").replaceChildren();
+    $("di-skip").hidden = true;
+    $("di-start").hidden = false;
+    $("di-start").textContent = !open ? (d && d.end ? "Fazer de novo" : "Começar") : answers().length ? `Continuar: bloco ${next} de 4` : "Começar";
+    $("di-ask").textContent = d && d.end ? `Diagnóstico concluído em ${new Date(d.end).toLocaleDateString("pt-BR")}.` : open && answers().length ? `${answers().length} respostas salvas. Continue agora ou outro dia.` : "Cerca de 30 perguntas em 4 blocos. A dificuldade se ajusta às suas respostas, e você pode parar e continuar depois.";
+    $("di-meta").textContent = "";
+    setStatus("di", "", "");
+    box.replaceChildren();
+    if (!d || !d.answers || !d.answers.length) return;
+
+    const t = S.tally(d.answers), rank = S.ranking().filter((r) => t[r.c.id]);
+    box.append(el("h2", "", d.end ? "Seu perfil" : "Resultado até aqui"));
+    if (d.end) {
+      const names = (l) => l.map((r) => r.c.name.toLowerCase()).join(", ");
+      const strong = rank.filter((r) => r.st.score >= 40).slice(0, 3), weak = rank.filter((r) => r.st.score < 70 && !strong.includes(r)).slice(-3).reverse();
+      if (strong.length) box.append(el("p", "", `Pontos fortes: ${names(strong)}.`));
+      if (weak.length) box.append(el("p", "", `Mais a melhorar: ${names(weak)}.`));
+    }
+    const list = el("div", "library");
+    S.list.filter((c) => t[c.id]).forEach((c) => {
+      list.append(MC.skillItem(c), el("p", "note", `Neste diagnóstico: ${t[c.id].ok} de ${t[c.id].n} certas.`));
+    });
+    box.append(list, el("p", "note", "As notas são estimadas e juntam o diagnóstico com o que você já tinha respondido. Só ficam comprovadas com estudo em vários dias."));
+    if (!d.end) return;
+    const plan = el("ol", "plan");
+    S.recommend().forEach((r) => { const li = el("li", ""), b = el("button", "item"), s = el("span", "", r.c.name); s.append(el("small", "", r.why)); b.append(s); b.onclick = () => MC.goTo("competencias/" + r.c.id); li.append(b); plan.append(li); });
+    box.append(el("h2", "", "Por onde começar"), plan, el("h2", "", "Tempo e emoções"), el("p", "note", "Isto não se mede com exercícios. Responda sobre as suas partidas: não é nota nem avaliação psicológica."), ...S.list.filter((c) => c.habits).map(MC.habits));
   }
 
-  MC.initDiag = function () {
+  MC.initDiag = async function () {
     if (!D.board) {
-      D.board = new MC.Board($("di-board"), null, { getGame: () => D.game, onMove: onDiagMove, interactive: false });
+      D.board = new MC.Board($("di-board"), $("di-arrowLayer"), { getGame: () => new Chess(), interactive: false, choosePromo: true });
       D.board.render();
-      $("di-start").onclick = startDiag;
-      $("di-skip").onclick = () => answered(false);
-      $("di-skip").disabled = true;
-      setStatus("di", `${AREAS.length * PER_AREA} perguntas, uma tentativa cada.`, "");
+      $("di-start").onclick = startBlock;
+      $("di-skip").onclick = () => D.ex.skip();
     }
-    if (D.over) renderDiag();
+    if (!D.ex) {
+      $("di-start").disabled = true;
+      try { await MC.library.load(); } catch (e) { $("di-ask").textContent = "Não foi possível carregar as perguntas. Verifique a internet e abra a tela de novo."; return; }
+      D.puzzles = await MC.puzzlesReady;
+      D.ex = D.ex || MC.exercisePlayer("di", D.board, answered, true);
+      $("di-start").disabled = false;
+    }
+    if (!D.block) renderDiag();
   };
 })(window.MC);
