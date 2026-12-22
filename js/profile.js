@@ -4,7 +4,7 @@
   const KEY = "mc_profile_v1";
   const DEFAULT = {
     name: "",
-    settings: { theme: "dark" },
+    settings: { theme: "dark", motion: null }, // motion: true/false = chosen, null = follow the system
     stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0 },
     lessons: {}, // lesson id -> true when finished
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it

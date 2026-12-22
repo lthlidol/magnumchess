@@ -15,7 +15,7 @@
     const stats = obj(p.stats), elo = obj(p.elo), themes = new Set(MC.SKILLS.map((s) => s.theme));
     return {
       name: typeof p.name === "string" ? p.name : "",
-      settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark" },
+      settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark", motion: typeof obj(p.settings).motion === "boolean" ? p.settings.motion : null },
       stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved"].map((k) => [k, num(stats[k])])),
       lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),
       elo: { r: num(elo.r, 800), n: num(elo.n) },
@@ -91,10 +91,10 @@
         "Restaurar substitui todo o progresso e o diário atuais, sem volta.");
       $("bk-apply").hidden = false;
     };
-    $("bk-apply").onclick = () => {
+    MC.motion.hold($("bk-apply"), "Substituir meu progresso", () => {
       if (!pending) return;
       if (MC.restoreBackup(pending)) location.reload();
       else say("Não foi possível restaurar: o navegador recusou o armazenamento. Nada mudou.");
-    };
+    });
   };
 })(window.MC);

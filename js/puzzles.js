@@ -74,6 +74,8 @@
     const src = $("pz-source").value, theme = $("pz-theme").value;
     setStatus("Carregando puzzle…", "busy");
     $("pz-meta").textContent = "";
+    const stage = $("pz-board").parentNode;
+    if (src === "online") MC.motion.veil(stage);
     await MC.puzzlesReady;
     let p, meta;
     if (src === "mistakes") {
@@ -104,6 +106,7 @@
       meta = p && `Offline · rating ${p.rating}`;
     }
     if (req !== P.req) return;
+    MC.motion.unveil(stage);
     if (!p) {
       setStatus(src === "mistakes" ? "Sem erros guardados. Faça uma Revisão primeiro."
         : src === "srs" ? "Nada para revisar agora. Volte depois." : "Não foi possível carregar os puzzles.", src === "srs" ? "ok" : "err");

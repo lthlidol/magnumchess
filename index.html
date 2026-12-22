@@ -9,7 +9,9 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/motion.css">
   <script src="lib/chess.js" defer></script>
+  <script src="js/motion.js" defer></script>
   <script src="js/util.js" defer></script>
   <script src="js/engine.js" defer></script>
   <script src="js/board.js" defer></script>
@@ -31,7 +33,18 @@
   <header class="top">
     <span class="logo"><span class="logo-a">Magnum</span><span class="logo-b">Chess</span></span>
     <nav class="pillars" id="pillars"></nav>
-    <button class="theme-btn" id="themeBtn" title="Alternar tema" aria-label="Alternar tema">◐</button>
+    <div class="tools">
+      <div class="search" id="gs" role="search">
+        <button aria-label="Buscar no site" data-tip="Buscar aulas, aberturas e termos"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg></button>
+        <input id="gs-q" type="text" placeholder="Buscar no site" aria-label="Buscar no site" autocomplete="off">
+        <div class="results"></div>
+      </div>
+      <button class="theme-btn" id="themeBtn" aria-label="Alternar tema" data-tip="Tema claro ou escuro">◐</button>
+      <div class="menu-wrap">
+        <button class="theme-btn menu-btn" id="menuBtn" aria-label="Atalhos" data-tip="Atalhos"><span aria-hidden="true">＋</span></button>
+        <div class="menu" id="menu"></div>
+      </div>
+    </div>
   </header>
   <nav class="subnav" id="subnav"></nav>
 
@@ -39,7 +52,7 @@
   <main class="section on" id="tab-analise">
     <div class="board-col">
       <div class="board-wrap">
-        <div class="evalbar" title="Vantagem (brancas acima)"><div class="evalfill" id="evalfill"></div><span class="evalnum" id="evalnum">0.0</span></div>
+        <div class="evalbar" data-tip="Vantagem: quanto mais claro, melhor para as brancas"><div class="evalfill" id="evalfill"></div><span class="evalnum" id="evalnum">0.0</span></div>
         <div class="board-stage"><div class="board" id="a-board"></div><svg class="arrow-layer" id="a-arrowLayer"></svg></div>
       </div>
       <div class="ctrl">
@@ -158,7 +171,7 @@
         <label class="lbl">Força (Skill 0–20)</label>
         <div class="row"><input id="p-skill" type="range" min="0" max="20" value="3" style="flex:1"><span id="p-skillVal">3</span></div>
         <label class="chk"><input type="checkbox" id="p-clockon"> Com relógio</label>
-        <div class="row"><input class="num" id="p-clockmin" type="number" min="1" max="60" value="5" title="minutos"><input class="num" id="p-clockinc" type="number" min="0" max="60" value="0" title="incremento (s)"></div>
+        <div class="row"><input class="num" id="p-clockmin" type="number" min="1" max="60" value="5" aria-label="Minutos por jogador" data-tip="Minutos por jogador"><input class="num" id="p-clockinc" type="number" min="0" max="60" value="0" aria-label="Segundos ganhos por lance" data-tip="Segundos ganhos por lance"></div>
         <button id="p-start">Começar</button>
       </div>
       <div class="card">
@@ -310,6 +323,7 @@
         <div class="lbl">Perfil (salvo neste navegador)</div>
         <label class="lbl">Nome</label><input class="num" id="pf-name" placeholder="seu nome">
         <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
+        <label class="chk"><input type="checkbox" id="pf-motion"> Animações</label>
         <button id="pf-reset">Zerar progresso</button>
         <div class="status"><span id="pf-status"></span></div>
       </div>
@@ -325,10 +339,15 @@
         <button id="bk-apply" hidden>Substituir meu progresso</button>
       </div>
       <div class="card">
-        <h2 class="lesson-title" id="pf-level"></h2>
-        <div class="meta" id="pf-xp"></div>
-        <div id="pf-streak"></div>
-        <div id="pf-elo"></div>
+        <div class="level">
+          <div class="liquid" id="pf-orb" aria-hidden="true"><span></span></div>
+          <div>
+            <h2 class="lesson-title" id="pf-level"></h2>
+            <div class="meta" id="pf-xp"></div>
+            <div id="pf-streak"></div>
+            <div id="pf-elo"></div>
+          </div>
+        </div>
         <p class="note">O Elo de treino é uma estimativa a partir dos exercícios, não um rating oficial.</p>
       </div>
       <div class="card">

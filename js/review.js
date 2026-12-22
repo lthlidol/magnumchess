@@ -33,11 +33,12 @@
     const u = $("r-user").value.trim();
     if (!u) return;
     const site = $("r-site").value;
-    $("r-list").innerHTML = "";
+    MC.motion.skeleton($("r-list"), 6);
     $("r-report").innerHTML = "";
     $("r-status").textContent = "Buscando partidas…";
     try {
       games = site === "lichess" ? await fetchLichess(u) : await fetchChessCom(u);
+      $("r-list").innerHTML = "";
       if (!games.length) { $("r-status").textContent = "Nenhuma partida encontrada."; return; }
       const ul = $("r-list");
       games.forEach((g, i) => {
@@ -45,17 +46,19 @@
         const li = document.createElement("li");
         const btn = document.createElement("button");
         btn.textContent = g.label;
-        btn.onclick = () => reviewGame(i);
+        btn.onclick = () => reviewGame(i, btn);
         li.appendChild(btn);
         ul.appendChild(li);
       });
+      MC.motion.reveal(ul);
       $("r-status").textContent = `${games.length} partidas. Escolha uma para revisar.`;
     } catch (e) {
+      $("r-list").innerHTML = "";
       $("r-status").textContent = "Erro: " + e.message + " (usuário existe? partidas públicas?)";
     }
   }
 
-  async function reviewGame(idx) {
+  async function reviewGame(idx, btn) {
     const g = games[idx];
     const chess = new Chess();
     if (!chess.load_pgn(g.pgn)) { $("r-status").textContent = "PGN inválido."; return; }
@@ -74,13 +77,18 @@
     const evalsWhite = new Array(fens.length);
     const bestUci = new Array(fens.length);
     $("r-report").innerHTML = "";
+    const bar = MC.motion.progress(btn);
+    $("r-list").inert = true; // two reviews at once would mix engine answers
     for (let i = 0; i < fens.length; i++) {
+      bar.set(i / fens.length);
       $("r-status").textContent = `Analisando ${i + 1}/${fens.length}…`;
       const turn = fens[i].split(" ")[1];
       const res = await MC.engine.analyze(fens[i], { movetime: mt, multipv: 1 });
       evalsWhite[i] = MC.toWhiteCp(res.top, turn);
       bestUci[i] = res.bestmove;
     }
+    bar.end(true);
+    $("r-list").inert = false;
 
     // classify the user's moves
     const userMoves = [];
@@ -113,6 +121,7 @@
       }
     }
     renderReport(g, userColor, userMoves);
+    MC.motion.reveal($("r-report"));
     if (MC.profile) MC.profile.bump("gamesReviewed");
     $("r-status").textContent = "Revisão concluída.";
   }

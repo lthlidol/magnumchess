@@ -161,12 +161,15 @@
     const rep = new Chess(); const fens = [rep.fen()];
     for (const m of verbose) { rep.move(m); fens.push(rep.fen()); }
     const ev = new Array(fens.length), best = new Array(fens.length);
+    const bar = MC.motion.progress($("p-analyze"));
     for (let i = 0; i < fens.length; i++) {
+      bar.set(i / fens.length);
       setStatus(`Analisando partida ${i + 1}/${fens.length}…`, "busy");
       const turn = fens[i].split(" ")[1];
       const r = await MC.engine.analyze(fens[i], { movetime: 150, multipv: 1 });
       ev[i] = MC.toWhiteCp(r.top, turn); best[i] = r.bestmove;
     }
+    bar.end(true);
     drawGraph(ev);
     // human blunders
     const items = [];
@@ -179,6 +182,7 @@
         items.push(`${Math.floor(i / 2) + 1}. ${verbose[i].san} — ${cl.label}${best[i] ? ", melhor " + MC.sanOf(fens[i], best[i]) : ""}`);
     }
     $("p-review").innerHTML = items.length ? items.map((t) => `<li>${t}</li>`).join("") : "<li>Sem erros graves. Bom jogo!</li>";
+    MC.motion.reveal($("p-review"));
     setStatus("Análise da partida pronta.", "ok");
   }
   function drawGraph(ev) {

@@ -103,4 +103,10 @@ const html = fs.readFileSync(root + "index.html", "utf8");
 const code = fs.readdirSync(root + "js").map((f) => fs.readFileSync(root + "js/" + f, "utf8")).join("\n");
 const used = [...html.matchAll(/(?:src|href)="([^"]+)"/g), ...code.matchAll(/"([\w/.-]+\.(?:json|wasm))"/g)].map((m) => m[1]);
 used.forEach((f) => assert(files.includes(f), f + " fora da lista de sw.js"));
+
+// animation choice: kept by a backup, and anything but true/false means "follow the system"
+for (const [saved, want] of [[true, true], [false, false], ["x", null], [undefined, null]]) {
+  P.set("settings.motion", saved);
+  assert.equal(MC.parseBackup(MC.makeBackup()).profile.settings.motion, want);
+}
 console.log(`ok: ${set.length} puzzles, ${MC.SKILLS.length} habilidades`);

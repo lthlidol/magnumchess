@@ -161,15 +161,24 @@
     return true;
   }
 
-  MC.initOpenings = async function () {
-    if (O.board) return;
+  let opening = null; // shared by whoever needs the book ready
+  MC.initOpenings = () => (opening = opening || startOpenings());
+  MC.openOpening = async function (moves) {
+    MC.goTo("aberturas");
+    await MC.initOpenings();
+    if (O.tree) goPath(moves.split(" "));
+  };
+
+  async function startOpenings() {
     O.board = new MC.Board($("op-board"), null, { getGame: () => O.game, onMove: onBookMove, interactive: false });
     O.board.render();
     $("op-status").textContent = "Carregando livro…";
+    MC.motion.skeleton($("op-moves"), 7);
     try {
       [O.tree] = await Promise.all([MC.loadTree(), MC.loadOpenings()]);
     } catch (e) {
-      O.board = null; // reopening the tab retries
+      opening = null; // reopening the tab retries
+      $("op-moves").innerHTML = "";
       $("op-status").textContent = "Não foi possível carregar o livro de aberturas.";
       return;
     }
@@ -184,10 +193,11 @@
     $("op-flip").onclick = () => O.board.toggleFlip();
     $("op-open").onclick = () => MC.openFenInAnalysis(O.game.fen());
     goPath([]);
-  };
+    MC.motion.reveal($("op-moves"));
+  }
 
   // ---------- Glossário ----------
-  const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const plain = MC.plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
   function renderGlossary() {
     const q = plain($("gl-q").value.trim());
@@ -197,6 +207,12 @@
     hits.sort((a, b) => a[0].localeCompare(b[0], "pt")).forEach(([t, d]) => dl.append(el("dt", "", t), el("dd", "", d)));
     $("gl-count").textContent = hits.length ? `${hits.length} termo${hits.length > 1 ? "s" : ""}` : "Nenhum termo encontrado.";
   }
+
+  MC.openTerm = function (term) {
+    MC.goTo("glossario");
+    $("gl-q").value = term;
+    renderGlossary();
+  };
 
   MC.initGlossary = function () {
     $("gl-q").oninput = renderGlossary;

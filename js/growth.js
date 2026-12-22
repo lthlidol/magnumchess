@@ -9,19 +9,6 @@
     return e;
   };
 
-  // two clicks to destroy something; a browser confirm() would block the page
-  function confirmClick(btn, label, action) {
-    let armed = false;
-    const disarm = () => { armed = false; btn.textContent = label; };
-    btn.textContent = label;
-    btn.onclick = () => {
-      if (armed) { disarm(); action(); return; }
-      armed = true;
-      btn.textContent = "Confirmar?";
-    };
-    btn.onblur = disarm;
-  }
-
   // ---------- Perfil ----------
   MC.ACHIEVEMENTS = [
     ["Primeira aula", "conclua uma aula", (p) => Object.keys(p.lessons).length >= 1],
@@ -46,14 +33,19 @@
     MC.initBackup();
     MC.syncThemeUI();
     $("pf-theme").onchange = () => MC.profile.toggleTheme();
-    confirmClick($("pf-reset"), "Zerar progresso", () => {
+    $("pf-motion").checked = MC.motion.on();
+    $("pf-motion").onchange = () => MC.setMotion($("pf-motion").checked);
+    MC.motion.hold($("pf-reset"), "Zerar progresso", () => {
       MC.profile.reset();
+      MC.motion.apply(MC.profile.get().settings.motion);
       MC.initPerfil();
       $("pf-status").textContent = "Progresso zerado. O diário foi mantido.";
     });
 
     const xp = MC.profile.xp(), lv = MC.profile.level(xp), days = MC.profile.streak();
     $("pf-level").textContent = `Nível ${lv}`;
+    $("pf-orb").firstElementChild.textContent = lv;
+    $("pf-orb").style.setProperty("--fill", (xp - 50 * (lv - 1) ** 2) / (50 * (2 * lv - 1)));
     $("pf-xp").textContent = `${xp} XP · faltam ${50 * lv * lv - xp} para o nível ${lv + 1}`;
     $("pf-streak").textContent = days ? `${days} dia${days > 1 ? "s" : ""} seguido${days > 1 ? "s" : ""} de estudo` : "Estude hoje para começar uma sequência.";
     $("pf-elo").textContent = p.elo.n ? `Elo de treino: ${p.elo.r} (${p.elo.n} resultado${p.elo.n > 1 ? "s" : ""})` : "Elo de treino: faça o Diagnóstico para estimar.";
@@ -90,7 +82,7 @@
     list.forEach((e) => {
       const card = el("article", "entry");
       const del = el("button", "chip");
-      confirmClick(del, "Excluir", () => { MC.profile.set("diary", MC.profile.get().diary.filter((x) => x !== e)); renderDiary(); });
+      MC.motion.hold(del, "Excluir", () => { MC.profile.set("diary", MC.profile.get().diary.filter((x) => x !== e)); renderDiary(); });
       const head = el("div", "row");
       head.append(el("span", "meta", new Date(e.at).toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" })), del);
       card.append(head, el("p", "entry-text", e.text));

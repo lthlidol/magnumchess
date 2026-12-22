@@ -27,10 +27,12 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Perfil:** nível, sequência de dias, conquistas, fraquezas por tema e Elo de treino (estimativa pelos exercícios, não é rating oficial); tema claro/escuro.
 - **Conhecimento:** árvore de 20 habilidades com o próximo passo sugerido.
 - **Diário:** anotações de estudo.
-
+- **Busca:** a lupa do topo encontra telas, aulas, aberturas e termos.
 - **Backup:** baixa e restaura todo o progresso em um arquivo JSON (Perfil).
 - **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
 - **Teclado:** no tabuleiro, setas andam pelas casas e Enter escolhe a peça e o destino. Cada casa tem rótulo para leitor de tela.
+- **Animações:** seguem a preferência do sistema ("reduzir movimento" começa desligado). Para mudar, use o botão ＋ do topo ou o Perfil.
+- **Ações sem volta** (zerar progresso, restaurar backup) exigem segurar o botão. Por leitor de tela, são dois cliques.
 
 Todo o progresso fica no `localStorage` do navegador: não sincroniza entre aparelhos e some se os dados do site forem apagados. Para levar a outro aparelho, use o backup.
 
@@ -53,7 +55,9 @@ sw.js                cópia offline (rede primeiro, cache se falhar)
 manifest.webmanifest instalação como aplicativo
 LICENSE              GPL-3.0
 css/style.css        estilos e temas
+css/motion.css       animações (parte visual)
 js/
+  motion.js          animações (parte lógica), sem dependência do resto do site
   util.js            FEN/SAN, aberturas, peças penduradas, classificação
   engine.js          worker do Stockfish (fila de 1 análise)
   board.js           tabuleiro reutilizável (clique-clique)

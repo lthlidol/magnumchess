@@ -71,8 +71,41 @@
     $("a-loadFen").click();
   };
 
+  MC.setMotion = function (on) {
+    MC.profile.set("settings.motion", on);
+    MC.motion.apply(on);
+    $("pf-motion").checked = on;
+  };
+
+  // everything the header search can open; titles that match come before descriptions
+  function find(q) {
+    const all = [
+      ...PILLARS.flatMap((p) => p.sections.map((s) => ({ title: SECTIONS[s].label, kind: p.label, open: () => MC.goTo(s) }))),
+      ...MC.LESSONS.map((l) => ({ title: l.title, kind: "Aula · " + l.level, open: () => MC.openLesson(l.id) })),
+      ...MC.OPENING_IDEAS.map((o) => ({ title: o.name, kind: "Abertura", open: () => MC.openOpening(o.moves) })),
+      ...Object.entries(MC.GLOSSARY).map(([t, d]) => ({ title: t, kind: d, open: () => MC.openTerm(t) })),
+    ];
+    const has = (s) => MC.plain(s).includes(MC.plain(q));
+    return [...all.filter((x) => has(x.title)), ...all.filter((x) => !has(x.title) && has(x.kind))];
+  }
+
+  function initHeader() {
+    MC.motion.tabs($("pillars"), "pillar-ind");
+    MC.motion.tabs($("subnav"), "subtab-ind");
+    MC.motion.search($("gs"), find);
+    MC.motion.menu($("menuBtn"), $("menu"), () => [
+      ["Resolver puzzles", () => MC.goTo("puzzles")],
+      ["Jogar contra o motor", () => MC.goTo("treino")],
+      ["Anotar no diário", () => { MC.goTo("diario"); $("dy-text").focus(); }],
+      [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],
+    ]);
+    MC.motion.balloons();
+    MC.motion.magnet(["ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "themeBtn", "menuBtn"].map($));
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     MC.profile.applyTheme();
+    MC.motion.apply(MC.profile.get().settings.motion);
     // offline copy; the site works the same without it
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     const nav = $("pillars");
@@ -85,6 +118,7 @@
       nav.appendChild(b);
     });
     $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); };
+    initHeader();
     MC.loadOpenings();
     MC.engine.init();
     activatePillar(PILLARS.find((p) => p.id === "competicao")); // start on Análise/Treino
