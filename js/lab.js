@@ -1,0 +1,108 @@
+"use strict";
+// Position Laboratory: place/remove pieces freely, build a FEN, send to Analysis.
+// Uses its own grid (positions may be illegal, so no chess.js until export).
+(function (MC) {
+  const $ = MC.$;
+  const START = { // file->rank glyphs via placement
+    placement: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+  };
+  const L = { grid: {}, side: "w", sel: null }; // grid: "e4" -> "P" (FEN char) ; sel: FEN char or "x"
+
+  function placementToGrid(placement) {
+    const g = {};
+    const rows = placement.split("/");
+    for (let r = 0; r < 8; r++) {
+      let f = 0;
+      for (const ch of rows[r]) {
+        if (/\d/.test(ch)) f += +ch;
+        else { g[MC.FILES[f] + (8 - r)] = ch; f++; }
+      }
+    }
+    return g;
+  }
+  function gridToPlacement() {
+    const rows = [];
+    for (let r = 8; r >= 1; r--) {
+      let row = "", empty = 0;
+      for (let f = 0; f < 8; f++) {
+        const c = L.grid[MC.FILES[f] + r];
+        if (c) { if (empty) { row += empty; empty = 0; } row += c; }
+        else empty++;
+      }
+      if (empty) row += empty;
+      rows.push(row);
+    }
+    return rows.join("/");
+  }
+  function fen() {
+    const placement = gridToPlacement();
+    return `${placement} ${L.side} ${MC.placementCastling(placement)} - 0 1`;
+  }
+
+  function render() {
+    const el = $("lab-board");
+    el.innerHTML = "";
+    for (let r = 0; r < 8; r++)
+      for (let c = 0; c < 8; c++) {
+        const sq = MC.FILES[c] + (8 - r);
+        const d = document.createElement("div");
+        d.className = "sq " + ((r + c) % 2 === 0 ? "l" : "d");
+        const ch = L.grid[sq];
+        if (ch) {
+          const p = document.createElement("span");
+          p.className = "pc " + (ch === ch.toUpperCase() ? "w" : "b");
+          p.textContent = MC.GLYPH[ch.toLowerCase()];
+          d.appendChild(p);
+        }
+        d.onclick = () => {
+          if (L.sel === "x" || !L.sel) delete L.grid[sq];
+          else L.grid[sq] = L.sel;
+          render();
+        };
+        el.appendChild(d);
+      }
+    $("lab-fen").value = fen();
+  }
+
+  function buildPalette() {
+    const pal = $("lab-palette");
+    pal.innerHTML = "";
+    const chars = ["K", "Q", "R", "B", "N", "P", "k", "q", "r", "b", "n", "p", "x"];
+    chars.forEach((ch) => {
+      const b = document.createElement("button");
+      b.className = "pal";
+      b.textContent = ch === "x" ? "✖" : MC.GLYPH[ch.toLowerCase()];
+      if (ch !== "x") b.classList.add(ch === ch.toUpperCase() ? "w" : "b");
+      b.onclick = () => {
+        L.sel = ch;
+        [...pal.children].forEach((x) => x.classList.toggle("on", x === b));
+      };
+      pal.appendChild(b);
+    });
+  }
+
+  MC.initLab = function () {
+    if (MC._labInit) return;
+    MC._labInit = true;
+    L.grid = placementToGrid(START.placement);
+    buildPalette();
+    $("lab-side").onclick = () => {
+      L.side = L.side === "w" ? "b" : "w";
+      $("lab-side").textContent = "Lado: " + (L.side === "w" ? "Brancas" : "Pretas");
+      $("lab-fen").value = fen();
+    };
+    $("lab-clear").onclick = () => { L.grid = {}; render(); };
+    $("lab-start").onclick = () => { L.grid = placementToGrid(START.placement); L.side = "w"; $("lab-side").textContent = "Lado: Brancas"; render(); };
+    $("lab-open").onclick = () => {
+      const f = fen();
+      try {
+        const t = new Chess();
+        if (!t.load(f)) throw new Error("ilegal");
+        MC.openFenInAnalysis(f);
+      } catch (e) {
+        $("lab-status").textContent = "Posição ilegal (confira reis, peões na 1ª/8ª, etc).";
+      }
+    };
+    render();
+  };
+})(window.MC);

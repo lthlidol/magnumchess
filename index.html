@@ -9,22 +9,21 @@
   <script src="js/util.js" defer></script>
   <script src="js/engine.js" defer></script>
   <script src="js/board.js" defer></script>
+  <script src="js/profile.js" defer></script>
   <script src="js/analysis.js" defer></script>
   <script src="js/review.js" defer></script>
   <script src="js/puzzles.js" defer></script>
   <script src="js/play.js" defer></script>
+  <script src="js/lab.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
   <header class="top">
     <span class="logo"><span class="logo-a">Magnum</span><span class="logo-b">Chess</span></span>
-    <nav class="tabs">
-      <button class="tab on" data-tab="analise">Análise</button>
-      <button class="tab" data-tab="revisao">Revisão</button>
-      <button class="tab" data-tab="puzzles">Puzzles</button>
-      <button class="tab" data-tab="treino">Treino</button>
-    </nav>
+    <nav class="pillars" id="pillars"></nav>
+    <button class="theme-btn" id="themeBtn" title="Alternar tema">◐</button>
   </header>
+  <nav class="subnav" id="subnav"></nav>
 
   <!-- ============ ANÁLISE ============ -->
   <main class="section on" id="tab-analise">
@@ -129,6 +128,47 @@
         <button id="p-start">Começar</button>
         <button id="p-hint">Dica</button>
         <button id="p-flip">Girar</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ LABORATÓRIO ============ -->
+  <main class="section" id="tab-lab">
+    <div class="board-col">
+      <div class="board-wrap"><div class="board-stage"><div class="board" id="lab-board"></div></div></div>
+      <div class="ctrl">
+        <button id="lab-side">Lado: Brancas</button>
+        <button id="lab-clear">Limpar</button>
+        <button id="lab-start">Inicial</button>
+      </div>
+      <div class="status"><span id="lab-status">Clique numa peça da paleta e depois numa casa.</span></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <div class="lbl">Paleta (✖ apaga)</div>
+        <div class="palette" id="lab-palette"></div>
+      </div>
+      <div class="card">
+        <label class="lbl">FEN</label>
+        <textarea id="lab-fen" rows="2" readonly></textarea>
+        <button id="lab-open">Abrir na Análise</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ PERFIL ============ -->
+  <main class="section" id="tab-perfil">
+    <div class="panel wide">
+      <div class="card">
+        <div class="lbl">Perfil (salvo neste navegador)</div>
+        <label class="lbl">Nome</label><input class="num" id="pf-name" placeholder="seu nome">
+        <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
+        <button id="pf-reset">Zerar progresso</button>
+        <div class="status"><span id="pf-status"></span></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Estatísticas</div>
+        <ul class="tips" id="pf-stats"></ul>
       </div>
     </div>
   </main>

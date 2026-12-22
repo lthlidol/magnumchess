@@ -159,6 +159,30 @@ window.MC = window.MC || {};
     return tips;
   };
 
+  // castling rights inferred from standard squares of a placement string
+  MC.placementCastling = function (placement) {
+    try {
+      const g = placement.split("/").map((row) => {
+        const o = [];
+        for (const ch of row) {
+          if (/\d/.test(ch)) for (let i = 0; i < +ch; i++) o.push(null);
+          else o.push(ch);
+        }
+        while (o.length < 8) o.push(null);
+        return o;
+      });
+      if (g.length !== 8) return "-";
+      let c = "";
+      if (g[7][4] === "K" && g[7][7] === "R") c += "K";
+      if (g[7][4] === "K" && g[7][0] === "R") c += "Q";
+      if (g[0][4] === "k" && g[0][7] === "r") c += "k";
+      if (g[0][4] === "k" && g[0][0] === "r") c += "q";
+      return c || "-";
+    } catch (e) {
+      return "-";
+    }
+  };
+
   MC.phaseOf = function (fen, ply) {
     const map = pieceMap(fen);
     const pieces = Object.values(map).filter((p) => p.type !== "k" && p.type !== "p").length;

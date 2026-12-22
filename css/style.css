@@ -3,13 +3,26 @@
   --mut: #9aa3b2; --accent: #ff9f1c; --ok: #35c46b; --warn: #e0a000; --err: #e5484d;
   --light: #e8ebf0; --dark: #6d7585; --sel: #ffd97a; --board: 440px;
 }
+html[data-theme="light"] {
+  --bg: #f4f6fa; --panel: #ffffff; --line: #d7dbe4; --txt: #1b1f27;
+  --mut: #5b6472; --light: #eceff5; --dark: #9aa3b5; --sel: #ffcf5c;
+}
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--txt); font: 14px/1.45 system-ui, sans-serif; }
 .top { display: flex; align-items: center; gap: 20px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .logo { font-weight: 800; font-size: 20px; } .logo-a { color: var(--txt); } .logo-b { color: var(--accent); }
-.tabs { display: flex; gap: 6px; }
-.tab { padding: 8px 14px; border: 1px solid var(--line); background: #11141a; color: var(--mut); border-radius: 8px; cursor: pointer; font-weight: 600; }
-.tab.on { background: var(--accent); color: #111; border-color: var(--accent); }
+.pillars { display: flex; gap: 6px; flex-wrap: wrap; }
+.pillar { padding: 8px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--mut); border-radius: 8px; cursor: pointer; font-weight: 700; }
+.pillar.on { background: var(--accent); color: #111; border-color: var(--accent); }
+.theme-btn { margin-left: auto; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); cursor: pointer; font-size: 16px; }
+.subnav { display: flex; gap: 6px; padding: 10px 20px 0; flex-wrap: wrap; }
+.subnav:empty { display: none; }
+.subtab { padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--mut); border-radius: 6px; cursor: pointer; font-size: 13px; }
+.subtab.on { color: var(--accent); border-color: var(--accent); }
+.palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.pal { font-size: 22px; padding: 4px; border: 1px solid var(--line); background: #11141a; border-radius: 6px; cursor: pointer; line-height: 1; }
+.pal.w { color: #fff; text-shadow: 0 0 2px #000; } .pal.b { color: #111; background: #cfd4de; }
+.pal.on { outline: 2px solid var(--accent); }
 
 .section { display: none; gap: 24px; padding: 20px; flex-wrap: wrap; }
 .section.on { display: flex; }
