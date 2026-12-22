@@ -6,8 +6,8 @@
   MC.toWhiteCp = function (line, turn) {
     if (!line) return 0;
     if (line.mate !== undefined) {
-      const wm = turn === "w" ? line.mate : -line.mate;
-      return wm > 0 ? 100000 : -100000;
+      // mate 0 = side to move is already checkmated
+      return (line.mate > 0) === (turn === "w") ? 100000 : -100000;
     }
     const cp = line.cp || 0;
     return turn === "w" ? cp : -cp;

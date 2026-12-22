@@ -27,6 +27,8 @@
     const line = String(e.data);
     if (!current) return;
     if (line.startsWith("info")) {
+      // checkmated position: Stockfish reports "mate 0" with no pv
+      if (/\bscore mate 0\b/.test(line)) current.mated = { mate: 0 };
       const pv = /\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/.exec(line);
       if (!pv) return;
       const mpv = /\bmultipv (\d+)/.exec(line);
@@ -42,7 +44,7 @@
       const bm = line.split(/\s+/)[1];
       const job = current; current = null; busy = false;
       const lines = Object.keys(job.lines).map(Number).sort((a, b) => a - b).map((i) => job.lines[i]);
-      job.resolve({ bestmove: bm && bm !== "(none)" ? bm : null, lines, top: lines[0] || null });
+      job.resolve({ bestmove: bm && bm !== "(none)" ? bm : null, lines, top: lines[0] || job.mated || null });
       pump();
     }
   }
@@ -55,7 +57,8 @@
     await init();
     current = { lines: {}, resolve };
     worker.postMessage("setoption name MultiPV value " + (req.multipv || 1));
-    if (req.skill !== undefined) worker.postMessage("setoption name Skill Level value " + req.skill);
+    // the option sticks between searches, so a weak bot game must not weaken later analysis
+    worker.postMessage("setoption name Skill Level value " + (req.skill ?? 20));
     worker.postMessage("ucinewgame");
     worker.postMessage("position fen " + req.fen);
     worker.postMessage("go " + (req.movetime ? "movetime " + req.movetime : "depth " + (req.depth || 16)));

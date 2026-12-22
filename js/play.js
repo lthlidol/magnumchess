@@ -94,11 +94,13 @@
     P.thinking = true;
     setStatus("Motor pensando…", "busy");
     const style = $("p-style").value;
-    const res = await MC.engine.analyze(P.game.fen(), {
+    const fen = P.game.fen();
+    const res = await MC.engine.analyze(fen, {
       movetime: 300,
       skill: Math.max(0, Math.min(20, +$("p-skill").value)),
       multipv: style === "equilibrado" ? 1 : 4,
     });
+    if (P.game.fen() !== fen) return; // a new game started meanwhile
     P.thinking = false;
     if (P.over) return;
     let uci = res.bestmove;
