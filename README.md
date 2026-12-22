@@ -1,45 +1,59 @@
 # MagnumChess
 
-Canto de estudo de xadrez — 100% client-side, roda offline (exceto Puzzles e Revisão, que usam APIs públicas). Motor Stockfish local em WebAssembly. Feito para **estudo e evolução**, não para trapaça: o tabuleiro é seu, não há sobreposição em partidas ao vivo de outros sites.
+Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. O motor (Stockfish) roda local via WebAssembly. Feita para **aprender e evoluir** — entender *por que* um lance é bom, não só qual é. Não é ferramenta de trapaça: o tabuleiro é seu, não há sobreposição em partidas ao vivo de terceiros.
 
-Site: **https://lthlidol.github.io/magnumchess/**
+**Site:** https://lthlidol.github.io/magnumchess/
 
-## Funcionalidades
+## Navegação (5 pilares)
 
-- **Análise** — tabuleiro jogável, Stockfish local, barra de avaliação, melhor lance em SAN, MultiPV, nome da abertura ao vivo (base lichess, ~3865 posições), seta do melhor lance. Para aprender:
-  - **Feedback em palavras** após cada lance (Melhor / Bom / Imprecisão / Erro / Blunder) com o lance que era melhor.
-  - **Peças penduradas** destacadas em vermelho (heurística de ataque/defesa).
-  - **Dicas de princípios de abertura** (centro, desenvolvimento, roque, dama cedo).
-  - Carregar FEN e PGN, navegar lance a lance.
-- **Revisão** — busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) via API pública, roda o motor posição a posição e gera um **perfil de fraqueza**: contagem por severidade, ACPL, fase mais fraca, peças penduradas e piores lances (com "abrir" na Análise).
-- **Puzzles** — táticas do lichess por tema (mate em 1/2, garfo, cravada, peça pendurada), com dica e solução. Sem internet, cai em mate-em-1 offline.
-- **Treino** — jogar contra o motor com força ajustável (Stockfish Skill 0–20), dica sob demanda, e finais básicos (R+D, R+T, R+P vs R).
+- **Academia** — teoria e fundamentos *(em construção)*.
+- **Treinamento** — Puzzles e Laboratório de posições.
+- **Inteligência** — raciocínio e cálculo *(em construção)*.
+- **Competição** — jogar contra o motor, Análise e Revisão de partidas.
+- **Evolução** — Perfil, estatísticas e configurações.
+
+## O que já funciona
+
+- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Bom/Imprecisão/Erro/Blunder), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e navegar lance a lance.
+- **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e gera um perfil de fraqueza (ACPL, fase mais fraca, piores lances). Os seus erros viram puzzles.
+- **Puzzles:** fontes Offline (mate em 1, gerado localmente), Online (lichess, todos os temas), Meus erros e Revisão espaçada (Leitner). Dicas graduais (casa → seta → solução).
+- **Treino (jogar):** motor com força ajustável (Skill 0–20) e estilos (equilibrado/agressivo/defensivo/posicional/tático), relógio opcional, desfazer, finais básicos e **análise pós-jogo** com gráfico de avaliação.
+- **Perfil:** nome e estatísticas em `localStorage`; tema claro/escuro.
 
 ## Rodar localmente
 
-`file://` não carrega o Worker/WASM no Firefox. Sirva por HTTP:
+Abrir o `index.html` por `file://` não carrega o WebAssembly no Firefox/Chrome. Sirva por HTTP:
 
 ```
-cd magnumchess && python3 -m http.server 8000
+cd magnumchess
+python3 -m http.server 8000
 ```
 
 Abra `http://localhost:8000`.
 
-## Como um iniciante usa
+## Estrutura
 
-1. **Revisão**: coloque seu usuário e veja onde perde pontos (fase, blunders, peças penduradas).
-2. **Puzzles**: treine o padrão que mais aparece como fraqueza.
-3. **Análise**: refaça seus piores lances e veja o feedback + peças penduradas.
-4. **Treino**: jogue contra força baixa e suba o Skill conforme evolui.
+```
+index.html          entrada + layout
+css/style.css        estilos e temas
+js/
+  util.js            FEN/SAN, aberturas, peças penduradas, classificação
+  engine.js          worker do Stockfish (fila de 1 análise)
+  board.js           tabuleiro reutilizável (clique-clique)
+  profile.js         perfil/estatísticas (localStorage)
+  srs.js             repetição espaçada + puzzles de erros
+  analysis.js review.js puzzles.js play.js lab.js   seções
+  main.js            navegação dos pilares
+engine/              stockfish.js + stockfish.wasm (GPL)
+lib/chess.js         regras/validação (BSD-2-Clause)
+openings.json        ~3865 aberturas (base lichess), por EPD
+puzzles-offline.json 50 mate em 1 verificados
+```
 
-## Privacidade e limites
+## Privacidade
 
-Só dados **públicos**, por nome de usuário digitado por você. Nunca pede login, senha ou token. Partidas privadas não são acessadas.
+Só dados públicos, por nome de usuário que você digita. Nunca pede login, senha ou token. Partidas privadas não são acessadas.
 
-## Dependências (vendorizadas)
+## Licenças
 
-- `engine/stockfish.js` + `stockfish.wasm` — Stockfish.js (nmrugg), **GPL**. Ver `engine/stockfish-LICENSE.txt`.
-- `lib/chess.js` — chess.js (Jeff Hlywa), **BSD-2-Clause**.
-- `openings.json` — gerado da base de aberturas do lichess-org/chess-openings.
-
-Por conter Stockfish (GPL), este projeto é distribuído sob **GPL**.
+Inclui Stockfish.js (**GPL**) e chess.js (**BSD-2-Clause**). Por conter Stockfish, o projeto é distribuído sob **GPL**.

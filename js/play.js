@@ -7,16 +7,51 @@
     kr: "4k3/8/8/8/8/8/8/4K2R w K - 0 1",
     kp: "4k3/8/8/4P3/8/8/8/4K3 w - - 0 1",
   };
-  const P = { game: new Chess(), board: null, human: "w", thinking: false };
+  const P = {
+    game: new Chess(), board: null, human: "w", thinking: false,
+    clockOn: false, time: { w: 0, b: 0 }, inc: 0, timer: null, over: false,
+  };
 
   function setStatus(t, cls) { $("p-status").textContent = t; $("p-dot").className = "dot" + (cls ? " " + cls : ""); }
+
+  // ---- clock ----
+  function fmt(ms) {
+    if (ms < 0) ms = 0;
+    const s = Math.ceil(ms / 1000);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  function renderClocks() {
+    $("p-clock-w").textContent = P.clockOn ? fmt(P.time.w) : "–";
+    $("p-clock-b").textContent = P.clockOn ? fmt(P.time.b) : "–";
+    $("p-clock-w").classList.toggle("active", P.clockOn && !P.over && P.game.turn() === "w");
+    $("p-clock-b").classList.toggle("active", P.clockOn && !P.over && P.game.turn() === "b");
+  }
+  function stopTimer() { if (P.timer) { clearInterval(P.timer); P.timer = null; } }
+  function startTimer() {
+    stopTimer();
+    if (!P.clockOn || P.over) return;
+    let last = Date.now();
+    P.timer = setInterval(() => {
+      const now = Date.now(), d = now - last; last = now;
+      const t = P.game.turn();
+      P.time[t] -= d;
+      if (P.time[t] <= 0) { P.time[t] = 0; renderClocks(); flag(t); return; }
+      renderClocks();
+    }, 100);
+  }
+  function flag(color) {
+    stopTimer(); P.over = true;
+    setStatus((color === P.human ? "Seu tempo acabou. Você perdeu." : "Tempo do motor acabou. Você venceu."), "ok");
+  }
 
   function refresh() {
     P.board.setHanging(MC.hangingSquares(P.game.fen()));
     P.board.render();
+    renderClocks();
     if (P.game.game_over()) {
+      P.over = true; stopTimer();
       let r = "Fim de jogo.";
-      if (P.game.in_checkmate()) r = (P.game.turn() === P.human ? "Xeque-mate. Você perdeu." : "Xeque-mate! Você venceu.");
+      if (P.game.in_checkmate()) r = P.game.turn() === P.human ? "Xeque-mate. Você perdeu." : "Xeque-mate! Você venceu.";
       else if (P.game.in_draw()) r = "Empate.";
       setStatus(r, "ok");
       return false;
@@ -25,47 +60,136 @@
   }
 
   function onUserMove(from, to, promo) {
-    if (P.thinking || P.game.turn() !== P.human) return false;
+    if (P.thinking || P.over || P.game.turn() !== P.human) return false;
     const mv = P.game.move({ from, to, promotion: promo || "q" });
     if (!mv) return false;
+    if (P.clockOn) P.time[P.human] += P.inc;
     P.board.setLastMove(mv);
-    if (refresh()) engineMove();
+    if (refresh()) { startTimer(); engineMove(); }
     return true;
   }
 
+  // ---- style-biased move choice ----
+  function styleScore(fen, uci, style) {
+    const g = new Chess(fen);
+    const mv = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
+    if (!mv) return 0;
+    const fileC = Math.abs("abcdefgh".indexOf(mv.to[0]) - 3.5);
+    const centre = 4 - fileC; // higher = more central file
+    const cap = mv.flags.includes("c") || mv.flags.includes("e");
+    const check = g.in_check();
+    const castle = mv.flags.includes("k") || mv.flags.includes("q");
+    const dev = (mv.piece === "n" || mv.piece === "b") ? 1 : 0;
+    switch (style) {
+      case "agressivo": return (cap ? 3 : 0) + (check ? 3 : 0) + centre * 0.3;
+      case "tatico": return (cap ? 2 : 0) + (check ? 2 : 0) + (mv.promotion ? 3 : 0);
+      case "defensivo": return (castle ? 4 : 0) + (cap ? 0.5 : 1.2) - (check ? 0 : 0);
+      case "posicional": return centre * 0.8 + dev * 2 + (castle ? 2 : 0);
+      default: return 0;
+    }
+  }
+
   async function engineMove() {
+    if (P.over) return;
     P.thinking = true;
     setStatus("Motor pensando…", "busy");
+    const style = $("p-style").value;
     const res = await MC.engine.analyze(P.game.fen(), {
       movetime: 300,
       skill: Math.max(0, Math.min(20, +$("p-skill").value)),
-      multipv: 1,
+      multipv: style === "equilibrado" ? 1 : 4,
     });
     P.thinking = false;
-    if (!res.bestmove) { refresh(); return; }
-    const mv = P.game.move({ from: res.bestmove.slice(0, 2), to: res.bestmove.slice(2, 4), promotion: "q" });
+    if (P.over) return;
+    let uci = res.bestmove;
+    if (style !== "equilibrado" && res.lines && res.lines.length > 1) {
+      const bestCp = res.lines[0].cp !== undefined ? res.lines[0].cp : 10000;
+      const near = res.lines.filter((l) => l.cp === undefined || bestCp - l.cp <= 70); // within 0.7
+      let best = -Infinity;
+      near.forEach((l) => { const s = styleScore(P.game.fen(), l.move, style); if (s > best) { best = s; uci = l.move; } });
+    }
+    if (!uci) { refresh(); return; }
+    const mv = P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: "q" });
+    if (P.clockOn) P.time[P.human === "w" ? "b" : "w"] += P.inc;
     P.board.setLastMove(mv);
-    if (refresh()) setStatus("Seu lance.", "busy");
+    if (refresh()) { startTimer(); setStatus("Seu lance.", "busy"); }
   }
 
   function start() {
     if (MC.profile) MC.profile.bump("gamesPlayed");
-    const fen = PRESETS[$("p-preset").value] || PRESETS.start;
-    P.game.load(fen);
+    stopTimer(); P.over = false; P.thinking = false;
+    P.game.load(PRESETS[$("p-preset").value] || PRESETS.start);
     P.human = $("p-color").value;
+    P.clockOn = $("p-clockon").checked;
+    const mins = Math.max(1, Math.min(60, +$("p-clockmin").value || 5));
+    P.inc = Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
+    P.time = { w: mins * 60000, b: mins * 60000 };
     P.board.flip = P.human === "b";
-    P.board.setArrow(null);
-    P.board.setLastMove(null);
+    P.board.setArrow(null); P.board.setLastMove(null);
+    $("p-graph").innerHTML = ""; $("p-review").innerHTML = "";
     if (refresh()) {
       if (P.game.turn() !== P.human) engineMove();
-      else setStatus("Seu lance.", "busy");
+      else { startTimer(); setStatus("Seu lance.", "busy"); }
     }
   }
 
+  function undo() {
+    if (P.thinking) return;
+    // undo back to the human's turn (one or two half-moves)
+    P.game.undo();
+    if (P.game.turn() !== P.human) P.game.undo();
+    P.over = false;
+    P.board.setLastMove(P.game.history({ verbose: true }).slice(-1)[0] || null);
+    refresh();
+    startTimer();
+    setStatus("Lance desfeito. Seu lance.", "busy");
+  }
+
   async function hint() {
-    if (P.game.turn() !== P.human || P.thinking) return;
+    if (P.game.turn() !== P.human || P.thinking || P.over) return;
     const res = await MC.engine.analyze(P.game.fen(), { movetime: 400, multipv: 1 });
     if (res.bestmove) P.board.setArrow(res.bestmove);
+  }
+
+  // ---- post-game analysis: eval graph + blunders ----
+  async function analyzeGame() {
+    const verbose = P.game.history({ verbose: true });
+    if (!verbose.length) { setStatus("Nada para analisar ainda.", "err"); return; }
+    stopTimer();
+    const rep = new Chess(); const fens = [rep.fen()];
+    for (const m of verbose) { rep.move(m); fens.push(rep.fen()); }
+    const ev = new Array(fens.length), best = new Array(fens.length);
+    for (let i = 0; i < fens.length; i++) {
+      setStatus(`Analisando partida ${i + 1}/${fens.length}…`, "busy");
+      const turn = fens[i].split(" ")[1];
+      const r = await MC.engine.analyze(fens[i], { movetime: 150, multipv: 1 });
+      ev[i] = MC.toWhiteCp(r.top, turn); best[i] = r.bestmove;
+    }
+    drawGraph(ev);
+    // human blunders
+    const items = [];
+    for (let i = 0; i < verbose.length; i++) {
+      if (verbose[i].color !== P.human) continue;
+      const s = verbose[i].color, toS = (w) => (s === "w" ? w : -w);
+      const loss = Math.max(0, toS(ev[i]) - toS(ev[i + 1]));
+      const cl = MC.classify(loss, best[i] === verbose[i].from + verbose[i].to + (verbose[i].promotion || ""));
+      if (cl.k === "mistake" || cl.k === "blunder")
+        items.push(`${Math.floor(i / 2) + 1}. ${verbose[i].san} — ${cl.label}${best[i] ? ", melhor " + MC.sanOf(fens[i], best[i]) : ""}`);
+    }
+    $("p-review").innerHTML = items.length ? items.map((t) => `<li>${t}</li>`).join("") : "<li>Sem erros graves. Bom jogo!</li>";
+    setStatus("Análise da partida pronta.", "ok");
+  }
+  function drawGraph(ev) {
+    const w = 260, h = 70, n = ev.length;
+    const clamp = (x) => Math.max(-800, Math.min(800, x));
+    const pts = ev.map((e, i) => {
+      const x = n > 1 ? (i / (n - 1)) * w : 0;
+      const y = h / 2 - (clamp(e) / 800) * (h / 2);
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    $("p-graph").innerHTML =
+      `<svg width="${w}" height="${h}" class="evalgraph"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#555"/>` +
+      `<polyline points="${pts}" fill="none" stroke="#ff9f1c" stroke-width="2"/></svg>`;
   }
 
   MC.initPlay = function () {
@@ -79,6 +203,8 @@
     $("p-start").onclick = start;
     $("p-hint").onclick = hint;
     $("p-flip").onclick = () => P.board.toggleFlip();
+    $("p-undo").onclick = undo;
+    $("p-analyze").onclick = analyzeGame;
     start();
   };
 })(window.MC);

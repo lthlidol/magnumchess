@@ -118,7 +118,9 @@
   <!-- ============ TREINO ============ -->
   <main class="section" id="tab-treino">
     <div class="board-col">
+      <div class="clocks"><span class="clock" id="p-clock-b">–</span><span class="clock" id="p-clock-w">–</span></div>
       <div class="board-wrap"><div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg></div></div>
+      <div class="ctrl"><button id="p-hint">Dica</button><button id="p-undo">Desfazer</button><button id="p-flip">Girar</button></div>
       <div class="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
     </div>
     <div class="panel">
@@ -132,11 +134,25 @@
         </select>
         <label class="lbl">Você joga de</label>
         <select class="num" id="p-color"><option value="w">Brancas</option><option value="b">Pretas</option></select>
-        <label class="lbl">Força do motor (Skill 0–20)</label>
+        <label class="lbl">Estilo do bot</label>
+        <select class="num" id="p-style">
+          <option value="equilibrado">Equilibrado</option>
+          <option value="agressivo">Agressivo</option>
+          <option value="defensivo">Defensivo</option>
+          <option value="posicional">Posicional</option>
+          <option value="tatico">Tático</option>
+        </select>
+        <label class="lbl">Força (Skill 0–20)</label>
         <div class="row"><input id="p-skill" type="range" min="0" max="20" value="3" style="flex:1"><span id="p-skillVal">3</span></div>
+        <label class="chk"><input type="checkbox" id="p-clockon"> Com relógio</label>
+        <div class="row"><input class="num" id="p-clockmin" type="number" min="1" max="60" value="5" title="minutos"><input class="num" id="p-clockinc" type="number" min="0" max="60" value="0" title="incremento (s)"></div>
         <button id="p-start">Começar</button>
-        <button id="p-hint">Dica</button>
-        <button id="p-flip">Girar</button>
+      </div>
+      <div class="card">
+        <div class="lbl">Análise pós-jogo</div>
+        <button id="p-analyze">Analisar partida</button>
+        <div id="p-graph"></div>
+        <ul class="tips" id="p-review"></ul>
       </div>
     </div>
   </main>
