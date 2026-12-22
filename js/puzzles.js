@@ -11,6 +11,7 @@
 
   function startFrom(p) {
     P.puzzle = p;
+    P.checking = false;
     P.game = new Chess(p.fen);
     P.solution = p.solution;
     P.idx = 0;
@@ -38,13 +39,12 @@
   }
 
   function onUserMove(from, to) {
-    if (P.idx >= P.solution.length) return false;
+    if (P.checking || P.idx >= P.solution.length) return false;
     const r = MC.stepLine(P.game, P.solution, P.idx, from, to);
     if (!r) return false;
     if (!r.ok) {
-      P.failed = true;
-      rate(false);
-      setStatus("Não é a melhor. Tente de novo.", "err");
+      if (P.puzzle.themes.includes("meusErros")) judge(from, to, r.sans[0]);
+      else miss();
       return false;
     }
     P.idx = r.idx;
@@ -54,6 +54,29 @@
     P.board.render();
     setStatus("Certo! Continue.", "busy");
     return true;
+  }
+
+  function miss() {
+    P.failed = true;
+    rate(false);
+    setStatus("Não é a melhor. Tente de novo.", "err");
+  }
+
+  // a position from a real game may have more than one good move
+  async function judge(from, to, san) {
+    const p = P.puzzle, after = new Chess(P.game.fen());
+    after.move({ from, to, promotion: "q" });
+    P.checking = true;
+    setStatus(`Conferindo ${san}…`, "busy");
+    const good = await MC.asGood(P.game.fen(), after).catch(() => false);
+    if (P.puzzle !== p || !P.checking) return; // another puzzle was opened
+    P.checking = false;
+    if (P.idx >= P.solution.length) return; // the solution was shown meanwhile
+    if (!good) { miss(); return; }
+    P.board.setHint(null); P.board.setArrow(null);
+    P.board.setLastMove(P.game.move({ from, to, promotion: "q" }));
+    P.idx = P.solution.length;
+    finish();
   }
 
   function finish() {
@@ -111,7 +134,7 @@
     if (req !== P.req) return;
     MC.motion.unveil(stage);
     if (!p) {
-      setStatus(src === "mistakes" ? "Sem erros guardados. Faça uma Revisão primeiro."
+      setStatus(src === "mistakes" ? "Sem erros guardados. Analise uma partida no Treino ou faça uma Revisão primeiro."
         : src === "srs" ? "Nada para revisar agora. Volte depois." : "Não foi possível carregar os puzzles.", src === "srs" ? "ok" : "err");
       return;
     }

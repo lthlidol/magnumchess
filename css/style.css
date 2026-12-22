@@ -160,6 +160,7 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
 .scroll { display: grid; gap: var(--s2); max-height: 380px; overflow-y: auto; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .chip { min-height: 36px; padding: 0 var(--s3); font-size: var(--fs-small); font-weight: 400; }
+@media (pointer: coarse) { .chip { min-height: var(--tap); } }
 .chip.on { border-color: var(--accent); background: var(--surface-2); font-weight: 600; }
 .library, .library details > div { display: grid; gap: var(--s2); }
 .library:empty, .chips:empty, .row:empty { display: none; }

@@ -9,10 +9,13 @@
   const dayOf = (at) => new Date(at).toLocaleDateString("en-CA");
   const distinct = (a) => new Set(a).size;
 
+  let rows = { src: null, by: {} }; // answers already read, by competency
+
   const S = {
     levels: [], list: [], byId: {}, MIN, PROOF, CEILING,
 
     fill(data) {
+      rows.src = null;
       S.levels = data.levels;
       S.list = data.list;
       S.byId = Object.fromEntries(S.list.map((c) => [c.id, c]));
@@ -30,7 +33,15 @@
       }
       return { ...e, level: e.d, kind: e.by === "vis" ? "r" : "a", comps: S.list.filter((c) => c.themes.some((t) => e.t.includes(t))).map((c) => c.id) };
     },
-    evidence: (c, until = Infinity) => MC.profile.get().evid.filter((e) => e.at <= until).map(S.read).filter((e) => e && e.comps.includes(c.id)),
+    // the profile replaces the list at every answer, so the same list means the same rows
+    evidence(c, until = Infinity) {
+      const src = MC.profile.get().evid;
+      if (rows.src !== src) {
+        rows = { src, by: Object.fromEntries(S.list.map((k) => [k.id, []])) };
+        src.map(S.read).filter(Boolean).forEach((e) => { e.day = dayOf(e.at); e.comps.forEach((id) => rows.by[id].push(e)); });
+      }
+      return rows.by[c.id].filter((e) => e.at <= until);
+    },
 
     // everything known about one competency at a moment
     stats(c, until = Date.now()) {
@@ -51,7 +62,7 @@
         if (ok >= 3 && ok / hard.length >= 0.6) cleared = d;
       }
       const score = items.length >= MIN ? Math.round((CEILING[cleared] * right) / sum) : null;
-      const days = distinct(all.map((e) => dayOf(e.at)));
+      const days = distinct(all.map((e) => e.day));
       const proven = items.length >= PROOF.items && days >= PROOF.days && kept;
       const state = !S.measurable(c) ? "planejada" : score === null ? "sem dados" : proven && score >= PROOF.score ? "dominada" : "em desenvolvimento";
       const recent = all.slice(-5);
@@ -60,7 +71,7 @@
 
     // [{at, score}] one point for each day with answers
     history(c) {
-      const ends = new Map(S.evidence(c).map((e) => [dayOf(e.at), e.at]));
+      const ends = new Map(S.evidence(c).map((e) => [e.day, e.at]));
       return [...ends.values()].slice(-30).map((at) => ({ at, score: S.stats(c, at).score })).filter((p) => p.score !== null);
     },
 
@@ -157,7 +168,7 @@
     goal(g) {
       const def = S.byId[g.c].goals[g.i];
       const right = [...new Map(S.evidence(S.byId[g.c], g.done || Infinity).filter((e) => e.at >= g.at && e.ok && e.level >= def.level).map((e) => [e.id, e])).values()];
-      const days = right.map((e) => dayOf(e.at));
+      const days = right.map((e) => e.day);
       const perDay = [...new Set(days)].map((d) => ({ day: d, n: days.filter((x) => x === d).length }));
       return { def, right: right.length, perDay, reached: right.length >= def.right && perDay.length >= def.days };
     },

@@ -10,6 +10,7 @@
   const P = {
     game: new Chess(), board: null, human: "w", thinking: false,
     clockOn: false, time: { w: 0, b: 0 }, inc: 0, timer: null, over: false,
+    spent: [], turnAt: 0, at: 0, flagged: false, // thinking time by half-move, start of this turn, start of the game, lost on time
   };
 
   function setStatus(t, cls) { $("p-status").textContent = t; $("p-dot").className = "dot" + (cls ? " " + cls : ""); }
@@ -42,6 +43,7 @@
   }
   function flag(color) {
     stopTimer(); P.over = true;
+    P.flagged = color === P.human;
     setStatus((color === P.human ? "Seu tempo acabou. Você perdeu." : "Tempo do motor acabou. Você venceu."), "ok");
   }
 
@@ -70,6 +72,7 @@
     if (P.thinking || P.over || P.game.turn() !== P.human) return false;
     const mv = P.game.move({ from, to, promotion: promo || "q" });
     if (!mv) return false;
+    P.spent[P.game.history().length - 1] = Date.now() - P.turnAt;
     if (!P.counted) { P.counted = true; MC.profile.bump("gamesPlayed"); }
     if (P.clockOn) P.time[P.human] += P.inc;
     P.board.setLastMove(mv);
@@ -122,11 +125,13 @@
     const mv = P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: "q" });
     if (P.clockOn) P.time[P.human === "w" ? "b" : "w"] += P.inc;
     P.board.setLastMove(mv);
+    P.turnAt = Date.now();
     if (refresh()) { startTimer(); setStatus(`Motor jogou ${mv.san}. Seu lance.`, "busy"); }
   }
 
   function start() {
     stopTimer(); P.over = false; P.counted = false; P.thinking = false;
+    P.spent = []; P.at = P.turnAt = Date.now(); P.flagged = false;
     P.game.load(PRESETS[$("p-preset").value] || PRESETS.start);
     P.start = P.game.fen();
     P.human = $("p-color").value;
@@ -136,7 +141,7 @@
     P.time = { w: mins * 60000, b: mins * 60000 };
     P.board.flip = P.human === "b";
     P.board.setArrow(null); P.board.setLastMove(null);
-    $("p-graph").innerHTML = ""; $("p-review").innerHTML = "";
+    $("p-graph").innerHTML = ""; $("p-report").replaceChildren(); $("p-review").innerHTML = "";
     if (refresh()) {
       if (P.game.turn() !== P.human) engineMove();
       else { startTimer(); setStatus("Seu lance.", "busy"); }
@@ -148,7 +153,8 @@
     // undo back to the human's turn (one or two half-moves)
     P.game.undo();
     if (P.game.turn() !== P.human) P.game.undo();
-    P.over = false;
+    P.over = P.flagged = false;
+    P.turnAt = Date.now();
     P.board.setLastMove(P.game.history({ verbose: true }).slice(-1)[0] || null);
     refresh();
     startTimer();
@@ -164,6 +170,7 @@
   // ---- post-game analysis: eval graph + blunders ----
   async function analyzeGame() {
     const verbose = P.game.history({ verbose: true });
+    const { at, spent, flagged, human } = P; // a new game may start meanwhile
     if (!verbose.length) { setStatus("Jogue pelo menos um lance antes de analisar.", "err"); return; }
     stopTimer();
     const rep = new Chess(P.start); const fens = [rep.fen()];
@@ -180,20 +187,42 @@
     bar.end(true);
     drawGraph(ev);
     // human blunders
-    const items = [], marks = {};
+    const items = [], marks = {}, mine = [];
+    let saved = 0;
     for (let i = 0; i < verbose.length; i++) {
-      if (verbose[i].color !== P.human) continue;
+      if (verbose[i].color !== human) continue;
       const s = verbose[i].color, toS = (w) => (s === "w" ? w : -w);
       const loss = Math.max(0, toS(ev[i]) - toS(ev[i + 1]));
       const cl = MC.classify(loss, best[i] === verbose[i].from + verbose[i].to + (verbose[i].promotion || ""));
       marks[i] = { inacc: "?!", mistake: "?", blunder: "??" }[cl.k];
-      if (cl.k === "mistake" || cl.k === "blunder")
-        items.push(`${fens[i].split(" ")[5]}. ${verbose[i].san}: ${cl.label}${best[i] ? ". Melhor era " + MC.sanOf(fens[i], best[i]) : ""}`);
+      const bad = cl.k === "mistake" || cl.k === "blunder", ms = spent[i] ?? null;
+      mine.push({ phase: MC.phaseOf(fens[i], i), ms, bad });
+      if (loss > 150 && best[i]) { MC.srs.addGameMistake(fens[i], best[i], i); saved++; }
+      if (bad)
+        items.push(`${fens[i].split(" ")[5]}. ${verbose[i].san}: ${cl.label}${best[i] ? ". Melhor era " + MC.sanOf(fens[i], best[i]) : ""}.${ms === null ? "" : ` Você pensou ${secs(ms)}.`}`);
     }
-    renderSheet(marks);
+    if (P.at === at) renderSheet(marks);
+    renderReport(mine, saved, { at, flag: flagged });
     $("p-review").innerHTML = items.length ? items.map((t) => `<li>${t}</li>`).join("") : "<li>Sem erros graves. Bom jogo!</li>";
     MC.motion.reveal($("p-review"));
     setStatus("Análise da partida pronta.", "ok");
+  }
+  const secs = (ms) => (ms < 10000 ? (ms / 1000).toFixed(1).replace(".", ",") : Math.round(ms / 1000)) + " s";
+  // errors by phase and thinking time; saved in the profile for the competencies of time and emotions
+  function renderReport(mine, saved, game) {
+    const r = MC.gameReport(mine), box = $("p-report"), dl = document.createElement("dl");
+    if (r.n >= 5) MC.profile.game({ ...game, ...r }); // fewer moves say nothing
+    const rows = Object.entries(r.phases).map(([k, v]) => [k[0].toUpperCase() + k.slice(1), `${v.bad} ${v.bad === 1 ? "erro" : "erros"} em ${v.n} ${v.n === 1 ? "lance" : "lances"}`]);
+    if (r.ms) rows.push(["Tempo médio por lance", secs(r.ms)]);
+    if (r.bad) rows.push([`Erros jogados em menos de ${MC.FAST / 1000} s`, `${r.fast} de ${r.bad}`]);
+    dl.className = "figures";
+    dl.append(...rows.map(([k, v]) => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; d.append(dt, dd); return d; }));
+    box.replaceChildren(dl);
+    if (!saved) return;
+    const b = document.createElement("button");
+    b.textContent = saved === 1 ? "Treinar o erro desta partida" : `Treinar os ${saved} erros desta partida`;
+    b.onclick = () => MC.openPuzzles("", "mistakes");
+    box.append(b);
   }
   function drawGraph(ev) {
     const w = 260, h = 70, n = ev.length;

@@ -11,6 +11,7 @@
     libLog: [], // {at, ex, ok}, newest first, up to 200
     evid: [], // answers behind the competency scores, oldest first: {at, id, ok, by, d: level, t: themes}; Biblioteca answers need only the id
     seen: {}, // concept id -> true when its example was followed
+    games: [], // last 50 analysed games of Treino, newest first: {at, flag, n, ms, bad, fast, again, phases}
     goals: [], // {c: competency, i: goal number, at, done}
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it
     themes: {}, // puzzle theme -> {ok, n}
@@ -77,6 +78,8 @@
       data.days[today] = true;
       P.save();
     },
+    // analysing the same game again replaces its summary
+    game(g) { data.games = [g, ...data.games.filter((x) => x.at !== g.at)].slice(0, 50); P.save(); },
     // one first-try result against an item of known rating
     rate(themes, rating, success) {
       const e = data.elo;

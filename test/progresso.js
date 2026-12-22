@@ -141,6 +141,7 @@ assert.equal(L.search({ q: "FORK" })[0].id, "garfo");
 assert.equal(L.search({ q: "xyzxyz" }).length, 0);
 assert(L.search({ piece: "N", level: "2" }).every((x) => x.pieces.includes("N") && x.level === 2));
 libIndex.challenges.forEach((t, i) => assert(L.pool(i, 0, set).length, t));
+assert(L.pool(1, 1, set).every((x) => x.level === 1), "o filtro de nível vale para puzzles");
 for (const x of L.pool(1, 0, set).filter((x) => x.puzzle)) assert.equal(L.game(x.start).move(x.accept[0]).san, x.accept[0]);
 
 // ---- competencies ----
@@ -221,6 +222,16 @@ for (const strong of [true, false]) {
 }
 clean();
 L.record(firstConcept.exercises[0], true, 10);
+// games: phases, rushed mistakes, and a mistake followed by another
+const rep = MC.gameReport([["abertura", 9000, false], ["abertura", 2000, true], ["meio-jogo", 8000, false], ["meio-jogo", null, true], ["final", 1000, false]].map(([phase, ms, bad]) => ({ phase, ms, bad })));
+assert.deepEqual(rep, { n: 5, ms: 5000, bad: 2, fast: 1, again: 1, phases: { abertura: { n: 2, bad: 1 }, "meio-jogo": { n: 2, bad: 1 }, final: { n: 1, bad: 0 } } });
+assert.equal(MC.phaseOf("4k3/8/8/8/8/8/8/4K2R w K - 0 1", 0), "final");
+P.game({ at: 5, flag: true, ...rep }); P.game({ at: 5, flag: false, ...rep });
+assert.deepEqual(P.get().games, [{ at: 5, flag: false, ...rep }], "analisar de novo não duplica");
+assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.games, P.get().games);
+MC.srs.addGameMistake("4k3/8/8/8/8/8/8/4K2R w K - 0 1", "h1h8", 0);
+assert.equal(MC.parseBackup(MC.makeBackup()).mistakes.length, 1);
+MC.srs.clearMistakes();
 // integrated: each step is evidence for its own competency only, and stays out of the review
 clean();
 const run = L.integrated[0], before = L.due().length;

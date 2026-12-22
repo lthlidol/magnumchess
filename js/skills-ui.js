@@ -147,6 +147,21 @@
     box.append(svg, table);
   }
 
+  // facts from the analysed games of Treino, beside the score and never part of it
+  function gameFacts(c) {
+    const box = $("cp-games"), list = MC.profile.get().games, sum = (k) => list.reduce((t, g) => t + g[k], 0);
+    box.hidden = !c.habits;
+    if (!c.habits) return;
+    box.replaceChildren(el("h2", "", "Nas suas partidas"));
+    if (!list.length) { box.append(el("p", "note", "Jogue uma partida em Treino e use Analisar partida: os dados aparecem aqui."), button("", "Abrir o Treino", () => MC.goTo("treino"))); return; }
+    const bad = sum("bad"), rows = c.id === "tempo"
+      ? [["Tempo médio por lance", `${(sum("ms") / list.length / 1000).toFixed(1).replace(".", ",")} s`], [`Erros jogados em menos de ${MC.FAST / 1000} s`, `${sum("fast")} de ${bad}`], ["Derrotas no relógio", list.filter((g) => g.flag).length]]
+      : [["Erros nas partidas", bad], ["Seguidos de outro erro em até 3 lances", `${sum("again")} de ${bad}`]];
+    const dl = el("dl", "figures");
+    dl.append(...rows.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
+    box.append(dl, el("p", "note", `${list.length === 1 ? "Uma partida analisada" : `Últimas ${list.length} partidas analisadas`} no Treino. Serve para observar um hábito: não entra na nota.`));
+  }
+
   let shown = null;
   function renderSkill() {
     const c = shown, st = S.stats(c), can = S.measurable(c);
@@ -200,6 +215,7 @@
     const rel = S.list.filter((o) => o !== c).map((o) => ({ o, n: o.items.filter((x) => x.comps.includes(c.id)).length })).filter((r) => r.n).sort((a, b) => b.n - a.n).slice(0, 4);
     $("cp-habits").hidden = !c.habits;
     if (c.habits) $("cp-habits").replaceChildren(el("h2", "", "Seus hábitos"), el("p", "note", "Autoavaliação: não é nota nem avaliação psicológica. Serve para escolher o que observar na próxima partida."), MC.habits(c));
+    gameFacts(c);
     $("cp-relbox").hidden = !rel.length;
     $("cp-related").replaceChildren(...rel.map((r) => button("chip", r.o.name, () => open(r.o))));
   }

@@ -113,12 +113,7 @@
         bestUci: bestUci[i], phase: MC.phaseOf(fenBefore, i), fenBefore, hungPiece,
       });
       // save mistakes/blunders as "find the best move" puzzles
-      if (MC.srs && loss > 150 && bestUci[i]) {
-        MC.srs.addMistake({
-          id: "mis_" + fenBefore.split(" ")[0].replace(/\//g, "").slice(0, 16) + "_" + i,
-          fen: fenBefore, solution: [bestUci[i]], themes: ["meusErros"], theme: "meusErros", rating: null,
-        });
-      }
+      if (loss > 150 && bestUci[i]) MC.srs.addGameMistake(fenBefore, bestUci[i], i);
     }
     renderReport(g, userColor, userMoves);
     MC.motion.reveal($("r-report"));

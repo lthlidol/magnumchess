@@ -50,6 +50,10 @@
       arr.unshift(p);
       write(MIS_KEY, arr.slice(0, 200));
     },
+    // a move that lost more than 1.5 pawns becomes a "find the best move" puzzle
+    addGameMistake(fen, best, ply) {
+      S.addMistake({ id: "mis_" + fen.split(" ")[0].replace(/\//g, "").slice(0, 16) + "_" + ply, fen, solution: [best], themes: ["meusErros"], theme: "meusErros", rating: null });
+    },
     clearMistakes() { write(MIS_KEY, []); },
   };
   MC.srs = S;

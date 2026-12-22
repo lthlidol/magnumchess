@@ -8,16 +8,21 @@
     if (text !== undefined) e.textContent = text;
     return e;
   };
-  const NEAR = 30; // centipawns: a move this close to the best one is as good
+  const NEAR = 50; // centipawns: a move this close to the best one is as good; short searches vary by about that much
   // Stockfish's opinion on a move outside the answer list. No answer in 6 s = not good.
   async function asGood(fen, after) {
     if (after.in_checkmate()) return true;
-    const turn = fen.split(" ")[1], side = turn === "w" ? 1 : -1;
     const ask = (f) => Promise.race([MC.engine.analyze(f, { movetime: 400 }), new Promise((r) => setTimeout(r, 6000, {}))]);
-    const best = (await ask(fen)).top, reply = after.in_draw() ? { cp: 0 } : (await ask(after.fen())).top;
-    if (!best || !reply) return false;
-    return side * MC.toWhiteCp(best, turn) - side * MC.toWhiteCp(reply, after.turn()) <= NEAR;
+    const uci = (await ask(fen)).bestmove, best = new Chess(fen);
+    if (!uci || !best.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] })) return false;
+    if (best.fen() === after.fen()) return true;
+    if (best.in_checkmate()) return false;
+    // both seen with the opponent to move: the score of a position and the score after a move are not comparable
+    const value = async (g) => { const top = g.in_draw() ? { cp: 0 } : (await ask(g.fen())).top; return top ? -MC.toWhiteCp(top, "w") : null; };
+    const a = await value(best), b = await value(after);
+    return a !== null && b !== null && a - b <= NEAR;
   }
+  MC.asGood = asGood;
   const button = (cls, text, onclick) => Object.assign(el("button", cls, text), { onclick });
   const FAIL = "Não foi possível carregar a biblioteca. Verifique a internet e abra a tela de novo.";
   const STATES = { novo: "não iniciado", estudando: "em estudo", rever: "hora de rever", dominado: "dominado" };

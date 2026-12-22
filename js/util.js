@@ -229,8 +229,23 @@ window.MC = window.MC || {};
   MC.phaseOf = function (fen, ply) {
     const map = pieceMap(fen);
     const pieces = Object.values(map).filter((p) => p.type !== "k" && p.type !== "p").length;
+    if (pieces <= 6) return "final"; // first: a practice game may start in the endgame
     if (ply < 20) return "abertura";
-    if (pieces <= 6) return "final";
     return "meio-jogo";
+  };
+
+  // ---- summary of one player's moves: [{phase, ms, bad}] in order, ms = thinking time or null ----
+  MC.FAST = 5000; // a mistake played in less than this was rushed
+  MC.gameReport = function (moves) {
+    const phases = {}, timed = moves.filter((m) => m.ms !== null);
+    moves.forEach((m) => { const p = (phases[m.phase] = phases[m.phase] || { n: 0, bad: 0 }); p.n++; if (m.bad) p.bad++; });
+    return {
+      n: moves.length,
+      ms: timed.length ? Math.round(timed.reduce((t, m) => t + m.ms, 0) / timed.length) : 0,
+      bad: moves.filter((m) => m.bad).length,
+      fast: timed.filter((m) => m.bad && m.ms < MC.FAST).length,
+      again: moves.filter((m, i) => m.bad && moves.slice(i + 1, i + 4).some((x) => x.bad)).length, // another mistake within the next 3 moves
+      phases,
+    };
   };
 })(window.MC);

@@ -93,7 +93,7 @@
     pool(task, level, puzzles) {
       const own = L.exercises.filter((x) => (!level || x.level <= level) && (task === null || x.task === task));
       const themes = PUZZLES[task] || [];
-      return own.concat(puzzles.filter((p) => p.themes.some((t) => themes.includes(t))).map((p) => L.fromPuzzle(p, task)));
+      return own.concat(puzzles.filter((p) => (!level || MC.ratingLevel(p.rating) <= level) && p.themes.some((t) => themes.includes(t))).map((p) => L.fromPuzzle(p, task)));
     },
     // the challenge a puzzle belongs to, from its theme
     taskOf: (p) => +Object.keys(PUZZLES).find((t) => PUZZLES[t].some((h) => p.themes.includes(h))),
