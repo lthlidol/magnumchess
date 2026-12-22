@@ -1,0 +1,1 @@
+chess.js (c) Jeff Hlywa, BSD-2-Clause. Vendored v0.10.3.

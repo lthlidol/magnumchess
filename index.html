@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MagnumChess — estudo de xadrez</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="lib/chess.js" defer></script>
+  <script src="js/util.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/board.js" defer></script>
+  <script src="js/analysis.js" defer></script>
+  <script src="js/review.js" defer></script>
+  <script src="js/puzzles.js" defer></script>
+  <script src="js/play.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <span class="logo"><span class="logo-a">Magnum</span><span class="logo-b">Chess</span></span>
+    <nav class="tabs">
+      <button class="tab on" data-tab="analise">Análise</button>
+      <button class="tab" data-tab="revisao">Revisão</button>
+      <button class="tab" data-tab="puzzles">Puzzles</button>
+      <button class="tab" data-tab="treino">Treino</button>
+    </nav>
+  </header>
+
+  <!-- ============ ANÁLISE ============ -->
+  <main class="section on" id="tab-analise">
+    <div class="board-col">
+      <div class="board-wrap">
+        <div class="evalbar" title="Vantagem (brancas acima)"><div class="evalfill" id="evalfill"></div><span class="evalnum" id="evalnum">0.0</span></div>
+        <div class="board-stage"><div class="board" id="a-board"></div><svg class="arrow-layer" id="a-arrowLayer"></svg></div>
+      </div>
+      <div class="ctrl">
+        <button id="a-flip">Girar</button><button id="a-start">Inicial</button>
+        <button id="a-prev">◀</button><button id="a-next">▶</button>
+      </div>
+      <div class="feedback" id="a-feedback"></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <div class="opening" id="a-opening"></div>
+        <div class="best"><span class="best-k">Melhor lance</span><span class="best-v" id="a-best">—</span></div>
+        <ul class="lines" id="a-lines"></ul>
+        <div class="status"><span class="dot" id="a-dot"></span><span id="a-status">Carregando motor…</span></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Dicas de abertura</div>
+        <ul class="tips" id="a-tips"></ul>
+      </div>
+      <div class="card">
+        <label class="lbl">Tempo/lance (ms)</label><input class="num" id="a-movetime" type="number" min="100" max="5000" step="100" value="600">
+        <label class="lbl">Linhas</label><input class="num" id="a-multipv" type="number" min="1" max="5" value="2">
+        <label class="chk"><input type="checkbox" id="a-arrow" checked> Seta do melhor lance</label>
+      </div>
+      <div class="card">
+        <label class="lbl">Carregar FEN</label><textarea id="a-fenIn" rows="2"></textarea><button id="a-loadFen">Carregar FEN</button>
+        <label class="lbl">Carregar PGN</label><textarea id="a-pgnIn" rows="3"></textarea><button id="a-loadPgn">Carregar PGN</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ REVISÃO ============ -->
+  <main class="section" id="tab-revisao">
+    <div class="panel wide">
+      <div class="card">
+        <div class="lbl">Revisar suas partidas públicas (sem login)</div>
+        <div class="row">
+          <input class="num" id="r-user" placeholder="usuário">
+          <select class="num" id="r-site"><option value="lichess">lichess.org</option><option value="chesscom">chess.com</option></select>
+          <button id="r-search">Buscar</button>
+        </div>
+        <label class="lbl">Tempo/posição (ms) — menor = mais rápido</label>
+        <input class="num" id="r-movetime" type="number" min="80" max="1000" step="20" value="180">
+        <div class="status"><span id="r-status">Digite um usuário e busque.</span></div>
+        <ul class="gamelist" id="r-list"></ul>
+      </div>
+      <div id="r-report"></div>
+    </div>
+  </main>
+
+  <!-- ============ PUZZLES ============ -->
+  <main class="section" id="tab-puzzles">
+    <div class="board-col">
+      <div class="board-wrap"><div class="board-stage"><div class="board" id="pz-board"></div><svg class="arrow-layer" id="pz-arrowLayer"></svg></div></div>
+      <div class="status"><span class="dot" id="pz-dot"></span><span id="pz-status">—</span></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <label class="lbl">Tema</label>
+        <select class="num" id="pz-theme">
+          <option value="">Qualquer (mais fácil)</option>
+          <option value="mateIn1">Mate em 1</option>
+          <option value="mateIn2">Mate em 2</option>
+          <option value="fork">Garfo</option>
+          <option value="pin">Cravada</option>
+          <option value="hangingPiece">Peça pendurada</option>
+        </select>
+        <button id="pz-new">Novo puzzle</button>
+        <button id="pz-hint">Dica</button>
+        <button id="pz-solve">Ver solução</button>
+        <div class="meta" id="pz-meta"></div>
+        <p class="note">Puzzles vêm do lichess (precisa de internet). Sem rede, cai em mate em 1 offline.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ TREINO ============ -->
+  <main class="section" id="tab-treino">
+    <div class="board-col">
+      <div class="board-wrap"><div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg></div></div>
+      <div class="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <label class="lbl">Posição</label>
+        <select class="num" id="p-preset">
+          <option value="start">Partida nova</option>
+          <option value="kq">Final: Rei+Dama vs Rei</option>
+          <option value="kr">Final: Rei+Torre vs Rei</option>
+          <option value="kp">Final: Rei+Peão vs Rei</option>
+        </select>
+        <label class="lbl">Você joga de</label>
+        <select class="num" id="p-color"><option value="w">Brancas</option><option value="b">Pretas</option></select>
+        <label class="lbl">Força do motor (Skill 0–20)</label>
+        <div class="row"><input id="p-skill" type="range" min="0" max="20" value="3" style="flex:1"><span id="p-skillVal">3</span></div>
+        <button id="p-start">Começar</button>
+        <button id="p-hint">Dica</button>
+        <button id="p-flip">Girar</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
