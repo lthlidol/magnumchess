@@ -175,6 +175,38 @@
     { name: "Inglesa", moves: "c4", idea: "Controla d5 pelo flanco. Flexível, muitas vezes transpõe para linhas de d4." },
   ];
 
+  // Knowledge tree. `theme` = puzzle theme that proves the skill.
+  MC.SKILLS = [
+    { id: "s-valor", title: "Valor das peças", lesson: "valor" },
+    { id: "s-solta", title: "Peças penduradas", lesson: "pendurada", theme: "hangingPiece", parent: "s-valor" },
+    { id: "s-garfo", title: "Garfo", lesson: "garfo", theme: "fork", parent: "s-solta" },
+    { id: "s-cravada", title: "Cravada", lesson: "cravada", theme: "pin", parent: "s-solta" },
+    { id: "s-espeto", title: "Espeto", lesson: "espeto", theme: "skewer", parent: "s-cravada" },
+    { id: "s-descoberto", title: "Ataque descoberto", lesson: "descoberto", theme: "discoveredAttack", parent: "s-cravada" },
+    { id: "s-defensor", title: "Eliminar o defensor", lesson: "defensor", parent: "s-garfo" },
+    { id: "s-xeque", title: "Saídas do xeque", lesson: "xeque" },
+    { id: "s-mate1", title: "Mate em 1", lesson: "mates", theme: "mateIn1", parent: "s-xeque" },
+    { id: "s-mate2", title: "Mate em 2", theme: "mateIn2", parent: "s-mate1" },
+    { id: "s-mate3", title: "Mate em 3", theme: "mateIn3", parent: "s-mate2" },
+    { id: "s-abertura", title: "Princípios da abertura", lesson: "abertura" },
+    { id: "s-pastor", title: "Defender o mate do pastor", lesson: "pastor", parent: "s-abertura" },
+    { id: "s-dama", title: "Final de dama", lesson: "f-dama" },
+    { id: "s-torre", title: "Final de torre", lesson: "f-torre", parent: "s-dama" },
+    { id: "s-peao", title: "Casas-chave", lesson: "f-peao", parent: "s-dama" },
+    { id: "s-quadrado", title: "Regra do quadrado", lesson: "f-quadrado", parent: "s-peao" },
+    { id: "s-ruptura", title: "Ruptura de peões", lesson: "ruptura", parent: "s-quadrado" },
+    { id: "s-lucena", title: "Lucena", lesson: "f-lucena", parent: "s-torre" },
+    { id: "s-philidor", title: "Philidor", lesson: "f-philidor", parent: "s-torre" },
+  ];
+
+  // Endgame questions for the diagnostic (one correct move each).
+  MC.ENDGAMES = [
+    { id: "eg1", fen: "8/8/8/8/3k4/3p4/3K4/8 w - - 0 1", solution: ["d2d1"], themes: [], rating: 1000 },
+    { id: "eg2", fen: "8/8/8/8/P4k2/8/8/7K w - - 0 1", solution: ["a4a5"], themes: [], rating: 700 },
+    { id: "eg3", fen: "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1", solution: ["d6e6"], themes: [], rating: 1000 },
+    { id: "eg4", fen: "3k4/8/3K4/8/8/8/8/7R w - - 0 1", solution: ["h1h8"], themes: [], rating: 600 },
+  ];
+
   MC.GLOSSARY = {
     "Abertura": "Fase inicial: ocupar o centro, desenvolver peças e proteger o rei.",
     "Afogamento": "O lado da vez não está em xeque, mas não tem lance legal. É empate.",

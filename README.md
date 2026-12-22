@@ -8,9 +8,9 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 
 - **Academia** — Aulas, Aberturas e Glossário.
 - **Treinamento** — Puzzles e Laboratório de posições.
-- **Inteligência** — raciocínio e cálculo *(em construção)*.
+- **Inteligência** — Diagnóstico, Visualização e Cálculo.
 - **Competição** — jogar contra o motor, Análise e Revisão de partidas.
-- **Evolução** — Perfil, estatísticas e configurações.
+- **Evolução** — Perfil, Conhecimento (árvore de habilidades) e Diário.
 
 ## O que já funciona
 
@@ -19,9 +19,16 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 - **Glossário:** termos de xadrez em português, com busca.
 - **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Bom/Imprecisão/Erro/Blunder), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e navegar lance a lance.
 - **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e gera um perfil de fraqueza (ACPL, fase mais fraca, piores lances). Os seus erros viram puzzles.
-- **Puzzles:** fontes Offline (mate em 1, gerado localmente), Online (lichess, todos os temas), Meus erros e Revisão espaçada (Leitner). Dicas graduais (casa → seta → solução).
+- **Puzzles:** 450 offline em 8 temas (mate em 1/2/3, peça pendurada, garfo, cravada, espeto, ataque descoberto), mais Online (lichess), Meus erros e Revisão espaçada (Leitner). Dicas graduais (casa → seta → solução).
 - **Treino (jogar):** motor com força ajustável (Skill 0–20) e estilos (equilibrado/agressivo/defensivo/posicional/tático), relógio opcional, desfazer, finais básicos e **análise pós-jogo** com gráfico de avaliação.
-- **Perfil:** nome e estatísticas em `localStorage`; tema claro/escuro.
+- **Diagnóstico:** 12 perguntas em 6 áreas apontam por onde começar a estudar.
+- **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
+- **Cálculo:** resolva a linha inteira com o tabuleiro parado.
+- **Perfil:** nível, sequência de dias, conquistas, fraquezas por tema e Elo de treino (estimativa pelos exercícios, não é rating oficial); tema claro/escuro.
+- **Conhecimento:** árvore de 20 habilidades com o próximo passo sugerido.
+- **Diário:** anotações de estudo.
+
+Todo o progresso fica no `localStorage` do navegador: não sincroniza entre aparelhos e some se os dados do site forem apagados.
 
 ## Rodar localmente
 
@@ -48,22 +55,27 @@ js/
   analysis.js review.js puzzles.js play.js lab.js   seções
   lessons.js         conteúdo da Academia (aulas, ideias de abertura, glossário)
   academy.js         telas da Academia
+  think.js           Diagnóstico, Visualização e Cálculo
+  growth.js          Perfil, Conhecimento e Diário
   main.js            navegação dos pilares
 engine/              stockfish.js + stockfish.wasm (GPL)
 lib/chess.js         regras/validação (BSD-2-Clause)
-test/academia.js     teste do conteúdo da Academia
+test/                testes (Node, sem dependências)
 openings.json        ~3865 aberturas (base lichess), por EPD
 openings-tree.json   árvore de lances das aberturas (base lichess)
-puzzles-offline.json 50 mate em 1 verificados
+puzzles-offline.json 400 puzzles do lichess (CC0) + 50 mates em 1 gerados
 ```
 
-## Testar o conteúdo
+## Testes
 
-Confere as aulas (posições, lances aceitos, mates) contra as regras e o Stockfish, e a árvore de aberturas contra as regras:
+`academia.js` confere as aulas (posições, lances aceitos, mates) contra as regras e o Stockfish, e a árvore de aberturas contra as regras:
 
 ```
 node test/academia.js
+node test/progresso.js
 ```
+
+`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, sequência de dias e visualização.
 
 ## Privacidade
 

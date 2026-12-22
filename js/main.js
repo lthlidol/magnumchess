@@ -11,25 +11,20 @@
     puzzles: { label: "Puzzles", init: () => MC.initPuzzles() },
     treino: { label: "Treino", init: () => MC.initPlay() },
     lab: { label: "Laboratório", init: () => MC.initLab() },
-    perfil: { label: "Perfil", init: () => initPerfil() },
+    visao: { label: "Visualização", init: () => MC.initVision() },
+    calculo: { label: "Cálculo", init: () => MC.initCalc() },
+    diagnostico: { label: "Diagnóstico", init: () => MC.initDiag() },
+    perfil: { label: "Perfil", init: () => MC.initPerfil() },
+    arvore: { label: "Conhecimento", init: () => MC.initTree() },
+    diario: { label: "Diário", init: () => MC.initDiary() },
   };
   const PILLARS = [
     { id: "academia", label: "Academia", sections: ["aulas", "aberturas", "glossario"] },
     { id: "treinamento", label: "Treinamento", sections: ["puzzles", "lab"] },
-    { id: "inteligencia", label: "Inteligência", sections: [] },
+    { id: "inteligencia", label: "Inteligência", sections: ["diagnostico", "visao", "calculo"] },
     { id: "competicao", label: "Competição", sections: ["treino", "analise", "revisao"] },
-    { id: "evolucao", label: "Evolução", sections: ["perfil"] },
+    { id: "evolucao", label: "Evolução", sections: ["perfil", "arvore", "diario"] },
   ];
-
-  function ensureSoon() {
-    if ($("tab-soon")) return;
-    const m = document.createElement("main");
-    m.className = "section";
-    m.id = "tab-soon";
-    m.innerHTML = '<div class="panel wide"><div class="card"><div class="lbl">Em construção</div>' +
-      '<p>Este pilar chega nas próximas fases do plano.</p></div></div>';
-    document.body.appendChild(m);
-  }
 
   function showSection(id) {
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
@@ -39,7 +34,6 @@
   function buildSubnav(pillar) {
     const sn = $("subnav");
     sn.innerHTML = "";
-    if (!pillar.sections.length) { showSection("soon"); return; }
     pillar.sections.forEach((sid, i) => {
       const b = document.createElement("button");
       b.className = "subtab" + (i === 0 ? " on" : "");
@@ -58,53 +52,27 @@
     buildSubnav(p);
   }
 
-  function openCompetition(id) {
-    activatePillar(PILLARS.find((p) => p.id === "competicao"));
+  MC.goTo = function (id) {
+    activatePillar(PILLARS.find((p) => p.sections.includes(id)));
     $("subnav").querySelectorAll(".subtab").forEach((x) => x.classList.toggle("on", x.textContent === SECTIONS[id].label));
     showSection(id);
-  }
+  };
 
   // practise a lesson position against the engine
   MC.playFen = function (fen, color) {
-    openCompetition("treino");
+    MC.goTo("treino");
     MC.startPlayFrom(fen, color);
   };
 
   // open a FEN in Analysis from anywhere (used by Review "abrir")
   MC.openFenInAnalysis = function (fen) {
-    openCompetition("analise");
+    MC.goTo("analise");
     $("a-fenIn").value = fen;
     $("a-loadFen").click();
   };
 
-  // ---- Perfil ----
-  function initPerfil() {
-    const p = MC.profile.get();
-    $("pf-name").value = p.name || "";
-    $("pf-name").oninput = () => MC.profile.set("name", $("pf-name").value);
-    $("pf-theme").checked = p.settings.theme === "light";
-    $("pf-theme").onchange = () => { MC.profile.toggleTheme(); syncThemeUI(); };
-    $("pf-reset").onclick = () => {
-      MC.profile.reset();
-      initPerfil(); syncThemeUI();
-      $("pf-status").textContent = "Progresso zerado.";
-    };
-    const s = p.stats;
-    $("pf-stats").innerHTML =
-      `<li>Aulas concluídas: ${Object.keys(p.lessons).length}/${MC.LESSONS.length}</li>` +
-      `<li>Puzzles resolvidos: ${s.puzzlesSolved}/${s.puzzlesTried}</li>` +
-      `<li>Partidas revisadas: ${s.gamesReviewed}</li>` +
-      `<li>Partidas jogadas: ${s.gamesPlayed}</li>`;
-  }
-
-  function syncThemeUI() {
-    const light = MC.profile.get().settings.theme === "light";
-    const cb = $("pf-theme"); if (cb) cb.checked = light;
-  }
-
   window.addEventListener("DOMContentLoaded", () => {
     MC.profile.applyTheme();
-    ensureSoon();
     const nav = $("pillars");
     PILLARS.forEach((p, i) => {
       const b = document.createElement("button");
@@ -114,7 +82,7 @@
       b.onclick = () => activatePillar(p);
       nav.appendChild(b);
     });
-    $("themeBtn").onclick = () => { MC.profile.toggleTheme(); syncThemeUI(); };
+    $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); };
     MC.loadOpenings();
     MC.engine.init();
     activatePillar(PILLARS.find((p) => p.id === "competicao")); // start on Análise/Treino

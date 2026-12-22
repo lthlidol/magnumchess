@@ -64,6 +64,7 @@
     }
 
     onClick(sq) {
+      if (this.opts.onSquare) return this.opts.onSquare(sq);
       if (this.opts.interactive === false) return;
       const game = this.opts.getGame();
       const piece = game.get(sq);

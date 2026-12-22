@@ -18,6 +18,8 @@
   <script src="js/lab.js" defer></script>
   <script src="js/lessons.js" defer></script>
   <script src="js/academy.js" defer></script>
+  <script src="js/think.js" defer></script>
+  <script src="js/growth.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -93,18 +95,21 @@
       <div class="card">
         <label class="lbl">Fonte</label>
         <select class="num" id="pz-source">
-          <option value="offline">Offline (mate em 1)</option>
-          <option value="online">Online (lichess, todos os temas)</option>
+          <option value="offline">Offline (450 puzzles)</option>
+          <option value="online">Online (lichess)</option>
           <option value="mistakes">Meus erros</option>
           <option value="srs">Revisão espaçada</option>
         </select>
         <label class="lbl">Tema</label>
         <select class="num" id="pz-theme">
-          <option value="">Qualquer (mais fácil)</option>
+          <option value="">Qualquer</option>
           <option value="mateIn1">Mate em 1</option>
           <option value="mateIn2">Mate em 2</option>
+          <option value="mateIn3">Mate em 3</option>
           <option value="fork">Garfo</option>
           <option value="pin">Cravada</option>
+          <option value="skewer">Espeto</option>
+          <option value="discoveredAttack">Ataque descoberto</option>
           <option value="hangingPiece">Peça pendurada</option>
         </select>
         <button id="pz-new">Novo puzzle</button>
@@ -112,7 +117,7 @@
         <button id="pz-solve">Ver solução</button>
         <div class="meta" id="pz-meta"></div>
         <div class="meta" id="pz-srinfo"></div>
-        <p class="note">Offline = mate em 1 gerado localmente. Temas táticos e mate 2/3 vêm do lichess (precisa de internet).</p>
+        <p class="note">Só o primeiro contato com cada puzzle conta para o Elo de treino. Pedir dica conta como erro.</p>
       </div>
     </div>
   </main>
@@ -239,6 +244,60 @@
     </div>
   </main>
 
+  <!-- ============ INTELIGÊNCIA ============ -->
+  <main class="section" id="tab-diagnostico">
+    <div class="board-col">
+      <div class="board-wrap"><div class="board-stage"><div class="board" id="di-board"></div></div></div>
+      <div class="ctrl"><button id="di-start">Começar</button><button id="di-skip">Não sei</button></div>
+      <div class="status lesson-status" role="status"><span class="dot" id="di-dot"></span><span id="di-status"></span></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <h2 class="lesson-title">Diagnóstico</h2>
+        <p class="lesson-text">Teste curto para achar seus pontos fortes e fracos. Uma tentativa por pergunta; as respostas não são mostradas.</p>
+      </div>
+      <div class="card" id="di-result" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <main class="section" id="tab-visao">
+    <div class="board-col">
+      <div class="board-wrap"><div class="board-stage"><div class="board" id="vi-board"></div><svg class="arrow-layer" id="vi-arrowLayer"></svg></div></div>
+      <div class="ctrl"><button id="vi-new">Nova posição</button></div>
+      <div class="status lesson-status" role="status"><span class="dot" id="vi-dot"></span><span id="vi-status"></span></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <label class="lbl" for="vi-n">Lances para imaginar</label>
+        <select class="num" id="vi-n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select>
+      </div>
+      <div class="card">
+        <div class="lbl">Lances</div>
+        <div class="line" id="vi-moves"></div>
+        <p class="lesson-text" id="vi-ask"></p>
+        <div class="scroll" id="vi-options"></div>
+      </div>
+    </div>
+  </main>
+
+  <main class="section" id="tab-calculo">
+    <div class="board-col">
+      <div class="board-wrap"><div class="board-stage"><div class="board" id="ca-board"></div></div></div>
+      <div class="ctrl"><button id="ca-new">Novo exercício</button><button id="ca-solve">Ver solução</button></div>
+      <div class="status lesson-status" role="status"><span class="dot" id="ca-dot"></span><span id="ca-status"></span></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <h2 class="lesson-title">Calcule a linha toda</h2>
+        <p class="lesson-text">O tabuleiro fica parado. Clique na origem e no destino de cada lance seu; o adversário responde na lista. Do segundo lance em diante, clique onde a peça estaria.</p>
+      </div>
+      <div class="card">
+        <div class="lbl">Linha</div>
+        <div class="line" id="ca-line" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+
   <!-- ============ PERFIL ============ -->
   <main class="section" id="tab-perfil">
     <div class="panel wide">
@@ -250,9 +309,48 @@
         <div class="status"><span id="pf-status"></span></div>
       </div>
       <div class="card">
+        <h2 class="lesson-title" id="pf-level"></h2>
+        <div class="meta" id="pf-xp"></div>
+        <div id="pf-streak"></div>
+        <div id="pf-elo"></div>
+        <p class="note">O Elo de treino é uma estimativa a partir dos exercícios, não um rating oficial.</p>
+      </div>
+      <div class="card">
+        <div class="lbl">Fraquezas primeiro</div>
+        <ul class="tips" id="pf-themes"></ul>
+      </div>
+      <div class="card">
+        <div class="lbl">Conquistas</div>
+        <ul class="tips ach" id="pf-ach"></ul>
+      </div>
+      <div class="card">
         <div class="lbl">Estatísticas</div>
         <ul class="tips" id="pf-stats"></ul>
       </div>
+    </div>
+  </main>
+
+  <!-- ============ CONHECIMENTO ============ -->
+  <main class="section" id="tab-arvore">
+    <div class="panel wide">
+      <div class="card">
+        <p class="lesson-text" id="kt-next"></p>
+        <p class="note">○ não iniciado · ◐ em andamento · ● dominado. Dominar exige a aula e, quando há puzzles do tema, 5 acertos de primeira com 70% de aproveitamento.</p>
+        <div id="kt-tree"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ DIÁRIO ============ -->
+  <main class="section" id="tab-diario">
+    <div class="panel wide">
+      <div class="card">
+        <label class="lbl" for="dy-text">O que você aprendeu hoje? Que erro se repetiu?</label>
+        <textarea id="dy-text" rows="4"></textarea>
+        <button id="dy-save">Salvar anotação</button>
+        <div class="status" role="status"><span id="dy-status"></span></div>
+      </div>
+      <div class="card" id="dy-list"></div>
     </div>
   </main>
 </body>

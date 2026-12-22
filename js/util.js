@@ -38,6 +38,20 @@ window.MC = window.MC || {};
     }
   };
 
+  // ---- one user move in a puzzle line, plus the scripted reply ----
+  // Any checkmate is accepted, even if the solution lists another one.
+  // null = illegal; else {ok, done, idx, sans, last}. A wrong move is undone.
+  MC.stepLine = function (game, solution, idx, from, to) {
+    const uci = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" });
+    const right = solution[idx].slice(0, 4) === from + to;
+    const mv = game.move(right ? uci(solution[idx]) : { from, to, promotion: "q" });
+    if (!mv) return null;
+    if (!right && !game.in_checkmate()) { game.undo(); return { ok: false, sans: [mv.san] }; }
+    if (game.in_checkmate() || idx + 1 >= solution.length) return { ok: true, done: true, idx: solution.length, sans: [mv.san], last: mv };
+    const reply = game.move(uci(solution[idx + 1]));
+    return { ok: true, done: idx + 2 >= solution.length, idx: idx + 2, sans: [mv.san, reply.san], last: reply };
+  };
+
   // ---- win probability from centipawns (white POV) ----
   MC.winProb = (cpWhite) => 1 / (1 + Math.pow(10, -cpWhite / 400));
 

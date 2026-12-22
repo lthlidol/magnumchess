@@ -3,7 +3,7 @@ const assert = require("assert");
 const { Chess } = require("../lib/chess.js");
 global.window = { MC: {} };
 require("../js/lessons.js");
-const { LESSONS, OPENING_IDEAS } = window.MC;
+const { LESSONS, OPENING_IDEAS, ENDGAMES } = window.MC;
 delete global.window; // stockfish.js would take Node for a browser
 
 const load = (fen) => { const g = new Chess(); assert(g.load(fen), "FEN inválido " + fen); return g; };
@@ -37,7 +37,10 @@ console.log(`regras ok: ${LESSONS.length} aulas, ${steps.length} passos, ${named
 
 // Engine: an accepted move must be within 1 pawn of the best; list rejected moves that are just as good.
 const sf = require("../engine/stockfish.js")();
-const ex = steps.filter((s) => s.ok);
+const ex = steps.filter((s) => s.ok).concat(ENDGAMES.map((e) => {
+  const [u] = e.solution;
+  return { fen: e.fen, tag: e.id, ok: [new Chess(e.fen).move({ from: u.slice(0, 2), to: u.slice(2, 4) }).san] };
+}));
 let i = -1, lines = {}, bad = 0;
 const next = () => {
   if (++i === ex.length) { console.log(bad ? bad + " falha(s)" : "motor ok"); process.exit(bad ? 1 : 0); }

@@ -1,0 +1,78 @@
+// node test/progresso.js — offline puzzles, endgame questions, visualisation and progress rules.
+const assert = require("assert");
+const { Chess } = require("../lib/chess.js");
+const store = {};
+global.Chess = Chess;
+global.document = { getElementById: () => null, documentElement: { setAttribute() {} } };
+global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
+global.window = { MC: {} };
+for (const f of ["util", "profile", "lessons", "think", "growth"]) require(`../js/${f}.js`);
+const MC = window.MC, P = MC.profile;
+
+// puzzles: replaying the solution through stepLine must finish the line
+const set = require("../puzzles-offline.json");
+assert.equal(new Set(set.map((p) => p.id)).size, set.length, "id repetido");
+for (const p of [...set, ...MC.ENDGAMES]) {
+  const g = new Chess();
+  assert(g.load(p.fen), p.id);
+  let r = { idx: 0 };
+  while (!r.done) {
+    r = MC.stepLine(g, p.solution, r.idx, p.solution[r.idx].slice(0, 2), p.solution[r.idx].slice(2, 4));
+    assert(r && r.ok, `${p.id}: solução não executa`);
+  }
+  const mate = /^mateIn(\d)/.exec(p.themes.find((t) => /^mateIn/.test(t)) || "");
+  if (mate) { assert(g.in_checkmate(), p.id + ": não termina em mate"); assert.equal(p.solution.length, 2 * mate[1] - 1, p.id); }
+}
+for (const k of MC.SKILLS) {
+  if (k.theme) assert(set.filter((p) => p.themes.includes(k.theme)).length >= 20, k.theme + ": poucos puzzles");
+  if (k.lesson) assert(MC.LESSONS.some((l) => l.id === k.lesson), k.lesson);
+  if (k.parent) assert(MC.SKILLS.some((x) => x.id === k.parent), k.parent);
+}
+assert.deepEqual(MC.LESSONS.filter((l) => !MC.SKILLS.some((k) => k.lesson === l.id)), [], "aula fora da árvore");
+
+// stepLine: wrong move undone, illegal is null, any mate accepted
+const g = new Chess("6k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1");
+assert.equal(MC.stepLine(g, ["d1d8"], 0, "d1", "d2").ok, false);
+assert.equal(g.turn(), "w");
+assert.equal(MC.stepLine(g, ["d1d8"], 0, "a1", "a2"), null);
+assert.equal(MC.stepLine(g, ["d1d8"], 0, "e1", "e8").done, true);
+
+// visualisation
+const tree = require("../openings-tree.json");
+for (let i = 0; i < 200; i++) {
+  const n = [1, 2, 3, 4, 6, 8][i % 6], q = MC.makeVision(tree, n);
+  assert.equal(q.sans.length, n);
+  assert.equal(new Set(q.options).size, 4);
+  const legal = new Chess(q.final).moves({ verbose: true });
+  const same = (o) => legal.some((m) => m.san.replace(/[+#]/, "") === o);
+  assert.deepEqual(q.options.filter(same), [q.answer], "só uma opção pode ser legal");
+}
+assert.equal(MC.moveText("8/8/8/8/8/8/8/8 b - - 0 3", ["a6", "Nf3", "b5"]), "3… a6 4. Nf3 b5");
+
+// progress: old profile keeps its data and gains the new fields
+assert.equal(P.get().name, "Ana");
+assert.equal(P.get().stats.puzzlesSolved, 2);
+assert.equal(P.get().stats.calcSolved, 0);
+P.rate(["mateIn1", "short"], 800, true);
+assert.equal(P.get().elo.r, 830);
+assert.deepEqual(P.get().themes, { mateIn1: { ok: 1, n: 1 } });
+P.rate(["fork"], 830, false);
+assert.equal(P.get().elo.r, 800);
+assert.equal(P.level(0), 1); assert.equal(P.level(49), 1); assert.equal(P.level(50), 2); assert.equal(P.level(200), 3);
+
+const now = new Date(2026, 2, 1, 23, 30).getTime(); // crosses a month
+P.set("days", { "2026-02-27": true, "2026-02-28": true });
+assert.equal(P.streak(now), 2, "hoje pendente não quebra a sequência");
+P.get().days["2026-03-01"] = true;
+assert.equal(P.streak(now), 3);
+P.set("days", { "2026-02-27": true });
+assert.equal(P.streak(now), 0);
+
+P.set("lessons", { valor: true });
+assert.equal(MC.nextSkill().id, "s-solta");
+P.set("diary", [{ at: 1, text: "x" }]);
+P.reset();
+assert.equal(P.get().diary.length, 1, "zerar não apaga o diário");
+assert.equal(P.xp(), 0);
+console.log(`ok: ${set.length} puzzles, ${MC.SKILLS.length} habilidades`);

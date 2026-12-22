@@ -25,8 +25,8 @@
       return all[id];
     },
 
-    // from a pool [{id,...}], return those never seen or due now (seen first by due)
-    dueQueue(pool) {
+    // from a pool [{id,...}], return those due now, then (unless onlySeen) the never seen
+    dueQueue(pool, onlySeen) {
       const all = read(SRS_KEY, {});
       const now = Date.now();
       const neu = [], due = [];
@@ -36,7 +36,7 @@
         else if (st.due <= now) due.push(p);
       });
       due.sort((a, b) => all[a.id].due - all[b.id].due);
-      return due.concat(neu);
+      return onlySeen ? due : due.concat(neu);
     },
 
     // mistakes

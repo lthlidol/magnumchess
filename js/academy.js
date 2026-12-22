@@ -77,7 +77,7 @@
 
   function next() {
     if (L.i < L.lesson.steps.length - 1) { L.i++; renderStep(); return; }
-    MC.profile.set("lessons." + L.lesson.id, true);
+    MC.profile.finishLesson(L.lesson.id);
     const following = MC.LESSONS[MC.LESSONS.indexOf(L.lesson) + 1];
     if (following) return openLesson(following);
     renderList();
@@ -103,7 +103,19 @@
     renderList(); // progress may have been reset in Perfil
   };
 
+  MC.openLesson = function (id) {
+    MC.goTo("aulas");
+    openLesson(MC.LESSONS.find((l) => l.id === id));
+  };
+
   // ---------- Aberturas ----------
+  let tree = null;
+  MC.loadTree = async function () {
+    if (tree) return tree;
+    const res = await fetch("openings-tree.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return (tree = await res.json());
+  };
   const O = { tree: null, path: [], game: new Chess(), board: null };
   const nodeAt = (path) => path.reduce((n, m) => n && n[m], O.tree);
   const countNodes = (n) => Object.values(n).reduce((sum, c) => sum + 1 + countNodes(c), 0);
@@ -155,9 +167,7 @@
     O.board.render();
     $("op-status").textContent = "Carregando livro…";
     try {
-      const [res] = await Promise.all([fetch("openings-tree.json"), MC.loadOpenings()]);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      O.tree = await res.json();
+      [O.tree] = await Promise.all([MC.loadTree(), MC.loadOpenings()]);
     } catch (e) {
       O.board = null; // reopening the tab retries
       $("op-status").textContent = "Não foi possível carregar o livro de aberturas.";

@@ -63,6 +63,7 @@
     if (P.thinking || P.over || P.game.turn() !== P.human) return false;
     const mv = P.game.move({ from, to, promotion: promo || "q" });
     if (!mv) return false;
+    if (!P.counted) { P.counted = true; MC.profile.bump("gamesPlayed"); }
     if (P.clockOn) P.time[P.human] += P.inc;
     P.board.setLastMove(mv);
     if (refresh()) { startTimer(); engineMove(); }
@@ -118,8 +119,7 @@
   }
 
   function start() {
-    if (MC.profile) MC.profile.bump("gamesPlayed");
-    stopTimer(); P.over = false; P.thinking = false;
+    stopTimer(); P.over = false; P.counted = false; P.thinking = false;
     P.game.load(PRESETS[$("p-preset").value] || PRESETS.start);
     P.human = $("p-color").value;
     P.clockOn = $("p-clockon").checked;
