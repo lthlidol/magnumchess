@@ -54,6 +54,15 @@ window.MC = window.MC || {};
     return openings[fen.split(" ").slice(0, 4).join(" ")] || null;
   };
 
+  // the same position with the colours changed: same idea, another board to look at
+  MC.swapColors = function (p) {
+    const swap = (s) => s.replace(/[a-z]/gi, (c) => (c < "a" ? c.toLowerCase() : c.toUpperCase()));
+    const rank = (s) => s.replace(/[1-8]/g, (n) => 9 - n);
+    const [rows, turn, castle, ep, half, full] = p.fen.split(" ");
+    const fen = [swap(rows).split("/").reverse().join("/"), turn === "w" ? "b" : "w", [...swap(castle)].sort().join(""), rank(ep), half, full].join(" ");
+    return { ...p, fen, solution: p.solution.map(rank) };
+  };
+
   // ---- SAN from UCI for a position ----
   MC.sanOf = function (fen, uci) {
     try {

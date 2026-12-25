@@ -1,13 +1,22 @@
 "use strict";
 // Spaced repetition (Leitner) + mistake-puzzle store, in localStorage.
 (function (MC) {
-  const SRS_KEY = "mc_srs_v1";       // id -> {box:1..5, due: epochMs, seen}
+  const SRS_KEY = "mc_srs_v1";       // id -> {box:1..5, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
   const MIS_KEY = "mc_mistakes_v1";  // array of generated puzzles
   const INTERVAL_DAYS = [0, 1, 3, 7, 16]; // box 1..5 -> days until due
   const DAY = 86400000;
 
   function read(k, def) { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  const day = (at) => new Date(at).toLocaleDateString("en-CA");
+  // records older than first/miss: what can still be known from the box
+  function facts(st) {
+    if (!st) return {};
+    const first = st.first ?? (st.box === st.seen + 1 ? true : st.box === 1 && st.seen === 1 ? false : undefined);
+    return { first, miss: st.miss || (st.box === 1 ? 1 : 0), won: st.won };
+  }
+  const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : "puzzle");
 
   const S = {
     intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(5, box)) - 1],
@@ -22,8 +31,12 @@
     record(id, success) {
       const all = read(SRS_KEY, {});
       const cur = all[id] || { box: 1, due: 0, seen: 0 };
-      const box = S.nextBox(cur.box, success);
-      all[id] = { box, due: Date.now() + S.intervalDays(box) * DAY, seen: (cur.seen || 0) + 1 };
+      const box = S.nextBox(cur.box, success), now = Date.now(), old = facts(all[id]);
+      // right on the day of the mistake may be memory: it is recovered on another day
+      const miss = !success ? now : old.miss && day(old.miss) === day(now) ? old.miss : 0;
+      all[id] = { box, due: now + S.intervalDays(box) * DAY, seen: (cur.seen || 0) + 1, first: all[id] ? old.first : success };
+      if (miss) all[id].miss = miss;
+      if (old.won || (old.miss && !miss)) all[id].won = true;
       write(SRS_KEY, all);
       return all[id];
     },
@@ -40,6 +53,25 @@
       });
       due.sort((a, b) => all[a.id].due - all[b.id].due);
       return onlySeen ? due : due.concat(neu);
+    },
+
+    // what was done of one kind ("lib", "game" or "puzzle"). known = still has its content here, so it can be reviewed
+    tally(kind, known = () => true) {
+      const t = { n: 0, tried: 0, ok: 0, errors: 0, due: 0, won: 0 }, now = Date.now(); // tried = first try known
+      Object.entries(read(SRS_KEY, {})).filter(([id]) => kindOf(id) === kind).forEach(([id, st]) => {
+        const f = facts(st);
+        t.n++;
+        if (f.first !== undefined) t.tried++;
+        if (f.first) t.ok++;
+        if (f.miss && known(id)) { t.errors++; if (st.due <= now) t.due++; }
+        else if (f.won) t.won++;
+      });
+      return t;
+    },
+    // of a pool, the missed ones whose review is due, oldest first
+    errors(pool, key = (p) => p.id) {
+      const all = read(SRS_KEY, {}), now = Date.now(), st = (p) => all[key(p)];
+      return pool.filter((p) => facts(st(p)).miss && st(p).due <= now).sort((a, b) => st(a).due - st(b).due);
     },
 
     // mistakes

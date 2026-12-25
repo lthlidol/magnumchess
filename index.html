@@ -219,7 +219,8 @@
         <div class="field"><label for="pz-source">Fonte</label><select id="pz-source">
           <option value="offline">No site</option>
           <option value="online">Online (lichess.org)</option>
-          <option value="mistakes">Meus erros</option>
+          <option value="erros">Puzzles que errei</option>
+          <option value="mistakes">Erros das minhas partidas</option>
           <option value="srs">Revisão espaçada</option>
         </select></div>
         <div class="field"><label for="pz-theme">Tema</label><select id="pz-theme">
@@ -257,7 +258,7 @@
         <div class="library" id="de-result"></div>
       </div>
       <div class="block">
-        <div class="field"><label for="de-task">Tipo de desafio</label><select id="de-task"><option value="">Todos, da Biblioteca</option><option value="rever">Só o que está para rever</option><option value="i">Integrado: uma posição em 5 etapas</option></select></div>
+        <div class="field"><label for="de-task">Tipo de desafio</label><select id="de-task"><option value="">Todos, da Biblioteca</option><option value="erros">Só os que errei</option><option value="rever">Só o que está para rever</option><option value="i">Integrado: uma posição em 5 etapas</option></select></div>
         <div class="field"><label for="de-level">Nível</label><select id="de-level"><option value="0">Todos</option></select></div>
         <label class="chk"><input type="checkbox" id="de-timed"> Contra o relógio (30 s a 2 min, pelo nível)</label>
         <div class="meta" id="de-info"></div>
@@ -596,6 +597,11 @@
         </div>
         <p class="note">O Elo de treino é uma estimativa a partir dos exercícios, não um rating oficial.</p>
         <button id="pf-retest"></button>
+      </div>
+      <div class="block">
+        <h2>Puzzles e desafios</h2>
+        <div class="done-kinds" id="pf-tally"></div>
+        <p class="note">Conta como acerto só o que você resolve de primeira, sem dica. Um erro é recuperado quando você acerta em outro dia. Acertar tudo não é a meta: indica exercício fácil demais.</p>
       </div>
       <div class="block">
         <h2>Fraquezas primeiro</h2>

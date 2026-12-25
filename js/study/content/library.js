@@ -69,6 +69,8 @@
       if (st.some((s) => s && s.due <= Date.now())) return "rever";
       return st.every((s) => s && s.box >= 3) ? "dominado" : "estudando";
     },
+    // missed and not recovered yet, ready to be tried again
+    errors: () => MC.srs.errors(L.exercises, sid),
     due() { const srs = MC.srs.all(); return L.exercises.filter((x) => srs[sid(x)] && srs[sid(x)].due <= Date.now()); },
 
     // what to study now: reviews first, then the easiest new concept whose prerequisites were started

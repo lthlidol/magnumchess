@@ -37,7 +37,9 @@
     const say = (t, cls) => { $(p + "-status").textContent = t; $(p + "-dot").className = "dot " + cls; };
     const buttons = () => { if (!test) $(p + "-hint").disabled = $(p + "-solve").disabled = E.done; };
 
+    const time = () => Math.min(Date.now() - E.t0, 300000); // a forgotten tab is not study time
     E.load = function (x) {
+      if (!test && !E.done && (E.failed || E.help)) L.record(E.x, false, time()); // left after a miss: it still counts
       Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, shown: false, done: false, checking: false, t0: Date.now() });
       Object.assign(board.opts, { getGame: () => E.game, interactive: x.kind === "move", onMove, onSquare: x.kind === "square" ? onSquare : null });
       board.sel = board.hint = null;
@@ -54,7 +56,6 @@
       buttons();
     };
 
-    const time = () => Math.min(Date.now() - E.t0, 300000); // a forgotten tab is not study time
     function endTest(ok) {
       E.done = true;
       board.opts.interactive = false;
@@ -461,7 +462,7 @@
   }
   function pickChallenge() {
     const task = $("de-task").value, skill = task.startsWith("c:") && MC.skills.byId[task.slice(2)];
-    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
+    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : task === "erros" ? L.errors() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
     const fresh = pool.filter((x) => !same(x) && (x.puzzle ? !MC.srs.state(x.id) : L.counts(x)));
     const from = fresh.length ? fresh : pool.filter((x) => pool.length === 1 || !same(x));
     const empty = !from.length;
@@ -473,7 +474,7 @@
       D.board.opts.onSquare = null;
       $("de-opts").replaceChildren();
       $("de-study").hidden = true;
-      $("de-ask").textContent = task === "rever" ? "Nada para rever agora. Escolha um tipo de desafio." : "Nenhum exercício com este filtro. Aumente o nível.";
+      $("de-ask").textContent = task === "rever" ? "Nada para rever agora. Escolha um tipo de desafio." : task === "erros" ? "Nenhum erro para rever agora. O que você acertou hoje volta em outro dia, para confirmar." : "Nenhum exercício com este filtro. Aumente o nível.";
       $("de-status").textContent = "";
       $("de-dot").className = "dot";
       return;

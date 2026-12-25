@@ -69,6 +69,27 @@
     $("pf-sample").replaceChildren(..."kqrbnp".split("").flatMap((t, i) => ["w", "b"].map((c, j) => { const d = el("div", "sq " + ((i + j) % 2 ? "d" : "l")); d.append(MC.piece(t, c)); return d; })));
   }
 
+  // done, right at the first try and mistakes, for each kind of exercise
+  async function renderTally() {
+    const L = MC.library, puzzles = new Set((await MC.puzzlesReady).map((p) => p.id));
+    await L.load().catch(() => {}); // without it, every exercise is taken as still existing
+    const saved = new Set(MC.srs.mistakes().map((m) => m.id));
+    $("pf-tally").replaceChildren(...[
+      ["Puzzles", MC.srs.tally("puzzle", (id) => puzzles.has(id)), () => MC.openPuzzles("", "erros")],
+      ["Desafios e Biblioteca", MC.srs.tally("lib", (id) => !L.index || !!L.exById[id.slice(4)]), () => MC.openChallenges("erros")],
+      ["Erros das suas partidas", MC.srs.tally("game", (id) => saved.has(id)), () => MC.openPuzzles("", "mistakes"), saved.size],
+    ].map(([name, t, go, stock]) => {
+      const box = el("div", "done-kind"), dl = el("dl", "figures"), rows = [["Feitos", stock === undefined ? t.n : `${t.n} de ${Math.max(t.n, stock)}`]];
+      if (t.tried) rows.push(["Certos de primeira", `${Math.round((100 * t.ok) / t.tried)}% (${t.ok} de ${t.tried})`]);
+      if (t.n) rows.push(["Erros a recuperar", t.errors ? `${t.errors} (${t.due} para agora)` : 0], ["Erros recuperados", t.won]);
+      dl.append(...rows.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
+      box.append(el("h3", "", name), dl);
+      const n = stock === undefined ? t.due : MC.srs.dueQueue(MC.srs.mistakes()).length; // a position of a game waits even before the first try
+      if (n > 0) box.append(Object.assign(el("button", "", n === 1 ? "Rever 1 erro" : `Rever ${n} erros`), { onclick: go }));
+      return box;
+    }));
+  }
+
   MC.initPerfil = function () {
     const p = MC.profile.get(), s = p.stats;
     $("pf-name").value = p.name || "";
@@ -85,7 +106,7 @@
     $("pf-motion").onchange = () => MC.setMotion($("pf-motion").checked);
     MC.motion.hold($("pf-reset"), "Zerar progresso", () => {
       MC.profile.reset();
-      MC.srs.forget("lib:");
+      MC.srs.forget("");
       MC.motion.apply(MC.profile.get().settings.motion);
       MC.initPerfil();
       $("pf-status").textContent = "Progresso zerado. O diário, o nome e as preferências ficaram.";
@@ -101,8 +122,6 @@
 
     $("pf-stats").replaceChildren(...[
       ["Aulas concluídas", `${Object.keys(p.lessons).length} de ${MC.LESSONS.length}`],
-      ["Biblioteca, certos de primeira", `${Object.values(p.library).reduce((t, c) => t + c.ok, 0)} de ${Object.values(p.library).reduce((t, c) => t + c.n, 0)}`],
-      ["Puzzles resolvidos", `${s.puzzlesSolved} de ${s.puzzlesTried}`],
       ["Visualizações certas", s.visSolved],
       ["Linhas calculadas", s.calcSolved],
       ["Partidas revisadas", s.gamesReviewed],
@@ -111,6 +130,8 @@
       ["Acertos em Reflexos", s.drills],
       ["Dias com a meta cumprida", Object.keys(p.hits).length],
     ].map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
+
+    renderTally();
 
     const themes = $("pf-themes");
     themes.innerHTML = "";

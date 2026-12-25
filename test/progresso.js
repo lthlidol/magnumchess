@@ -25,6 +25,14 @@ for (const p of set) {
   const mate = /^mateIn(\d)/.exec(p.themes.find((t) => /^mateIn/.test(t)) || "");
   if (mate) { assert(g.in_checkmate(), p.id + ": não termina em mate"); assert.equal(p.solution.length, 2 * mate[1] - 1, p.id); }
 }
+// colours changed: the same solution still works, and twice gives the original back
+for (const p of [...set, { fen: "r3k2r/8/8/3pP3/8/8/8/R3K2R w KQkq d6 0 1", solution: ["e5d6"] }]) {
+  const q = MC.swapColors(p), a = new Chess(p.fen), b = new Chess();
+  assert(b.load(q.fen), q.fen);
+  assert.deepEqual(MC.swapColors(q), p);
+  p.solution.forEach((u, i) => { const mv = (g, x) => g.move({ from: x.slice(0, 2), to: x.slice(2, 4), promotion: x[4] || "q" }), m = mv(a, u), n = mv(b, q.solution[i]); assert(m && n && m.flags === n.flags && m.captured === n.captured, p.id); });
+  assert.equal(a.in_checkmate(), b.in_checkmate());
+}
 for (const t in MC.THEMES) assert(set.filter((p) => p.themes.includes(t)).length >= 20, t + ": poucos puzzles");
 
 // stepLine: wrong move undone, illegal is null, any mate accepted
@@ -77,6 +85,26 @@ store.mc_srs_v1 = JSON.stringify({ a: { box: 3, due: 5, seen: 2 } });
 const back = MC.parseBackup(MC.makeBackup());
 assert.deepEqual(back.profile, JSON.parse(JSON.stringify(P.get())));
 assert.deepEqual(back.srs, { a: { box: 3, due: 5, seen: 2 } });
+// done, right at the first try, mistakes: a miss is recovered only on another day
+{
+  const real = Date.now, R = MC.srs, at = (d) => (Date.now = () => new Date(2026, 5, d, 12).getTime()), tally = () => Object.values(R.tally("puzzle", (id) => id !== "online"));
+  store.mc_srs_v1 = JSON.stringify({ velho1: { box: 1, due: 5, seen: 3 }, velho2: { box: 3, due: 5, seen: 2 }, velho3: { box: 2, due: 5, seen: 4 } });
+  at(1);
+  assert.deepEqual(tally(), [3, 1, 1, 1, 1, 0], "registros antigos: só o que dá para saber");
+  R.record("p", false); R.record("online", false); R.record("lib:x", false); R.record("q", true);
+  assert.deepEqual(tally(), [6, 4, 2, 2, 2, 0]);
+  R.record("p", true);
+  assert.deepEqual(tally(), [6, 4, 2, 2, 1, 0], "acertar no mesmo dia não recupera");
+  at(3);
+  assert.deepEqual(R.errors([{ id: "q" }, { id: "p" }, { id: "velho1" }, { id: "nunca" }]).map((x) => x.id), ["velho1", "p"]);
+  R.record("p", true);
+  assert.deepEqual(tally(), [6, 4, 2, 1, 1, 1]);
+  assert.deepEqual(MC.parseBackup(MC.makeBackup()).srs, R.all());
+  R.record("p", false);
+  assert.deepEqual(tally(), [6, 4, 2, 2, 2, 0], "errar de novo volta para a lista");
+  Date.now = real;
+  store.mc_srs_v1 = "{}";
+}
 assert.throws(() => MC.parseBackup("{}"));
 assert.throws(() => MC.parseBackup("null"));
 assert.throws(() => MC.parseBackup("oi"));

@@ -31,7 +31,11 @@
   }
 
   function rate(success) {
-    if (!P.logged) MC.profile.evidence({ id: P.id, ok: success, by: "puz", d: MC.ratingLevel(P.puzzle.rating), t: P.puzzle.themes });
+    if (!P.logged) {
+      MC.profile.evidence({ id: P.id, ok: success, by: "puz", d: MC.ratingLevel(P.puzzle.rating), t: P.puzzle.themes });
+      MC.srs.record(P.id, success); // at the first result, so leaving after a miss does not hide it
+      updateSrInfo();
+    }
     P.logged = true;
     if (P.rated) return;
     P.rated = true;
@@ -86,9 +90,7 @@
     const success = !P.failed && P.hintLevel === 0;
     rate(success);
     MC.profile.bump("puzzlesSolved");
-    MC.srs.record(P.id, success);
     setStatus(success ? "Resolvido!" : "Resolvido com ajuda. Ele volta na revisão espaçada.", "ok");
-    updateSrInfo();
     return true;
   }
 
@@ -97,6 +99,12 @@
     const pool = level === "meu" ? MC.nearMe(all) : all.filter((p) => p.rating >= lo && p.rating < hi);
     const from = pool.length ? pool : all, fresh = from.filter((p) => !MC.srs.state(p.id)); // new ones first
     return MC.pickOne(fresh.length ? fresh : from);
+  }
+
+  // every other time a puzzle comes back with the colours changed: to solve it, the idea must be known, not the move
+  function again(p, meta) {
+    const st = MC.srs.state(p.id);
+    return p.rating && st && st.seen % 2 ? [MC.swapColors(p), meta + " Agora com as cores trocadas."] : [p, meta];
   }
 
   async function newPuzzle() {
@@ -114,11 +122,15 @@
       meta = `Erro ${nth} de ${P.total} desta partida, na ordem em que aconteceram.`;
     } else if (src === "mistakes") {
       const m = MC.srs.mistakes();
-      p = m[(Math.random() * m.length) | 0];
+      p = MC.srs.dueQueue(m)[0] || MC.pickOne(m);
       meta = "Posição de uma partida sua, em que você errou.";
     } else if (src === "srs") {
       p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes()))[0];
       meta = "Revisão espaçada";
+      if (p) [p, meta] = again(p, meta);
+    } else if (src === "erros") {
+      p = MC.srs.errors(offlineSet)[0];
+      if (p) [p, meta] = again(p, "Você errou este puzzle.");
     } else if (src === "online") {
       try {
         const r = await fetch("https://lichess.org/api/puzzle/next" + (theme ? "?angle=" + theme : ""), { headers: { Accept: "application/json" } });
@@ -143,7 +155,8 @@
     MC.motion.unveil(stage);
     if (!p) {
       setStatus(src === "mistakes" ? "Sem erros guardados. Analise uma partida ou faça uma Revisão primeiro."
-        : src === "srs" ? "Nada para revisar agora. Volte depois." : "Não foi possível carregar os puzzles.", src === "srs" ? "ok" : "err");
+        : src === "srs" ? "Nada para revisar agora. Volte depois."
+        : src === "erros" ? "Nenhum erro para rever agora. O que você acertou hoje volta em outro dia, para confirmar." : "Não foi possível carregar os puzzles.", ["srs", "erros"].includes(src) ? "ok" : "err");
       return;
     }
     MC.profile.bump("puzzlesTried");
@@ -166,14 +179,12 @@
     rate(false);
     while (P.idx < P.solution.length) { P.board.setLastMove(playUci(P.solution[P.idx])); P.idx++; }
     P.board.setArrow(null); P.board.setHint(null); P.board.render();
-    MC.srs.record(P.id, false);
     setStatus("Solução mostrada.", "ok");
-    updateSrInfo();
   }
 
   function updateSrInfo() {
-    const pool = offlineSet.concat(MC.srs.mistakes());
-    $("pz-srinfo").textContent = `Para rever agora: ${MC.srs.dueQueue(pool, true).length}. Erros guardados: ${MC.srs.mistakes().length}.`;
+    const ids = new Set(offlineSet.map((p) => p.id)), t = MC.srs.tally("puzzle", (id) => ids.has(id));
+    $("pz-srinfo").textContent = `Feitos: ${t.n}.${t.tried ? ` Certos de primeira: ${Math.round((100 * t.ok) / t.tried)}%.` : ""} Erros para rever agora: ${t.due}. Erros recuperados: ${t.won}.`;
   }
 
   // the mistakes of the game just analysed, one after the other
@@ -196,7 +207,7 @@
   };
 
   // mistakes and spaced repetition have their own order, not a theme
-  function syncTheme() { const s = $("pz-source").value; $("pz-theme").disabled = ["mistakes", "srs"].includes(s); $("pz-level").disabled = s !== "offline"; }
+  function syncTheme() { const s = $("pz-source").value; $("pz-theme").disabled = ["mistakes", "srs", "erros"].includes(s); $("pz-level").disabled = s !== "offline"; }
 
   MC.initPuzzles = function () {
     if (P.board) { updateSrInfo(); return; }
@@ -205,7 +216,7 @@
       onMove: onUserMove,
     });
     $("pz-theme").append(...Object.entries(MC.THEMES).map(([k, name]) => new Option(name, k)));
-    MC.puzzlesReady.then((all) => ($("pz-source").options[0].textContent = `No site (${all.length} puzzles)`));
+    MC.puzzlesReady.then((all) => { $("pz-source").options[0].textContent = `No site (${all.length} puzzles)`; updateSrInfo(); });
     $("pz-new").onclick = newPuzzle;
     $("pz-source").onchange = () => { P.queue = []; syncTheme(); newPuzzle(); };
     $("pz-theme").onchange = $("pz-level").onchange = newPuzzle;

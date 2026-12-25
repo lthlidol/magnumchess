@@ -312,6 +312,8 @@ html[data-theme="light"] .coins { color: var(--warning); }
 
 /* Progress */
 .level { display: flex; gap: var(--s4); align-items: center; }
+.done-kinds { display: grid; gap: var(--s5); }
+.done-kind { display: grid; gap: var(--s2); }
 .figures { display: grid; }
 .figures > div { display: flex; justify-content: space-between; gap: var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--line); }
 .figures > div:first-child { border-top: 0; }
