@@ -4,7 +4,7 @@
   let offlineSet = [];
   MC.puzzlesReady = fetch("data/puzzles-offline.json").then((r) => r.json()).then((a) => (offlineSet = a)).catch(() => []);
 
-  const P = { game: null, solution: [], idx: 0, board: null, id: null, hintLevel: 0, failed: false, puzzle: null, req: 0 };
+  const P = { game: null, solution: [], idx: 0, board: null, id: null, hintLevel: 0, failed: false, puzzle: null, req: 0, queue: [], total: 0 }; // queue: the mistakes of one game, in order
 
   function setStatus(t, cls) { $("pz-status").textContent = t; $("pz-dot").className = "dot" + (cls ? " " + cls : ""); }
   function playUci(uci) { P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : "q" }); }
@@ -97,6 +97,7 @@
 
   async function newPuzzle() {
     const req = ++P.req; // a newer request cancels this one
+    const redo = P.queue.shift(), nth = P.total - P.queue.length;
     const src = $("pz-source").value, theme = $("pz-theme").value;
     setStatus("Carregando puzzle…", "busy");
     $("pz-meta").textContent = "";
@@ -104,7 +105,10 @@
     if (src === "online") MC.motion.veil(stage);
     await MC.puzzlesReady;
     let p, meta;
-    if (src === "mistakes") {
+    if (redo) {
+      p = redo;
+      meta = `Erro ${nth} de ${P.total} desta partida, na ordem em que aconteceram.`;
+    } else if (src === "mistakes") {
       const m = MC.srs.mistakes();
       p = m[(Math.random() * m.length) | 0];
       meta = "Posição de uma partida sua, em que você errou.";
@@ -134,7 +138,7 @@
     if (req !== P.req) return;
     MC.motion.unveil(stage);
     if (!p) {
-      setStatus(src === "mistakes" ? "Sem erros guardados. Analise uma partida no Treino ou faça uma Revisão primeiro."
+      setStatus(src === "mistakes" ? "Sem erros guardados. Analise uma partida ou faça uma Revisão primeiro."
         : src === "srs" ? "Nada para revisar agora. Volte depois." : "Não foi possível carregar os puzzles.", src === "srs" ? "ok" : "err");
       return;
     }
@@ -168,8 +172,18 @@
     $("pz-srinfo").textContent = `Para rever agora: ${MC.srs.dueQueue(pool, true).length}. Erros guardados: ${MC.srs.mistakes().length}.`;
   }
 
+  // the mistakes of the game just analysed, one after the other
+  MC.redoMistakes = function (list) {
+    P.queue = [];
+    MC.initPuzzles();
+    P.queue = [...list];
+    P.total = list.length;
+    MC.openPuzzles("", "mistakes", true);
+  };
+
   // open the tab on a theme or source (Início and Biblioteca link here)
-  MC.openPuzzles = function (theme, source) {
+  MC.openPuzzles = function (theme, source, keep) {
+    if (!keep) P.queue = [];
     MC.goTo("puzzles");
     $("pz-source").value = source || "offline";
     $("pz-theme").value = theme;
@@ -187,7 +201,7 @@
       onMove: onUserMove,
     });
     $("pz-new").onclick = newPuzzle;
-    $("pz-source").onchange = () => { syncTheme(); newPuzzle(); };
+    $("pz-source").onchange = () => { P.queue = []; syncTheme(); newPuzzle(); };
     $("pz-theme").onchange = newPuzzle;
     $("pz-hint").onclick = hint;
     $("pz-solve").onclick = solve;

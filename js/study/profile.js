@@ -4,14 +4,21 @@
   const KEY = "mc_profile_v1";
   const DEFAULT = {
     name: "",
-    settings: { theme: "dark", motion: null }, // motion: true/false = chosen, null = follow the system
-    stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0 },
+    // motion: true/false = chosen, null = follow the system. Sound stays off until the player accepts it
+    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, pieces: "classico", board: "azul", backdrop: "redemoinho" },
+    intro: null, // {at, exp}: first visit finished
+    goal: 30, // XP wanted per day
+    day: null, // {d: day, ...counters when it began}: what was done today is the difference
+    hits: {}, // day -> true when the daily goal was reached
+    test: null, // level test: {r, games: [{b: bot, s: score}], end}
+    best: {}, // records of Reflexos by mode
+    stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0, drills: 0, goals: 0, missions: 0 },
     lessons: {}, // lesson id -> true when finished
     library: {}, // concept id -> {ok, n, ms, last}: answers that counted
     libLog: [], // {at, ex, ok}, newest first, up to 200
     evid: [], // answers behind the competency scores, oldest first: {at, id, ok, by, d: level, t: themes}; Biblioteca answers need only the id
     seen: {}, // concept id -> true when its example was followed
-    games: [], // last 50 analysed games of Treino, newest first: {at, flag, n, ms, bad, fast, again, phases}
+    games: [], // last 50 analysed games, newest first: {at, flag, n, ms, bad, fast, again, phases} and the rest of MC.coach.record
     exams: {}, // course id -> {ok, n, pass, at}: last exam, or the one that passed
     goals: [], // {c: competency, i: goal number, at, done}
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it
@@ -39,8 +46,18 @@
   let data = load();
   const dayKey = (d) => d.toLocaleDateString("en-CA"); // local date as YYYY-MM-DD
 
+  // done after anything that can earn XP
+  const gained = () => { P.save(); if (P.onGain) P.onGain(); };
+  const counters = () => ({ xp: P.xp(), puzzles: data.stats.puzzlesSolved, study: Object.values(data.library).reduce((t, c) => t + c.ok, 0), games: data.stats.gamesPlayed, drills: data.stats.drills });
+
   const P = {
     get: () => data,
+    // what was done since the day began; also called before anything that earns XP, so the day starts on time
+    today() {
+      const d = dayKey(new Date()), now = counters();
+      if (!data.day || data.day.d !== d) { data.day = { d, ...now, missions: data.stats.missions }; P.save(); }
+      return Object.fromEntries(Object.keys(now).map((k) => [k, Math.max(0, now[k] - data.day[k])]));
+    },
     save() { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { return false; } },
     set(path, value) {
       const parts = path.split(".");
@@ -50,17 +67,20 @@
       return P.save();
     },
     bump(statKey, by) {
+      P.today();
       data.stats[statKey] = (data.stats[statKey] || 0) + (by || 1);
       if (statKey !== "puzzlesTried") data.days[dayKey(new Date())] = true; // opening a puzzle is not studying
-      P.save();
+      gained();
     },
     finishLesson(id) {
+      P.today();
       data.lessons[id] = true;
       data.days[dayKey(new Date())] = true;
-      P.save();
+      gained();
     },
     // one counted answer in the Biblioteca
     study(id, ex, ok, ms) {
+      P.today();
       const s = (data.library[id] = data.library[id] || { ok: 0, n: 0, ms: 0, last: 0 });
       s.n++;
       if (ok) s.ok++;
@@ -68,7 +88,7 @@
       s.last = Date.now();
       data.libLog = [{ at: s.last, ex, ok }, ...data.libLog].slice(0, 200);
       data.days[dayKey(new Date())] = true;
-      P.save();
+      gained();
     },
     // One answer for the competency scores. Only the first of the day counts for each exercise.
     evidence(e) {
@@ -109,11 +129,11 @@
     xp() {
       const s = data.stats;
       return Object.keys(data.lessons).length * 20 + s.puzzlesSolved * 10 + s.calcSolved * 15 +
-        s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30 + Object.values(data.library).reduce((t, c) => t + c.ok * 5, 0);
+        s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30 + s.drills * 3 + s.goals * 25 + s.missions * 15 + Object.values(data.library).reduce((t, c) => t + c.ok * 5, 0);
     },
     level: (xp) => Math.floor(Math.sqrt(xp / 50)) + 1, // level L starts at 50·(L-1)² XP
-    // the diary is the user's writing, not progress: it survives
-    reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary }); P.save(); applyTheme(); },
+    // the diary, the name and the preferences are not progress: they survive
+    reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary, intro: data.intro, name: data.name, settings: data.settings, goal: data.goal }); P.save(); applyTheme(); },
   };
 
   function applyTheme() {

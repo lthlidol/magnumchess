@@ -1,7 +1,7 @@
 # Funcionalidades
 
 - **Início:** o próximo passo do curso em um botão, uma posição de mate em 1 por dia, o caminho das disciplinas e o que rever.
-- **Curso:** 4 anos, 16 disciplinas e todos os conceitos da Biblioteca em ordem: o que um tópico exige vem sempre antes dele. Cada disciplina termina em uma prova de até 10 questões, com uma tentativa em cada e aprovação com 70%. Nada fica trancado: quem já sabe a matéria pode ir direto à prova. O que for errado volta na revisão. Com as 16 aprovações, o diploma.
+- **Curso:** 4 etapas, 16 disciplinas e todos os conceitos da Biblioteca em ordem: o que um tópico exige vem sempre antes dele. Cada disciplina termina em uma prova de até 10 questões, com uma tentativa em cada e aprovação com 70%. Nada fica trancado: quem já sabe a matéria pode ir direto à prova. O que for errado volta na revisão. Com as 16 aprovações, o diploma.
 - **Estudo de caso:** uma posição em 5 etapas, da visão ao plano (posições integradas de Desafios).
 - **Aulas:** 18 aulas interativas em trilha (Iniciante, Intermediário, Avançado e Finais). Os exercícios são resolvidos no tabuleiro, com dica em dois níveis; a maioria dos finais pode ser praticada contra o motor. O progresso fica no Perfil.
 - **Biblioteca:** 218 conceitos em seis módulos (Fundamentos, Táticas, Estratégia, Aberturas, Meio-jogo e finais, Pensamento e prática). Cada um traz definição, nome internacional, nível, pré-requisitos, exemplo lance a lance no tabuleiro, erro comum, resumo e exercícios. Traz também o que cada livro estudado ensinou. Busca em português ou inglês e filtros por módulo, nível, tipo, peça e situação.
@@ -12,15 +12,26 @@
 - **Lance bom fora da resposta:** nos exercícios da Biblioteca o Stockfish confere o lance antes de marcar erro. Se ficar a até meio peão do melhor, você tenta de novo sem perder o acerto. Em "Meus erros", um lance assim resolve a posição.
 - **Aberturas:** árvore navegável com 3865 linhas nomeadas e a ideia das 10 principais.
 - **Glossário:** termos de xadrez em português, com busca.
-- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Bom/Imprecisão/Erro/Blunder), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.
-- **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e gera um perfil de fraqueza (ACPL, fase mais fraca, piores lances). Os seus erros viram puzzles.
+- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Ótimo/Bom/Imprecisão/Erro/Capivarada), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.
+- **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e gera um perfil de fraqueza (precisão, fase mais fraca, piores lances e o motivo). Os seus erros viram puzzles.
 - **Puzzles:** 450 offline em 8 temas (mate em 1/2/3, peça pendurada, garfo, cravada, espeto, ataque descoberto), mais Online (lichess), Meus erros e Revisão espaçada (Leitner). Dicas graduais (casa → seta → solução).
-- **Treino (jogar):** motor com força ajustável (Skill 0–20) e estilos (equilibrado/agressivo/defensivo/posicional/tático), relógio opcional, desfazer, finais básicos e **análise pós-jogo** com gráfico de avaliação e os erros marcados na planilha (`?!`, `?`, `??`). Mostra também erros por fase, tempo por lance e erros apressados, e guarda os erros graves em Puzzles, "Meus erros".
+- **Magno, o professor:** recebe o jogador na primeira visita (nome, experiência, meta por dia e som), fala no Início e acompanha as partidas. Tocar nele repete a fala. A voz é um murmúrio grave gerado na hora; ler as falas em português é opcional e usa só vozes instaladas no aparelho.
+- **Desafio do Magno:** cinco partidas para estimar o nível, sem dica e sem voltar lance. O adversário muda conforme o resultado; depois de 30 lances seus o motor decide pela posição. O nível parcial aparece desde a primeira partida. É uma estimativa, não um rating oficial.
+- **Partida:** oito adversários com personalidade e força crescente, ou o Stockfish com força (0 a 20) e estilo. Os mais fracos erram como gente: de vez em quando jogam sem pensar, e no resto escolhem lances próximos dos bons. Relógio opcional.
+- **Magno comenta cada lance:** diz se o lance foi bom e, num erro que ele sabe explicar, para a partida: você volta o lance ou segue. Ele conta o que deu errado, não qual era o melhor.
+- **Finais com objetivo:** sete posições (mates básicos, promoção, Lucena, oposição, Philidor) com meta e limite de lances, contra o Stockfish na força máxima.
+- **Análise da partida:** precisão, gráfico, erros por fase e por tempo, o tipo de cada erro e o conceito para estudar. "Refazer os erros" abre as posições na ordem da partida.
+- **Como um lance é julgado:** pela chance de vitória que ele custou, não por peões. Cair de +9 para +7 não é erro; de +1 para -1 é.
+- **Jazz da partida:** gerado na hora e guiado pelo tabuleiro: mais calmo no final, tenso no xeque, outro tom para quem está com peças a mais ou a menos, mais rápido com pouco tempo. A avaliação do motor não entra, porque entregaria a resposta.
+- **Reflexos:** cinco treinos curtos com recorde: Coordenadas, "Qual é a ameaça?", "Lance seguro?", Corrida (3 minutos) e Sem errar.
+- **Hoje:** meta de XP, três missões e sequência de dias, no Início. Não há vidas nem castigo por faltar.
+- **Aparência:** cinco estilos de peça, quatro tabuleiros e quatro fundos, em Perfil. Três deles se ganham estudando. O fundo é desenhado em baixa resolução, pausa depois de 30 segundos sem uso e fica parado com as animações desligadas.
+- **O que se repete:** em Revisão, o resumo das partidas analisadas: precisão média, fase e erro mais comuns, vitórias em posições ganhas, resistência nas perdidas e erros do adversário aproveitados.
 - **Diagnóstico:** cerca de 40 perguntas em 4 blocos medem as competências. A dificuldade se ajusta às respostas, dá para parar e continuar outro dia, e no fim saem pontos fortes, pontos a melhorar e por onde começar. Os hábitos de tempo e emoções entram como autoavaliação, sem mudar a nota.
 - **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
 - **Cálculo:** resolva a linha inteira com o tabuleiro parado.
 - **Perfil:** nível, sequência de dias, conquistas, fraquezas por tema e Elo de treino (estimativa pelos exercícios, não é rating oficial); tema claro/escuro.
-- **Competências:** as 15 habilidades do xadrez em quatro níveis, com nota de 0 a 100, etapas (Aprender, Reconhecer, Aplicar, Dominar), gráfico de evolução, metas e a próxima atividade com o motivo dela. Em "Gestão de tempo" e "Psicologia" a nota mede decisões em exercícios, não o seu comportamento nas partidas nem o seu estado emocional. Ao lado da nota aparecem fatos das suas partidas no Treino (tempo médio, erros apressados, erros em sequência), que não entram nela.
+- **Competências:** as 15 habilidades do xadrez em quatro níveis, com nota de 0 a 100, etapas (Aprender, Reconhecer, Aplicar, Dominar), gráfico de evolução, metas e a próxima atividade com o motivo dela. Em "Gestão de tempo" e "Psicologia" a nota mede decisões em exercícios, não o seu comportamento nas partidas nem o seu estado emocional. Ao lado da nota aparecem fatos das suas partidas analisadas (tempo médio, erros apressados, erros em sequência), que não entram nela.
 - **Treino por competência:** em Desafios, exercícios da competência escolhida na dificuldade em que você está.
 - **Diário:** anotações de estudo.
 - **Busca:** a lupa do topo encontra telas, aulas, conceitos, competências, aberturas e termos.

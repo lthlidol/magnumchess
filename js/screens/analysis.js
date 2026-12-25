@@ -85,10 +85,9 @@
     if (playedMove && A.prev) {
       const s = playedMove.color;
       const toMover = (w) => (s === "w" ? w : -w);
-      const loss = Math.max(0, toMover(A.prev.evalWhite) - toMover(newEvalWhite));
       const playedUci = playedMove.from + playedMove.to + (playedMove.promotion || "");
       const isBest = A.prev.bestUci === playedUci;
-      const cl = MC.classify(loss, isBest);
+      const cl = MC.classify(toMover(A.prev.evalWhite), toMover(newEvalWhite), isBest);
       let txt = cl.label;
       if (!isBest && A.prev.bestUci) txt += ". Melhor era " + MC.sanOf(A.prev.fen, A.prev.bestUci);
       const fb = $("a-feedback");

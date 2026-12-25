@@ -45,22 +45,23 @@
       await MC.library.load();
       next = MC.skills.recommend()[0];
       const step = MC.nextStep();
-      $("hm-next").textContent = step.text;
+      greet(step.text);
       $("hm-go").textContent = step.label;
       $("hm-go").onclick = step.go;
       $("hm-go").disabled = false;
       MC.courseTrack($("hm-track"));
-    } catch (e) { $("hm-next").textContent = "Não foi possível carregar o curso. Verifique a internet e recarregue a página."; } // the other suggestions still show
+    } catch (e) { greet("Não foi possível carregar o curso. Verifique a internet e recarregue a página."); } // the other suggestions still show
     const box = $("hm-todo"), p = MC.profile.get(), days = MC.profile.streak();
     const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
     const todo = [];
+    if (!p.test || !p.test.end) todo.push(["target", p.test ? `Continuar o desafio: ${MC.coach.GAMES - p.test.games.length} partidas` : "Desafio do Magno", "Cinco partidas curtas para medir o seu nível", MC.startTest]);
     if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
     const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;
     if (lib) todo.push(["repeat", `Rever ${lib} exercício${lib > 1 ? "s" : ""} da Biblioteca`, "Já está na hora de repetir", () => MC.openChallenges("rever")]);
     if (!p.diag || !p.diag.end) todo.push(["target", p.diag && p.diag.answers ? "Continuar o diagnóstico" : "Fazer o diagnóstico", "Cerca de 40 perguntas, em 4 blocos, dão nota às suas competências", () => MC.goTo("diagnostico")]);
     else if (next) todo.push(["book", "Treinar: " + next.c.name, next.why, () => MC.goTo("competencias/" + next.c.id)]);
     todo.push(["eye", "Estudo de caso", "Uma posição em 5 etapas, da visão ao plano", () => MC.openChallenges("i")]);
-    todo.push(["clock", "Jogar contra o motor", "Escolha a força e a cor", () => MC.goTo("treino")]);
+    todo.push(["clock", "Jogar uma partida", "Oito adversários, do Pingo à Muralha", () => MC.goTo("treino")]);
     box.className = "tips";
     box.replaceChildren(...todo.slice(0, 4).map(([icon, title, why, open]) => {
       const b = document.createElement("button"), t = document.createElement("span"), s = document.createElement("small");
@@ -71,7 +72,30 @@
       b.onclick = open;
       return b;
     }));
-    $("hm-streak").textContent = days ? `${days} dia${days > 1 ? "s" : ""} seguido${days > 1 ? "s" : ""} de estudo.` : "Estude hoje para começar uma sequência.";
+    renderDay(days);
+  }
+
+  function renderDay(days) {
+    const goal = MC.profile.get().goal, xp = MC.profile.today().xp;
+    $("hm-meter").style.setProperty("--v", Math.min(100, (100 * xp) / goal));
+    $("hm-xp").textContent = xp >= goal ? `Meta cumprida: ${xp} XP hoje.` : `${xp} de ${goal} XP hoje.`;
+    $("hm-streak").replaceChildren(MC.icon("flame"), days ? `${days} dia${days > 1 ? "s" : ""} seguido${days > 1 ? "s" : ""} de estudo` : "Estude hoje para começar uma sequência");
+    $("hm-missions").replaceChildren(...MC.habit.missions().map((m) => {
+      const b = document.createElement("button"), n = document.createElement("span");
+      b.className = "item" + (m.now >= m.of ? " got" : "");
+      n.className = "count";
+      n.textContent = m.now >= m.of ? "Feita" : `${m.now} de ${m.of}`;
+      b.append(m.text, n);
+      b.onclick = () => MC.goTo(m.go);
+      return b;
+    }));
+  }
+
+  // what Magno says on arrival; players from before he existed are introduced first
+  function greet(next) {
+    const p = MC.profile.get(), hour = new Date().getHours(), hi = hour < 5 || hour >= 18 ? "Boa noite" : hour < 12 ? "Bom dia" : "Boa tarde";
+    if (!p.intro) return MC.magno.say($("hm-teacher"), "Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
+    MC.magno.say($("hm-teacher"), `${hi}${p.name ? ", " + p.name : ""}. ${next}`, { quiet: true });
   }
 
   MC.initHome = async function () {

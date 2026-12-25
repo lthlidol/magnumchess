@@ -4,6 +4,7 @@
 
   const SECTIONS = {
     inicio: { label: "Início", init: () => MC.initHome() },
+    chegada: { label: "Chegada", init: () => MC.initWelcome() },
     curso: { label: "Curso", init: () => MC.initCourse() },
     disciplina: { label: "Disciplina", under: "curso", init: () => MC.initSubject() }, // #curso/<id>
     prova: { label: "Prova", under: "curso", init: () => MC.initExam() }, // #curso/<id>/prova
@@ -16,7 +17,8 @@
     revisao: { label: "Revisão", init: () => MC.initReview() },
     puzzles: { label: "Puzzles", init: () => MC.initPuzzles() },
     desafios: { label: "Desafios", init: () => MC.initChallenges() },
-    treino: { label: "Treino", init: () => MC.initPlay() },
+    reflexos: { label: "Reflexos", init: () => MC.initReflex() },
+    treino: { label: "Partida", init: () => MC.initPlay() },
     lab: { label: "Laboratório", init: () => MC.initLab() },
     visao: { label: "Visualização", init: () => MC.initVision() },
     calculo: { label: "Cálculo", init: () => MC.initCalc() },
@@ -28,7 +30,7 @@
   };
   const PILLARS = [
     { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario"] },
-    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "visao", "calculo", "lab"] },
+    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "reflexos", "visao", "calculo", "lab"] },
     { id: "jogar", icon: "clock", label: "Jogar", sections: ["treino", "analise", "revisao"] },
     { id: "progresso", icon: "chart", label: "Progresso", sections: ["competencias", "diagnostico", "perfil", "diario"] },
   ];
@@ -54,7 +56,10 @@
     $("subnav").querySelectorAll(".subtab").forEach((b) => mark(b, b.dataset.s === tab));
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
+    MC.sound.hush();
+    MC.leaveReflex();
     SECTIONS[id].init();
+    MC.sound.music(id === "treino" ? MC.gameMood : null);
   }
   // "#biblioteca/garfo" is the concept screen; null = the hash is not a screen
   const screenOf = (hash) => {
@@ -91,8 +96,21 @@
   MC.setMotion = function (on) {
     MC.profile.set("settings.motion", on);
     MC.motion.apply(on);
+    MC.look.apply();
     $("pf-motion").checked = on;
   };
+
+  // a short message over any screen
+  let toastTimer = null;
+  function toast(text) {
+    $("toast").textContent = text;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => ($("toast").textContent = ""), 6000);
+  }
+  MC.profile.onGain = () => MC.habit.check().forEach((what) => {
+    toast(what === "goal" ? "Meta do dia cumprida. Magno anotou." : "As três missões de hoje, feitas: mais 15 XP.");
+    MC.sound.fx("win");
+  });
 
   // everything the header search can open; titles that match come before descriptions
   function find(q) {
@@ -110,6 +128,14 @@
     return [...all.filter((x) => has(x.title)), ...all.filter((x) => !has(x.title) && has(x.kind))];
   }
 
+  function toggleSound() {
+    const s = MC.profile.get().settings, on = !(s.voice || s.music);
+    MC.profile.set("settings.voice", on);
+    MC.profile.set("settings.music", on);
+    MC.sound.apply();
+    MC.syncSoundUI();
+  }
+
   function initHeader() {
     MC.motion.tabs($("pillars"), "pillar-ind");
     MC.motion.tabs($("subnav"), "subtab-ind");
@@ -119,15 +145,17 @@
       ["Resolver puzzles", () => MC.goTo("puzzles")],
       ["Jogar contra o motor", () => MC.goTo("treino")],
       ["Anotar no diário", () => { MC.goTo("diario"); $("dy-text").focus(); }],
+      [MC.profile.get().settings.voice || MC.profile.get().settings.music ? "Desligar todo o som" : "Ligar som e música", toggleSound],
       [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],
     ]);
     MC.motion.balloons();
-    MC.motion.magnet(["hm-go", "cu-go", "cd-go", "ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "cp-train", "themeBtn", "menuBtn"].map($));
+    MC.motion.magnet(["hm-go", "cu-go", "cd-go", "ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "cp-train", "rx-go", "themeBtn", "menuBtn"].map($));
   }
 
   window.addEventListener("DOMContentLoaded", () => {
     MC.profile.applyTheme();
     MC.motion.apply(MC.profile.get().settings.motion);
+    MC.look.apply();
     // offline copy; the site works the same without it
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     const nav = $("pillars");
@@ -139,11 +167,12 @@
       b.onclick = () => MC.goTo(p.sections[0]);
       nav.appendChild(b);
     });
-    $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); };
+    $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); MC.look.apply(); };
     initHeader();
     MC.loadOpenings();
     MC.engine.init();
-    show(fromAddress());
+    const p = MC.profile.get(), fresh = !p.intro && !MC.profile.xp() && !location.hash;
+    if (fresh) MC.goTo("chegada"); else show(fromAddress());
     addEventListener("popstate", () => { if (screenOf(location.hash)) show(fromAddress()); });
     $("skip").onclick = (e) => { e.preventDefault(); $("conteudo").focus(); };
     const net = () => ($("offline").hidden = navigator.onLine);

@@ -7,7 +7,7 @@ global.document = { getElementById: () => null, documentElement: { setAttribute(
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
-for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "library", "skills", "course", "home"]) require(["core", "study", "screens"].map((d) => `${__dirname}/../js/${d}/${f}.js`).find((p) => require("fs").existsSync(p)));
+for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "coach", "habit", "library", "skills", "course", "home"]) require(["core", "study", "screens"].map((d) => `${__dirname}/../js/${d}/${f}.js`).find((p) => require("fs").existsSync(p)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line

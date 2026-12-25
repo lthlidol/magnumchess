@@ -14,19 +14,31 @@
   const cleanAnswers = (list) => list.filter((e) => e && typeof e.id === "string" && Number.isFinite(e.at) && ["lib", "puz", "vis", "calc", "diag"].includes(e.by))
     .map((e) => ({ at: e.at, id: e.id, ok: e.ok === true, by: e.by, ...(e.by === "lib" ? {} : { d: Math.min(5, Math.max(1, Math.round(num(e.d, 1)))), t: arr(e.t).filter((t) => typeof t === "string") }) }));
 
+  // the summary for the report of several games; older games do not have it
+  const cleanGame = (g) => (!Number.isFinite(g.acc) ? {} : { res: [0, .5, 1].includes(g.res) ? g.res : null, acc: Math.min(100, num(g.acc)), had: g.had === true, low: g.low === true, punish: score(g.punish), tags: mapObj(g.tags, (k, v) => k in MC.coach.TAGS && num(v) > 0, (v) => num(v)) });
+
   function cleanProfile(p) {
     const stats = obj(p.stats), elo = obj(p.elo), themes = new Set(Object.keys(MC.THEMES));
     return {
       name: typeof p.name === "string" ? p.name : "",
-      settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark", motion: typeof obj(p.settings).motion === "boolean" ? p.settings.motion : null },
-      stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved"].map((k) => [k, num(stats[k])])),
+      settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark", motion: typeof obj(p.settings).motion === "boolean" ? p.settings.motion : null,
+        ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)),
+        ...Object.fromEntries(Object.entries(MC.LOOKS).map(([k, list]) => [k, (list.find((x) => x.id === obj(p.settings)[k]) || list[0]).id])) },
+      intro: p.intro && Number.isFinite(p.intro.at) ? { at: p.intro.at, exp: Object.keys(MC.coach.START).includes(p.intro.exp) ? p.intro.exp : "basico" } : null,
+      goal: [20, 30, 60].includes(p.goal) ? p.goal : 30,
+      day: p.day && /^\d{4}-\d\d-\d\d$/.test(p.day.d) ? { d: p.day.d, ...Object.fromEntries(["xp", "puzzles", "study", "games", "drills", "missions"].map((k) => [k, num(p.day[k])])) } : null,
+      hits: mapObj(p.hits, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
+      test: p.test && Number.isFinite(p.test.r) ? { r: Math.min(1900, Math.max(150, p.test.r)), end: num(p.test.end),
+        games: arr(p.test.games).filter((g) => g && MC.coach.bot(g.b) && [0, .5, 1].includes(g.s)).slice(0, MC.coach.GAMES).map((g) => ({ b: g.b, s: g.s })) } : null,
+      best: mapObj(p.best, (k, v) => /^[a-z]+$/.test(k) && num(v) > 0, (v) => num(v)),
+      stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "goals", "missions"].map((k) => [k, num(stats[k])])),
       lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),
       library: mapObj(p.library, (k, v) => /^[a-z-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), ms: num(v.ms), last: num(v.last) })),
       libLog: arr(p.libLog).filter((e) => e && typeof e.ex === "string" && Number.isFinite(e.at)).slice(0, 200).map((e) => ({ at: e.at, ex: e.ex, ok: e.ok === true })),
       // absent in backups older than the competencies: then the profile rebuilds it from libLog
       ...(Array.isArray(p.evid) ? { evid: cleanAnswers(p.evid).slice(-2000) } : {}),
       seen: mapObj(p.seen, (k, v) => v === true && /^[a-z-]+$/.test(k), () => true),
-      games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 50).map((g) => ({ at: g.at, flag: g.flag === true, ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),
+      games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 50).map((g) => ({ at: g.at, flag: g.flag === true, ...cleanGame(g), ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),
         phases: mapObj(g.phases, (k) => ["abertura", "meio-jogo", "final"].includes(k), (v) => ({ n: num(obj(v).n), bad: num(obj(v).bad) })) })),
       exams: mapObj(p.exams, (k, v) => /^[a-z-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), pass: v.pass === true, at: num(v.at) })),
       goals: arr(p.goals).filter((g) => g && typeof g.c === "string" && Number.isInteger(g.i) && Number.isFinite(g.at)).map((g) => ({ c: g.c, i: g.i, at: g.at, done: num(g.done) })),

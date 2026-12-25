@@ -21,6 +21,13 @@
   <script src="js/core/board.js" defer></script>
   <script src="js/study/profile.js" defer></script>
   <script src="js/study/srs.js" defer></script>
+  <script src="js/study/coach.js" defer></script>
+  <script src="js/study/habit.js" defer></script>
+  <script src="js/study/drills.js" defer></script>
+  <script src="js/core/sound.js" defer></script>
+  <script src="js/core/world.js" defer></script>
+  <script src="js/screens/reflex.js" defer></script>
+  <script src="js/screens/welcome.js" defer></script>
   <script src="js/screens/analysis.js" defer></script>
   <script src="js/screens/review.js" defer></script>
   <script src="js/screens/puzzles.js" defer></script>
@@ -57,8 +64,13 @@
     <symbol id="i-star" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM5 1h2v1h-2zM4 2h4v1h-4zM4 3h4v1h-4zM0 4h12v1h-12zM1 5h10v1h-10zM2 6h8v1h-8zM2 7h8v1h-8zM2 8h8v1h-8zM1 9h10v1h-10zM1 10h3v1h-3zM8 10h3v1h-3zM1 11h1v1h-1zM10 11h1v1h-1z"/></symbol>
     <symbol id="i-check" viewBox="0 0 12 12"><path d="M10 1h1v1h-1zM9 2h3v1h-3zM8 3h3v1h-3zM7 4h3v1h-3zM0 5h1v1h-1zM6 5h3v1h-3zM0 6h2v1h-2zM5 6h3v1h-3zM0 7h3v1h-3zM4 7h3v1h-3zM1 8h5v1h-5zM2 9h3v1h-3zM3 10h1v1h-1z"/></symbol>
     <symbol id="i-erase" viewBox="0 0 12 12"><path d="M7 1h2v1h-2zM6 2h4v1h-4zM5 3h6v1h-6zM4 4h1v1h-1zM6 4h4v1h-4zM3 5h1v1h-1zM7 5h2v1h-2zM2 6h1v1h-1zM6 6h2v1h-2zM1 7h1v1h-1zM5 7h2v1h-2zM1 8h1v1h-1zM4 8h2v1h-2zM2 9h3v1h-3zM1 10h11v1h-11z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 12 12"><path d="M6 0h1v1h-1zM5 1h2v1h-2zM9 1h1v1h-1zM4 2h3v1h-3zM10 2h1v1h-1zM1 3h6v1h-6zM8 3h1v1h-1zM11 3h1v1h-1zM1 4h6v1h-6zM9 4h1v1h-1zM11 4h1v1h-1zM1 5h6v1h-6zM9 5h1v1h-1zM11 5h1v1h-1zM1 6h6v1h-6zM9 6h1v1h-1zM11 6h1v1h-1zM1 7h6v1h-6zM9 7h1v1h-1zM11 7h1v1h-1zM1 8h6v1h-6zM8 8h1v1h-1zM11 8h1v1h-1zM4 9h3v1h-3zM10 9h1v1h-1zM5 10h2v1h-2zM9 10h1v1h-1zM6 11h1v1h-1z"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 12 12"><path d="M6 0h1v1h-1zM5 1h2v1h-2zM4 2h3v1h-3zM1 3h6v1h-6zM8 3h1v1h-1zM11 3h1v1h-1zM1 4h6v1h-6zM9 4h2v1h-2zM1 5h6v1h-6zM9 5h2v1h-2zM1 6h6v1h-6zM8 6h1v1h-1zM11 6h1v1h-1zM1 7h6v1h-6zM1 8h6v1h-6zM4 9h3v1h-3zM5 10h2v1h-2zM6 11h1v1h-1z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 12 12"><path d="M5 0h1v1h-1zM5 1h2v1h-2zM4 2h3v1h-3zM9 2h1v1h-1zM3 3h4v1h-4zM9 3h2v1h-2zM2 4h5v1h-5zM8 4h3v1h-3zM2 5h9v1h-9zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h3v1h-3zM8 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM2 10h3v1h-3zM7 10h3v1h-3zM3 11h6v1h-6z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 12 12"><path d="M4 1h4v1h-4zM3 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></symbol>
     <symbol id="i-repeat" viewBox="0 0 12 12"><path d="M2 0h6v1h-6zM10 0h1v1h-1zM1 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM9 2h2v1h-2zM7 3h4v1h-4zM1 8h4v1h-4zM1 9h2v1h-2zM11 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM4 11h6v1h-6z"/></symbol>
   </svg>
+  <canvas class="backdrop" id="backdrop" width="128" height="72" aria-hidden="true" hidden></canvas>
   <a class="skip" href="#conteudo" id="skip">Pular para o conteúdo</a>
   <header class="top">
     <a class="logo" href="#inicio" aria-label="MagnumChess, início"><img src="icons/icon-192.png" alt="" width="32" height="32">MagnumChess</a>
@@ -78,13 +90,24 @@
   </header>
   <nav class="subnav" id="subnav" aria-label="Seções da área"></nav>
   <div class="notice" id="offline" role="status" hidden>Sem internet. Revisão e puzzles Online precisam de rede; o resto funciona.</div>
+  <div class="toast" id="toast" role="status"></div>
   <main id="conteudo" tabindex="-1">
+
+  <!-- ============ CHEGADA ============ -->
+  <section class="section doc" id="tab-chegada">
+    <header class="intro"><h1>Magno, seu professor</h1><p id="in-step"></p></header>
+    <div class="panel"><div class="block">
+      <div class="big" id="in-teacher"></div>
+      <div id="in-namebox" hidden><form class="row" id="in-form"><div class="field"><label for="in-name">Nome ou apelido</label><input id="in-name" autocomplete="nickname" maxlength="30"></div><button class="primary">Continuar</button></form></div>
+    </div></div>
+    <button class="chip" id="in-skip">Pular e ir para o Início</button>
+  </section>
 
   <!-- ============ INÍCIO ============ -->
   <section class="section study" id="tab-inicio">
     <header class="intro">
       <h1>Seu curso de xadrez</h1>
-      <p id="hm-next">Abrindo o seu curso…</p>
+      <div id="hm-teacher"><p>Abrindo o seu curso…</p></div>
       <button class="primary" id="hm-go" disabled>Continuar</button>
     </header>
     <div class="board-col">
@@ -96,12 +119,18 @@
       <div class="block">
         <h2>Seu caminho</h2>
         <div class="track" id="hm-track"></div>
-        <p class="note">16 disciplinas em 4 anos. Passe na prova de cada uma e leve o peão até a dama.</p>
+        <p class="note">16 disciplinas em 4 etapas, no seu ritmo. Passe na prova de cada uma e leve o peão até a dama.</p>
+      </div>
+      <div class="block">
+        <h2>Hoje</h2>
+        <div class="streak" id="hm-streak"></div>
+        <div class="meter proven"><i id="hm-meter"></i></div>
+        <p class="note" id="hm-xp"></p>
+        <div class="library" id="hm-missions"></div>
       </div>
       <div class="block">
         <h2>Também hoje</h2>
         <div class="figures" id="hm-todo"></div>
-        <p class="note" id="hm-streak"></p>
       </div>
     </div>
   </section>
@@ -168,6 +197,7 @@
         <ul class="gamelist" id="r-list"></ul>
       </div>
       <div id="r-report"></div>
+      <div class="block"><h2>O que se repete</h2><div class="library" id="r-habits"></div></div>
     </div>
   </section>
 
@@ -232,14 +262,47 @@
     </div>
   </section>
   <section class="section study" id="tab-treino">
-    <header class="intro"><h1>Treino</h1><p>Jogue contra o motor na força que quiser. Depois, veja onde errou.</p></header>
+    <header class="intro"><h1>Partida</h1><p>Escolha um adversário e jogue. O Magno acompanha e, no fim, mostra onde a partida virou.</p></header>
     <div class="board-col">
       <div class="clocks" id="p-clocks" hidden><span class="clock" id="p-clock-b">Pretas <b></b></span><span class="clock" id="p-clock-w">Brancas <b></b></span></div>
       <div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg></div>
-      <div class="ctrl"><button id="p-hint">Dica</button><button id="p-undo">Desfazer</button><button id="p-flip">Girar</button></div>
+      <div class="ctrl"><button id="p-hint">Dica</button><button id="p-undo">Desfazer</button><button id="p-flip">Girar</button><button id="p-resign">Desistir</button></div>
       <div class="status" role="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
     </div>
     <div class="panel">
+      <div class="block"><div id="p-teacher"></div></div>
+      <div class="block" id="p-testbox" hidden>
+        <h2>Desafio do Magno</h2>
+        <p id="p-testinfo"></p>
+        <button id="p-testout">Parar o desafio</button>
+        <p class="note">As partidas terminadas ficam guardadas. A que estiver no meio recomeça.</p>
+      </div>
+      <div class="block" id="p-setup">
+        <div class="field"><label for="p-preset">O que jogar</label><select id="p-preset">
+          <option value="start">Partida completa</option>
+          <optgroup label="Finais com objetivo" id="p-goals"></optgroup>
+          <option value="aula" hidden>Posição da aula</option>
+        </select></div>
+        <div class="library" id="p-free">
+          <div class="field"><label for="p-bot">Adversário</label><select id="p-bot"></select></div>
+          <div class="library" id="p-sf" hidden>
+            <div class="field"><label for="p-style">Estilo</label><select id="p-style">
+              <option value="equilibrado">Equilibrado</option>
+              <option value="agressivo">Agressivo</option>
+              <option value="defensivo">Defensivo</option>
+              <option value="posicional">Posicional</option>
+              <option value="tatico">Tático</option>
+            </select></div>
+            <div class="field"><label for="p-skill">Força (0 a 20)</label><div class="row"><input id="p-skill" type="range" min="0" max="20" value="3"><output id="p-skillVal" for="p-skill">3</output></div></div>
+          </div>
+          <div class="field"><label for="p-color">Você joga de</label><select id="p-color"><option value="w">Brancas</option><option value="b">Pretas</option></select></div>
+          <label class="chk"><input type="checkbox" id="p-coach" checked> Magno comenta cada lance</label>
+          <label class="chk"><input type="checkbox" id="p-clockon"> Jogar com relógio</label>
+          <div class="row" id="p-clockset" hidden><div class="field"><label for="p-clockmin">Minutos</label><input id="p-clockmin" type="number" min="1" max="60" value="5" data-tip="Minutos por jogador"></div><div class="field"><label for="p-clockinc">Bônus (s)</label><input id="p-clockinc" type="number" min="0" max="60" value="0" data-tip="Segundos ganhos por lance"></div></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="p-music"> Jazz que acompanha a partida</label>
+        <button class="primary" id="p-start">Nova partida</button>
+      </div>
       <div class="block">
         <h2>Planilha</h2>
         <div class="sheet-box" id="p-sheet"></div>
@@ -248,26 +311,23 @@
         <div class="library" id="p-report"></div>
         <ul class="tips" id="p-review"></ul>
       </div>
+    </div>
+  </section>
+
+  <section class="section study" id="tab-reflexos">
+    <header class="intro"><h1>Reflexos</h1><p>Rodadas curtas para ver o tabuleiro sem esforço.</p></header>
+    <div class="board-col">
+      <h2 id="rx-ask"></h2>
+      <div class="board-stage"><div class="board" id="rx-board"></div><svg class="arrow-layer" id="rx-arrowLayer"></svg></div>
+      <div class="ctrl"><button id="rx-yes" hidden>Fica segura</button><button id="rx-no" hidden>Perde material</button><button class="primary" id="rx-go">Começar</button></div>
+      <div class="status" role="status"><span class="dot" id="rx-dot"></span><span id="rx-status"></span></div>
+    </div>
+    <div class="panel">
+      <div class="block"><h2>Treino</h2><div class="chips" id="rx-modes"></div></div>
+      <div class="block"><div id="rx-teacher"></div></div>
       <div class="block">
-        <div class="field"><label for="p-preset">Posição</label><select id="p-preset">
-          <option value="start">Partida nova</option>
-          <option value="kq">Final: Rei+Dama vs Rei</option>
-          <option value="kr">Final: Rei+Torre vs Rei</option>
-          <option value="kp">Final: Rei+Peão vs Rei</option>
-          <option value="aula" hidden>Posição da aula</option>
-        </select></div>
-        <div class="field"><label for="p-color">Você joga de</label><select id="p-color"><option value="w">Brancas</option><option value="b">Pretas</option></select></div>
-        <div class="field"><label for="p-style">Estilo do bot</label><select id="p-style">
-          <option value="equilibrado">Equilibrado</option>
-          <option value="agressivo">Agressivo</option>
-          <option value="defensivo">Defensivo</option>
-          <option value="posicional">Posicional</option>
-          <option value="tatico">Tático</option>
-        </select></div>
-        <div class="field"><label for="p-skill">Força do motor (0 a 20)</label><div class="row"><input id="p-skill" type="range" min="0" max="20" value="3"><output id="p-skillVal" for="p-skill">3</output></div></div>
-        <label class="chk"><input type="checkbox" id="p-clockon"> Jogar com relógio</label>
-        <div class="row" id="p-clockset" hidden><div class="field"><label for="p-clockmin">Minutos</label><input id="p-clockmin" type="number" min="1" max="60" value="5" data-tip="Minutos por jogador"></div><div class="field"><label for="p-clockinc">Bônus (s)</label><input id="p-clockinc" type="number" min="0" max="60" value="0" data-tip="Segundos ganhos por lance"></div></div>
-        <button class="primary" id="p-start">Nova partida</button>
+        <div class="bigscore"><div><b id="rx-score">0</b> certos</div><div id="rx-left"></div></div>
+        <p class="note" id="rx-best"></p>
       </div>
     </div>
   </section>
@@ -301,7 +361,7 @@
     <header class="intro"><h1>Curso</h1><p id="cu-next"></p><button class="primary" id="cu-go">Continuar</button></header>
     <div class="panel">
       <div class="block"><div class="track" id="cu-track"></div><p class="note" id="cu-end"></p></div>
-      <div class="block library" id="cu-years"></div>
+      <div class="block library" id="cu-stages"></div>
     </div>
   </section>
   <section class="section doc" id="tab-disciplina">
@@ -520,9 +580,11 @@
             <div class="meta" id="pf-xp"></div>
             <div id="pf-streak"></div>
             <div id="pf-elo"></div>
+            <div id="pf-test"></div>
           </div>
         </div>
         <p class="note">O Elo de treino é uma estimativa a partir dos exercícios, não um rating oficial.</p>
+        <button id="pf-retest"></button>
       </div>
       <div class="block">
         <h2>Fraquezas primeiro</h2>
@@ -541,8 +603,29 @@
       <div class="block">
         <h2>Preferências</h2>
         <div class="field"><label for="pf-name">Nome</label><input id="pf-name" autocomplete="nickname"></div>
+        <div class="field"><label for="pf-goal">Meta por dia</label><select id="pf-goal"><option value="20">Leve, 20 XP</option><option value="30">Normal, 30 XP</option><option value="60">Intensa, 60 XP</option></select></div>
         <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
         <label class="chk"><input type="checkbox" id="pf-motion"> Animações</label>
+      </div>
+      <div class="block">
+        <h2>Som</h2>
+        <div id="pf-teacher"></div>
+        <label class="chk"><input type="checkbox" id="pf-voice"> Voz do Magno e sons das jogadas</label>
+        <label class="chk"><input type="checkbox" id="pf-speech"> Ler as falas em português</label>
+        <label class="chk"><input type="checkbox" id="pf-music"> Jazz durante as partidas</label>
+        <div class="field"><label for="pf-volume">Volume</label><input id="pf-volume" type="range" min="0" max="100" step="5"></div>
+        <button id="pf-listen">Ouvir o Magno</button>
+        <p class="note">Ler em português usa a voz instalada no aparelho. Sem ela, fica o murmúrio.</p>
+      </div>
+      <div class="block">
+        <h2>Aparência</h2>
+        <div class="sample" id="pf-sample" aria-hidden="true"></div>
+        <h3>Peças</h3>
+        <div class="library" id="pf-pieces"></div>
+        <h3>Tabuleiro</h3>
+        <div class="library" id="pf-boards"></div>
+        <h3>Fundo</h3>
+        <div class="library" id="pf-backdrops"></div>
       </div>
       <div class="block">
         <h2>Backup</h2>
@@ -557,7 +640,7 @@
       </div>
       <div class="block">
         <h2>Recomeçar do zero</h2>
-        <p class="note">Apaga aulas, puzzles e Elo. O diário fica.</p>
+        <p class="note">Apaga aulas, puzzles, partidas e Elo. O diário, o nome e as preferências ficam.</p>
         <button class="danger" id="pf-reset">Zerar progresso</button>
         <div class="status" role="status"><span id="pf-status"></span></div>
       </div>

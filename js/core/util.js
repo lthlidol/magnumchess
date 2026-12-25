@@ -5,19 +5,26 @@ window.MC = window.MC || {};
   MC.$ = (id) => document.getElementById(id);
   MC.FILES = "abcdefgh";
   const SVG = "http://www.w3.org/2000/svg";
+  // draws the piece in the chosen style; MC.restyle does it again for the ones already on screen
+  function paint(svg, type) {
+    const set = MC.SPRITES[(MC.profile && MC.profile.get().settings.pieces) || "classico"] || MC.SPRITES.classico; // "neon" is the classic drawing in other colours
+    svg.setAttribute("viewBox", `0 0 ${set.size} ${set.size}`);
+    [...svg.children].forEach((path, i) => path.setAttribute("d", set[type][i]));
+  }
   MC.piece = function (type, color) {
     const svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("viewBox", "0 0 16 16");
     svg.setAttribute("class", "pc " + color);
     svg.setAttribute("aria-hidden", "true");
-    ["pc-edge", "pc-body", "pc-lines"].forEach((part, i) => {
+    svg.dataset.type = type;
+    ["pc-edge", "pc-body", "pc-lines"].forEach((part) => {
       const path = document.createElementNS(SVG, "path");
       path.setAttribute("class", part);
-      path.setAttribute("d", MC.SPRITES[type][i]);
       svg.appendChild(path);
     });
+    paint(svg, type);
     return svg;
   };
+  MC.restyle = () => document.querySelectorAll("svg.pc").forEach((svg) => paint(svg, svg.dataset.type));
   // icon from the <symbol> list in index.html
   MC.icon = function (name) {
     const svg = document.createElementNS(SVG, "svg"), use = document.createElementNS(SVG, "use");
@@ -77,7 +84,7 @@ window.MC = window.MC || {};
   };
 
   // ---- win probability from centipawns (white POV) ----
-  MC.winProb = (cpWhite) => 1 / (1 + Math.pow(10, -cpWhite / 400));
+  MC.winProb = (cpWhite) => 1 / (1 + Math.exp(-0.00368208 * cpWhite)); // curve fitted by Lichess to real games
 
   // ---- attack/hanging analysis (independent of chess.js internals) ----
   // Returns map "e4" -> {type,color} for occupied squares.
@@ -162,13 +169,15 @@ window.MC = window.MC || {};
     return res;
   };
 
-  // ---- move classification by centipawn loss (mover POV) ----
-  MC.classify = function (lossCp, isBest) {
+  // ---- move classification by lost winning chance ----
+  // before and after are centipawns for who moved: falling from +9 to +7 costs nothing, from +1 to -1 costs a lot
+  MC.classify = function (before, after, isBest) {
     if (isBest) return { k: "best", label: "Melhor", cls: "ok" };
-    if (lossCp <= 15) return { k: "great", label: "Ótimo", cls: "ok" };
-    if (lossCp <= 40) return { k: "good", label: "Bom", cls: "ok" };
-    if (lossCp <= 90) return { k: "inacc", label: "Imprecisão", cls: "warn" };
-    if (lossCp <= 200) return { k: "mistake", label: "Erro", cls: "err" };
+    const drop = MC.winProb(before) - MC.winProb(after);
+    if (drop <= .02) return { k: "great", label: "Ótimo", cls: "ok" };
+    if (drop <= .05) return { k: "good", label: "Bom", cls: "ok" };
+    if (drop <= .1) return { k: "inacc", label: "Imprecisão", cls: "warn" };
+    if (drop <= .15) return { k: "mistake", label: "Erro", cls: "err" };
     return { k: "blunder", label: "Capivarada (blunder)", cls: "err" };
   };
 

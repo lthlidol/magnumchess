@@ -147,19 +147,19 @@
     box.append(svg, table);
   }
 
-  // facts from the analysed games of Treino, beside the score and never part of it
+  // facts from the analysed games of Partida and Revisão, beside the score and never part of it
   function gameFacts(c) {
-    const box = $("cp-games"), list = MC.profile.get().games, sum = (k) => list.reduce((t, g) => t + g[k], 0);
+    const box = $("cp-games"), list = MC.profile.get().games.filter((g) => c.id !== "tempo" || g.ms), sum = (k) => list.reduce((t, g) => t + g[k], 0);
     box.hidden = !c.habits;
     if (!c.habits) return;
     box.replaceChildren(el("h2", "", "Nas suas partidas"));
-    if (!list.length) { box.append(el("p", "note", "Jogue uma partida em Treino e use Analisar partida: os dados aparecem aqui."), button("", "Abrir o Treino", () => MC.goTo("treino"))); return; }
+    if (!list.length) { box.append(el("p", "note", "Jogue uma partida e use Analisar partida: os dados aparecem aqui."), button("", "Abrir a Partida", () => MC.goTo("treino"))); return; }
     const bad = sum("bad"), rows = c.id === "tempo"
       ? [["Tempo médio por lance", `${(sum("ms") / list.length / 1000).toFixed(1).replace(".", ",")} s`], [`Erros jogados em menos de ${MC.FAST / 1000} s`, `${sum("fast")} de ${bad}`], ["Derrotas no relógio", list.filter((g) => g.flag).length]]
       : [["Erros nas partidas", bad], ["Seguidos de outro erro em até 3 lances", `${sum("again")} de ${bad}`]];
     const dl = el("dl", "figures");
     dl.append(...rows.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
-    box.append(dl, el("p", "note", `${list.length === 1 ? "Uma partida analisada" : `Últimas ${list.length} partidas analisadas`} no Treino. Serve para observar um hábito: não entra na nota.`));
+    box.append(dl, el("p", "note", `${list.length === 1 ? "Uma partida analisada" : `Últimas ${list.length} partidas analisadas`}. Serve para observar um hábito: não entra na nota.`));
   }
 
   let shown = null;

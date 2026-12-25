@@ -9,7 +9,7 @@ const FILES = [
   "data/library/index.json", "data/library/1-fundamentos.json", "data/library/2-taticas.json", "data/library/3-estrategia.json",
   "data/library/4-aberturas.json", "data/library/5-meio-jogo-e-finais.json",
   "data/library/6-pensamento-e-pratica.json", "data/library/pratica.json", "data/library/integrados.json", "data/library/competencies.json", "data/library/curso.json",
-  "js/core/sprites.js", "js/core/util.js", "js/core/engine.js", "js/core/board.js", "js/study/profile.js", "js/study/srs.js", "js/screens/analysis.js", "js/screens/review.js",
+  "js/core/sprites.js", "js/core/util.js", "js/core/engine.js", "js/core/board.js", "js/study/profile.js", "js/study/srs.js", "js/study/coach.js", "js/study/habit.js", "js/study/drills.js", "js/core/sound.js", "js/core/world.js", "js/screens/reflex.js", "js/screens/welcome.js", "js/screens/analysis.js", "js/screens/review.js",
   "js/screens/puzzles.js", "js/screens/play.js", "js/screens/lab.js", "js/study/lessons.js", "js/screens/academy.js", "js/screens/think.js", "js/screens/growth.js",
   "js/study/backup.js", "js/core/motion.js", "js/study/library.js", "js/screens/library-ui.js", "js/study/skills.js", "js/screens/skills-ui.js", "js/study/course.js", "js/screens/course-ui.js", "js/screens/home.js", "js/core/main.js",
 ];

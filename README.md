@@ -9,27 +9,37 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 ## O curso
 
-São 16 disciplinas em 4 anos. Cada uma tem tópicos com exemplo no tabuleiro, exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
+São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
 
-| Ano | Disciplinas |
+| Etapa | Disciplinas |
 | --- | --- |
-| 1º Fundamentos | Regras e peças · Xeque, mate e empate · Princípios da partida · Tática I |
-| 2º Tática e base | Padrões de mate · Tática II · Finais I · Aberturas I |
-| 3º Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
-| 4º Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
+| 1ª Fundamentos | Regras e peças · Xeque, mate e empate · Princípios da partida · Tática I |
+| 2ª Tática e base | Padrões de mate · Tática II · Finais I · Aberturas I |
+| 3ª Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
+| 4ª Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
 
 No total: 218 conceitos, 451 exercícios, 450 puzzles, 18 aulas e 3865 linhas de abertura.
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |
-| ![Lista das disciplinas por ano](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
+| ![Lista das disciplinas por etapa](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
+
+## O professor
+
+![Magno, a torre que ensina, convida para o desafio das cinco partidas](docs/img/magno.png)
+
+Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele pergunta o nome, a experiência e a meta por dia, e propõe um desafio: cinco partidas curtas que estimam o nível. Dá para recusar, parar no meio e voltar depois.
+
+Ele joga junto: comenta cada lance, para a partida quando um erro tem explicação e deixa voltar. A dica vem em duas partes, primeiro a peça, depois o lance. No fim ele mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
+
+A voz e o jazz são feitos pelo próprio site, sem arquivos de áudio. A música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga no Perfil ou no botão ＋.
 
 ## As quatro áreas
 
 - **Estudar:** Curso, Aulas, Biblioteca, Aberturas e Glossário.
-- **Praticar:** Puzzles, Desafios, Visualização, Cálculo e Laboratório.
-- **Jogar:** partida contra o Stockfish, Análise e Revisão das suas partidas públicas.
-- **Progresso:** 15 competências com nota, Diagnóstico, Perfil e Diário.
+- **Praticar:** Puzzles, Desafios, Reflexos, Visualização, Cálculo e Laboratório.
+- **Jogar:** oito adversários, do Pingo à Muralha, o Stockfish e sete finais com objetivo; Análise e Revisão das suas partidas públicas.
+- **Progresso:** 15 competências com nota, Diagnóstico, Perfil e Diário. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.
 

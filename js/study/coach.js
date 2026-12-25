@@ -1,0 +1,154 @@
+"use strict";
+// The rules behind the teacher: opponents, why a move was bad, summary of a game, level test, endgame goals. No screen code here.
+(function (MC) {
+  const NAME = { p: "o peão", n: "o cavalo", b: "o bispo", r: "a torre", q: "a dama", k: "o rei" };
+  const at = (sq) => [MC.FILES.indexOf(sq[0]), +sq[1] - 1];
+  const parts = (uci) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
+  const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
+
+  // `casual` = chance of a move played without thinking; `temp` = how much worse a thought move may be, in centipawns.
+  // `r` is a rough guess of strength, only used to order the opponents and to estimate the player.
+  const BOTS = [
+    { id: "pingo", name: "Pingo", r: 300, casual: .6, temp: 300, depth: 1, bio: "Acabou de aprender como as peças andam." },
+    { id: "trote", name: "Trote", r: 500, casual: .4, temp: 220, depth: 2, bio: "Ataca com gosto e esquece de defender." },
+    { id: "faisca", name: "Faísca", r: 700, casual: .27, temp: 160, depth: 2, bio: "Vê capturas, mas deixa peças soltas." },
+    { id: "bento", name: "Bento", r: 900, casual: .17, temp: 120, depth: 3, bio: "Joga firme e se distrai de vez em quando." },
+    { id: "iris", name: "Íris", r: 1100, casual: .1, temp: 90, depth: 4, bio: "Conhece os golpes básicos. Cuidado com garfos." },
+    { id: "regua", name: "Régua", r: 1300, casual: .05, temp: 60, depth: 5, bio: "Calcula alguns lances e pune descuidos." },
+    { id: "sombra", name: "Sombra", r: 1500, casual: .02, temp: 40, depth: 7, bio: "Erra pouco e espera o seu erro." },
+    { id: "muralha", name: "Muralha", r: 1700, casual: 0, temp: 25, depth: 9, bio: "Quase não dá chances." },
+  ];
+
+  // ---------- why a move was bad ----------
+  // Squares holding enemy pieces that the piece on `sq` attacks.
+  function targets(map, sq, color) {
+    const [f, r] = at(sq);
+    return Object.keys(map).filter((s) => map[s].color !== color && MC.attackers(map, ...at(s), color).some((a) => a.f === f && a.r === r));
+  }
+  // What the side to move wins with this move: {tag, text, concept}, or null when nothing concrete is seen.
+  function gain(fen, uci) {
+    const g = new Chess(fen), victim = g.get(uci.slice(2, 4)), mv = g.move(parts(uci));
+    if (!mv) return null;
+    const map = MC.pieceMap(g.fen());
+    if (g.in_checkmate()) return { tag: "mate", text: `${mv.san} é xeque-mate`, concept: "seguranca-rei" };
+    if (mv.promotion) return { tag: "promocao", text: `${mv.san} promove um peão`, concept: "promocao" };
+    if (victim) {
+      const back = MC.attackers(map, ...at(mv.to), g.turn()).length > 0;
+      if (!back || MC.VALUE[victim.type] > MC.VALUE[mv.piece]) return { tag: "indefesa", text: `${mv.san} ganha ${NAME[victim.type]} em ${mv.to}`, concept: "peca-indefesa" };
+    }
+    const hit = targets(map, mv.to, mv.color), king = Object.keys(map).find((s) => map[s].type === "k" && map[s].color !== mv.color);
+    if (g.in_check() && !hit.includes(king)) return { tag: "descoberto", text: `${mv.san} abre um xeque descoberto`, concept: "ataque-descoberto" };
+    // a target counts when it is worth more than the attacker, or has no defender
+    const real = hit.filter((s) => MC.VALUE[map[s].type] > MC.VALUE[mv.piece] || !MC.attackers(map, ...at(s), map[s].color).length);
+    const safe = !MC.attackers(map, ...at(mv.to), g.turn()).some((a) => a.type !== "k" || !MC.attackers(map, ...at(mv.to), mv.color).length);
+    if (safe && real.length > 1) return { tag: "garfo", text: `${mv.san} ataca ${real.map((s) => NAME[map[s].type]).join(" e ")} ao mesmo tempo`, concept: "garfo" };
+    return null;
+  }
+
+  // ---------- positions with a goal ----------
+  const GOALS = [
+    { id: "g-dama", name: "Dar mate com a dama", fen: "4k3/8/8/8/8/8/8/3QK3 w - - 0 1", type: "mate", n: 15, concept: "mate-dama" },
+    { id: "g-torre", name: "Dar mate com a torre", fen: "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", type: "mate", n: 25, concept: "mate-torre" },
+    { id: "g-duas-torres", name: "Dar mate em escada", fen: "4k3/8/8/8/8/8/8/RR2K3 w - - 0 1", type: "mate", n: 12, concept: "corredor" },
+    { id: "g-promover", name: "Levar o peão até a dama", fen: "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1", type: "promo", n: 12, concept: "rei-peoes" },
+    { id: "g-lucena", name: "Vencer com torre e peão (Lucena)", fen: "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1", type: "promo", n: 20, concept: "lucena" },
+    { id: "g-oposicao", name: "Segurar o empate com a oposição", fen: "4k3/8/8/4K3/4P3/8/8/8 b - - 0 1", type: "draw", n: 15, concept: "oposicao" },
+    { id: "g-philidor", name: "Segurar o empate com a torre (Philidor)", fen: "4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1", type: "draw", n: 15, concept: "philidor" },
+  ];
+
+  const T = {
+    BOTS, GOALS, NAME, targets,
+    bot: (id) => BOTS.find((b) => b.id === id),
+
+    // the opponent's move from the engine lines (best first). Weak bots err like people: a loose move now and then, the rest close to good
+    botMove(fen, lines, bot, rnd = Math.random) {
+      const g = new Chess(fen), legal = g.moves({ verbose: true });
+      const uci = (m) => m.from + m.to + (m.promotion || "");
+      if (!lines.length || rnd() < bot.casual) {
+        const loose = legal.flatMap((m) => Array(m.captured ? 4 : m.san.includes("+") ? 2 : 1).fill(m)).filter((m) => !m.promotion || m.promotion === "q");
+        return uci(pick(loose, rnd));
+      }
+      const cp = (l) => (l.mate !== undefined ? (l.mate > 0 ? 10000 - l.mate : -10000 - l.mate) : l.cp);
+      const best = cp(lines[0]), w = lines.map((l) => Math.exp((cp(l) - best) / bot.temp));
+      let x = rnd() * w.reduce((a, b) => a + b, 0);
+      return (lines.find((l, i) => (x -= w[i]) < 0) || lines[0]).move;
+    },
+
+    // after a bad move: what the reply wins, or what the better move would have won
+    why(before, best, after, reply) {
+      const lost = reply && gain(after, reply);
+      if (lost) return { ...lost, text: "Agora " + lost.text + "." };
+      const missed = best && gain(before, best);
+      if (missed) return { ...missed, tag: "chance", text: "Havia algo melhor: " + missed.text + "." };
+      return { tag: "plano", text: "A posição piora, sem uma perda imediata.", concept: "comparar-candidatos" };
+    },
+    TAGS: { mate: "Deixar levar mate", promocao: "Deixar um peão promover", indefesa: "Deixar peça solta", descoberto: "Xeque descoberto", garfo: "Cair em garfo", chance: "Perder uma chance", plano: "Piorar a posição sem perceber" },
+
+    // Everything the screens say about one player's moves. ev = White's centipawns for each position, best = engine move for each
+    game({ fens, ev, best, verbose, human, spent = [] }) {
+      const mine = (w) => (human === "w" ? w : -w), prob = ev.map((e) => MC.winProb(mine(e)));
+      const moves = [], tags = {}, punish = { ok: 0, n: 0 };
+      verbose.forEach((m, i) => {
+        if (m.color !== human) return;
+        const uci = m.from + m.to + (m.promotion || "");
+        const cl = MC.classify(mine(ev[i]), mine(ev[i + 1]), best[i] === uci), bad = cl.k === "mistake" || cl.k === "blunder";
+        const why = bad ? T.why(fens[i], best[i], fens[i + 1], best[i + 1]) : null;
+        if (why) tags[why.tag] = (tags[why.tag] || 0) + 1;
+        if (i && prob[i] - prob[i - 1] >= .15) { punish.n++; if (!bad) punish.ok++; } // the opponent had just erred
+        moves.push({ i, san: m.san, cl, bad, why, best: best[i], fen: fens[i], drop: Math.max(0, prob[i] - prob[i + 1]), phase: MC.phaseOf(fens[i], i), ms: spent[i] ?? null });
+      });
+      const acc = moves.length ? Math.round(moves.reduce((t, m) => t + 100 * Math.exp(-5 * m.drop), 0) / moves.length) : 0;
+      return { moves, tags, punish, acc, had: Math.max(...prob) >= .8, low: Math.min(...prob) <= .2 };
+    },
+    // the part of a game kept in the profile. res: 1 won, 0.5 drew, 0 lost, null = not finished
+    record: (g, res) => ({ res, acc: g.acc, had: g.had, low: g.low, punish: g.punish, tags: g.tags, ...MC.gameReport(g.moves) }),
+
+    // several games together; games saved before this existed have no `acc`
+    report(all) {
+      const games = all.filter((g) => Number.isFinite(g.acc)), over = games.filter((g) => g.res !== null);
+      const share = (list, ok) => ({ ok: list.filter(ok).length, n: list.length });
+      const add = (key) => games.reduce((o, g) => { for (const k in g[key]) o[k] = (o[k] || 0) + g[key][k]; return o; }, {});
+      const phases = {};
+      games.forEach((g) => Object.entries(g.phases).forEach(([k, v]) => { const p = (phases[k] = phases[k] || { n: 0, bad: 0 }); p.n += v.n; p.bad += v.bad; }));
+      return {
+        n: games.length,
+        acc: games.length ? Math.round(games.reduce((t, g) => t + g.acc, 0) / games.length) : 0,
+        convert: share(over.filter((g) => g.had), (g) => g.res === 1),
+        resist: share(over.filter((g) => g.low), (g) => g.res > 0),
+        punish: { ok: 0, n: 0, ...add("punish") },
+        tags: Object.entries(add("tags")).sort((a, b) => b[1] - a[1]),
+        weak: (Object.entries(phases).filter(([, v]) => v.n >= 10 && v.bad).sort(([, a], [, b]) => b.bad / b.n - a.bad / a.n)[0] || [null])[0],
+      };
+    },
+
+    // ---------- level test ----------
+    GAMES: 5, MOVES: 30, // after 30 moves of the player the engine decides the game, so the test stays short
+    START: { nunca: 300, basico: 500, casual: 900, serio: 1300 },
+    newTest: (exp) => ({ r: T.START[exp] || 500, games: [], end: 0 }),
+    testBot: (t) => BOTS.reduce((a, b) => (Math.abs(b.r - t.r) < Math.abs(a.r - t.r) ? b : a)),
+    // big steps first, smaller ones as the estimate settles
+    scoreTest(t, bot, s) {
+      const k = [340, 270, 210, 160, 120][t.games.length], e = 1 / (1 + Math.pow(10, (bot.r - t.r) / 400));
+      const games = [...t.games, { b: bot.id, s }];
+      return { r: Math.min(1900, Math.max(150, Math.round(t.r + k * (s - e)))), games, end: games.length === T.GAMES ? Date.now() : 0 };
+    },
+    verdict: (cp) => (cp >= 200 ? 1 : cp <= -200 ? 0 : .5),
+    stageFor: (r) => (r < 700 ? 0 : r < 1100 ? 1 : r < 1500 ? 2 : 3),
+
+    // ---------- goal of an endgame: null = still playing, else true or false ----------
+    goalResult(goal, game, human, moves) {
+      const last = game.history({ verbose: true }).slice(-1)[0], mated = game.in_checkmate();
+      if (mated) return game.turn() !== human;
+      if (goal.type === "draw") return game.in_draw() || game.in_stalemate() ? true : last && last.color !== human && last.promotion ? false : moves >= goal.n ? true : null;
+      if (game.game_over()) return false;
+      if (goal.type === "promo" && last && last.color !== human) { // the new queen must survive the reply
+        const own = Object.values(MC.pieceMap(game.fen())).filter((p) => p.color === human);
+        if (own.some((p) => p.type === "q")) return true;
+        if (!own.some((p) => p.type === "p")) return false;
+      }
+      return moves >= goal.n ? false : null;
+    },
+    goalText: (g) => ({ mate: `Dê xeque-mate em até ${g.n} lances.`, promo: `Promova o peão em até ${g.n} lances, sem perder a dama.`, draw: `Não perca: segure o empate por ${g.n} lances.` })[g.type],
+  };
+  MC.coach = T;
+})(window.MC);

@@ -5,7 +5,8 @@ const tokens = read("css/tokens.css"), html = read("index.html");
 const js = fs.readdirSync(__dirname + "/../js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => ({ f, code: read("js/" + f) }));
 
 const vars = (css) => Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
-const [darkCss, lightCss] = tokens.split('html[data-theme="light"]');
+const [themes, looks] = tokens.split("/* looks chosen in Perfil */");
+const [darkCss, lightCss] = themes.split('html[data-theme="light"]');
 const dark = vars(darkCss), light = { ...dark, ...vars(lightCss) };
 const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
   .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
@@ -14,14 +15,14 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
 
 // WCAG 2.2 AA: 4.5 for text, 3 for outlines and marks
 const PAIRS = [];
-for (const bg of ["bg", "surface", "surface-2"]) {
+for (const bg of ["bg", "surface", "surface-2", "bd-1", "bd-2", "bd-3"]) {
   for (const fg of ["text", "text-2", "primary"]) PAIRS.push([fg, bg, 4.5]);
   PAIRS.push(["control", bg, 3]);
 }
-for (const fg of ["success", "warning", "error"]) PAIRS.push([fg, "surface", 4.5], [fg, "bg", 4.5]);
+for (const fg of ["success", "warning", "error"]) PAIRS.push([fg, "surface", 4.5], ...["bg", "bd-1", "bd-2", "bd-3"].map((bg) => [fg, bg, 4.5]));
 PAIRS.push(["on-accent", "accent", 4.5], ["text", "error-soft", 4.5], ["sq-text", "sq-light", 4.5], ["sq-text", "sq-dark", 4.5],
   ["mark", "sq-light", 3], ["mark", "sq-dark", 3], ["sq-text", "sq-last-dark", 4.5], ["mark", "sq-last-dark", 3], ["pc-black", "sq-dark", 3], ["hang", "sq-light", 3]);
-for (const [name, t] of [["escuro", dark], ["claro", light]])
+for (const [name, t] of [["escuro", dark], ["claro", light], ...looks.trim().split("\n").map((l) => [l.split("{")[0], { ...dark, ...vars(l) }])])
   for (const [fg, bg, min] of PAIRS) assert(ratio(t[fg], t[bg]) >= min, `${name}: ${fg} sobre ${bg} = ${ratio(t[fg], t[bg]).toFixed(2)}, mínimo ${min}`);
 
 // colours live in tokens.css only, and every var() exists

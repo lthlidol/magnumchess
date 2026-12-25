@@ -68,7 +68,6 @@
       g.blackName.toLowerCase() === g.user ? "b" : null;
     if (!userColor) { $("r-status").textContent = "Usuário não é um dos jogadores desta partida."; return; }
 
-    // positions before each move
     const rep = new Chess();
     const fens = [rep.fen()];
     for (const m of verbose) { rep.move(m); fens.push(rep.fen()); }
@@ -90,76 +89,71 @@
     bar.end(true);
     $("r-list").inert = false;
 
-    // classify the user's moves
-    const userMoves = [];
-    for (let i = 0; i < verbose.length; i++) {
-      const s = verbose[i].color;
-      if (s !== userColor) continue;
-      const toS = (w) => (s === "w" ? w : -w);
-      const loss = Math.max(0, toS(evalsWhite[i]) - toS(evalsWhite[i + 1]));
-      const playedUci = verbose[i].from + verbose[i].to + (verbose[i].promotion || "");
-      const isBest = bestUci[i] === playedUci;
-      const cl = MC.classify(loss, isBest);
-      const fenBefore = fens[i];
-      // hanging-piece blunder? did the user leave one of their pieces en prise?
-      let hungPiece = false;
-      if (loss > 150) {
-        const hs = MC.hangingSquares(fens[i + 1]).filter((h) => h.color === userColor);
-        hungPiece = hs.length > 0;
-      }
-      userMoves.push({
-        n: Math.floor(i / 2) + 1, san: verbose[i].san, loss, cl, isBest,
-        best: bestUci[i] ? MC.sanOf(fenBefore, bestUci[i]) : null,
-        bestUci: bestUci[i], phase: MC.phaseOf(fenBefore, i), fenBefore, hungPiece,
-      });
-      // save mistakes/blunders as "find the best move" puzzles
-      if (loss > 150 && bestUci[i]) MC.srs.addGameMistake(fenBefore, bestUci[i], i);
-    }
-    renderReport(g, userColor, userMoves);
+    const sum = MC.coach.game({ fens, ev: evalsWhite, best: bestUci, verbose, human: userColor });
+    sum.moves.filter((m) => m.bad && m.best).forEach((m) => MC.srs.addGameMistake(m.fen, m.best, m.i));
+    const head = chess.header(), res = { "1-0": userColor === "w" ? 1 : 0, "0-1": userColor === "b" ? 1 : 0, "1/2-1/2": .5 }[head.Result] ?? null;
+    const at = Date.parse(`${(head.UTCDate || head.Date || "").replace(/\./g, "-")}T${head.UTCTime || "00:00:00"}Z`);
+    if (sum.moves.length >= 5 && at) MC.profile.game({ at, flag: false, ...MC.coach.record(sum, res) }); // the same game again replaces itself
+    renderReport(g, userColor, sum);
     MC.motion.reveal($("r-report"));
-    if (MC.profile) MC.profile.bump("gamesReviewed");
+    MC.profile.bump("gamesReviewed");
+    renderHabits();
     $("r-status").textContent = "Revisão concluída.";
   }
 
-  function renderReport(g, userColor, um) {
-    const count = { great: 0, good: 0, best: 0, inacc: 0, mistake: 0, blunder: 0 };
+  function renderReport(g, userColor, sum) {
+    const count = { great: 0, good: 0, best: 0, inacc: 0, mistake: 0, blunder: 0 }, um = sum.moves;
     um.forEach((m) => (count[m.cl.k]++));
-    const acpl = um.length ? Math.round(um.reduce((s, m) => s + m.loss, 0) / um.length) : 0;
-    const badByPhase = {};
-    um.filter((m) => m.cl.k === "mistake" || m.cl.k === "blunder").forEach((m) => (badByPhase[m.phase] = (badByPhase[m.phase] || 0) + 1));
-    const worstPhase = Object.keys(badByPhase).sort((a, b) => badByPhase[b] - badByPhase[a])[0];
-    const hung = um.filter((m) => m.hungPiece).length;
-    const worst = um.slice().sort((a, b) => b.loss - a.loss).slice(0, 3);
+    const phases = MC.gameReport(um).phases;
+    const worstPhase = Object.keys(phases).filter((k) => phases[k].bad).sort((a, b) => phases[b].bad - phases[a].bad)[0];
+    const worst = um.filter((m) => m.drop > .05).sort((a, b) => b.drop - a.drop).slice(0, 3);
 
     const tips = [];
     if (worstPhase === "abertura") tips.push("Seus piores lances são na abertura: siga princípios (centro, desenvolver, roque).");
-    if (worstPhase === "final") tips.push("Você perde pontos no final: treine finais básicos (seção Treino).");
-    if (hung >= 2) tips.push(`Você deixou peça pendurada em ${hung} lance(s): confira peças sem defesa antes de mover (destaque na Análise).`);
-    if (count.blunder + count.mistake >= 5) tips.push("Muitos erros grandes: baixe o ritmo e cheque capturas/ameaças a cada lance.");
+    if (worstPhase === "final") tips.push("Você perde pontos no final: treine os finais com objetivo (tela Partida).");
+    if (sum.tags.indefesa >= 2) tips.push(`Você deixou peça solta em ${sum.tags.indefesa} lances: treine "Lance seguro" em Reflexos.`);
+    if (count.blunder + count.mistake >= 5) tips.push("Muitos erros grandes: baixe o ritmo e cheque capturas e ameaças a cada lance.");
     if (!tips.length) tips.push("Base sólida. Foque em táticas (Puzzles) para subir.");
 
     const sevRow = (k, lbl) => `<div class="sev"><b>${count[k]}</b>${lbl}</div>`;
     $("r-report").innerHTML = `
       <div class="panel report block">
         <h2>${MC.esc(g.label)}</h2>
-        <p>Você jogou de ${userColor === "w" ? "brancas" : "pretas"}.</p>
+        <p>Você jogou de ${userColor === "w" ? "brancas" : "pretas"}. Precisão: <b>${sum.acc}%</b>.${worstPhase ? ` Fase mais fraca: <b>${worstPhase}</b>.` : ""}</p>
         <div class="sevs">
           ${sevRow("best", "Melhor")} ${sevRow("great", "Ótimo")} ${sevRow("good", "Bom")}
           ${sevRow("inacc", "Imprecisão")} ${sevRow("mistake", "Erro")} ${sevRow("blunder", "Capivarada")}
         </div>
-        <p>Perda média por lance: <b>${(acpl / 100).toFixed(2).replace(".", ",")}</b> peões (ACPL ${acpl}).${worstPhase ? ` Fase mais fraca: <b>${worstPhase}</b>.` : ""}</p>
         <h3>Onde focar</h3>
         <ul>${tips.map((t) => `<li>${t}</li>`).join("")}</ul>
-        <h3>Piores lances</h3>
+        ${worst.length ? "<h3>Piores lances</h3>" : ""}
         <ul class="worst">${worst.map((m) =>
-          `<li><span><b>${m.n}. ${m.san}</b> ${m.cl.label}.${m.best ? ` Melhor era ${m.best}.` : ""}</span>
-           <button data-fen="${m.fenBefore}" class="mini-open" aria-label="Abrir o lance ${m.n} na Análise">Abrir</button></li>`).join("")}</ul>
+          `<li><span><b>${m.fen.split(" ")[5]}. ${m.san}</b> ${m.cl.label}.${m.best ? ` Melhor era ${MC.sanOf(m.fen, m.best)}.` : ""}${m.why ? " " + m.why.text : ""}</span>
+           <button data-fen="${m.fen}" class="mini-open" aria-label="Abrir o lance ${m.san} na Análise">Abrir</button></li>`).join("")}</ul>
       </div>`;
     $("r-report").querySelectorAll(".mini-open").forEach((b) =>
       (b.onclick = () => MC.openFenInAnalysis(b.dataset.fen)));
   }
 
+  // what repeats over the analysed games, from Partida and from here
+  function renderHabits() {
+    const r = MC.coach.report(MC.profile.get().games), box = $("r-habits"), li = (t) => Object.assign(document.createElement("li"), { textContent: t });
+    const of = (x) => `${x.ok} de ${x.n}`, list = document.createElement("ul"), p = document.createElement("p");
+    p.className = "note";
+    box.replaceChildren(p);
+    if (r.n < 3) { p.textContent = `Analise ${3 - r.n === 1 ? "mais uma partida" : `mais ${3 - r.n} partidas`} para ver o que se repete.`; return; }
+    p.textContent = `Últimas ${r.n} partidas analisadas. Precisão média: ${r.acc}%.`;
+    list.className = "tips";
+    if (r.weak) list.append(li(`Fase com mais erros: ${r.weak}.`));
+    if (r.tags[0]) list.append(li(`Erro mais comum: ${MC.coach.TAGS[r.tags[0][0]].toLowerCase()}, ${r.tags[0][1]} ${r.tags[0][1] === 1 ? "vez" : "vezes"}.`));
+    if (r.convert.n) list.append(li(`Esteve ganhando e venceu: ${of(r.convert)}.`));
+    if (r.resist.n) list.append(li(`Esteve perdendo e não perdeu: ${of(r.resist)}.`));
+    if (r.punish.n) list.append(li(`O adversário errou e você aproveitou: ${of(r.punish)}.`));
+    box.append(list);
+  }
+
   MC.initReview = function () {
+    renderHabits();
     if (MC._reviewInit) return;
     MC._reviewInit = true;
     $("r-search").onclick = search;

@@ -22,6 +22,19 @@
   --shadow: 6px 6px 0 rgba(5, 8, 25, .6);
   --scan: rgba(5, 8, 25, .22);  /* screen lines behind the page */
 
+  /* moving backdrop: text sits on it, so each colour has to pass the same contrast as --bg */
+  --bd-1: #182350;
+  --bd-2: #2a2563;
+  --bd-3: #3c2455;
+
+  /* Magno, the teacher */
+  --mg-ink: #141b3c;
+  --mg-stone: #b9c2e8;
+  --mg-shade: #8596d6;
+  --mg-lens: #fff6d8;
+  --mg-moss: #5fbf8b;
+  --mg-scarf: #ffd24a;
+
   /* the board looks the same in both themes */
   --sq-light: #e6eaf9;
   --sq-dark: #8596d6;
@@ -68,4 +81,13 @@ html[data-theme="light"] {
   --error-soft: #f9cdd9;
   --shadow: 6px 6px 0 rgba(26, 34, 80, .3);
   --scan: rgba(26, 34, 80, .035);
+  --bd-1: #e2e9fc;
+  --bd-2: #ebe6fc;
+  --bd-3: #fcebf1;
 }
+
+/* looks chosen in Perfil */
+html[data-board="madeira"] { --sq-light: #f6e6c6; --sq-dark: #cf9d63; }
+html[data-board="jardim"] { --sq-light: #eef3d8; --sq-dark: #8fb377; }
+html[data-board="ameixa"] { --sq-light: #f7e4ef; --sq-dark: #c893bd; }
+html[data-pieces="neon"] { --pc-white: #8effe0; --pc-black: #4a0d5e; }

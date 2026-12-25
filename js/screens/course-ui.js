@@ -1,5 +1,5 @@
 "use strict";
-// Screens of the Curso: the four years, one course and its exam.
+// Screens of the Curso: the four stages, one course and its exam.
 (function (MC) {
   const $ = MC.$, K = MC.course, L = MC.library;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -12,9 +12,9 @@
   MC.nextStep = function () {
     const n = K.next();
     if (!n) return { text: "Curso completo. Continue revisando e jogando.", label: "Rever a Biblioteca", go: () => MC.goTo("biblioteca") };
-    const year = K.years.find((y) => y.courses.includes(n.course)).title.split(":")[0];
-    if (!n.c) return { course: n.course, text: `${year}, ${n.course.name}: falta só a prova.`, label: "Fazer a prova", go: () => exam(n.course) };
-    return { course: n.course, text: `${year}, ${n.course.name}: tópico ${n.course.concepts.indexOf(n.c) + 1} de ${n.course.concepts.length}.`, label: (K.started(n.course) ? "Continuar: " : "Começar: ") + n.c.name, go: () => MC.openConcept(n.c.id) };
+    const stage = K.stages.find((y) => y.courses.includes(n.course)).title.split(":")[0];
+    if (!n.c) return { course: n.course, text: `${stage}, ${n.course.name}: falta só a prova.`, label: "Fazer a prova", go: () => exam(n.course) };
+    return { course: n.course, text: `${stage}, ${n.course.name}: tópico ${n.course.concepts.indexOf(n.c) + 1} de ${n.course.concepts.length}.`, label: (K.started(n.course) ? "Continuar: " : "Começar: ") + n.c.name, go: () => MC.openConcept(n.c.id) };
   };
 
   // 16 squares, one for each course: the pawn walks to the last one and becomes a queen
@@ -40,14 +40,14 @@
   }
 
   MC.initCourse = async function () {
-    if (!L.index) MC.motion.skeleton($("cu-years"), 4);
-    try { await L.load(); } catch (e) { $("cu-years").replaceChildren(el("p", "note", FAIL)); return; }
+    if (!L.index) MC.motion.skeleton($("cu-stages"), 4);
+    try { await L.load(); } catch (e) { $("cu-stages").replaceChildren(el("p", "note", FAIL)); return; }
     const next = MC.nextStep(), srs = MC.srs.all(), done = K.list.filter(K.passed).length;
     MC.courseTrack($("cu-track"));
     $("cu-next").textContent = next.text;
     $("cu-go").textContent = next.label;
     $("cu-go").onclick = next.go;
-    $("cu-years").replaceChildren(...K.years.map((y) => {
+    $("cu-stages").replaceChildren(...K.stages.map((y) => {
       const d = el("details"), s = el("summary", "", y.title), box = el("div");
       s.append(el("span", "note", `${y.courses.filter(K.passed).length} de ${y.courses.length}`));
       box.append(...y.courses.map((c) => courseItem(c, srs)));

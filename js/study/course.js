@@ -1,14 +1,14 @@
 "use strict";
-// Curso: four years of courses built from the Biblioteca, each closed by an exam. No screen code here.
+// Curso: four stages of courses built from the Biblioteca, each closed by an exam. No screen code here.
 (function (MC) {
   const K = {
-    years: [], list: [], byId: {}, books: [], pass: 0, questions: 0,
+    stages: [], list: [], byId: {}, books: [], pass: 0, questions: 0,
 
     // a topic entry is a whole subcategory ("taticas/linhas") or one concept ("centro"), which then leaves its subcategory
     fill(data) {
-      const L = MC.library, single = new Set(data.years.flatMap((y) => y.courses).flatMap((c) => c.topics).filter((t) => !t.includes("/")));
+      const L = MC.library, single = new Set(data.stages.flatMap((s) => s.courses).flatMap((c) => c.topics).filter((t) => !t.includes("/")));
       const topics = (t) => (t.includes("/") ? L.all.filter((c) => c.module.id + "/" + c.sub === t && !single.has(c.id)) : [L.byId[t]]);
-      Object.assign(K, { years: data.years, books: data.books, pass: data.pass, questions: data.questions, list: data.years.flatMap((y) => y.courses) });
+      Object.assign(K, { stages: data.stages, books: data.books, pass: data.pass, questions: data.questions, list: data.stages.flatMap((s) => s.courses) });
       K.byId = Object.fromEntries(K.list.map((c) => [c.id, c]));
       K.list.forEach((course) => {
         const all = course.topics.flatMap(topics), out = new Set();

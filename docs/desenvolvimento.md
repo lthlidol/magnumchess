@@ -24,12 +24,17 @@ js/core/             base usada por todas as telas
   engine.js          worker do Stockfish (fila de 1 análise)
   util.js            FEN/SAN, aberturas, peças penduradas
   motion.js          animações (lógica)
-  sprites.js         desenho das peças (gerado)
+  sprites.js         desenho das peças e do Magno (gerado)
+  sound.js           voz, efeitos e jazz (Web Audio, sem arquivos)
+  world.js           fundo, estilos escolhidos e falas do Magno
 js/study/            regras de estudo, sem tela
   course.js          curso: disciplinas, próximo passo e provas
   library.js         Biblioteca: dados, progresso, revisão e busca
   skills.js          competências: evidências, nota e recomendação
   srs.js             repetição espaçada
+  coach.js           adversários, motivo dos erros, desafio de nível, finais com objetivo
+  habit.js           meta do dia, missões e o que se ganha
+  drills.js          perguntas de Reflexos
   profile.js         perfil e estatísticas (localStorage)
   backup.js          exportar e restaurar
   lessons.js         texto das aulas, ideias de abertura e glossário
@@ -54,6 +59,7 @@ node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
 node test/design.js
 node test/biblioteca.js
+node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam entre si
 ```
 
 `progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
@@ -70,6 +76,6 @@ A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta a
 - Botão é contornado por padrão. `.primary` só para a ação principal da tela; `.danger` para o que não tem volta.
 - Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. Cada uma abre com `.intro` (título e propósito).
 - A letra de pontos (Magnum Pixel) fica em títulos e números, sempre em múltiplos de 10 px, senão borra. Botões e rótulos usam a letra monoespaçada do sistema; texto de leitura, a letra comum do sistema.
-- Letra, peças (16x16), ícones (12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Só o ícone do aplicativo precisa do Pillow.
+- Letra, peças (16x16), Magno (24x24), ícones (12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Só o ícone do aplicativo precisa do Pillow.
 - Ícones se usam pelos `<symbol>` no começo do `index.html`; peças, por `MC.piece`.
 - Até 860 px a navegação desce para o rodapé; a partir de 960 px o painel fica ao lado do tabuleiro.

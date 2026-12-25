@@ -101,6 +101,7 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
 .sq:focus-visible { outline: 4px solid var(--mark); outline-offset: -4px; z-index: 4; }
 .pc { width: 88%; height: 88%; position: relative; z-index: 2; shape-rendering: crispEdges; fill: var(--pc-black); }
 .pc.w .pc-body, .pc.b .pc-lines { fill: var(--pc-white); }
+.nocoord .coord { display: none; }
 .dot-move { position: absolute; z-index: 1; width: 26%; height: 26%; background: var(--mark); opacity: .55; }
 .dot-move.cap { width: 92%; height: 92%; background: none; border: 5px solid var(--mark); }
 .coord { position: absolute; z-index: 3; font: 700 clamp(10px, calc(var(--board) / 45), 13px)/1 var(--font-mono); color: var(--sq-text); text-shadow: 1px 0 var(--sq-light), -1px 0 var(--sq-light), 0 1px var(--sq-light), 0 -1px var(--sq-light); } /* readable over a black piece */
@@ -118,6 +119,35 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
 .clock b { font: 700 20px/1.2 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text); }
 .clock.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .clock.active b { color: inherit; }
+
+/* Backdrop and Magno */
+.backdrop { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; image-rendering: pixelated; }
+.magno { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+.mg-ink { fill: var(--mg-ink); } .mg-stone { fill: var(--mg-stone); } .mg-shade { fill: var(--mg-shade); }
+.mg-lens { fill: var(--mg-lens); } .mg-moss { fill: var(--mg-moss); } .mg-scarf { fill: var(--mg-scarf); }
+.teacher { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.teacher:empty, .block:has(> .teacher:only-child:empty) { display: none; }
+.face { width: 72px; height: 72px; min-height: 0; padding: 0; border: 0; clip-path: none; background: var(--surface-2); }
+.bubble { position: relative; display: grid; gap: var(--s3); min-height: 72px; align-content: center; padding: var(--s3); background: var(--surface-2); clip-path: var(--notch); }
+.intro .bubble p { color: var(--text); }
+.big.teacher { grid-template-columns: 144px minmax(0, 1fr); }
+.big .face { width: 144px; height: 144px; }
+.big .bubble { min-height: 144px; }
+@media (max-width: 560px) {
+  .big.teacher { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .big .bubble { width: 100%; }
+}
+.streak { display: flex; align-items: center; gap: var(--s2); font-weight: 700; }
+.streak .icon { color: var(--accent); }
+html[data-theme="light"] .streak .icon { color: var(--error); }
+.item.got { color: var(--text-2); }
+.item.got .count { color: var(--success); font-weight: 700; }
+.sample { display: grid; grid-template-columns: repeat(12, 1fr); border: var(--px) solid var(--control); }
+.sample .sq { aspect-ratio: 1; cursor: default; }
+#in-skip { justify-self: start; }
+#p-free, #p-sf { gap: var(--s3); }
+.toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 30; width: max-content; max-width: calc(100vw - 32px); padding: var(--s3) var(--s4); background: var(--accent); color: var(--on-accent); font-weight: 700; clip-path: var(--notch); }
+.toast:empty { visibility: hidden; }
 
 /* The scoresheet: numbered rows, one column per side */
 .sheet-box { position: relative; max-height: 264px; overflow-y: auto; border: var(--px) solid var(--line); }
@@ -251,7 +281,7 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
 @media (min-width: 960px), (min-width: 640px) and (max-height: 500px) {
   .study { grid-template: "board intro" auto "board panel" 1fr / var(--board) minmax(0, 400px); gap: var(--s4) var(--s6); padding: var(--s5); --board: clamp(272px, min(100cqw - 480px, 100dvh - var(--chrome, 270px)), 760px); }
   #tab-inicio { --chrome: 230px; }
-  #tab-analise, #tab-treino { --chrome: 310px; }
+  #tab-analise, #tab-treino, #tab-reflexos { --chrome: 310px; }
   #tab-desafios { --chrome: 170px; }
   #tab-conceito .board-col { position: sticky; top: var(--s4); }
 }
@@ -284,5 +314,5 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
   .skill { grid-template-columns: minmax(0, 1fr) auto; }
   .skill .meter { grid-row: 2; grid-column: 1 / -1; }
 }
-@media (max-width: 360px) { .logo { font-size: 0; } }
+@media (max-width: 360px) { .logo { font-size: 0; } .ctrl button { font-size: 13px; } }
 @media (max-width: 860px) and (max-height: 500px) { .pillar { min-height: 40px; flex-direction: row; gap: var(--s2); } }

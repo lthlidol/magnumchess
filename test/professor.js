@@ -1,0 +1,136 @@
+// node test/professor.js — Magno's rules: judging moves, opponents, level test, goals, Reflexos, daily habit, jazz.
+// "node test/professor.js motor" also makes the opponents play each other with Stockfish.
+const assert = require("assert");
+const { Chess } = require("../lib/chess.js");
+const store = {};
+Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
+for (const f of ["core/util", "study/lessons", "study/profile", "study/srs", "study/coach", "study/habit", "study/drills", "study/backup", "core/sound"]) require(`../js/${f}.js`);
+const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles-offline.json");
+MC.library = MC.library || { exById: {} };
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// a move is judged by the winning chance it costs, not by pawns
+assert.equal(MC.classify(900, 700, false).k, "good");
+assert.equal(MC.classify(100, -100, false).k, "blunder");
+assert.equal(MC.classify(0, 0, true).k, "best");
+
+// why a move was bad
+assert.equal(T.why("4k3/8/8/8/8/8/4r3/4K2Q w - - 0 1", "e1e2", "4k3/8/8/8/8/8/4r3/4K2Q b - - 0 1", null).tag, "chance");
+const fork = T.why("r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1", "d5c7", "r3k3/8/8/8/8/2N5/8/4K3 b - - 0 1", null);
+assert.equal(fork.concept, "garfo");
+assert(/a torre e o rei|o rei e a torre/.test(fork.text), fork.text);
+assert.equal(T.why("4k3/8/8/8/8/8/8/4K3 w - - 0 1", null, "r3k3/8/8/8/8/8/7P/Q3K3 b - - 0 1", "a8a1").tag, "indefesa");
+const concepts = new Set(require("fs").readdirSync(__dirname + "/../data/library").filter((f) => /^\d/.test(f)).flatMap((f) => { const d = require("../data/library/" + f); return (d.concepts || d.items || d).map((c) => c.id); }));
+for (const c of [...T.GOALS.map((g) => g.concept), ...["garfo", "seguranca-rei", "promocao", "peca-indefesa", "ataque-descoberto", "comparar-candidatos"]]) assert(concepts.has(c), "conceito " + c);
+
+// a whole game: scholar's mate seen from the loser
+const g = new Chess(), fens = [g.fen()];
+for (const m of ["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6", "Qxf7#"]) { assert(g.move(m)); fens.push(g.fen()); }
+const sum = T.game({ fens, ev: [20, 20, 20, 20, 20, 30, 100000, 100000], best: ["e2e4", "e7e5", "g1f3", "g8f6", "g1f3", "g7g6", "h5f7", null], verbose: g.history({ verbose: true }), human: "b" });
+assert.deepEqual([sum.moves.length, sum.tags, sum.moves[2].cl.k, sum.moves[2].why.tag], [3, { mate: 1 }, "blunder", "mate"]);
+const rec = { at: 9, flag: false, ...T.record(sum, 0) };
+P.game(rec);
+assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.games, [rec], "o resumo da partida entra no backup");
+const rep = T.report([rec, rec, { at: 1, n: 5, bad: 0, phases: {} }]);
+assert.deepEqual([rep.n, rep.tags[0]], [2, ["mate", 2]], "partidas antigas sem resumo ficam de fora");
+
+// opponents: always a legal move, stronger ones choose better
+const lines = [{ move: "e2e4", cp: 40 }, { move: "a2a3", cp: -20 }, { move: "g2g4", cp: -180 }];
+const good = T.BOTS.map((b) => { let n = 0; for (let i = 0; i < 3000; i++) { const m = T.botMove(new Chess().fen(), lines, b, rnd); assert(new Chess().move({ from: m.slice(0, 2), to: m.slice(2, 4) }), m); if (m === "e2e4") n++; } return n; });
+good.slice(1).forEach((n, i) => assert(n > good[i], "ordem dos adversários: " + good));
+assert(T.botMove("7k/8/8/8/8/8/8/K6R b - - 0 1", [], T.BOTS[0], rnd));
+
+// level test: five results move the estimate the right way and stay in range
+for (const [s, ok] of [[1, (r) => r > 1000], [0, (r) => r <= 300], [.5, (r) => r > 400 && r < 700]]) {
+  let t = T.newTest("basico");
+  for (let i = 0; i < T.GAMES; i++) { assert(!t.end); t = T.scoreTest(t, T.testBot(t), s); }
+  assert(t.end && ok(t.r), `${s}: ${t.r}`);
+  P.set("test", t);
+  assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.test, JSON.parse(JSON.stringify(t)));
+}
+assert.deepEqual([T.verdict(300), T.verdict(0), T.verdict(-300)], [1, .5, 0]);
+
+// endgame goals
+const goal = (id) => T.GOALS.find((x) => x.id === id), at = (fen, ...m) => { const x = new Chess(fen); m.forEach((s) => assert(x.move(s), s)); return x; };
+T.GOALS.forEach((x) => assert(new Chess().load(x.fen) && T.goalText(x), x.id));
+assert.equal(T.goalResult(goal("g-dama"), at("7k/8/5K2/8/8/8/8/6Q1 w - - 0 1", "Qg7#"), "w", 1), true);
+assert.equal(T.goalResult(goal("g-dama"), at("7k/8/6K1/8/8/8/5Q2/8 w - - 0 1", "Qf7"), "w", 1), false, "afogar não serve");
+assert.equal(T.goalResult(goal("g-dama"), at(goal("g-dama").fen), "w", 0), null);
+assert.equal(T.goalResult(goal("g-dama"), at(goal("g-dama").fen), "w", 15), false);
+assert.equal(T.goalResult(goal("g-promover"), at("8/4P1k1/8/8/8/8/8/4K3 w - - 0 1", "e8=Q", "Kh6"), "w", 1), true);
+assert.equal(T.goalResult(goal("g-promover"), at("8/4Pk2/8/8/8/8/8/4K3 w - - 0 1", "e8=Q+", "Kxe8"), "w", 1), false);
+assert.equal(T.goalResult(goal("g-oposicao"), at(goal("g-oposicao").fen), "b", 15), true);
+
+// Reflexos
+assert.equal(D.net("4k3/8/8/3p4/8/8/8/3QK3 w - - 0 1", "Qxd5"), 1);
+assert.equal(D.net("4k3/8/4p3/3p4/8/8/8/3QK3 w - - 0 1", "Qxd5"), -8);
+assert.equal(D.net("4k3/8/4p3/3p4/4P3/8/8/3QK3 w - - 0 1", "exd5"), 1, "troca de peões com a dama atrás");
+let last = null, safe = 0;
+for (let i = 0; i < 200; i++) { const sq = D.square(last, rnd); assert(/^[a-h][1-8]$/.test(sq) && (!last || (sq[0] !== last[0] && sq[1] !== last[1]))); last = sq; }
+for (let i = 0; i < 60; i++) { const q = D.safety(set, rnd); assert(q); assert.equal(q.safe, q.net >= 0); safe += q.safe; }
+assert(safe > 15 && safe < 45, "respostas desequilibradas: " + safe);
+const threats = D.threats(set);
+assert(threats.length >= 80, threats.length + " ameaças");
+threats.forEach((p) => { assert(D.isThreat(p, p.solution[0].slice(2, 4))); assert(!D.isThreat(p, p.solution[0].slice(0, 2)), p.id); });
+
+// daily goal and missions: once a day each
+for (const k in store) delete store[k];
+P.reset(); P.set("hits", {}); P.set("day", null); P.set("goal", 20);
+let seen = [];
+P.onGain = () => seen.push(...MC.habit.check());
+for (let i = 0; i < 3; i++) P.study("garfo", 0, true, 10);
+for (let i = 0; i < 5; i++) P.bump("puzzlesSolved");
+P.bump("gamesPlayed");
+P.bump("drills", 10);
+assert.deepEqual(seen.sort(), ["goal", "missions"]);
+P.bump("puzzlesSolved");
+assert.equal(seen.length, 2);
+assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.hits, P.get().hits);
+P.onGain = null;
+// looks: every style exists, locked ones open with study, unknown ones never come from a file
+require("../js/core/sprites.js");
+assert(!MC.habit.free("board", MC.LOOKS.board.find((x) => x.id === "ameixa")));
+P.set("settings.pieces", "<script>");
+assert.equal(MC.parseBackup(MC.makeBackup()).profile.settings.pieces, "classico");
+for (const x of MC.LOOKS.pieces) if (x.id !== "neon") assert("kqrbnp".split("").every((t) => MC.SPRITES[x.id][t].length === 3), x.id);
+
+// jazz: the board decides the mood
+const mood = (m) => MC.jazz({ phase: "meio-jogo", check: false, lead: 0, hurry: false, ...m }, 0);
+assert.deepEqual([mood({}), mood({ lead: 5 }), mood({ lead: -5 }), mood({ lead: 5, check: true })].map((x) => x.kind), ["calm", "ahead", "behind", "check"]);
+assert(mood({ phase: "final" }).bpm < mood({}).bpm && mood({ hurry: true }).bpm > mood({}).bpm);
+assert.deepEqual(MC.sound.syllables("Olá, rei.").list.map((s) => s.v), ["o", "a", "e"]);
+console.log(`ok: ${T.BOTS.length} adversários, ${T.GOALS.length} finais, ${threats.length} ameaças`);
+
+if (process.argv[2] === "motor") {
+  delete global.window;
+  const sf = require("../engine/stockfish.js")();
+  const ask = (fen, bot) => new Promise((ok) => {
+    const lines = {};
+    sf.onmessage = (l) => {
+      const m = /multipv (\d+) score (cp|mate) (-?\d+).* pv (\S+)/.exec(String(l));
+      if (m) lines[m[1]] = { move: m[4], [m[2]]: +m[3] };
+      if (String(l).startsWith("bestmove")) ok(Object.values(lines));
+    };
+    for (const c of ["ucinewgame", "setoption name MultiPV value " + (bot.depth <= 5 ? 40 : 8), "position fen " + fen, "go depth " + bot.depth]) sf.postMessage(c);
+  });
+  const val = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  (async () => {
+    const pairs = [[2, 0], [4, 2], [6, 4], [7, 5]], part = process.argv[3]; // "motor 0" plays only the first pair
+    for (const [hi, lo] of part ? [pairs[part]] : pairs) {
+      let points = 0;
+      for (let n = 0; n < 4; n++) {
+        const x = new Chess(), strong = n % 2 ? "b" : "w";
+        for (let ply = 0; ply < 80 && !x.game_over(); ply++) {
+          const bot = T.BOTS[x.turn() === strong ? hi : lo], m = T.botMove(x.fen(), await ask(x.fen(), bot), bot);
+          assert(x.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] }), m + " " + x.fen());
+        }
+        const mat = x.board().flat().filter(Boolean).reduce((t, p) => t + val[p.type] * (p.color === strong ? 1 : -1), 0);
+        points += x.in_checkmate() ? (x.turn() === strong ? 0 : 1) : mat > 2 ? 1 : mat < -2 ? 0 : .5;
+      }
+      console.log(`${T.BOTS[hi].name} x ${T.BOTS[lo].name}: ${points} de 4`);
+      assert(points >= 2, "o mais forte perdeu");
+    }
+    process.exit(0);
+  })();
+}

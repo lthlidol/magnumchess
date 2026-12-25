@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pixel art of the site: python3 tools/pixel.py (needs Pillow for the app icons).
 Writes fonts/magnum-pixel.ttf, js/core/sprites.js, icons/*.png, docs/img/banner.svg and the <symbol> list of index.html."""
-import re, struct
+import json, re, struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -123,6 +123,32 @@ PIECES = {
     "n": "......#.#....... .....#o#o##..... ....#oooooo##... ...#ooooooo=o#.. ..#oo=oooooo=o#. .#oooooooooo=o#. #ooooooooooo=o#. #o=oooo#oooo=o#. #ooo###oooooo=#. .###.#oooooo=o#. ....#oooooo=oo#. ...#oooooooooo#. ...#oooooooooo#. ..#===========#. ..#ooooooooooo#. ..#############.",
     "p": "........ ........ ......## .....#oo ....#ooo ....#ooo .....#oo ....#=== .....#oo .....#oo ....#ooo ....#ooo ...#oooo ..#===== ..#ooooo ..######",
 }
+# ---- other piece styles ----
+FACE = "...#oooo ..#ooooo ..#o==oo ..#o==oo ..#ooooo ..#ooo== .#oooooo .#######"  # shared body of the creatures
+HATS = {
+    "k": "......## ......#o ....###o ....#ooo ....###o ......#o ..###### ..#=====",
+    "q": ".......# .......# .#....#o .##...#o .#o#.#oo .#oo#ooo .#oooooo ..#=====",
+    "r": "........ ........ .###.### .#o#.#oo .#o###oo .#oooooo .#oooooo ..#=====",
+    "b": ".......# ......#o .....#oo ....#oo= ....#=== ....#oo= ...#oooo ...#====",
+    "p": "........ ........ ........ ........ ........ ........ .....### ....#ooo",
+}
+HORSE = """....##..##...... ....#o##o#...... ...#oooooo##.... ..#oooooooo=o#.. .#oo==ooooo=o#.. .#oo==oooooo=o#. #ooooooooooo=oo# #o=ooooooooo=oo#
+#ooooo###ooo=oo# .#####.#oooo=oo# ......#oooooooo# .....#ooooooooo# ....#ooooooooo#. ...#==========#. ..#ooooooooooo#. ..#############."""
+LETTERS = {"k": "R", "q": "D", "r": "T", "b": "B", "n": "C", "p": "P"}
+
+# ---- Magno, the teacher: an old tower. # outline and glasses, s stone, d shade, w lens, m moss, y scarf ----
+MAGNO = """........................ ..#####..######..#####.. ..#sss#..#ssss#..#ssd#.. ..#sss####ssss####ssd#.. ..#ssssssssssssssssdd#.. ..#dddddddddddddddddd#..
+...#ssssssssssssssdd#... ...#s######ss######d#... ...#s#wwww#ss#wwww#d#... ...#s#wwww####wwww#d#... ...#s#wwww#ss#wwww#d#... ...#s######ss######d#...
+...#ssssssssssssssdd#... ...#smmsssmmmmsssmmd#... ...#smmmmmmmmmmmmmmd#... ...#ssmmmmssmmmmssdd#... ...#ssssssssssssssdd#... ...#ssssssssssssssdd#...
+..#yyyyyyyyyyyyyyyyyy#.. ..#yyyyyyyyyyyyyyyyyy#.. ...#sssssssssssyyydd#... ..#ssssssssssssyyyddd#.. .#sssssssssssssyyydddd#. .######################."""
+# dots over the base: eyes are given for the left lens and repeated 8 columns to the right
+MOODS = {
+    "calmo": ({"s": [(6, 8), (7, 8), (8, 8), (9, 8)], "#": [(7, 9), (8, 9), (7, 10), (8, 10)]}, [(10, 16), (11, 16), (12, 16), (13, 16)]),
+    "fala": ({"s": [(6, 8), (7, 8), (8, 8), (9, 8)], "#": [(7, 9), (8, 9), (7, 10), (8, 10)]}, [(x, y) for x in range(10, 14) for y in (16, 17)]),
+    "feliz": ({"#": [(7, 8), (8, 8), (6, 9), (9, 9)]}, [(9, 16), (14, 16), (10, 17), (11, 17), (12, 17), (13, 17)]),
+    "pensa": ({"#": [(8, 8), (9, 8), (8, 9), (9, 9)]}, [(12, 16), (13, 16)]),
+    "alerta": ({"#": [(7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10)]}, [(11, 16), (12, 16), (11, 17), (12, 17)]),
+}
 # ---- icons: 12x12, same rule ----
 ICONS = {
     "search": "...####..... .##....##... .#......#... #........#.. #........#.. #........#.. #........#.. .#......##.. .##....####. ...####..### .........### ..........#.",
@@ -140,6 +166,10 @@ ICONS = {
     "star": ".....# .....# ....## ....## ###### .##### ..#### ..#### ..#### .##### .###.. .#....",
     "check": "............ ..........#. .........### ........###. .......###.. #.....###... ##...###.... ###.###..... .#####...... ..###....... ...#........ ............",
     "erase": "............ .......##... ......####.. .....######. ....#.####.. ...#...##... ..#...##.... .#...##..... .#..##...... ..###....... .########### ............",
+    "sound": "......#..... .....##..#.. ....###...#. .######.#..# .######..#.# .######..#.# .######..#.# .######..#.# .######.#..# ....###...#. .....##..#.. ......#.....",
+    "mute": "......#..... .....##..... ....###..... .######.#..# .######..##. .######..##. .######.#..# .######..... .######..... ....###..... .....##..... ......#.....",
+    "flame": ".....#...... .....##..... ....###..#.. ...####..##. ..#####.###. ..#########. .##########. .####..####. .###....###. .###....###. ..###..###.. ...######...",
+    "lock": "............ ....####.... ...#....#... ...#....#... ...#....#... .##########. .##########. .####..####. .####..####. .##########. .##########. ............",
     "repeat": "..######..#. .#......#.#. #........##. .......####. ............ ............ ............ ............ .####....... .##........# .#.#......#. .#..######..",
 }
 
@@ -155,10 +185,35 @@ def path_of(rows, chars):
     return "".join(f"M{x} {y}h{n}v1h-{n}z" for x, y, n in runs(dots))
 
 
+def path_dots(dots):
+    return "".join(f"M{x} {y}h{n}v1h-{n}z" for x, y, n in runs(set(dots)))
+
+
+def disc_with(letter):
+    """24x24 chip with a letter drawn twice as big."""
+    inside = lambda x, y, r: (x - 11.5) ** 2 + (y - 11.5) ** 2 <= r * r
+    every = [(x, y) for x in range(24) for y in range(24)]
+    shape, wide = glyphs()[ord(letter)]
+    left = 12 - (wide - 1)
+    ink = {(left + 2 * x + i, 5 + 2 * (6 - y) + j) for x, y in shape for i in (0, 1) for j in (0, 1)}
+    return [path_dots(p for p in every if inside(*p, 11.8)), path_dots(p for p in every if inside(*p, 10) and p not in ink), path_dots(ink)]
+
+
 def write_sprites():
-    lines = [f'  {k}: ["{path_of(g, "#o=")}", "{path_of(g, "o")}", "{path_of(g, "=")}"],' for k, g in ((k, grid(v, 16)) for k, v in PIECES.items())]
-    (ROOT / "js/core/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces in a 16x16 grid: [outline, body, inner lines].\n'
-                                        "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "\n".join(lines) + "\n};\n")
+    trio = lambda g: [path_of(g, "#o="), path_of(g, "o"), path_of(g, "=")]
+    creature = {k: grid(v + " " + FACE, 16) for k, v in HATS.items()} | {"n": grid(HORSE, 16)}
+    sets = {
+        "classico": {"size": 16, **{k: trio(grid(v, 16)) for k, v in PIECES.items()}},
+        "silhueta": {"size": 16, **{k: [path_of(grid(v, 16), "#o="), path_of(grid(v, 16), "o="), ""] for k, v in PIECES.items()}},
+        "fichas": {"size": 24, **{k: disc_with(v) for k, v in LETTERS.items()}},
+        "criaturas": {"size": 16, **{k: trio(creature[k]) for k in PIECES}},
+    }
+    base = grid(MAGNO, 24)
+    magno = {"base": {c: path_of(base, c) for c in "#sdwmy"},
+             "moods": {m: {c: path_dots(d + [(x + 8, y) for x, y in d]) for c, d in eyes.items()} | {"mouth": path_dots(mouth)} for m, (eyes, mouth) in MOODS.items()}}
+    (ROOT / "js/core/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces by style: [outline, body, inner lines] in a grid of `size` dots. Magno is the teacher.\n'
+                                        "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
+                                        f"window.MC.MAGNO = {json.dumps(magno)};\n")
     page = ROOT / "index.html"
     symbols = "".join(f'    <symbol id="i-{k}" viewBox="0 0 12 12"><path d="{path_of(grid(v, 12), "#")}"/></symbol>\n' for k, v in ICONS.items())
     page.write_text(re.sub(r"(  <svg hidden>\n).*?(  </svg>)", lambda m: m[1] + symbols + m[2], page.read_text(), count=1, flags=re.S))

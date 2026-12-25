@@ -21,10 +21,49 @@
     ["Calculista", "complete 10 linhas de cálculo", (p) => p.stats.calcSolved >= 10],
     ["Autocrítico", "revise 3 partidas", (p) => p.stats.gamesReviewed >= 3],
     ["Uma semana", "estude 7 dias seguidos", () => MC.profile.streak() >= 7],
+    ["Apresentações feitas", "termine o desafio das 5 partidas", (p) => !!p.test && !!p.test.end],
+    ["Técnica de final", "cumpra 5 finais com objetivo", (p) => p.stats.goals >= 5],
+    ["Bom reflexo", "acerte 100 perguntas em Reflexos", (p) => p.stats.drills >= 100],
+    ["Palavra cumprida", "alcance a meta do dia 10 vezes", (p) => Object.keys(p.hits).length >= 10],
     ["Quatro dígitos", "alcance 1000 de Elo de treino", (p) => p.elo.r >= 1000],
   ];
 
   MC.syncThemeUI = function () { $("pf-theme").checked = MC.profile.get().settings.theme === "light"; };
+
+  MC.syncSoundUI = function () {
+    const s = MC.profile.get().settings;
+    $("pf-voice").checked = s.voice;
+    $("pf-speech").checked = s.speech;
+    $("pf-music").checked = $("p-music").checked = s.music;
+    $("pf-volume").value = s.volume;
+  };
+  function initSound() {
+    MC.syncSoundUI();
+    for (const k of ["voice", "speech", "music"]) $("pf-" + k).onchange = () => { MC.profile.set("settings." + k, $("pf-" + k).checked); MC.sound.apply(); };
+    $("pf-volume").onchange = () => { MC.profile.set("settings.volume", +$("pf-volume").value); MC.sound.apply(); };
+    $("pf-listen").onclick = () => {
+      if (!MC.profile.get().settings.voice) { $("pf-voice").checked = true; $("pf-voice").onchange(); }
+      MC.magno.say($("pf-teacher"), MC.profile.get().settings.speech && !MC.sound.canRead() ? "Este aparelho não tem uma voz em português instalada. Continuo no meu murmúrio." : "Calma. A posição não vai a lugar nenhum. Olhe outra vez.");
+    };
+    $("pf-goal").value = MC.profile.get().goal;
+    $("pf-goal").onchange = () => MC.profile.set("goal", +$("pf-goal").value);
+  }
+
+  // pieces, boards and backdrops; what is locked says how to earn it
+  function renderLooks() {
+    for (const [kind, box] of [["pieces", $("pf-pieces")], ["board", $("pf-boards")], ["backdrop", $("pf-backdrops")]]) {
+      box.replaceChildren(...MC.LOOKS[kind].map((x) => {
+        const free = MC.habit.free(kind, x), on = MC.profile.get().settings[kind] === x.id, b = el("button", "item" + (on ? " on" : "")), t = el("span", "", x.name);
+        if (!free) { b.append(MC.icon("lock")); t.append(el("small", "", x.need[0])); }
+        b.append(t);
+        b.disabled = !free;
+        b.setAttribute("aria-pressed", on);
+        b.onclick = () => { MC.look.choose(kind, x.id); renderLooks(); box.children[MC.LOOKS[kind].indexOf(x)].focus(); };
+        return b;
+      }));
+    }
+    $("pf-sample").replaceChildren(..."kqrbnp".split("").flatMap((t, i) => ["w", "b"].map((c, j) => { const d = el("div", "sq " + ((i + j) % 2 ? "d" : "l")); d.append(MC.piece(t, c)); return d; })));
+  }
 
   MC.initPerfil = function () {
     const p = MC.profile.get(), s = p.stats;
@@ -32,7 +71,12 @@
     $("pf-name").oninput = () => MC.profile.set("name", $("pf-name").value);
     MC.initBackup();
     MC.syncThemeUI();
-    $("pf-theme").onchange = () => MC.profile.toggleTheme();
+    $("pf-theme").onchange = () => { MC.profile.toggleTheme(); MC.look.apply(); };
+    initSound();
+    renderLooks();
+    $("pf-test").textContent = p.test && p.test.end ? `Nível pelo desafio do Magno: perto de ${p.test.r}.` : "Nível: ainda não medido.";
+    $("pf-retest").textContent = !p.test ? "Fazer o desafio das 5 partidas" : p.test.end ? "Medir de novo" : "Continuar o desafio";
+    $("pf-retest").onclick = MC.startTest;
     $("pf-motion").checked = MC.motion.on();
     $("pf-motion").onchange = () => MC.setMotion($("pf-motion").checked);
     MC.motion.hold($("pf-reset"), "Zerar progresso", () => {
@@ -40,7 +84,7 @@
       MC.srs.forget("lib:");
       MC.motion.apply(MC.profile.get().settings.motion);
       MC.initPerfil();
-      $("pf-status").textContent = "Progresso zerado. O diário foi mantido.";
+      $("pf-status").textContent = "Progresso zerado. O diário, o nome e as preferências ficaram.";
     });
 
     const xp = MC.profile.xp(), lv = MC.profile.level(xp), days = MC.profile.streak();
@@ -59,6 +103,9 @@
       ["Linhas calculadas", s.calcSolved],
       ["Partidas revisadas", s.gamesReviewed],
       ["Partidas jogadas", s.gamesPlayed],
+      ["Finais com objetivo cumprido", s.goals],
+      ["Acertos em Reflexos", s.drills],
+      ["Dias com a meta cumprida", Object.keys(p.hits).length],
     ].map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
 
     const themes = $("pf-themes");
