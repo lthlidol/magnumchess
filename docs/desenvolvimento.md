@@ -56,7 +56,7 @@ js/
 data/
   library/             conceitos por módulo, exercícios, competências e curso.json
   openings/            cerca de 3865 aberturas (base lichess), por EPD, e a árvore de lances
-  puzzles/             3931 puzzles do lichess (CC0) + 50 mates em 1 gerados; os novos são de uma amostra
+  puzzles/             4831 puzzles do lichess (CC0) + 50 mates em 1 gerados; os novos são de uma amostra
                        da base pública com popularidade de 85 ou mais e 300 partidas ou mais, equilibrada por tema e rating
   magno/               falas.json: dicas por tela; vozes.json: a gravação de cada uma (gerado)
 assets/

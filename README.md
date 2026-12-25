@@ -18,7 +18,7 @@ São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com 
 | 3ª Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
 | 4ª Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
 
-No total: 218 conceitos, 451 exercícios, 3981 puzzles, 18 aulas e 3865 linhas de abertura.
+No total: 218 conceitos, 451 exercícios, 4881 puzzles, 18 aulas e 3865 linhas de abertura.
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |
