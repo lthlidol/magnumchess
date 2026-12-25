@@ -16,7 +16,7 @@ Plataforma de estudo de xadrez que roda no navegador, sem conta e sem servidor. 
 
 - **Início:** uma posição de mate em 1 por dia e o que estudar em seguida.
 - **Aulas:** 18 aulas interativas em trilha (Iniciante, Intermediário, Avançado e Finais). Os exercícios são resolvidos no tabuleiro, com dica em dois níveis; a maioria dos finais pode ser praticada contra o motor. O progresso fica no Perfil.
-- **Biblioteca:** 179 conceitos em seis módulos (Fundamentos, Táticas, Estratégia, Aberturas, Meio-jogo e finais, Pensamento e prática). Cada um traz definição, nome internacional, nível, pré-requisitos, exemplo lance a lance no tabuleiro, erro comum, resumo e exercícios. Busca em português ou inglês e filtros por módulo, nível, tipo, peça e situação.
+- **Biblioteca:** 196 conceitos em seis módulos (Fundamentos, Táticas, Estratégia, Aberturas, Meio-jogo e finais, Pensamento e prática). Cada um traz definição, nome internacional, nível, pré-requisitos, exemplo lance a lance no tabuleiro, erro comum, resumo e exercícios. Busca em português ou inglês e filtros por módulo, nível, tipo, peça e situação.
 - **Desafios:** 20 tipos de exercício (mate, garfo, cravada, melhor troca, único lance defensivo, padrão de final e outros), tirados da Biblioteca, dos exercícios de prática e dos puzzles offline.
 - **Posições integradas:** em Desafios, uma posição em 5 etapas (visão, padrão, decisão, cálculo e avaliação). No fim aparece em qual competência você travou.
 - **Contra o relógio:** opção em Desafios com 30 segundos a 2 minutos por exercício, conforme o nível. Tempo esgotado conta como erro, e o resultado entra na nota de "Gestão de tempo".
@@ -134,8 +134,17 @@ O conteúdo fica fora do código. Para um conceito novo, acrescente um objeto ao
 - `start` é uma FEN completa ou os lances desde a posição inicial, em notação internacional.
 - Exemplo: `line` são os lances mostrados e `marks`, as casas destacadas. Com `game` e `ply`, mostra uma das partidas de `index.json`.
 - Exercício: `kind` é `move` (`accept` com os lances aceitos e `then` com a continuação, resposta e lance alternados), `square` (`squares`) ou `choice` (`options` e `right`). `task` é o número do desafio em `challenges`.
-- `pratica.json` guarda exercícios extras: o mesmo formato, mais `concept` (o conceito treinado) e `level` (1 a 5). Eles aparecem em Desafios, no Diagnóstico e nas notas, mas não são exigidos para dominar o conceito. As posições vêm dos puzzles do lichess (CC0) e de finais gerados, com respostas calculadas pelo Stockfish.
+- `pratica.json` guarda exercícios extras: o mesmo formato, mais `concept` (o conceito treinado) e `level` (1 a 5). Eles aparecem em Desafios, no Diagnóstico e nas notas, mas não são exigidos para dominar o conceito. As posições vêm dos puzzles do lichess (CC0) e de finais gerados, com respostas calculadas pelo Stockfish. Os de id `pr-liv-` são perguntas escritas para o projeto.
 - `integrados.json` guarda as posições em etapas: `start`, `level` e `steps`, cada etapa com `comp` (a competência que ela mede).
+
+### Livros consultados
+
+17 conceitos e 44 exercícios nasceram do estudo destes livros. O site usa as ideias, com texto e posições próprios; nenhum trecho foi copiado.
+
+- Ludek Pachman, *Estratégia Moderna no Xadrez*: peões pendentes, pequeno centro, escolha do plano, equilíbrio, trocas desiguais, torre à frente dos peões, superproteção, ala e centro, peças maiores, devolução de material, mudança do rei e apuro do adversário.
+- Orfeu D'Agostini, *Xadrez Básico*: contagem de atacantes e defensores, avanço e4-e5, xeques pelo lado longo e notação descritiva.
+- *Introdução ao Xadrez* (apostila): tempo.
+- Garry Kasparov, *O Teste do Tempo* (lido em parte): revisar a própria análise e simplificar a posição ganha, em `pratica.json`.
 
 ## Design
 

@@ -14,7 +14,7 @@
  "mistakes": "Atacar com duas peças enquanto as outras dormem.",
  "summary": ["Mais atacantes que defensores","Centro seguro","Ache a fraqueza"],
  "requires": ["seguranca-rei","coordenacao"],
- "related": ["presente-grego","tempestade","destruicao-roque","bateria"],
+ "related": ["flanco-centro","presente-grego","tempestade","destruicao-roque","bateria"],
  "examples": [
   {"start":"r4rk1/ppq2ppp/5n2/6B1/8/2PQ4/PPB2PPP/4R1K1 w - - 0 1","line":["Bxf6","gxf6","Qxh7#"],"marks":["d3","c2","g5","h7"],"text":"Três peças atacam e só uma defende."}
  ],
@@ -60,7 +60,7 @@
  "mistakes": "Ignorar o ataque do rival ao seu rei porque o seu está mais adiantado.",
  "summary": ["Espaço e colunas","Alvos: peões","Olho no seu rei"],
  "requires": ["coluna-aberta"],
- "related": ["ataque-minoria","maioria","centro-fechado"],
+ "related": ["pecas-maiores","ataque-minoria","maioria","centro-fechado"],
  "examples": [
   {"start":"d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7","line":["b4","Nh5","Re1"],"marks":["b4","c5"],"text":"As brancas preparam c5 enquanto as pretas buscam f5."}
  ],
@@ -129,7 +129,7 @@
  "mistakes": "Defender uma ameaça que não existe.",
  "summary": ["Confira a ameaça","Troque atacantes","Contra-ataque se puder"],
  "requires": ["calculo"],
- "related": ["contra-ataque","seguranca-rei","philidor"],
+ "related": ["devolver-material","contra-ataque","seguranca-rei","philidor"],
  "examples": [
   {"start":"6k1/5p1p/6pQ/8/8/2B4P/1q3PP1/6K1 b - - 0 1","line":["Qxc3"],"marks":["c3","g7"],"text":"A ameaça é mate em g7. Em vez de só cobrir, as pretas eliminam o bispo."}
  ],
@@ -827,7 +827,7 @@
  "mistakes": "Ficar com a torre na fileira depois que o peão avançou, ou recuar para uma defesa passiva.",
  "summary": ["Rei na frente do peão","Torre na terceira fileira","Peão avançou, xeques por trás"],
  "requires": ["finais-torre"],
- "related": ["lucena","vancura","defesa"],
+ "related": ["lado-longo","lucena","vancura","defesa"],
  "lesson": "f-philidor",
  "examples": [
   {"start":"4k3/7R/1r6/3KP3/8/8/8/8 w - - 0 1","line":["e6","Rb1","Kd6","Rd1+","Ke5","Re1+"],"marks":["b6","e8"],"text":"O peão ocupou e6 e tirou o abrigo do próprio rei. Os xeques não acabam."}
@@ -998,6 +998,126 @@
  ],
  "exercises": [
   {"id":"sacrificio-empate-1","task":9,"start":"8/8/3k4/8/5n2/1B6/6P1/6K1 b - - 0 1","ask":"Garanta o empate na hora.","kind":"move","accept":["Nxg2"],"then":[],"why":"Sobra rei e bispo contra rei: material insuficiente."}
+ ]
+},
+{
+ "id": "flanco-centro",
+ "name": "Ataque de ala e centro",
+ "intl": "Flank attack and the centre",
+ "aka": ["reação no centro"],
+ "sub": "ataque",
+ "level": 3,
+ "type": "princípio",
+ "pieces": ["P"],
+ "def": "Um ataque na ala precisa de centro firme. A resposta típica é golpear no centro.",
+ "why": "Com o centro aberto, as peças do defensor chegam ao rei antes dos peões do atacante.",
+ "how": "Antes de avançar g4 ou h4, pergunte se o adversário pode abrir o centro. Se for você o atacado, procure essa ruptura primeiro.",
+ "mistakes": "Responder ao ataque só com lances de peão na frente do próprio rei.",
+ "summary": ["Centro firme antes do ataque","Atacado na ala, golpeie no centro","Peões avançados não voltam"],
+ "requires": ["centro"],
+ "related": ["ruptura-central","tempestade","contra-ataque","centro-fechado"],
+ "examples": [
+  {"start":"r1bq1rk1/pp2bppp/2nppn2/8/3NP1P1/2N1B2P/PPP2P2/R2QKB1R b KQ - 0 9","line":["d5"],"marks":["g4","d5"],"text":"As brancas avançaram g4 com o rei ainda no centro. d5 abre linhas na hora certa."}
+ ],
+ "exercises": [
+  {"id":"flanco-centro-1","task":2,"start":"r1bq1rk1/pp2bppp/2nppn2/8/3NP1P1/2N1B2P/PPP2P2/R2QKB1R b KQ - 0 9","ask":"As brancas começaram o ataque com g4. Reaja no lugar certo.","kind":"move","accept":["d5"],"then":[],"why":"d5 abre o centro enquanto o rei branco ainda está em e1."},
+  {"id":"flanco-centro-2","task":18,"start":"","ask":"O que verificar antes de lançar os peões da ala do rei?","kind":"choice","options":["Se o adversário consegue abrir o centro","Se todos os peões da outra ala já avançaram","Se a dama já foi trocada"],"right":0,"why":"Centro travado ou bem controlado é a base do ataque de ala."}
+ ]
+},
+{
+ "id": "pecas-maiores",
+ "name": "Jogo de peças maiores",
+ "intl": "Heavy-piece middlegame",
+ "aka": ["damas e torres"],
+ "sub": "ataque",
+ "level": 4,
+ "type": "conceito",
+ "pieces": ["Q","R"],
+ "def": "Posições em que só restam damas e torres, além dos peões.",
+ "why": "São enganosas: há pouco material, mas o ataque ao rei continua forte.",
+ "how": "Ponha a segurança do rei antes dos peões. Ocupe a coluna aberta, ataque dois pontos ao mesmo tempo e só troque as damas se o final for bom.",
+ "mistakes": "Caçar peões com a dama longe do próprio rei.",
+ "summary": ["Rei seguro vem primeiro","Coluna aberta vale muito","Xeque que ataca outra peça decide"],
+ "requires": ["coluna-aberta"],
+ "related": ["corredor","setima","seguranca-rei","finais-dama","finais-torre"],
+ "examples": [
+  {"start":"2r3k1/pp3p1p/8/q7/8/8/PP2Q1PP/5RK1 w - - 0 1","line":["Qg4+"],"marks":["g8","c8"],"text":"O rei preto perdeu o peão de g. A dama branca dá xeque e ataca a torre ao mesmo tempo."}
+ ],
+ "exercises": [
+  {"id":"pecas-maiores-1","task":8,"start":"2r3k1/pp3p1p/8/q7/8/8/PP2Q1PP/5RK1 w - - 0 1","ask":"Aproveite o rei exposto para ganhar material.","kind":"move","accept":["Qg4+"],"then":[],"why":"Qg4+ dá xeque e ataca a torre de c8."},
+  {"id":"pecas-maiores-2","task":18,"start":"","ask":"Só há damas, torres e peões, com material igual. O que costuma pesar mais?","kind":"choice","options":["Um peão a mais na borda","O rei mais seguro e a iniciativa","Ter as torres na primeira fileira"],"right":1,"why":"Sem peças menores para tapar linhas, o rei aberto sofre xeques e ataques duplos."}
+ ]
+},
+{
+ "id": "devolver-material",
+ "name": "Devolver o material",
+ "intl": "Returning material",
+ "aka": ["devolução do gambito"],
+ "sub": "defesa",
+ "level": 3,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Entregar de volta parte do que se ganhou para acabar com o ataque ou completar o desenvolvimento.",
+ "why": "Quem se agarra ao peão ganho costuma perder tempo e levar o ataque inteiro.",
+ "how": "Devolva quando isso abrir as suas peças, trocar um atacante ou deixar uma vantagem de posição.",
+ "mistakes": "Devolver sem receber nada: tempo, troca ou estrutura.",
+ "summary": ["Material também serve para defender","Devolva em troca de tempo","Não se agarre ao peão"],
+ "requires": ["defesa"],
+ "related": ["gambito","compensacao","simplificacao","contra-ataque"],
+ "examples": [
+  {"start":"e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2","line":["d5","Bxd5","Nf6"],"marks":["d5","c8"],"text":"d5 devolve um peão e abre o bispo de c8. As pretas se desenvolvem, e o ataque perde força."}
+ ],
+ "exercises": [
+  {"id":"devolver-material-1","task":14,"start":"e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2","ask":"Devolva um peão para abrir o bispo de c8 e ganhar tempo.","kind":"move","accept":["d5"],"then":[],"why":"d5 ataca o bispo de c4 e libera as peças pretas."},
+  {"id":"devolver-material-2","task":14,"start":"","ask":"Você tem um peão a mais e sofre um ataque forte. Qual é a boa hora de devolvê-lo?","kind":"choice","options":["Quando a devolução encerra o ataque ou troca o atacante","Nunca: peão ganho não se devolve","Só no final"],"right":0,"why":"O material a mais é um recurso. Trocá-lo por segurança costuma valer a pena."}
+ ]
+},
+{
+ "id": "rei-migra",
+ "name": "Mudar o rei de ala",
+ "intl": "King walk to safety",
+ "aka": ["fuga do rei"],
+ "sub": "defesa",
+ "level": 4,
+ "type": "técnica",
+ "pieces": ["K"],
+ "def": "Levar o rei para a outra ala antes que as linhas se abram perto dele, seja o ataque seu ou do adversário.",
+ "why": "Com o centro travado, o rei anda sem perigo. Depois disso, quem tem espaço pode abrir a ala que ficou vazia.",
+ "how": "Confira duas coisas: o centro não pode ser aberto e o novo abrigo é mais seguro. Saia cedo, antes da ruptura.",
+ "mistakes": "Começar a caminhada com o centro aberto ou quando a coluna já foi aberta.",
+ "summary": ["Só com o centro travado","Saia antes da ruptura","Confira o novo abrigo"],
+ "requires": ["rei","centro-fechado"],
+ "related": ["seguranca-rei","profilaxia","tempestade"],
+ "examples": [
+  {"start":"r1q2rk1/1p1nbp1p/3p1np1/p1pPp3/P1P1P1P1/2N1BP2/1P1QN2P/R4RK1 w - - 0 1","line":["Kf2"],"marks":["g1","f2","e1","d1"],"text":"O centro está travado, e as brancas têm mais espaço. O rei vai por f2, e1 e d1. Depois, h4-h5 abre a ala do rei sem risco."}
+ ],
+ "exercises": [
+  {"id":"rei-migra-1","task":18,"start":"r1q2rk1/1p1nbp1p/3p1np1/p1pPp3/P1P1P1P1/2N1BP2/1P1QN2P/R4RK1 w - - 0 1","ask":"As brancas têm espaço e querem abrir a ala onde está o próprio rei. O que ajuda a preparar isso?","kind":"choice","options":["Abrir a coluna já, com o rei em g1","Levar o rei por f2 e e1 para a ala da dama","Trocar todas as torres"],"right":1,"why":"O centro fechado protege o caminho. Com o rei longe, a coluna aberta só serve às brancas."},
+  {"id":"rei-migra-2","task":18,"start":"","ask":"Qual condição é a mais importante para o rei atravessar o tabuleiro no meio-jogo?","kind":"choice","options":["Centro fechado","Ter a dama no tabuleiro","Ter um peão a mais"],"right":0,"why":"Com linhas centrais abertas, o rei seria atacado no caminho."}
+ ]
+},
+{
+ "id": "lado-longo",
+ "name": "Xeques pelo lado longo",
+ "intl": "Long-side defence",
+ "aka": ["defesa pelo lado longo"],
+ "sub": "posicoes",
+ "level": 4,
+ "type": "final",
+ "pieces": ["R","K","P"],
+ "def": "Em torre e peão contra torre, o rei defensor fica do lado curto do peão, e a torre dá xeques de longe, pelo lado longo.",
+ "why": "Salva posições em que a defesa de Philidor já não é possível.",
+ "how": "Deixe ao menos três colunas entre a torre e o peão. Assim o rei atacante se afasta do peão quando vai atrás da torre.",
+ "mistakes": "Pôr o rei no lado longo e tirar as casas da própria torre.",
+ "summary": ["Rei no lado curto","Torre no lado longo","Três colunas de distância"],
+ "requires": ["philidor"],
+ "related": ["vancura","lucena","xeque-perpetuo"],
+ "examples": [
+  {"start":"8/3KP1k1/8/8/8/8/r7/5R2 b - - 0 1","line":["Ra7+","Kd6","Ra6+"],"marks":["a2","a7","e7","g7"],"text":"O rei preto está do lado curto. A torre dá xeques pela coluna a, com três colunas livres até o peão."}
+ ],
+ "exercises": [
+  {"id":"lado-longo-1","task":17,"start":"8/3KP1k1/8/8/8/8/r7/5R2 b - - 0 1","ask":"As brancas ameaçam promover. Segure o empate.","kind":"move","accept":["Ra7+"],"then":["Kd6","Ra6+"],"why":"Os xeques de lado não deixam o rei apoiar a promoção. Se ele se afasta, o peão cai."},
+  {"id":"lado-longo-2","task":19,"start":"8/3KP1k1/8/8/8/8/r7/5R2 b - - 0 1","ask":"Por que a torre preta fica bem na coluna a?","kind":"choice","options":["Está longe do rei branco: ele precisa largar o peão para atacá-la","Porque defende o peão preto","Porque impede o rei branco de dar xeque"],"right":0,"why":"Com três colunas entre a torre e o peão, os xeques não acabam."}
  ]
 }
 ]

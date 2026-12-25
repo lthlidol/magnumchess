@@ -403,7 +403,7 @@
   "requires": [
    "dividir-tempo"
   ],
-  "related": [
+  "related": ["apuro-rival",
    "momento-critico",
    "simplificacao",
    "impulsividade"
@@ -952,5 +952,29 @@
     "why": "Adivinhar obriga a pensar e mostra a diferença entre as ideias."
    }
   ]
- }
+ },
+{
+ "id": "apuro-rival",
+ "name": "Adversário em apuro de tempo",
+ "intl": "Opponent in time trouble",
+ "aka": ["apuro do adversário"],
+ "sub": "tempo",
+ "level": 3,
+ "type": "princípio",
+ "pieces": [],
+ "def": "Quando só o relógio do outro está acabando, a posição continua mandando no seu lance.",
+ "why": "Quem tenta apenas apressar o rival joga rápido demais e entrega a vantagem.",
+ "how": "Em posição boa, jogue normalmente e com calma. Em posição ruim, crie problemas novos que exijam cálculo. Pense também no tempo dele.",
+ "mistakes": "Responder na mesma velocidade de quem está sem tempo.",
+ "summary": ["Use o seu relógio","Melhor: jogue o normal","Pior: complique"],
+ "requires": ["apuro-tempo"],
+ "related": ["excesso-confianca","dividir-tempo","momento-critico"],
+ "examples": [
+  {"start":"2r3k1/pp3p1p/8/q7/8/8/PP2Q1PP/5RK1 w - - 0 1","line":["Qg4+","Kh8","Qxc8+"],"marks":["g8"],"text":"Com vantagem clara, basta achar o lance certo com calma. O relógio do adversário não muda isso."}
+ ],
+ "exercises": [
+  {"id":"apuro-rival-1","task":18,"start":"","ask":"Você está ganhando, tem 10 minutos, e o adversário tem 30 segundos. O que fazer?","kind":"choice","options":["Jogar no mesmo ritmo dele","Seguir o plano com calma e conferir cada lance","Arriscar um sacrifício para assustar"],"right":1,"why":"A posição já ganha a partida. A pressa só ajuda quem está perdendo."},
+  {"id":"apuro-rival-2","task":18,"start":"","ask":"Você está perdendo, e só o adversário está sem tempo. O que dá mais chances?","kind":"choice","options":["Trocar tudo e simplificar","Manter peças e criar problemas que exijam cálculo","Repetir lances fáceis de responder"],"right":1,"why":"Posições simples se jogam sem pensar. As complicadas gastam relógio."}
+ ]
+}
 ]

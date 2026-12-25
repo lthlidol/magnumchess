@@ -199,7 +199,7 @@
  "mistakes": "Somar pontos e ignorar a posição, ou capturar uma peça defendida por outra menos valiosa.",
  "summary": ["Peão 1, menores 3, torre 5, dama 9","É orientação","A posição muda o valor"],
  "requires": ["captura"],
- "related": ["captura","vantagem","compensacao","sacrificio-qualidade"],
+ "related": ["trocas-desiguais","captura","vantagem","compensacao","sacrificio-qualidade"],
  "examples": [
   {"start":"6k1/r4ppp/5n2/8/3B4/8/5PPP/6K1 w - - 0 1","line":["Bxa7"],"marks":["d4","a7"],"text":"O bispo pode tomar a torre solta ou o cavalo defendido. A torre rende mais."}
  ],
@@ -223,7 +223,7 @@
  "mistakes": "Confundir o R internacional (rook, torre) com o R de rei dos livros em português.",
  "summary": ["Letra da peça mais casa","x captura, + xeque, # mate","Peão só pela casa"],
  "requires": ["coordenadas"],
- "related": ["coordenadas","roque"],
+ "related": ["notacao-descritiva","coordenadas","roque"],
  "examples": [
   {"start":"e4 e5 Nf3 Nc6","line":["Bb5"],"marks":[],"text":"1. e4 e5 2. Nf3 Nc6 3. Bb5 se lê: peão e4, peão e5; cavalo f3, cavalo c6; bispo b5."}
  ],
@@ -504,7 +504,7 @@
  "mistakes": "Mover a mesma peça várias vezes na abertura, ou avançar muitos peões de lado.",
  "summary": ["Centro","Desenvolvimento","Roque","Uma peça de cada vez"],
  "requires": ["valor","roque"],
- "related": ["centro","desenvolvimento","roque","dama-cedo"],
+ "related": ["tempo","centro","desenvolvimento","roque","dama-cedo"],
  "examples": [
   {"start":"e4 e5 Nf3 Nc6 Bc4 Bc5","line":["O-O"],"marks":["e4","f3","c4","g1"],"text":"Quatro lances: peão no centro, duas peças ativas e rei protegido."}
  ],
@@ -512,5 +512,77 @@
   {"id":"principios-1","task":2,"start":"e4 e5 Nf3 Nc6 Bc4 Bc5","ask":"Qual destes lances segue melhor os princípios?","kind":"choice","options":["Rocar","Avançar o peão de h","Levar a dama a h5"],"right":0,"why":"O roque protege o rei e aproxima a torre do centro."}
  ],
  "lesson": "abertura"
+},
+{
+ "id": "notacao-descritiva",
+ "name": "Notação descritiva",
+ "intl": "Descriptive notation",
+ "aka": ["notação antiga"],
+ "sub": "tabuleiro",
+ "level": 2,
+ "type": "regra",
+ "pieces": [],
+ "def": "Sistema antigo que dá às colunas o nome das peças (TD, CD, BD, D, R, BR, CR, TR) e conta as fileiras a partir de cada jogador.",
+ "why": "Muitos livros clássicos em português ainda usam P4R e C3BR. Quem sabe converter pode estudá-los.",
+ "how": "Ache a coluna pelo nome da peça na posição inicial. Depois conte as fileiras do lado de quem joga: 4R é e4 para as brancas e e5 para as pretas.",
+ "mistakes": "Contar as fileiras das pretas a partir do lado branco.",
+ "summary": ["R é a coluna e; D é a coluna d","Cada lado conta do seu lado","P4R: e4 das brancas, e5 das pretas"],
+ "requires": ["coordenadas","notacao"],
+ "related": ["competicao"],
+ "examples": [
+  {"start":"","line":["e4","e5","Nf3","Nc6"],"marks":["e4","e5","f3","c6"],"text":"Em um livro antigo: 1.P4R P4R 2.C3BR C3BD. Na notação atual: 1.e4 e5 2.Nf3 Nc6."}
+ ],
+ "exercises": [
+  {"id":"notacao-descritiva-1","task":0,"start":"","ask":"As pretas jogam P4BD. Qual é o lance na notação atual?","kind":"choice","options":["c4","c5","f5"],"right":1,"why":"BD é a coluna c. A quarta fileira, contada do lado das pretas, é a 5."},
+  {"id":"notacao-descritiva-2","task":0,"start":"f3 e5 g4","ask":"As pretas jogam D5T. Clique na casa de destino.","kind":"square","squares":["h4"],"why":"T é a coluna da torre. A quinta fileira das pretas é a 4, e a dama de d8 só alcança h4."}
+ ]
+},
+{
+ "id": "tempo",
+ "name": "Tempo",
+ "intl": "Tempo",
+ "aka": ["ganho de tempo","perda de tempo"],
+ "sub": "principios",
+ "level": 2,
+ "type": "conceito",
+ "pieces": [],
+ "def": "Tempo é o valor de um lance. Ganha tempo quem faz algo útil enquanto obriga o outro a refazer ou recuar.",
+ "why": "Na abertura, um ou dois tempos de vantagem significam mais peças em jogo na hora do primeiro choque.",
+ "how": "Prefira lances que desenvolvem e ameaçam. Evite mover a mesma peça duas vezes sem motivo.",
+ "mistakes": "Atacar uma peça que queria sair dali: o ataque ajuda o adversário.",
+ "summary": ["Um lance vale um tempo","Desenvolver com ameaça ganha tempo","Recuar sem motivo perde tempo"],
+ "requires": ["principios"],
+ "related": ["desenvolvimento","dama-cedo","gambito","iniciativa"],
+ "examples": [
+  {"start":"e4 d5 exd5 Qxd5","line":["Nc3","Qa5"],"marks":["d5","c3"],"text":"Nc3 desenvolve e ataca a dama. As pretas gastam outro lance para salvá-la."}
+ ],
+ "exercises": [
+  {"id":"tempo-1","task":0,"start":"e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6","ask":"As pretas jogaram g6 e a dama saiu de h5. O que aconteceu?","kind":"choice","options":["As brancas ganharam um tempo","A dama teve de jogar de novo: as pretas ganharam um tempo","Nada: cada lado fez um lance"],"right":1,"why":"A dama já jogou duas vezes, e o cavalo saiu para f6 sem oposição."},
+  {"id":"tempo-2","task":18,"start":"e4 d5 exd5 Qxd5 Nc3","ask":"A dama preta está atacada. Que retirada costuma perder menos tempo?","kind":"choice","options":["Uma casa de onde não possa ser atacada logo em seguida","Uma casa no centro, para dominar mais","A casa de onde possa capturar um peão protegido"],"right":0,"why":"Se a dama for atacada outra vez, perde mais um lance enquanto as brancas desenvolvem."}
+ ]
+},
+{
+ "id": "trocas-desiguais",
+ "name": "Trocas desiguais",
+ "intl": "Material imbalances",
+ "aka": ["dama por torres","equivalência de peças"],
+ "sub": "principios",
+ "level": 3,
+ "type": "conceito",
+ "pieces": ["Q","R","B","N"],
+ "def": "Trocas entre peças diferentes com soma parecida: dama por duas torres, dama por três peças menores, duas menores por torre e peão.",
+ "why": "A soma dos pontos pode empatar e, mesmo assim, um dos lados ficar melhor.",
+ "how": "No meio-jogo, duas peças menores costumam valer mais que torre e peão. Três menores bem coordenadas costumam superar a dama. Duas torres precisam de colunas; a dama precisa de alvos soltos ou de um rei exposto.",
+ "mistakes": "Decidir só pela soma, sem ver quais peças ficam ativas.",
+ "summary": ["A soma é só o começo","Peças coordenadas valem mais","A dama gosta de alvos soltos"],
+ "requires": ["valor"],
+ "related": ["troca-estrategica","coordenacao","sacrificio-qualidade","compensacao"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 O-O Ng5 d6","line":["Nxf7","Rxf7","Bxf7+","Kxf7"],"marks":["f7"],"text":"Trocar cavalo e bispo por torre e peão em f7 empata nos pontos, mas gasta as duas peças ativas das brancas."}
+ ],
+ "exercises": [
+  {"id":"trocas-desiguais-1","task":13,"start":"e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 O-O Ng5 d6","ask":"Vale a pena Nxf7 Rxf7 Bxf7+ Kxf7?","kind":"choice","options":["Sim: seis pontos por seis","Sim: o rei preto fica em f7","Não: as duas peças menores valem mais aqui que torre e peão"],"right":2,"why":"As torres brancas ainda não têm colunas, e as pretas ficam com mais peças para o meio-jogo."},
+  {"id":"trocas-desiguais-2","task":13,"start":"","ask":"Você tem a dama contra duas torres. O que mais ajuda a dama?","kind":"choice","options":["Peões fracos e rei adversário exposto","Torres adversárias dobradas na sétima","Nenhum alvo e tudo defendido"],"right":0,"why":"A dama brilha com ataques duplos. Sem alvos, as duas torres cooperam e atacam mais vezes o mesmo ponto."}
+ ]
 }
 ]

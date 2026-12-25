@@ -14,7 +14,7 @@
  "mistakes": "Trocar todas as peças quando o peão isolado é seu.",
  "summary": ["Sem vizinhos","Forte com peças, fraco no final","Bloqueie a casa da frente"],
  "requires": ["peao"],
- "related": ["bloqueio-peao","ilhas","atrasado","posto-avancado"],
+ "related": ["pendentes","bloqueio-peao","ilhas","atrasado","posto-avancado"],
  "examples": [
   {"start":"r1bq1rk1/pp3ppp/2n1pn2/8/1b1P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 1","line":[],"marks":["d4","d5","e5"],"text":"O peão de d4 apoia um cavalo em e5, mas d5 é um ótimo posto para as pretas."}
  ],
@@ -337,7 +337,7 @@
  "mistakes": "Avançar peões de lado enquanto o rival ocupa o centro.",
  "summary": ["d4, e4, d5, e5","Peões ou peças","Base de todo plano"],
  "requires": ["coordenadas"],
- "related": ["centro-aberto","centro-fechado","desenvolvimento","fianqueto"],
+ "related": ["pequeno-centro","centro-aberto","centro-fechado","desenvolvimento","fianqueto"],
  "examples": [
   {"start":"e4 a6","line":["d4"],"marks":["d4","e4"],"text":"O centro ideal: dois peões lado a lado."}
  ],
@@ -707,7 +707,7 @@
  "mistakes": "Defender um peão pela frente com a torre até perder tudo.",
  "summary": ["Ataque em vez de defender","Vale um peão","Atrás do passado"],
  "requires": ["torre"],
- "related": ["finais-torre","torre-atras","setima"],
+ "related": ["elevacao-torre","finais-torre","torre-atras","setima"],
  "examples": [
   {"start":"8/r4pk1/p5p1/R6p/5P1P/6P1/5PK1/8 w - - 0 1","line":[],"marks":["a5","a7"],"text":"A torre branca ataca. A preta só cuida do peão de a6."}
  ],
@@ -730,7 +730,7 @@
  "mistakes": "Avançar os peões do roque sem ver as diagonais que se abrem.",
  "summary": ["Roque cedo","Peões do roque no lugar","Troque damas se estiver exposto"],
  "requires": ["roque"],
- "related": ["roque","ataque-rei","rei-centro","xeque-perpetuo"],
+ "related": ["rei-migra","roque","ataque-rei","rei-centro","xeque-perpetuo"],
  "examples": [
   {"start":"6k1/5p1p/6p1/8/8/2B5/3Q1PPP/6K1 w - - 0 1","line":["Qh6"],"marks":["f6","h6","g7"],"text":"O avanço g6 abriu as casas escuras. Dama e bispo aproveitam: a ameaça é mate em g7."}
  ],
@@ -776,7 +776,7 @@
  "mistakes": "Com material a mais, continuar atacando sem necessidade.",
  "summary": ["Material: troque peças","Posicional: aperte","Dinâmica: aja rápido"],
  "requires": ["valor"],
- "related": ["simplificacao","iniciativa","compensacao"],
+ "related": ["equilibrio","simplificacao","iniciativa","compensacao"],
  "examples": [
   {"start":"6k1/5pp1/7p/8/3Q4/8/P4PPP/6K1 w - - 0 1","line":[],"marks":[],"text":"Dama a mais: vantagem material decisiva."}
  ],
@@ -822,7 +822,7 @@
  "mistakes": "Só defender e nunca jogar o próprio plano.",
  "summary": ["O que ele quer?","Impeça a custo baixo","Depois, o seu plano"],
  "requires": ["calculo"],
- "related": ["restricao","manobra"],
+ "related": ["superprotecao","restricao","manobra"],
  "examples": [
   {"start":"e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O d6","line":["h3"],"marks":["h3","g4"],"text":"O lance impede Bg4, a cravada do cavalo, e ainda dá uma saída ao rei."}
  ],
@@ -868,7 +868,7 @@
  "mistakes": "Mover a peça sem destino definido.",
  "summary": ["Destino antes do caminho","Só com centro estável","Conte os lances"],
  "requires": ["posto-avancado"],
- "related": ["pior-peca","posto-avancado","ruy"],
+ "related": ["escolher-plano","pior-peca","posto-avancado","ruy"],
  "examples": [
   {"start":"e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8 d4 Nbd7","line":["Nbd2","Bb7","Bc2","Re8","Nf1","Bf8","Ng3"],"marks":["b1","d2","f1","g3"],"text":"Espanhola: o cavalo viaja de b1 até g3, perto do rei preto."}
  ],
@@ -966,6 +966,150 @@
  ],
  "exercises": [
   {"id":"sacrificio-posicional-1","task":18,"start":"d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6","ask":"O que distingue o sacrifício posicional do tático?","kind":"choice","options":["O retorno é duradouro, não imediato","Sempre dá mate","Usa a dama"],"right":0,"why":"No tático você calcula o ganho. No posicional, avalia."}
+ ]
+},
+{
+ "id": "pendentes",
+ "name": "Peões pendentes",
+ "intl": "Hanging pawns",
+ "aka": ["peões colgantes"],
+ "sub": "peoes",
+ "level": 4,
+ "type": "conceito",
+ "pieces": ["P"],
+ "def": "Dois peões lado a lado, em geral nas colunas c e d, sem peões da mesma cor nas colunas vizinhas.",
+ "why": "Lado a lado na quarta fileira, controlam muitas casas e ameaçam avançar. Parados, viram alvo em colunas semiabertas.",
+ "how": "Quem os tem mantém os dois juntos, com peças ativas atrás, e espera a hora do avanço. Quem joga contra pressiona até que um avance, para ocupar a casa que ficou fraca.",
+ "mistakes": "Avançar um deles só para fugir da pressão.",
+ "summary": ["Fortes lado a lado","Fracos quando um avança cedo","Pressione e depois bloqueie"],
+ "requires": ["isolado"],
+ "related": ["conectados","bloqueio-peao","centro-dinamico","coluna-aberta"],
+ "examples": [
+  {"start":"r2q1rk1/pb1nbppp/5n2/2pp4/8/1P2PN2/PB1NBPPP/R2Q1RK1 w - - 0 1","line":[],"marks":["c5","d5","c4","d4"],"text":"Os peões de c5 e d5 vigiam b4, c4, d4 e e4. Nenhum outro peão preto pode defendê-los."}
+ ],
+ "exercises": [
+  {"id":"pendentes-1","task":0,"start":"r2q1rk1/pb1nbppp/5n2/2pp4/8/1P2PN2/PB1NBPPP/R2Q1RK1 w - - 0 1","ask":"Clique num dos peões pendentes.","kind":"square","squares":["c5","d5"],"why":"Não há peões pretos nas colunas b e e."},
+  {"id":"pendentes-2","task":18,"start":"r2q1rk1/pb1nbppp/5n2/3p4/2p5/1P2PN2/PB1NBPPP/R2Q1RK1 w - - 0 1","ask":"As pretas avançaram o peão de c5 para c4. Clique na casa central que virou posto das brancas.","kind":"square","squares":["d4"],"why":"O peão de c5 vigiava d4. Agora uma peça branca pode ficar ali e bloquear d5."}
+ ]
+},
+{
+ "id": "pequeno-centro",
+ "name": "Pequeno centro",
+ "intl": "Small centre",
+ "aka": ["centro e4 contra d6"],
+ "sub": "centro",
+ "level": 3,
+ "type": "conceito",
+ "pieces": ["P"],
+ "def": "Um peão central na quarta fileira contra um peão adversário na terceira, como e4 contra d6, depois da troca de um par de peões centrais.",
+ "why": "Surge na Escocesa, na Philidor e em várias linhas da Ruy Lopez.",
+ "how": "Quem tem o peão avançado usa o espaço e o posto em d5. O outro lado pressiona e4 pela coluna aberta e procura o avanço d6-d5.",
+ "mistakes": "Com menos espaço, esperar parado em vez de preparar d5.",
+ "summary": ["Dá um pouco mais de espaço","O alvo é o peão da quarta fileira","O avanço d5 iguala"],
+ "requires": ["centro"],
+ "related": ["ruptura","espaco","coluna-aberta","escocesa"],
+ "examples": [
+  {"start":"e4 e5 Nf3 Nc6 d4 exd4 Nxd4 d6","line":[],"marks":["e4","d6","d5"],"text":"O peão de e4 controla d5 e f5. As pretas respiram quando conseguem jogar d5."}
+ ],
+ "exercises": [
+  {"id":"pequeno-centro-1","task":0,"start":"e4 e5 Nf3 Nc6 d4 exd4 Nxd4 d6","ask":"Clique na casa do avanço que liberta as pretas.","kind":"square","squares":["d5"],"why":"Com d6-d5, as pretas trocam o peão que lhes tira espaço."},
+  {"id":"pequeno-centro-2","task":18,"start":"e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3","ask":"Pretas jogam: dispute o centro de uma vez.","kind":"move","accept":["d5"],"then":[],"why":"d5 ataca e4 antes do roque branco e abre a diagonal do bispo de c8."}
+ ]
+},
+{
+ "id": "equilibrio",
+ "name": "Equilíbrio dinâmico",
+ "intl": "Dynamic equality",
+ "aka": ["posição igual"],
+ "sub": "planos",
+ "level": 3,
+ "type": "conceito",
+ "pieces": [],
+ "def": "Chances iguais com trunfos diferentes: um lado ataca numa ala, o outro na outra. Não é o mesmo que posição de empate.",
+ "why": "Quem acha que igual é empatado joga sem plano e perde para quem usa o seu trunfo.",
+ "how": "Liste o trunfo de cada lado. Reforce o seu e atrase o do adversário.",
+ "mistakes": "Forçar um ataque sem que o equilíbrio tenha mudado a seu favor.",
+ "summary": ["Igual não é empatado","Cada lado tem um trunfo","O ataque pede alguma superioridade"],
+ "requires": ["vantagem"],
+ "related": ["iniciativa","compensacao","roques-opostos"],
+ "examples": [
+  {"start":"r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R b - - 2 9","line":[],"marks":["c1","g8"],"text":"Reis em alas opostas: as chances são parecidas, mas a luta é intensa."}
+ ],
+ "exercises": [
+  {"id":"equilibrio-1","task":0,"start":"r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R b - - 2 9","ask":"As chances são parecidas. O que isso quer dizer?","kind":"choice","options":["O empate é o resultado natural","Os dois lados podem vencer: vale quem usar melhor o seu trunfo","Não existe plano ativo"],"right":1,"why":"Cada lado pode atacar o rei do outro. O equilíbrio vem da troca de ameaças."},
+  {"id":"equilibrio-2","task":18,"start":"","ask":"Quando um ataque costuma dar certo?","kind":"choice","options":["Quando você está com vontade de atacar","Quando há mais força sua que dele naquele setor","Sempre que o adversário rocou"],"right":1,"why":"Sem superioridade local ou fraqueza no campo adversário, o ataque gasta tempo e abre a sua posição."}
+ ]
+},
+{
+ "id": "escolher-plano",
+ "name": "Escolher o plano pela posição",
+ "intl": "Planning from the position",
+ "aka": ["caráter da posição","plano estratégico"],
+ "sub": "planos",
+ "level": 3,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Ler os fatores da posição e tirar deles o plano, em vez de escolher o plano pelo gosto.",
+ "why": "Um plano simples que combina com a posição vale mais que uma ideia brilhante no lugar errado.",
+ "how": "Veja nesta ordem: material, reis, estrutura de peões, espaço, atividade das peças. Separe o que dura (material, peões) do que passa (desenvolvimento, iniciativa). Refaça a leitura quando a posição mudar.",
+ "mistakes": "Seguir o plano antigo depois de uma troca que mudou a posição.",
+ "summary": ["Primeiro leia, depois planeje","Peões mudam devagar","Mudou a posição, revise o plano"],
+ "requires": ["vantagem"],
+ "related": ["comparar-candidatos","maioria","roques-opostos","compensacao"],
+ "examples": [
+  {"start":"e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2","line":[],"marks":["b2","c4"],"text":"As pretas têm dois peões a mais, que duram. As brancas têm desenvolvimento, que passa."}
+ ],
+ "exercises": [
+  {"id":"escolher-plano-1","task":18,"start":"r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R b - - 2 9","ask":"Reis em alas opostas. Que plano a posição pede às pretas?","kind":"choice","options":["Trocar peões na ala do rei","Abrir linhas contra o rei branco na ala da dama","Levar o rei ao centro"],"right":1,"why":"Com roques opostos, ganha quem abrir primeiro as linhas contra o outro rei."},
+  {"id":"escolher-plano-2","task":18,"start":"e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2","ask":"As brancas têm dois peões a menos e bispos ativos. Quem precisa agir logo?","kind":"choice","options":["As brancas: a vantagem delas é passageira","As pretas: peões a mais somem com o tempo","Ninguém: a posição é parada"],"right":0,"why":"Se as pretas terminarem o desenvolvimento, sobra o material a mais."}
+ ]
+},
+{
+ "id": "elevacao-torre",
+ "name": "Torre à frente dos peões",
+ "intl": "Rook lift",
+ "aka": ["elevação da torre"],
+ "sub": "atividade",
+ "level": 3,
+ "type": "técnica",
+ "pieces": ["R"],
+ "def": "Levar a torre à terceira ou quarta fileira e, dali, passá-la de lado para outra coluna.",
+ "why": "Põe a torre no ataque sem abrir colunas e sem avançar os peões do próprio rei.",
+ "how": "Suba por uma coluna livre (Rf1-f3 ou Re1-e3) e deslize até a coluna do rei adversário. Antes, confira se peças menores não a atacam no caminho.",
+ "mistakes": "Subir a torre com o centro aberto, onde bispos e cavalos a perseguem.",
+ "summary": ["Suba e deslize","Funciona melhor com centro firme","Some a torre à dama"],
+ "requires": ["torre"],
+ "related": ["ataque-rei","coluna-aberta","centro-fechado"],
+ "examples": [
+  {"start":"r2q1rk1/ppp2ppp/3p4/4p2Q/4P3/3P1R2/PPP3PP/5RK1 w - - 0 1","line":["Rh3","h6"],"marks":["f3","h3","h7"],"text":"A torre de f3 passa a h3 e se junta à dama contra h7."}
+ ],
+ "exercises": [
+  {"id":"elevacao-torre-1","task":2,"start":"r2q1rk1/ppp2ppp/3p4/4p2Q/4P3/3P1R2/PPP3PP/5RK1 w - - 0 1","ask":"Traga a torre para o ataque com ameaça de mate.","kind":"move","accept":["Rh3"],"then":[],"why":"Rh3 ameaça Qxh7#. As pretas precisam enfraquecer o roque."},
+  {"id":"elevacao-torre-2","task":18,"start":"","ask":"Quando a torre à frente dos peões corre menos perigo?","kind":"choice","options":["Com o centro firme e poucas peças menores para atacá-la","Com o centro aberto e todas as peças em jogo","Antes de desenvolver os cavalos"],"right":0,"why":"Uma torre na terceira ou quarta fileira é alvo fácil para bispos e cavalos."}
+ ]
+},
+{
+ "id": "superprotecao",
+ "name": "Superproteção",
+ "intl": "Overprotection",
+ "aka": ["defesa reforçada"],
+ "sub": "planos",
+ "level": 4,
+ "type": "princípio",
+ "pieces": [],
+ "def": "Defender um ponto importante mais vezes do que ele é atacado.",
+ "why": "As peças que protegem um bom ponto central ficam bem colocadas e ganham liberdade: se uma sair, o ponto não cai.",
+ "how": "Escolha só pontos que valem o esforço, como um peão em e5 que tira espaço. Some defensores enquanto termina o desenvolvimento.",
+ "mistakes": "Juntar peças em volta de um ponto sem importância.",
+ "summary": ["Só para pontos-chave","Os defensores ficam ativos","Uma peça sobra para agir"],
+ "requires": ["profilaxia"],
+ "related": ["cadeia","espaco","cunha-e5","posto-avancado"],
+ "examples": [
+  {"start":"r1bqr1k1/pp1nbppp/2n1p3/3pP3/3P4/2PB1N2/PP3PPP/R1BQR1K1 w - - 0 1","line":["Bf4"],"marks":["e5","f3","e1","d4"],"text":"Peão, cavalo e torre defendem e5. Bf4 acrescentaria mais um defensor em boa casa."}
+ ],
+ "exercises": [
+  {"id":"superprotecao-1","task":18,"start":"r1bqr1k1/pp1nbppp/2n1p3/3pP3/3P4/2PB1N2/PP3PPP/R1BQR1K1 w - - 0 1","ask":"Clique no ponto avançado das brancas que merece reforço.","kind":"square","squares":["e5"],"why":"O peão de e5 tira f6 do cavalo preto e apoia o jogo na ala do rei."},
+  {"id":"superprotecao-2","task":18,"start":"","ask":"O que se ganha ao defender um ponto-chave mais vezes que o necessário?","kind":"choice","options":["Pontos a mais no material","Um defensor pode sair para agir sem perder o ponto","O direito de ignorar as ameaças"],"right":1,"why":"A sobra de defensores vira liberdade de movimento."}
  ]
 }
 ]

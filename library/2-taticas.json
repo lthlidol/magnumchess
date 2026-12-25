@@ -14,7 +14,7 @@
  "mistakes": "Olhar só para as peças do adversário e esquecer as suas.",
  "summary": ["Pergunte quem defende","Confira os dois lados","Peças soltas atraem táticas"],
  "requires": ["captura","valor"],
- "related": ["ataque-duplo","garfo","remocao-defensor"],
+ "related": ["contagem","ataque-duplo","garfo","remocao-defensor"],
  "examples": [
   {"start":"6k1/pp3ppp/8/3n4/8/8/PP3PPP/3R2K1 w - - 0 1","line":["Rxd5"],"marks":["d5"],"text":"Nenhuma peça preta defende o cavalo."}
  ],
@@ -847,6 +847,30 @@
  "exercises": [
   {"id":"mate-legal-1","task":1,"start":"e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1","ask":"As pretas tomaram a dama. Mate em 2.","kind":"move","accept":["Bxf7+"],"then":["Ke7","Nd5#"],"why":"Três peças menores bastam."},
   {"id":"mate-legal-2","task":12,"start":"e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1","ask":"Qual foi o erro decisivo das pretas?","kind":"choice","options":["Tomar a dama em d1","Jogar d6","Jogar e5"],"right":0,"why":"Com dxe5 elas perderiam só um peão. Tomar a dama leva mate em 2."}
+ ]
+},
+{
+ "id": "contagem",
+ "name": "Contar atacantes e defensores",
+ "intl": "Counting attackers and defenders",
+ "aka": ["contagem"],
+ "sub": "ameacas",
+ "level": 1,
+ "type": "técnica",
+ "pieces": [],
+ "def": "Comparar quantas vezes uma casa é atacada e quantas é defendida antes de capturar nela.",
+ "why": "É o cálculo mais usado do xadrez: evita trocas ruins e acha peões mal defendidos.",
+ "how": "Peças de valor parecido: para ganhar o alvo, tenha mais atacantes que defensores. Comece capturando com a peça menos valiosa. Um defensor cravado ou mais caro pode não contar.",
+ "mistakes": "Contar só o número e esquecer o valor: três atacantes não bastam se o primeiro a capturar for a dama.",
+ "summary": ["Mais atacantes que defensores","Capture primeiro com a menos valiosa","Confira cravadas"],
+ "requires": ["captura","valor"],
+ "related": ["remocao-defensor","sobrecarga","peca-envenenada"],
+ "examples": [
+  {"start":"r2q1rk1/pp2bppp/5n2/3p4/8/1BN5/PP3PPP/2QR1RK1 w - - 0 1","line":["Nxd5","Nxd5","Bxd5"],"marks":["d5","c3","b3","d1"],"text":"d5 é atacado por cavalo, bispo e torre e defendido por cavalo e dama: três contra dois."}
+ ],
+ "exercises": [
+  {"id":"contagem-1","task":3,"start":"r2q1rk1/pp2bppp/5n2/3p4/8/1BN5/PP3PPP/2QR1RK1 w - - 0 1","ask":"Quantos atacantes brancos e quantos defensores pretos há em d5?","kind":"choice","options":["Dois e dois","Três e dois","Três e três"],"right":1,"why":"Atacam Nc3, Bb3 e Rd1. Defendem Nf6 e a dama. O bispo de e7 não alcança d5."},
+  {"id":"contagem-2","task":8,"start":"r2q1rk1/pp2bppp/5n2/3p4/8/1BN5/PP3PPP/2QR1RK1 w - - 0 1","ask":"Três atacantes contra dois defensores. Ganhe o peão da forma mais forte.","kind":"move","accept":["Nxd5"],"then":[],"why":"Nxd5 ganha o peão. O bispo e a torre continuam apontados para a casa, e a troca tira o cavalo de f6, o melhor defensor."}
  ]
 }
 ]

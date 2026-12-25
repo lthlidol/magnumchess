@@ -161,7 +161,7 @@
   {"start":"e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5","line":["Qd4"],"marks":["d4","e5","e4"],"text":"A dama ataca cavalo e peão, e as pretas recuperam o material."}
  ],
  "exercises": [
-  {"id":"ruy-1","task":8,"start":"e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5","ask":"As brancas tomaram em e5. Recupere o peão.","kind":"move","accept":["Qd4","Qg5","Qe7"],"then":[],"why":"A dama ataca o cavalo e outro peão branco, e um dos dois cai."}
+  {"id":"ruy-1","task":8,"start":"e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5","ask":"As brancas tomaram em e5. Recupere o peão da melhor forma.","kind":"move","accept":["Qd4","Qe7"],"then":[],"why":"A dama ataca o cavalo e outro peão branco, e um dos dois cai."}
  ],
  "opening": "e4 e5 Nf3 Nc6 Bb5"
 },
@@ -396,7 +396,7 @@
  "mistakes": "Defender com lances lentos em vez de atacar mais rápido.",
  "summary": ["Corrida de peões","Abra linhas","Não perca um tempo"],
  "requires": ["roque","ataque-rei"],
- "related": ["tempestade","ataque-rei","siciliana"],
+ "related": ["cunha-e5","tempestade","ataque-rei","siciliana"],
  "examples": [
   {"start":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O","line":["d5"],"marks":["h2","g2","c1","g8"],"text":"Dragão: as brancas querem h4 e h5; as pretas, a coluna c ou a ruptura d5."}
  ],
@@ -546,6 +546,30 @@
  ],
  "exercises": [
   {"id":"gambito-1","task":18,"start":"e4 e5 f4 exf4 Nf3","ask":"Qual é a forma mais confiável de enfrentar um gambito aceito?","kind":"choice","options":["Devolver o material para se desenvolver","Segurar o peão a todo custo","Trocar o rei de lado"],"right":0,"why":"Um peão a mais não serve se as peças não saem."}
+ ]
+},
+{
+ "id": "cunha-e5",
+ "name": "Avanço e4-e5",
+ "intl": "The e5 advance",
+ "aka": ["cunha em e5"],
+ "sub": "ideias",
+ "level": 3,
+ "type": "conceito",
+ "pieces": ["P"],
+ "def": "Avançar o peão do rei à quinta fileira para expulsar o cavalo de f6 e tirar espaço.",
+ "why": "Sem o cavalo de f6, h7 perde o seu melhor defensor.",
+ "how": "Avance quando ganhar tempo sobre o cavalo, puder sustentar o peão e tiver peças prontas na ala do rei.",
+ "mistakes": "Avançar sem apoio: em e5 o peão deixa de vigiar d5 e f5 e vira alvo de d6, f6 e c5.",
+ "summary": ["Expulsa o cavalo de f6","Precisa de apoio","Entrega d5 e f5"],
+ "requires": ["espaco"],
+ "related": ["francesa","presente-grego","cadeia","superprotecao"],
+ "examples": [
+  {"start":"r1bq1rk1/ppp1bppp/2n1pn2/3p4/3PP3/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1","line":["e5","Nd7"],"marks":["e5","f6","h7"],"text":"e5 ataca o cavalo e abre caminho para o ataque ao roque."}
+ ],
+ "exercises": [
+  {"id":"cunha-e5-1","task":18,"start":"r1bq1rk1/ppp1bppp/2n1pn2/3p4/3PP3/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1","ask":"Ganhe espaço e afaste o defensor do roque.","kind":"move","accept":["e5"],"then":[],"why":"e5 ataca o cavalo de f6, que precisa sair da defesa de h7."},
+  {"id":"cunha-e5-2","task":12,"start":"","ask":"Quando o avanço e4-e5 costuma ser um erro?","kind":"choice","options":["Quando o cavalo de f6 defende o roque","Quando o peão não pode ser sustentado e o adversário está mais desenvolvido","Quando as brancas têm o bispo em d3"],"right":1,"why":"Sem apoio, o peão será atacado por peças e pelos peões vizinhos."}
  ]
 }
 ]
