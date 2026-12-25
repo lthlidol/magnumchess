@@ -1,7 +1,7 @@
 /* Design tokens. Every colour, size and radius of the site lives here; other files only use var().
-   Idea: the tournament scoresheet. Blue ink is the identity, the yellow copy marks what matters now,
-   the pink copy marks mistakes. test/design.js checks the contrast of each pair. */
-@font-face { font-family: "C059"; src: url("../fonts/c059-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+   Idea: a 16-bit cartridge in the colours of the tournament scoresheet. Blue ink is the identity, yellow
+   marks what matters now, pink marks mistakes. Shapes are made of square dots of --px. test/design.js checks the contrast of each pair. */
+@font-face { font-family: "Magnum Pixel"; src: url("../fonts/magnum-pixel.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
 
 :root {
   color-scheme: dark;
@@ -19,7 +19,8 @@
   --warning: #ffb866;
   --error: #ff9fb6;
   --error-soft: #7d2c49;     /* fills behind text */
-  --shadow: 0 12px 32px rgba(5, 8, 25, .5);
+  --shadow: 6px 6px 0 rgba(5, 8, 25, .6);
+  --scan: rgba(5, 8, 25, .22);  /* screen lines behind the page */
 
   /* the board looks the same in both themes */
   --sq-light: #e6eaf9;
@@ -33,18 +34,22 @@
   --pc-white: #ffffff;
   --pc-black: #141b3c;
 
-  --font-display: "C059", "Century Schoolbook", "Georgia", serif;
+  --font-display: "Magnum Pixel", ui-monospace, "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
   --font-ui: system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;
   --fs-caption: 13px;
   --fs-small: 14px;
   --fs-body: 16px;
-  --fs-h3: 18px;
-  --fs-h2: 22px;
-  --fs-h1: clamp(28px, 1.4rem + 1.2vw, 40px);
+  --fs-h3: 17px;
+  /* the pixel font has 10 dots per em: only multiples of 10px are sharp */
+  --fs-h2: 20px;
+  --fs-h1: 30px;
+  --fs-huge: 40px;
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
-  --r-control: 5px;
-  --r-panel: 10px;
+  --px: 3px;                 /* one dot: borders and corner steps */
+  /* box with one dot missing in each corner */
+  --notch: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
   --tap: 44px;
 }
 html[data-theme="light"] {
@@ -61,5 +66,6 @@ html[data-theme="light"] {
   --warning: #874a00;
   --error: #ad2149;
   --error-soft: #f9cdd9;
-  --shadow: 0 12px 32px rgba(26, 34, 80, .22);
+  --shadow: 6px 6px 0 rgba(26, 34, 80, .3);
+  --scan: rgba(26, 34, 80, .035);
 }

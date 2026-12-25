@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Pixel art of the site: python3 tools/pixel.py (needs Pillow for the app icons).
+Writes fonts/magnum-pixel.ttf, js/sprites.js, icons/*.png and the <symbol> list of index.html."""
+import re, struct
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# ---- letters: 5 columns each, lowest bit = top row, bit 7 = below the baseline ----
+ASCII = """0000000000 00005F0000 0007000700 147F147F14 242A7F2A12 2313086462 3649562050 0000070000 001C224100 0041221C00
+2A1C7F1C2A 08083E0808 0080603000 0808080808 0000606000 2010080402 3E5149453E 00427F4000 7249494946 2141494D33 1814127F10
+2745454539 3C4A494931 4121110907 3649494936 464949291E 0000140000 0080680000 0008142241 1414141414 4122140800 0201590906
+3E415D594E 7C1211127C 7F49494936 3E41414122 7F4141413E 7F49494941 7F09090901 3E41415173 7F0808087F 00417F4100 2040413F01
+7F08142241 7F40404040 7F021C027F 7F0408107F 3E4141413E 7F09090906 3E4151215E 7F09192946 2649494932 01017F0101 3F4040403F
+1F2040201F 3F4038403F 6314081463 0304780403 6151494543 007F414100 0204081020 0041417F00 0402010204 4040404040 0001020400
+2054545478 7F48444438 3844444428 384444487F 3854545418 00087E0902 18A4A4A47C 7F08040478 00447D4000 4080847D00 7F10284400
+00417F4000 7C04780478 7C08040478 3844444438 FC24242418 18242424FC 7C08040408 4854545424 04043F4424 3C4040207C 1C2040201C
+3C4030403C 4428102844 1CA0A0A07C 4464544C44 0008364100 00007F0000 0041360800 0201020402""".split()
+EXTRA = {"—": "0808080808", "–": "0008080800", "…": "4000400040", "·": "0000080000", "×": "2214081422", "✓": "1020180402",
+         "“": "0007000700", "”": "0007000700", "‘": "0000070000", "’": "0000070000", "º": "0007050700", "ª": "0002050700"}
+MARKS = {"\u0301": ["..#", ".#."], "\u0300": ["#..", ".#."], "\u0302": [".#.", "#.#"], "\u0303": [".##.#", "#..#."], "\u0308": ["#.#", "..."]}
+ACCENTED = "áàâãéêíóôõúüñÁÀÂÃÉÊÍÓÔÕÚÜÑ"
+
+
+def glyphs():
+    import unicodedata
+    out = {}
+    for code, hexa in [(32 + i, h) for i, h in enumerate(ASCII)] + [(ord(c), h) for c, h in EXTRA.items()]:
+        cols = bytes.fromhex(hexa)
+        out[code] = {(x, 6 - y) for x in range(5) for y in range(8) if cols[x] >> y & 1}  # (column, height over the baseline)
+    for base, c in (("c", "ç"), ("C", "Ç")):
+        out[ord(c)] = out[ord(base)] | {(2, -1), (1, -2), (2, -2)}
+    for c in ACCENTED:
+        base, mark = unicodedata.normalize("NFD", c)
+        dots = {p for p in out[ord(base)] if not (base == "i" and p[1] > 4)}
+        top, rows = max(y for _, y in dots), MARKS[mark]
+        left = (5 - len(rows[0]) + 1) // 2
+        out[ord(c)] = dots | {(left + x, top + 3 - r) for r, row in enumerate(rows) for x, v in enumerate(row) if v == "#"}
+    done = {}
+    for code, dots in out.items():  # proportional: cut the empty columns
+        left = min((x for x, _ in dots), default=0)
+        dots = {(x - left, y) for x, y in dots}
+        done[code] = (dots, max((x for x, _ in dots), default=1) + 2)
+    return done
+
+
+def runs(dots):
+    """Horizontal runs (x, y, length), so a row of dots is one rectangle."""
+    for x, y in sorted(dots, key=lambda p: (p[1], p[0])):
+        if (x - 1, y) not in dots:
+            n = 1
+            while (x + n, y) in dots:
+                n += 1
+            yield x, y, n
+
+
+def write_font(path):
+    U, EM, UP, DOWN = 100, 1000, 1000, 300
+    items = sorted(glyphs().items())
+    shapes = [({(0, y) for y in range(7)} | {(4, y) for y in range(7)} | {(x, y) for x in range(5) for y in (0, 6)}, 6)] + [g for _, g in items]
+    glyf, loca, hmtx, max_pts, max_ct = b"", [0], b"", 0, 0
+    for dots, adv in shapes:
+        rects = [(x * U, y * U, (x + n) * U, (y + 1) * U) for x, y, n in runs(dots)]
+        if rects:
+            pts = [p for a, b, c, d in rects for p in ((a, b), (a, d), (c, d), (c, b))]
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            data = struct.pack(">hhhhh", len(rects), min(xs), min(ys), max(xs), max(ys))
+            data += b"".join(struct.pack(">H", 4 * i + 3) for i in range(len(rects))) + struct.pack(">H", 0) + b"\x01" * len(pts)
+            for axis in (xs, ys):
+                data += b"".join(struct.pack(">h", v - p) for p, v in zip([0] + axis, axis))
+            glyf += data + b"\0" * (-len(data) % 4)
+            max_pts, max_ct = max(max_pts, len(pts)), max(max_ct, len(rects))
+        loca.append(len(glyf))
+        hmtx += struct.pack(">Hh", adv * U, 0)
+    n, codes = len(shapes), [c for c, _ in items]
+    segs = []  # (first, last, delta)
+    for i, c in enumerate(codes):
+        if segs and segs[-1][1] == c - 1:
+            segs[-1][1] = c
+        else:
+            segs.append([c, c, (i + 1 - c) % 65536])
+    segs.append([0xFFFF, 0xFFFF, 1])
+    k = len(segs)
+    e = k.bit_length() - 1
+    body = struct.pack(">HHHH", 2 * k, 2 << e, e, 2 * k - (2 << e)) + b"".join(struct.pack(">H", s[1]) for s in segs) + b"\0\0"
+    body += b"".join(struct.pack(">H", s[0]) for s in segs) + b"".join(struct.pack(">H", s[2]) for s in segs) + b"\0\0" * k
+    cmap = struct.pack(">HHHHI", 0, 1, 3, 1, 12) + struct.pack(">HHH", 4, len(body) + 6, 0) + body
+    names = {1: "Magnum Pixel", 2: "Regular", 3: "Magnum Pixel 1", 4: "Magnum Pixel", 5: "Version 1.0", 6: "MagnumPixel"}
+    rec, text = b"", b""
+    for i, s in names.items():
+        s = s.encode("utf-16-be")
+        rec += struct.pack(">HHHHHH", 3, 1, 0x409, i, len(s), len(text))
+        text += s
+    wide = max(a for _, a in shapes) * U
+    tables = {
+        b"OS/2": struct.pack(">HhHHHhhhhhhhhhhh10sIIII4sHHHhhhHHIIhhHHH", 4, 500, 400, 5, 0, 650, 600, 0, 75, 650, 600, 0, 350, 50, 300, 0, bytes(10),
+                             3, 0, 0, 0, b"MGNM", 0x40, codes[0], codes[-1], UP, -DOWN, 0, UP, DOWN, 1, 0, 500, 700, 0, 32, 1),
+        b"cmap": cmap, b"glyf": glyf,
+        b"head": struct.pack(">IIIIHHQQhhhhHHhhh", 0x10000, 0x10000, 0, 0x5F0F3CF5, 3, EM, 0, 0, 0, -200, wide, UP, 0, 8, 2, 1, 0),
+        b"hhea": struct.pack(">IhhhHhhhhhhhhhhhH", 0x10000, UP, -DOWN, 0, wide, 0, 0, wide, 1, 0, 0, 0, 0, 0, 0, 0, n),
+        b"hmtx": hmtx, b"loca": b"".join(struct.pack(">I", o) for o in loca),
+        b"maxp": struct.pack(">IHHHHHHHHHHHHHH", 0x10000, n, max_pts, max_ct, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0),
+        b"name": struct.pack(">HHH", 0, len(names), 6 + len(rec)) + rec + text, b"post": struct.pack(">IIhhIIIII", 0x30000, 0, -100, 100, 0, 0, 0, 0, 0)}
+    total = lambda d: sum(struct.unpack(f">{(len(d) + 3) // 4}I", d + b"\0" * (-len(d) % 4))) & 0xFFFFFFFF
+    t = len(tables)
+    e = t.bit_length() - 1
+    head, data, at = struct.pack(">IHHHH", 0x10000, t, 16 << e, e, 16 * t - (16 << e)), b"", 12 + 16 * t
+    for tag, d in tables.items():
+        head += tag + struct.pack(">III", total(d), at + len(data), len(d))
+        data += d + b"\0" * (-len(d) % 4)
+    font = bytearray(head + data)
+    spot = 12 + 16 * t + data.index(tables[b"head"]) + 8
+    font[spot:spot + 4] = struct.pack(">I", (0xB1B0AFBA - total(bytes(font))) & 0xFFFFFFFF)
+    path.write_bytes(font)
+
+
+# ---- pieces: 16x16. # outline, o body, = inner line. Rows of 8 are mirrored ----
+PIECES = {
+    "k": "......## ......#o ....###o ....#ooo ....###o .###..#o #ooo##oo #oooo=oo #oooo=oo .#oooo=o .#oooooo ..#ooooo ..#===== .#oooooo .#oooooo .#######",
+    "q": ".......# #..#..#o ##.##.#o #o##o##o #oo#oo#o .#oooooo .#oooooo ..#ooooo ..#===== ...#oooo ...#oooo ...#==== ..#ooooo .#====== .#oooooo .#######",
+    "r": "........ ..###.## ..#o#.#o ..#o###o ..#ooooo ..#===== ...#oooo ...#oooo ...#oooo ...#oooo ...#oooo ...#==== ..#ooooo .#====== .#oooooo .#######",
+    "b": ".......# ......#o ......## .....#oo ....#oooo=o#.... ....#ooo=oo#.... ....#ooo .....#oo .....#== .....#oo .....#oo ....#ooo ...#oooo ..#===== ..#ooooo ..######",
+    "n": "......#.#....... .....#o#o##..... ....#oooooo##... ...#ooooooo=o#.. ..#oo=oooooo=o#. .#oooooooooo=o#. #ooooooooooo=o#. #o=oooo#oooo=o#. #ooo###oooooo=#. .###.#oooooo=o#. ....#oooooo=oo#. ...#oooooooooo#. ...#oooooooooo#. ..#===========#. ..#ooooooooooo#. ..#############.",
+    "p": "........ ........ ......## .....#oo ....#ooo ....#ooo .....#oo ....#=== .....#oo .....#oo ....#ooo ....#ooo ...#oooo ..#===== ..#ooooo ..######",
+}
+# ---- icons: 12x12, same rule ----
+ICONS = {
+    "search": "...####..... .##....##... .#......#... #........#.. #........#.. #........#.. #........#.. .#......##.. .##....####. ...####..### .........### ..........#.",
+    "sun": ".....# .#...# ..#... ....## ...### ##.### ##.### ...### ....## ..#... .#...# .....#",
+    "moon": "....###..... ..###....... .###........ .##......... ###......... ###......... ###......... ####.....#.. .####...##.. .#########.. ..#######... ....###.....",
+    "plus": "...... ....## ....## ....## .##### .##### .##### .##### ....## ....## ....## ......",
+    "book": "...... ####.. #...## #....# #....# #....# #....# #....# #....# ####.# ....## ......",
+    "target": "...### .##... .#.... #...## #..#.. #..#.# #..#.# #..#.. #...## .#.... .##... ...###",
+    "eye": "...... ...... ...### .##... #...## #..### #..### #...## .##... ...### ...... ......",
+    "clock": "............ ..##........ ..##...##... ############ #..........# #.###..###.# #.#.#..#.#.# #.###..###.# #..........# ############ ............ ............",
+    "chart": "............ .........##. .........##. .....##..##. .....##..##. .....##..##. .##..##..##. .##..##..##. .##..##..##. ............ ############ ............",
+    "prev": "............ .......##... ......###... .....###.... ....###..... ...###...... ...###...... ....###..... .....###.... ......###... .......##... ............",
+    "next": "............ ...##....... ...###...... ....###..... .....###.... ......###... ......###... .....###.... ....###..... ...###...... ...##....... ............",
+    "flip": "..#......... .###........ #.#.#....#.. ..#......#.. ..#......#.. ..#......#.. ..#......#.. ..#......#.. ..#......#.. ..#....#.#.# ........###. .........#..",
+    "star": ".....# .....# ....## ....## ###### .##### ..#### ..#### ..#### .##### .###.. .#....",
+    "check": "............ ..........#. .........### ........###. .......###.. #.....###... ##...###.... ###.###..... .#####...... ..###....... ...#........ ............",
+    "erase": "............ .......##... ......####.. .....######. ....#.####.. ...#...##... ..#...##.... .#...##..... .#..##...... ..###....... .########### ............",
+    "repeat": "..######..#. .#......#.#. #........##. .......####. ............ ............ ............ ............ .####....... .##........# .#.#......#. .#..######..",
+}
+
+
+def grid(text, size):
+    rows = [r if len(r) == size else r + r[::-1] for r in text.split()]
+    assert len(rows) == size and all(len(r) == size for r in rows), text
+    return rows
+
+
+def path_of(rows, chars):
+    dots = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c in chars}
+    return "".join(f"M{x} {y}h{n}v1h-{n}z" for x, y, n in runs(dots))
+
+
+def write_sprites():
+    lines = [f'  {k}: ["{path_of(g, "#o=")}", "{path_of(g, "o")}", "{path_of(g, "=")}"],' for k, g in ((k, grid(v, 16)) for k, v in PIECES.items())]
+    (ROOT / "js/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces in a 16x16 grid: [outline, body, inner lines].\n'
+                                        "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "\n".join(lines) + "\n};\n")
+    page = ROOT / "index.html"
+    symbols = "".join(f'    <symbol id="i-{k}" viewBox="0 0 12 12"><path d="{path_of(grid(v, 12), "#")}"/></symbol>\n' for k, v in ICONS.items())
+    page.write_text(re.sub(r"(  <svg hidden>\n).*?(  </svg>)", lambda m: m[1] + symbols + m[2], page.read_text(), count=1, flags=re.S))
+
+
+def write_icons():
+    from PIL import Image
+    css = (ROOT / "css/tokens.css").read_text()
+    tone = lambda name: re.search(rf"--{name}: (#\w{{6}})", css)[1]
+    img = Image.new("RGB", (24, 24), tone("bg"))
+    for y in range(24):
+        for x in range(24):
+            if min(x, 23 - x) + min(y, 23 - y) >= 1 and (x in (0, 23) or y in (0, 23)):
+                img.putpixel((x, y), tuple(bytes.fromhex(tone("accent")[1:])))
+    for y, r in enumerate(grid(PIECES["n"], 16)):
+        for x, c in enumerate(r):
+            if c in "o":
+                img.putpixel((x + 4, y + 4), tuple(bytes.fromhex(tone("pc-white")[1:])))
+            elif c in "#=":
+                img.putpixel((x + 4, y + 4), tuple(bytes.fromhex(tone("sq-dark")[1:])))
+    for size in (192, 512):
+        big = Image.new("RGB", (size, size), tone("bg"))
+        side = size // 24 * 24
+        big.paste(img.resize((side, side), Image.NEAREST), ((size - side) // 2,) * 2)
+        big.save(ROOT / f"icons/icon-{size}.png", optimize=True)
+
+
+if __name__ == "__main__":
+    write_font(ROOT / "fonts/magnum-pixel.ttf")
+    write_sprites()
+    write_icons()

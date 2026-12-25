@@ -69,6 +69,7 @@ css/style.css        layout e componentes
 css/motion.css       animações (parte visual)
 js/
   motion.js          animações (parte lógica), sem dependência do resto do site
+  sprites.js         desenho das peças (gerado)
   util.js            FEN/SAN, aberturas, peças penduradas, classificação
   engine.js          worker do Stockfish (fila de 1 análise)
   board.js           tabuleiro reutilizável (clique-clique)
@@ -87,7 +88,8 @@ js/
   home.js            tela inicial
   main.js            navegação e endereços das telas
 engine/              stockfish.js + stockfish.wasm (GPL)
-fonts/               C059, a letra dos títulos
+fonts/               Magnum Pixel, a letra dos títulos (gerada)
+tools/pixel.py       desenha a letra, as peças e os ícones
 lib/chess.js         regras/validação (BSD-2-Clause)
 test/                testes (Node, sem dependências)
 library/             conteúdo da Biblioteca em JSON, um arquivo por módulo, pratica.json, integrados.json e competencies.json
@@ -148,12 +150,14 @@ O conteúdo fica fora do código. Para um conceito novo, acrescente um objeto ao
 
 ## Design
 
-A referência é a planilha de torneio: tinta azul como identidade, a via amarela para a ação principal e o lance atual, a via rosa para erros. Regras ao mexer na interface:
+A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta azul como identidade, amarelo para a ação principal e o lance atual, rosa para erros. Tudo é feito de pontos quadrados de 3 px (`--px`): bordas grossas, cantos com um ponto a menos (`--notch`), sombra dura e sem desfoque, barras em células. Regras ao mexer na interface:
 
-- Cores, tamanhos e raios só por `var()` de `css/tokens.css`.
+- Cores, tamanhos e recortes só por `var()` de `css/tokens.css`.
 - Botão é contornado por padrão. `.primary` só para a ação principal da tela; `.danger` para o que não tem volta.
 - Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. Cada uma abre com `.intro` (título e propósito).
-- Ícones vêm dos `<symbol>` no começo do `index.html`; peças, de `MC.piece`.
+- A letra de pontos (Magnum Pixel) fica em títulos e números, sempre em múltiplos de 10 px, senão borra. Botões e rótulos usam a letra monoespaçada do sistema; texto de leitura, a letra comum do sistema.
+- Letra, peças (16x16), ícones (12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Só o ícone do aplicativo precisa do Pillow.
+- Ícones se usam pelos `<symbol>` no começo do `index.html`; peças, por `MC.piece`.
 - Até 860 px a navegação desce para o rodapé; a partir de 960 px o painel fica ao lado do tabuleiro.
 
 ## Privacidade
@@ -162,4 +166,4 @@ Só dados públicos, por nome de usuário que você digita. Nunca pede login, se
 
 ## Licenças
 
-Inclui Stockfish.js (**GPL**), chess.js (**BSD-2-Clause**), a fonte C059 da URW (**AGPL-3.0**, sem alterações, de [urw-base35-fonts](https://github.com/ArtifexSoftware/urw-base35-fonts)) e o desenho das peças da DejaVu Sans (licença livre). Os textos das licenças das fontes estão em `fonts/`. Por conter Stockfish, o projeto é distribuído sob **GPL-3.0** (ver `LICENSE`).
+Inclui Stockfish.js (**GPL**) e chess.js (**BSD-2-Clause**). A letra Magnum Pixel, as peças e os ícones são do próprio projeto. Por conter Stockfish, o projeto é distribuído sob **GPL-3.0** (ver `LICENSE`).

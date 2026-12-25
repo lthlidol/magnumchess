@@ -162,7 +162,7 @@
         '<defs><marker id="ah" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
         '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
         `<line x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
-        'stroke-linecap="round" opacity="0.85" marker-end="url(#ah)"/>';
+        'stroke-linecap="butt" opacity="0.85" marker-end="url(#ah)"/>';
     }
   }
   MC.Board = Board;

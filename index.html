@@ -9,12 +9,13 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="description" content="Estude xadrez no navegador: aulas, puzzles, partidas contra o motor e análise. Sem conta e de graça.">
-  <link rel="preload" href="fonts/c059-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/magnum-pixel.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/motion.css">
   <script src="lib/chess.js" defer></script>
   <script src="js/motion.js" defer></script>
+  <script src="js/sprites.js" defer></script>
   <script src="js/util.js" defer></script>
   <script src="js/engine.js" defer></script>
   <script src="js/board.js" defer></script>
@@ -39,22 +40,22 @@
 </head>
 <body>
   <svg hidden>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></symbol>
-    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
-    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M2 9h20v11H2zM7 9V5M17 9V6M5 5h4"/><circle cx="7.5" cy="14.5" r="2.5"/><circle cx="16.5" cy="14.5" r="2.5"/></symbol>
-    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M12 16V8M18 16V4"/></symbol>
-    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
-    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M7 4v16M7 4 3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></symbol>
-    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
-    <symbol id="i-erase" viewBox="0 0 24 24"><path d="M9 20h11M4 15 14 5l6 6-9 9H8z"/></symbol>
-    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 12 12"><path d="M3 0h4v1h-4zM1 1h2v1h-2zM7 1h2v1h-2zM1 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM9 5h1v1h-1zM0 6h1v1h-1zM9 6h1v1h-1zM1 7h1v1h-1zM8 7h2v1h-2zM1 8h2v1h-2zM7 8h4v1h-4zM3 9h4v1h-4zM9 9h3v1h-3zM9 10h3v1h-3zM10 11h1v1h-1z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM1 1h1v1h-1zM5 1h2v1h-2zM10 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM4 3h4v1h-4zM3 4h6v1h-6zM0 5h2v1h-2zM3 5h6v1h-6zM10 5h2v1h-2zM0 6h2v1h-2zM3 6h6v1h-6zM10 6h2v1h-2zM3 7h6v1h-6zM4 8h4v1h-4zM2 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM5 10h2v1h-2zM10 10h1v1h-1zM5 11h2v1h-2z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 12 12"><path d="M4 0h3v1h-3zM2 1h3v1h-3zM1 2h3v1h-3zM1 3h2v1h-2zM0 4h3v1h-3zM0 5h3v1h-3zM0 6h3v1h-3zM0 7h4v1h-4zM9 7h1v1h-1zM1 8h4v1h-4zM8 8h2v1h-2zM1 9h9v1h-9zM2 10h7v1h-7zM4 11h3v1h-3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 12 12"><path d="M4 1h4v1h-4zM4 2h4v1h-4zM4 3h4v1h-4zM1 4h10v1h-10zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h10v1h-10zM4 8h4v1h-4zM4 9h4v1h-4zM4 10h4v1h-4z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 12 12"><path d="M0 1h4v1h-4zM8 1h4v1h-4zM0 2h1v1h-1zM4 2h4v1h-4zM11 2h1v1h-1zM0 3h1v1h-1zM5 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM5 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM5 8h2v1h-2zM11 8h1v1h-1zM0 9h4v1h-4zM5 9h2v1h-2zM8 9h4v1h-4zM4 10h4v1h-4z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 12 12"><path d="M3 0h6v1h-6zM1 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM4 3h4v1h-4zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM5 5h2v1h-2zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM5 6h2v1h-2zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM4 8h4v1h-4zM11 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM1 10h2v1h-2zM9 10h2v1h-2zM3 11h6v1h-6z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 12 12"><path d="M3 2h6v1h-6zM1 3h2v1h-2zM9 3h2v1h-2zM0 4h1v1h-1zM4 4h4v1h-4zM11 4h1v1h-1zM0 5h1v1h-1zM3 5h6v1h-6zM11 5h1v1h-1zM0 6h1v1h-1zM3 6h6v1h-6zM11 6h1v1h-1zM0 7h1v1h-1zM4 7h4v1h-4zM11 7h1v1h-1zM1 8h2v1h-2zM9 8h2v1h-2zM3 9h6v1h-6z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 12 12"><path d="M2 1h2v1h-2zM2 2h2v1h-2zM7 2h2v1h-2zM0 3h12v1h-12zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h3v1h-3zM7 5h3v1h-3zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h3v1h-3zM7 7h3v1h-3zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 12 12"><path d="M9 1h2v1h-2zM9 2h2v1h-2zM5 3h2v1h-2zM9 3h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM5 5h2v1h-2zM9 5h2v1h-2zM1 6h2v1h-2zM5 6h2v1h-2zM9 6h2v1h-2zM1 7h2v1h-2zM5 7h2v1h-2zM9 7h2v1h-2zM1 8h2v1h-2zM5 8h2v1h-2zM9 8h2v1h-2zM0 10h12v1h-12z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 12 12"><path d="M7 1h2v1h-2zM6 2h3v1h-3zM5 3h3v1h-3zM4 4h3v1h-3zM3 5h3v1h-3zM3 6h3v1h-3zM4 7h3v1h-3zM5 8h3v1h-3zM6 9h3v1h-3zM7 10h2v1h-2z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 12 12"><path d="M3 1h2v1h-2zM3 2h3v1h-3zM4 3h3v1h-3zM5 4h3v1h-3zM6 5h3v1h-3zM6 6h3v1h-3zM5 7h3v1h-3zM4 8h3v1h-3zM3 9h3v1h-3zM3 10h2v1h-2z"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 12 12"><path d="M2 0h1v1h-1zM1 1h3v1h-3zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM9 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM2 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM8 10h3v1h-3zM9 11h1v1h-1z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM5 1h2v1h-2zM4 2h4v1h-4zM4 3h4v1h-4zM0 4h12v1h-12zM1 5h10v1h-10zM2 6h8v1h-8zM2 7h8v1h-8zM2 8h8v1h-8zM1 9h10v1h-10zM1 10h3v1h-3zM8 10h3v1h-3zM1 11h1v1h-1zM10 11h1v1h-1z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 12 12"><path d="M10 1h1v1h-1zM9 2h3v1h-3zM8 3h3v1h-3zM7 4h3v1h-3zM0 5h1v1h-1zM6 5h3v1h-3zM0 6h2v1h-2zM5 6h3v1h-3zM0 7h3v1h-3zM4 7h3v1h-3zM1 8h5v1h-5zM2 9h3v1h-3zM3 10h1v1h-1z"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 12 12"><path d="M7 1h2v1h-2zM6 2h4v1h-4zM5 3h6v1h-6zM4 4h1v1h-1zM6 4h4v1h-4zM3 5h1v1h-1zM7 5h2v1h-2zM2 6h1v1h-1zM6 6h2v1h-2zM1 7h1v1h-1zM5 7h2v1h-2zM1 8h1v1h-1zM4 8h2v1h-2zM2 9h3v1h-3zM1 10h11v1h-11z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 12 12"><path d="M2 0h6v1h-6zM10 0h1v1h-1zM1 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM9 2h2v1h-2zM7 3h4v1h-4zM1 8h4v1h-4zM1 9h2v1h-2zM11 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM4 11h6v1h-6z"/></symbol>
   </svg>
   <a class="skip" href="#conteudo" id="skip">Pular para o conteúdo</a>
   <header class="top">
