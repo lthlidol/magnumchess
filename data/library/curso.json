@@ -1,0 +1,41 @@
+{
+ "pass": 0.7,
+ "questions": 10,
+ "years": [
+  {"title": "1º ano: Fundamentos", "courses": [
+   {"id": "regras", "name": "Regras e peças", "goal": "Mover todas as peças, ler o tabuleiro e anotar os lances.", "topics": ["fundamentos/tabuleiro", "fundamentos/pecas", "fundamentos/especiais"]},
+   {"id": "rei-e-mate", "name": "Xeque, mate e empate", "goal": "Reconhecer como a partida termina e dar os mates básicos.", "topics": ["fundamentos/rei", "fundamentos/empates", "finais/basicos"]},
+   {"id": "principios", "name": "Princípios da partida", "goal": "Começar bem a partida e entender as regras de competição.", "topics": ["fundamentos/principios", "fundamentos/competicao"]},
+   {"id": "tatica-um", "name": "Tática I: alvos e linhas", "goal": "Ver peças soltas, garfos, cravadas e espetos.", "topics": ["taticas/ameacas", "taticas/linhas"]}
+  ]},
+  {"title": "2º ano: Tática e base", "courses": [
+   {"id": "mates", "name": "Padrões de mate", "goal": "Reconhecer os desenhos de mate que mais se repetem.", "topics": ["taticas/mates"]},
+   {"id": "tatica-dois", "name": "Tática II: defensores e tempo", "goal": "Tirar defensores do caminho e calcular com ordem.", "topics": ["sacrificio", "taticas/defensores", "taticas/tempo"]},
+   {"id": "finais-um", "name": "Finais I: o rei", "goal": "Usar o rei e a oposição para ganhar finais de peões.", "topics": ["rei-peoes", "finais/reis"]},
+   {"id": "aberturas-um", "name": "Aberturas I: ideias", "goal": "Conhecer as famílias de aberturas e o que cada uma busca.", "topics": ["centro", "desenvolvimento", "aberturas/familias", "aberturas/ideias"]}
+  ]},
+  {"title": "3º ano: Estratégia", "courses": [
+   {"id": "peoes", "name": "Peões", "goal": "Ler peões fortes, fracos e passados.", "topics": ["estrategia/peoes"]},
+   {"id": "centro-pecas", "name": "Centro, casas e peças", "goal": "Dar às peças casas e linhas melhores que as do adversário.", "topics": ["estrategia/centro", "cunha-e5", "estrategia/atividade", "estrategia/casas"]},
+   {"id": "aberturas-dois", "name": "Aberturas II: repertório", "goal": "Jogar as aberturas principais sabendo o plano de cada estrutura.", "topics": ["aberturas/principais", "estrategia/estruturas"]},
+   {"id": "combinacoes", "name": "Tática III: sacrifícios", "goal": "Entregar material com um objetivo calculado.", "topics": ["taticas/sacrificios", "sacrificio-peao", "gambito"]}
+  ]},
+  {"title": "4º ano: Maestria", "courses": [
+   {"id": "planos", "name": "Planos e vantagem", "goal": "Avaliar a posição e transformar vantagem em vitória.", "topics": ["fraquezas", "estrategia/planos", "pratica/decisao"]},
+   {"id": "ataque-defesa", "name": "Ataque e defesa", "goal": "Conduzir um ataque ao rei e resistir a um.", "topics": ["roques-opostos", "finais/ataque", "finais/defesa"]},
+   {"id": "finais-dois", "name": "Finais II: técnica", "goal": "Dominar os finais de torre e os tipos mais comuns.", "topics": ["finais/tipos", "finais/posicoes", "finais/recursos"]},
+   {"id": "competidor", "name": "O jogador na partida", "goal": "Cuidar do relógio, da cabeça e da própria evolução.", "topics": ["pratica/tempo", "pratica/mente", "pratica/analise"]}
+  ]}
+ ],
+ "books": [
+  {"title": "300 Most Important Chess Positions", "author": "Thomas Engqvist", "learned": "Poucas posições bem estudadas valem mais que muitas vistas às pressas. Do livro vieram o princípio das duas fraquezas, quando trocar peças e as regras práticas dos finais.", "concepts": ["duas-fraquezas", "espaco-trocas", "cor-dos-peoes", "cavalo-tempo", "passado-dama", "quatro-tres"]},
+  {"title": "La estructura de peones en ajedrez", "author": "Andrew Soltis", "learned": "A estrutura de peões dura mais que qualquer ataque e dita o plano. Entender a estrutura ajuda mais do que decorar a abertura.", "concepts": ["mudar-estrutura", "estrutura-caro", "estrutura-maroczy", "estrutura-scheveningen", "estrutura-boleslavski", "estrutura-carlsbad", "estrutura-india-rei", "estrutura-stonewall"]},
+  {"title": "Game Changer", "author": "Matthew Sadler e Natasha Regan", "learned": "As partidas do AlphaZero mostram o valor da mobilidade: peças livres, rei adversário preso e linhas abertas contra ele, mesmo ao custo de peões.", "concepts": ["peao-torre", "restringir-rei", "coluna-diagonal", "trocar-defensor"]},
+  {"title": "Trattato di scacchi", "author": "Max Euwe", "learned": "Primeiro avaliar por fatos, depois planejar. Cada fraqueza, coluna ou casa forte sugere o próprio plano.", "concepts": ["avaliar-posicao", "peoes-roque"]},
+  {"title": "Xadrez Vitorioso: Táticas", "author": "Yasser Seirawan e Jeremy Silman", "learned": "Combinação não é sorte: rei exposto, peça sem defesa e rei sem lances avisam que há um golpe.", "concepts": ["sinais-tatica", "ruptura-promocao"]},
+  {"title": "Estratégia Moderna no Xadrez", "author": "Ludek Pachman", "learned": "O plano nasce do centro e das trocas.", "concepts": ["pendentes", "pequeno-centro", "equilibrio", "escolher-plano", "trocas-desiguais", "elevacao-torre", "superprotecao", "flanco-centro", "pecas-maiores", "devolver-material", "rei-migra", "apuro-rival"]},
+  {"title": "Xadrez Básico", "author": "Orfeu D'Agostini", "learned": "Contar atacantes e defensores evita a maior parte das perdas de material.", "concepts": ["contagem", "cunha-e5", "lado-longo", "notacao-descritiva"]},
+  {"title": "Introdução ao Xadrez", "author": "apostila", "learned": "Tempo também é vantagem.", "concepts": ["tempo"]},
+  {"title": "O Teste do Tempo", "author": "Garry Kasparov (lido em parte)", "learned": "Mesmo campeões revisam e corrigem a própria análise.", "concepts": ["revisar-partida", "simplificacao"]}
+ ]
+}

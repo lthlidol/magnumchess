@@ -2,7 +2,7 @@
 const assert = require("assert");
 const { Chess } = require("../lib/chess.js");
 global.window = { MC: {} };
-require("../js/lessons.js");
+require("../js/study/lessons.js");
 const { LESSONS, OPENING_IDEAS } = window.MC;
 delete global.window; // stockfish.js would take Node for a browser
 
@@ -21,7 +21,7 @@ for (const s of steps) {
 }
 LESSONS.forEach((l) => l.play && load(l.play[0]));
 
-const tree = require("../openings-tree.json"), names = require("../openings.json");
+const tree = require("../data/openings-tree.json"), names = require("../data/openings.json");
 for (const o of OPENING_IDEAS) o.moves.split(" ").reduce((n, m) => (assert(n[m], o.name + ": fora da árvore"), n[m]), tree);
 let named = 0;
 (function walk(node, g) {

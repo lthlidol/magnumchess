@@ -4,6 +4,9 @@
 
   const SECTIONS = {
     inicio: { label: "Início", init: () => MC.initHome() },
+    curso: { label: "Curso", init: () => MC.initCourse() },
+    disciplina: { label: "Disciplina", under: "curso", init: () => MC.initSubject() }, // #curso/<id>
+    prova: { label: "Prova", under: "curso", init: () => MC.initExam() }, // #curso/<id>/prova
     aulas: { label: "Aulas", init: () => MC.initLessons() },
     biblioteca: { label: "Biblioteca", init: () => MC.initLibrary() },
     conceito: { label: "Conceito", under: "biblioteca", init: () => MC.initConcept() }, // #biblioteca/<id>
@@ -24,11 +27,10 @@
     diario: { label: "Diário", init: () => MC.initDiary() },
   };
   const PILLARS = [
-    { id: "academia", icon: "book", label: "Academia", sections: ["aulas", "biblioteca", "aberturas", "glossario"] },
-    { id: "treinamento", icon: "target", label: "Treinamento", sections: ["puzzles", "desafios", "lab"] },
-    { id: "inteligencia", icon: "eye", label: "Inteligência", sections: ["diagnostico", "visao", "calculo"] },
-    { id: "competicao", icon: "clock", label: "Competição", sections: ["treino", "analise", "revisao"] },
-    { id: "evolucao", icon: "chart", label: "Evolução", sections: ["competencias", "perfil", "diario"] },
+    { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario"] },
+    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "visao", "calculo", "lab"] },
+    { id: "jogar", icon: "clock", label: "Jogar", sections: ["treino", "analise", "revisao"] },
+    { id: "progresso", icon: "chart", label: "Progresso", sections: ["competencias", "diagnostico", "perfil", "diario"] },
   ];
 
   // Every screen has an address (#puzzles): links, reload and the back button work.
@@ -56,8 +58,9 @@
   }
   // "#biblioteca/garfo" is the concept screen; null = the hash is not a screen
   const screenOf = (hash) => {
-    const [id, concept] = hash.slice(1).split("/");
+    const [id, concept, part] = hash.slice(1).split("/");
     if (!hash || id === "") return "inicio";
+    if (id === "curso" && concept) return part === "prova" ? "prova" : "disciplina";
     if (id === "biblioteca" && concept) return "conceito";
     if (id === "competencias" && concept) return "competencia";
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
@@ -65,7 +68,7 @@
   };
   const fromAddress = () => screenOf(location.hash) || "inicio";
 
-  // address = a screen ("puzzles"), a concept ("biblioteca/garfo") or a competency ("competencias/visao")
+  // address = a screen ("puzzles"), a concept ("biblioteca/garfo"), a course ("curso/peoes") or a competency ("competencias/visao")
   MC.goTo = function (address) {
     const hash = "#" + address;
     if ((location.hash || "#inicio") !== hash) { history.pushState(null, "", hash); scrollTo(0, 0); }
@@ -94,8 +97,9 @@
   // everything the header search can open; titles that match come before descriptions
   function find(q) {
     const all = [
-      { title: "Início", kind: "Posição do dia", open: () => MC.goTo("inicio") },
+      { title: "Início", kind: "Próximo passo e posição do dia", open: () => MC.goTo("inicio") },
       ...PILLARS.flatMap((p) => p.sections.map((s) => ({ title: SECTIONS[s].label, kind: p.label, open: () => MC.goTo(s) }))),
+      ...MC.course.list.map((c) => ({ title: c.name, kind: "Disciplina: " + c.goal, open: () => MC.goTo("curso/" + c.id) })),
       ...MC.LESSONS.map((l) => ({ title: l.title, kind: "Aula, " + l.level, open: () => MC.openLesson(l.id) })),
       ...MC.library.all.map((c) => ({ title: c.name, kind: "Conceito: " + [c.intl, ...c.aka].join(", "), open: () => MC.openConcept(c.id) })),
       ...MC.skills.list.map((c) => ({ title: c.name, kind: "Competência: " + c.def, open: () => MC.goTo("competencias/" + c.id) })),
@@ -118,7 +122,7 @@
       [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],
     ]);
     MC.motion.balloons();
-    MC.motion.magnet(["ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "cp-train", "themeBtn", "menuBtn"].map($));
+    MC.motion.magnet(["hm-go", "cu-go", "cd-go", "ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "cp-train", "themeBtn", "menuBtn"].map($));
   }
 
   window.addEventListener("DOMContentLoaded", () => {

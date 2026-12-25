@@ -1,8 +1,8 @@
-// node test/biblioteca.js — library/*.json: links, fields, legality of every position and line, then Stockfish on the answers.
+// node test/biblioteca.js — data/library/*.json: links, fields, legality of every position and line, then Stockfish on the answers.
 // node test/biblioteca.js rapido — the same without Stockfish.
 const assert = require("assert"), fs = require("fs"), { spawn } = require("child_process");
 const { Chess } = require("../lib/chess.js");
-const DIR = __dirname + "/../library/", index = JSON.parse(fs.readFileSync(DIR + "index.json"));
+const DIR = __dirname + "/../data/library/", index = JSON.parse(fs.readFileSync(DIR + "index.json"));
 const all = index.modules.flatMap((m) => JSON.parse(fs.readFileSync(DIR + m.file)).map((c) => ({ ...c, module: m })));
 const practice = JSON.parse(fs.readFileSync(DIR + "pratica.json"));
 const integrated = JSON.parse(fs.readFileSync(DIR + "integrados.json"));
@@ -31,10 +31,10 @@ const quick = () => {
   const ids = new Set(all.map((c) => c.id)), names = new Map(), exIds = new Set(), errs = [];
   const check = (f) => { try { f(); } catch (e) { errs.push(e.message.split("\n")[0]); } };
   global.window = { MC: {} };
-  require("../js/lessons.js");
+  require("../js/study/lessons.js");
   const lessons = new Set(window.MC.LESSONS.map((l) => l.id));
   delete global.window;
-  const tree = require("../openings-tree.json"), themes = new Set(require("../puzzles-offline.json").flatMap((p) => p.themes));
+  const tree = require("../data/openings-tree.json"), themes = new Set(require("../data/puzzles-offline.json").flatMap((p) => p.themes));
   check(() => assert.equal(ids.size, all.length, "id repetido"));
   for (const [id, g] of Object.entries(index.games)) check(() => { const x = load(g.moves, id); assert(x.in_checkmate(), id + ": não termina em mate"); });
   const skills = JSON.parse(fs.readFileSync(DIR + "competencies.json"));

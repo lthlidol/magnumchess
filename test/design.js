@@ -2,7 +2,7 @@
 const assert = require("assert"), fs = require("fs");
 const read = (f) => fs.readFileSync(__dirname + "/../" + f, "utf8");
 const tokens = read("css/tokens.css"), html = read("index.html");
-const js = fs.readdirSync(__dirname + "/../js").map((f) => ({ f, code: read("js/" + f) }));
+const js = fs.readdirSync(__dirname + "/../js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => ({ f, code: read("js/" + f) }));
 
 const vars = (css) => Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
 const [darkCss, lightCss] = tokens.split('html[data-theme="light"]');

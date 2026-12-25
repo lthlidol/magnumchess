@@ -14,29 +14,31 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/motion.css">
   <script src="lib/chess.js" defer></script>
-  <script src="js/motion.js" defer></script>
-  <script src="js/sprites.js" defer></script>
-  <script src="js/util.js" defer></script>
-  <script src="js/engine.js" defer></script>
-  <script src="js/board.js" defer></script>
-  <script src="js/profile.js" defer></script>
-  <script src="js/srs.js" defer></script>
-  <script src="js/analysis.js" defer></script>
-  <script src="js/review.js" defer></script>
-  <script src="js/puzzles.js" defer></script>
-  <script src="js/play.js" defer></script>
-  <script src="js/lab.js" defer></script>
-  <script src="js/lessons.js" defer></script>
-  <script src="js/academy.js" defer></script>
-  <script src="js/think.js" defer></script>
-  <script src="js/growth.js" defer></script>
-  <script src="js/backup.js" defer></script>
-  <script src="js/library.js" defer></script>
-  <script src="js/skills.js" defer></script>
-  <script src="js/library-ui.js" defer></script>
-  <script src="js/skills-ui.js" defer></script>
-  <script src="js/home.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/core/motion.js" defer></script>
+  <script src="js/core/sprites.js" defer></script>
+  <script src="js/core/util.js" defer></script>
+  <script src="js/core/engine.js" defer></script>
+  <script src="js/core/board.js" defer></script>
+  <script src="js/study/profile.js" defer></script>
+  <script src="js/study/srs.js" defer></script>
+  <script src="js/screens/analysis.js" defer></script>
+  <script src="js/screens/review.js" defer></script>
+  <script src="js/screens/puzzles.js" defer></script>
+  <script src="js/screens/play.js" defer></script>
+  <script src="js/screens/lab.js" defer></script>
+  <script src="js/study/lessons.js" defer></script>
+  <script src="js/screens/academy.js" defer></script>
+  <script src="js/screens/think.js" defer></script>
+  <script src="js/screens/growth.js" defer></script>
+  <script src="js/study/backup.js" defer></script>
+  <script src="js/study/library.js" defer></script>
+  <script src="js/study/skills.js" defer></script>
+  <script src="js/study/course.js" defer></script>
+  <script src="js/screens/library-ui.js" defer></script>
+  <script src="js/screens/skills-ui.js" defer></script>
+  <script src="js/screens/course-ui.js" defer></script>
+  <script src="js/screens/home.js" defer></script>
+  <script src="js/core/main.js" defer></script>
 </head>
 <body>
   <svg hidden>
@@ -81,21 +83,25 @@
   <!-- ============ INÍCIO ============ -->
   <section class="section study" id="tab-inicio">
     <header class="intro">
-      <h1 id="hm-title">Ache o mate em 1</h1>
-      <p id="hm-ask"></p>
+      <h1>Seu curso de xadrez</h1>
+      <p id="hm-next">Abrindo o seu curso…</p>
+      <button class="primary" id="hm-go" disabled>Continuar</button>
     </header>
     <div class="board-col">
+      <h2 id="hm-ask"></h2>
       <div class="board-stage"><div class="board" id="hm-board"></div><svg class="arrow-layer" id="hm-arrowLayer"></svg></div>
       <div class="status" role="status"><span class="dot" id="hm-dot"></span><span id="hm-status"></span></div>
     </div>
     <div class="panel">
       <div class="block">
-        <h2>Seu estudo hoje</h2>
-        <div class="figures" id="hm-todo"></div>
-        <p class="note" id="hm-streak"></p>
+        <h2>Seu caminho</h2>
+        <div class="track" id="hm-track"></div>
+        <p class="note">16 disciplinas em 4 anos. Passe na prova de cada uma e leve o peão até a dama.</p>
       </div>
       <div class="block">
-        <p class="note">Aulas, puzzles, partidas contra o motor e análise para quem está aprendendo. Sem conta e de graça; o progresso fica neste navegador.</p>
+        <h2>Também hoje</h2>
+        <div class="figures" id="hm-todo"></div>
+        <p class="note" id="hm-streak"></p>
       </div>
     </div>
   </section>
@@ -291,6 +297,42 @@
   </section>
 
   <!-- ============ AULAS ============ -->
+  <section class="section doc" id="tab-curso">
+    <header class="intro"><h1>Curso</h1><p id="cu-next"></p><button class="primary" id="cu-go">Continuar</button></header>
+    <div class="panel">
+      <div class="block"><div class="track" id="cu-track"></div><p class="note" id="cu-end"></p></div>
+      <div class="block library" id="cu-years"></div>
+    </div>
+  </section>
+  <section class="section doc" id="tab-disciplina">
+    <header class="intro"><h1 id="cd-name">Disciplina</h1><p id="cd-goal"></p></header>
+    <div class="panel" id="cd-body">
+      <div class="block">
+        <p id="cd-count"></p>
+        <span class="meter proven" aria-hidden="true"><i id="cd-meter"></i></span>
+        <button class="primary" id="cd-go">Continuar</button>
+      </div>
+      <div class="block"><h2>Prova</h2><p id="cd-rule"></p><p class="note" id="cd-last"></p><button id="cd-exam">Fazer a prova</button></div>
+      <div class="block" id="cd-lab"><h2>Aulas no tabuleiro</h2><div class="chips" id="cd-lessons"></div></div>
+      <div class="block"><h2>Tópicos</h2><div class="library" id="cd-list"></div></div>
+    </div>
+  </section>
+  <section class="section study" id="tab-prova">
+    <header class="intro"><h1 id="pr-name">Prova</h1><p>Uma tentativa por questão. O resultado aparece no fim.</p></header>
+    <div class="board-col">
+      <div class="board-stage"><div class="board" id="pr-board"></div><svg class="arrow-layer" id="pr-arrowLayer" aria-hidden="true"></svg></div>
+    </div>
+    <div class="panel">
+      <div class="block">
+        <p class="meta" id="pr-meta"></p>
+        <p id="pr-ask"></p>
+        <div class="library" id="pr-opts"></div>
+        <div class="status" role="status"><span class="dot" id="pr-dot"></span><span id="pr-status"></span></div>
+        <button id="pr-skip">Não sei</button>
+      </div>
+      <div class="block" id="pr-result" role="status"></div>
+    </div>
+  </section>
   <section class="section study" id="tab-aulas">
     <header class="intro"><h1>Aulas</h1><p>Leia, faça o lance no tabuleiro e avance.</p></header>
     <div class="board-col">
@@ -316,6 +358,7 @@
       <div class="block" id="bi-next" hidden></div>
       <div class="block">
         <div class="field"><label for="bi-q">Buscar conceito, em português ou inglês</label><input id="bi-q" type="search" placeholder="ex.: cravada, fork, final de torre"></div>
+        <details><summary>Filtrar</summary><div>
         <div class="row">
           <div class="field"><label for="bi-module">Módulo</label><select id="bi-module"><option value="">Todos</option></select></div>
           <div class="field"><label for="bi-level">Nível</label><select id="bi-level"><option value="">Todos</option></select></div>
@@ -323,10 +366,12 @@
           <div class="field"><label for="bi-piece">Peça</label><select id="bi-piece"><option value="">Todas</option></select></div>
           <div class="field"><label for="bi-state">Situação</label><select id="bi-state"><option value="">Todas</option></select></div>
         </div>
+        </div></details>
         <div class="row"><div class="meta" id="bi-count" role="status"></div><button class="chip" id="bi-clear" hidden>Limpar filtros</button></div>
         <div class="legend"><span><i class="disc"></i>não iniciado</span><span><i class="disc s1"></i>em estudo</span><span><i class="disc s2"></i>dominado</span></div>
         <div class="library" id="bi-list"></div>
       </div>
+      <div class="block"><h2>Livros estudados</h2><p class="note">O que cada livro ensinou, em resumo nosso, e os conceitos que vieram dele.</p><div class="library" id="bi-books"></div></div>
       <div class="block">
         <details>
           <summary>Meu progresso na Biblioteca</summary>
@@ -343,7 +388,7 @@
     </div>
   </section>
   <section class="section study" id="tab-conceito">
-    <header class="intro"><h1 id="co-name">Conceito</h1><p id="co-def"></p></header>
+    <header class="intro"><button class="chip" id="co-course" hidden></button><h1 id="co-name">Conceito</h1><p id="co-def"></p></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="co-board"></div><svg class="arrow-layer" id="co-arrowLayer"></svg></div>
       <div class="ctrl"><button id="co-first">Início</button><button id="co-prev">Anterior</button><button id="co-next">Próximo</button><button id="co-last">Fim</button></div>
@@ -359,19 +404,16 @@
         <button class="primary" id="co-go">Continuar</button>
         <div class="meta" id="co-state"></div>
       </div>
-      <div class="block"><h2>Como funciona</h2><p id="co-how"></p></div>
-      <div class="block"><h2>Por que importa</h2><p id="co-why"></p></div>
-      <div class="block"><h2>Erro comum</h2><p id="co-mistakes"></p></div>
-      <div class="block"><h2>Resumo</h2><ul id="co-summary"></ul></div>
-      <div class="block">
-        <h2>Continue por aqui</h2>
+      <div class="block"><h2>Como funciona</h2><p id="co-how"></p><h3>Erro comum</h3><p id="co-mistakes"></p></div>
+      <div class="block"><details><summary>Resumo e importância</summary><div><ul id="co-summary"></ul><p id="co-why"></p></div></details></div>
+      <div class="block"><details><summary>Ligações e mais exercícios</summary><div>
         <div class="chips" id="co-related"></div>
         <div class="row" id="co-more"></div>
         <h3>Antes deste</h3>
         <div class="chips" id="co-requires"></div>
         <p class="note" id="co-names"></p>
         <p class="note" id="co-meta"></p>
-      </div>
+      </div></details></div>
     </div>
   </section>
   <section class="section study" id="tab-aberturas">

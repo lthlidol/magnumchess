@@ -872,5 +872,53 @@
   {"id":"contagem-1","task":3,"start":"r2q1rk1/pp2bppp/5n2/3p4/8/1BN5/PP3PPP/2QR1RK1 w - - 0 1","ask":"Quantos atacantes brancos e quantos defensores pretos há em d5?","kind":"choice","options":["Dois e dois","Três e dois","Três e três"],"right":1,"why":"Atacam Nc3, Bb3 e Rd1. Defendem Nf6 e a dama. O bispo de e7 não alcança d5."},
   {"id":"contagem-2","task":8,"start":"r2q1rk1/pp2bppp/5n2/3p4/8/1BN5/PP3PPP/2QR1RK1 w - - 0 1","ask":"Três atacantes contra dois defensores. Ganhe o peão da forma mais forte.","kind":"move","accept":["Nxd5"],"then":[],"why":"Nxd5 ganha o peão. O bispo e a torre continuam apontados para a casa, e a troca tira o cavalo de f6, o melhor defensor."}
  ]
-}
+},
+ {
+  "id": "sinais-tatica",
+  "name": "Sinais de combinação",
+  "intl": "Signs of a combination",
+  "aka": ["quando procurar tática"],
+  "sub": "tempo",
+  "level": 2,
+  "type": "conceito",
+  "pieces": ["Q", "K"],
+  "def": "Três sinais avisam que pode haver um golpe: rei exposto, peça sem defesa e rei sem lances.",
+  "why": "Procurar tática em todo lance cansa. Os sinais dizem quando vale a pena parar e calcular.",
+  "how": "A cada lance, procure os três sinais nos dois lados. Se houver um, examine primeiro os xeques, depois as capturas e as ameaças.",
+  "mistakes": "Começar um sacrifício sem nenhum dos sinais.",
+  "summary": ["Rei exposto", "Peça sem defesa", "Rei sem lances"],
+  "requires": ["peca-indefesa", "xeque"],
+  "related": ["ataque-duplo", "combinacao", "momento-critico"],
+  "examples": [
+   {"start": "6k1/5pp1/7p/1r6/8/8/5PPP/3Q2K1 w - - 0 1", "line": ["Qd8+", "Kh7", "Qd3+", "g6", "Qxb5"], "marks": ["b5", "g8"], "text": "A torre de b5 não tem defesa, e o rei pode levar xeque: dois sinais juntos. A dama liga os dois."}
+  ],
+  "exercises": [
+   {"task": 3, "start": "6k1/5pp1/7p/1r6/8/8/5PPP/3Q2K1 w - - 0 1", "ask": "Clique na peça preta sem defesa.", "kind": "square", "squares": ["b5"], "why": "Peça sem defesa é o primeiro alvo de um ataque duplo.", "id": "sinais-tatica-1"},
+   {"task": 8, "start": "6k1/5pp1/7p/1r6/8/8/5PPP/3Q2K1 w - - 0 1", "ask": "Brancas jogam. Ganhe a torre com xeques.", "kind": "move", "accept": ["Qd8+"], "then": ["Kh7", "Qd3+"], "why": "O segundo xeque ataca o rei e a torre ao mesmo tempo.", "id": "sinais-tatica-2"}
+  ]
+ },
+ {
+  "id": "ruptura-promocao",
+  "name": "Ruptura para promover",
+  "intl": "Pawn breakthrough",
+  "aka": ["três contra três"],
+  "sub": "sacrificios",
+  "level": 3,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Sacrificar um ou dois peões para que outro fique livre e promova.",
+  "why": "Uma barreira de peões parece fechada, mas pode ser aberta à força quando o rei adversário está longe.",
+  "how": "Avance o peão do meio primeiro. Depois da captura, avance o do lado oposto. Conte antes se o rei adversário alcança o peão.",
+  "mistakes": "Avançar o peão errado e deixar a barreira se fechar.",
+  "summary": ["Peão do meio primeiro", "Depois o outro lado", "Confira o quadrado do rei"],
+  "requires": ["passado", "sacrificio"],
+  "related": ["quadrado", "corrida-promocao", "ruptura"],
+  "examples": [
+   {"start": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1", "line": ["b6", "axb6", "c6", "bxc6", "a6"], "marks": ["b5", "b6"], "text": "As brancas entregam dois peões, e o de a6 fica sem ninguém para detê-lo."}
+  ],
+  "exercises": [
+   {"task": 10, "start": "k7/5ppp/8/5PPP/8/8/8/K7 w - - 0 1", "ask": "Brancas jogam. Abra a barreira e promova.", "kind": "move", "accept": ["g6"], "then": ["hxg6", "f6", "gxf6", "h6"], "why": "O peão da coluna h chega antes do rei preto.", "id": "ruptura-promocao-1"},
+   {"task": 10, "start": "k7/6pp/6p1/5P1P/8/8/8/K7 w - - 0 1", "ask": "As pretas capturaram com o peão de f. Continue a ruptura.", "kind": "move", "accept": ["h6"], "then": ["gxh6", "f6"], "why": "Agora quem fica livre é o peão da coluna f.", "id": "ruptura-promocao-2"}
+  ]
+ }
 ]

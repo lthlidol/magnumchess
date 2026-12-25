@@ -28,6 +28,7 @@
       seen: mapObj(p.seen, (k, v) => v === true && /^[a-z-]+$/.test(k), () => true),
       games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 50).map((g) => ({ at: g.at, flag: g.flag === true, ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),
         phases: mapObj(g.phases, (k) => ["abertura", "meio-jogo", "final"].includes(k), (v) => ({ n: num(obj(v).n), bad: num(obj(v).bad) })) })),
+      exams: mapObj(p.exams, (k, v) => /^[a-z-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), pass: v.pass === true, at: num(v.at) })),
       goals: arr(p.goals).filter((g) => g && typeof g.c === "string" && Number.isInteger(g.i) && Number.isFinite(g.at)).map((g) => ({ c: g.c, i: g.i, at: g.at, done: num(g.done) })),
       elo: { r: num(elo.r, 800), n: num(elo.n) },
       themes: mapObj(p.themes, (k, v) => themes.has(k) && num(obj(v).n) > 0, score),

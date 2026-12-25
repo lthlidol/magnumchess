@@ -7,11 +7,11 @@ global.document = { getElementById: () => null, documentElement: { setAttribute(
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
-for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "library", "skills", "home"]) require(`../js/${f}.js`);
+for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "library", "skills", "course", "home"]) require(["core", "study", "screens"].map((d) => `${__dirname}/../js/${d}/${f}.js`).find((p) => require("fs").existsSync(p)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
-const set = require("../puzzles-offline.json");
+const set = require("../data/puzzles-offline.json");
 assert.equal(new Set(set.map((p) => p.id)).size, set.length, "id repetido");
 for (const p of set) {
   const g = new Chess();
@@ -34,7 +34,7 @@ assert.equal(MC.stepLine(g, ["d1d8"], 0, "a1", "a2"), null);
 assert.equal(MC.stepLine(g, ["d1d8"], 0, "e1", "e8").done, true);
 
 // visualisation
-const tree = require("../openings-tree.json");
+const tree = require("../data/openings-tree.json");
 for (let i = 0; i < 200; i++) {
   const n = [1, 2, 3, 4, 6, 8][i % 6], q = MC.makeVision(tree, n);
   assert.equal(q.sans.length, n);
@@ -94,11 +94,11 @@ const fs = require("fs"), root = __dirname + "/../";
 const files = eval(/const FILES = (\[[^\]]*\])/.exec(fs.readFileSync(root + "sw.js", "utf8"))[1]);
 files.filter((f) => f !== "./").forEach((f) => assert(fs.existsSync(root + f), f));
 const html = fs.readFileSync(root + "index.html", "utf8");
-const code = fs.readdirSync(root + "js").map((f) => fs.readFileSync(root + "js/" + f, "utf8")).join("\n");
+const code = fs.readdirSync(root + "js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => fs.readFileSync(root + "js/" + f, "utf8")).join("\n");
 const used = [...html.matchAll(/(?:src|href)="([^"#]+)"/g), ...code.matchAll(/"([\w/.-]+\.(?:json|wasm))"/g)].map((m) => m[1]);
 for (const m of fs.readFileSync(root + "css/tokens.css", "utf8").matchAll(/url\("\.\.\/([^"]+)"\)/g)) used.push(m[1]);
-const libIndex = JSON.parse(fs.readFileSync(root + "library/index.json"));
-used.push(...libIndex.modules.map((m) => "library/" + m.file)); // opened by name from the index
+const libIndex = JSON.parse(fs.readFileSync(root + "data/library/index.json"));
+used.push(...libIndex.modules.map((m) => "data/library/" + m.file)); // opened by name from the index
 used.forEach((f) => assert(files.includes(f), f + " fora da lista de sw.js"));
 
 // animation choice: kept by a backup, and anything but true/false means "follow the system"
@@ -113,9 +113,30 @@ assert.equal(day(22, 0).id, day(22, 23).id);
 assert.notEqual(day(22, 12).id, day(23, 12).id);
 // Biblioteca: opening is not studying, repeating at once proves nothing, mastery needs two different days
 const L = MC.library;
-const skillData = JSON.parse(fs.readFileSync(root + "library/competencies.json"));
-L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "library/" + m.file))), JSON.parse(fs.readFileSync(root + "library/pratica.json")), JSON.parse(fs.readFileSync(root + "library/integrados.json")));
+const skillData = JSON.parse(fs.readFileSync(root + "data/library/competencies.json"));
+L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "data/library/" + m.file))), JSON.parse(fs.readFileSync(root + "data/library/pratica.json")), JSON.parse(fs.readFileSync(root + "data/library/integrados.json")));
 MC.skills.fill(skillData);
+// Curso: every concept in one course, what a topic needs is never in a later course, exams and the next step
+const K = MC.course;
+K.fill(JSON.parse(fs.readFileSync(root + "data/library/curso.json")));
+assert.equal(K.list.length, 16);
+assert.deepEqual(L.all.filter((x) => K.list.filter((y) => y.concepts.includes(x)).length !== 1).map((x) => x.id), [], "conceito fora do curso ou repetido");
+const order = K.list.flatMap((x) => x.concepts);
+for (const x of order) for (const r of x.requires) assert(order.indexOf(L.byId[r]) < order.indexOf(x), `${x.id} vem antes de ${r}`);
+K.books.forEach((b) => b.concepts.forEach((id) => assert(L.byId[id], `${b.title}: ${id}`)));
+for (const x of K.list) {
+  const qs = K.exam(x);
+  assert(qs.length >= 5 && qs.length <= K.questions && new Set(qs).size === qs.length && qs.every((q) => q.concept.course === x), x.id + ": prova");
+}
+assert.deepEqual([K.next().course.id, K.next().c], ["regras", K.list[0].concepts[0]]);
+assert.equal(K.finish(K.list[0], 6, 10), false);
+assert.equal(K.next().course.id, "regras");
+assert.equal(K.finish(K.list[0], 7, 10), true);
+K.finish(K.list[0], 0, 10);
+assert(K.passed(K.list[0]), "aprovação não se perde");
+assert.equal(K.next().course.id, "rei-e-mate");
+assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.exams, P.get().exams);
+P.set("exams", {});
 const c = L.byId.garfo, realNow = Date.now, later = (days) => { Date.now = () => realNow() + days * 86400000; };
 const solve = () => c.exercises.map((x) => L.record(x, true, 1000).counted);
 assert.equal(L.state(c), "novo");
@@ -251,8 +272,8 @@ old.libLog = [{ at: 20, ex: "garfo-1", ok: false }, { at: 10, ex: "garfo-2", ok:
 const oldBack = MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: old })).profile;
 assert(!("evid" in oldBack));
 store.mc_profile_v1 = JSON.stringify(oldBack);
-delete require.cache[require.resolve("../js/profile.js")];
-require("../js/profile.js");
+delete require.cache[require.resolve("../js/study/profile.js")];
+require("../js/study/profile.js");
 assert.deepEqual(MC.profile.get().evid, [{ at: 10, id: "garfo-2", ok: true, by: "lib" }, { at: 20, id: "garfo-1", ok: false, by: "lib" }]);
 
 console.log(`ok: ${set.length} puzzles, ${S.list.length} competências`);

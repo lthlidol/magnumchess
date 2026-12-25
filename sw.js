@@ -5,13 +5,13 @@ const CACHE = "magnumchess";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/tokens.css", "css/style.css", "css/motion.css", "icons/icon-192.png", "icons/icon-512.png", "fonts/magnum-pixel.ttf",
   "lib/chess.js", "engine/stockfish.js", "engine/stockfish.wasm",
-  "openings.json", "openings-tree.json", "puzzles-offline.json",
-  "library/index.json", "library/1-fundamentos.json", "library/2-taticas.json", "library/3-estrategia.json",
-  "library/4-aberturas.json", "library/5-meio-jogo-e-finais.json",
-  "library/6-pensamento-e-pratica.json", "library/pratica.json", "library/integrados.json", "library/competencies.json",
-  "js/sprites.js", "js/util.js", "js/engine.js", "js/board.js", "js/profile.js", "js/srs.js", "js/analysis.js", "js/review.js",
-  "js/puzzles.js", "js/play.js", "js/lab.js", "js/lessons.js", "js/academy.js", "js/think.js", "js/growth.js",
-  "js/backup.js", "js/motion.js", "js/library.js", "js/library-ui.js", "js/skills.js", "js/skills-ui.js", "js/home.js", "js/main.js",
+  "data/openings.json", "data/openings-tree.json", "data/puzzles-offline.json",
+  "data/library/index.json", "data/library/1-fundamentos.json", "data/library/2-taticas.json", "data/library/3-estrategia.json",
+  "data/library/4-aberturas.json", "data/library/5-meio-jogo-e-finais.json",
+  "data/library/6-pensamento-e-pratica.json", "data/library/pratica.json", "data/library/integrados.json", "data/library/competencies.json", "data/library/curso.json",
+  "js/core/sprites.js", "js/core/util.js", "js/core/engine.js", "js/core/board.js", "js/study/profile.js", "js/study/srs.js", "js/screens/analysis.js", "js/screens/review.js",
+  "js/screens/puzzles.js", "js/screens/play.js", "js/screens/lab.js", "js/study/lessons.js", "js/screens/academy.js", "js/screens/think.js", "js/screens/growth.js",
+  "js/study/backup.js", "js/core/motion.js", "js/study/library.js", "js/screens/library-ui.js", "js/study/skills.js", "js/screens/skills-ui.js", "js/study/course.js", "js/screens/course-ui.js", "js/screens/home.js", "js/core/main.js",
 ];
 
 self.addEventListener("install", (e) => {

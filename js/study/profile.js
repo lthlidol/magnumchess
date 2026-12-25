@@ -12,6 +12,7 @@
     evid: [], // answers behind the competency scores, oldest first: {at, id, ok, by, d: level, t: themes}; Biblioteca answers need only the id
     seen: {}, // concept id -> true when its example was followed
     games: [], // last 50 analysed games of Treino, newest first: {at, flag, n, ms, bad, fast, again, phases}
+    exams: {}, // course id -> {ok, n, pass, at}: last exam, or the one that passed
     goals: [], // {c: competency, i: goal number, at, done}
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it
     themes: {}, // puzzle theme -> {ok, n}

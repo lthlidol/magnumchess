@@ -1,0 +1,142 @@
+"use strict";
+// Screens of the Curso: the four years, one course and its exam.
+(function (MC) {
+  const $ = MC.$, K = MC.course, L = MC.library;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const button = (cls, text, onclick) => Object.assign(el("button", cls, text), { onclick });
+  const FAIL = "Não foi possível carregar o curso. Verifique a internet e abra a tela de novo.";
+  const open = (c) => MC.goTo("curso/" + c.id);
+  const exam = (c) => MC.goTo(`curso/${c.id}/prova`);
+
+  // the one next step, wherever it is shown
+  MC.nextStep = function () {
+    const n = K.next();
+    if (!n) return { text: "Curso completo. Continue revisando e jogando.", label: "Rever a Biblioteca", go: () => MC.goTo("biblioteca") };
+    const year = K.years.find((y) => y.courses.includes(n.course)).title.split(":")[0];
+    if (!n.c) return { course: n.course, text: `${year}, ${n.course.name}: falta só a prova.`, label: "Fazer a prova", go: () => exam(n.course) };
+    return { course: n.course, text: `${year}, ${n.course.name}: tópico ${n.course.concepts.indexOf(n.c) + 1} de ${n.course.concepts.length}.`, label: (K.started(n.course) ? "Continuar: " : "Começar: ") + n.c.name, go: () => MC.openConcept(n.c.id) };
+  };
+
+  // 16 squares, one for each course: the pawn walks to the last one and becomes a queen
+  MC.courseTrack = function (box) {
+    const now = (K.next() || {}).course;
+    box.replaceChildren(...K.list.map((c, i) => {
+      const done = K.passed(c), last = i === K.list.length - 1;
+      const b = button("step " + ((i + (i >> 3)) % 2 ? "d" : "l"), "", () => open(c));
+      if (c === now) { b.append(MC.piece("p", "w")); b.setAttribute("aria-current", "step"); }
+      else if (last) b.append(MC.piece("q", done ? "w" : "b"));
+      else if (done) b.append(MC.icon("check"));
+      b.dataset.tip = c.name;
+      b.setAttribute("aria-label", `${c.name}: ${done ? "aprovado" : c === now ? "você está aqui" : "a fazer"}`);
+      return b;
+    }));
+  };
+
+  function courseItem(c, srs) {
+    const n = K.started(c, srs), done = K.passed(c), b = button("item", "", () => open(c)), t = el("span", "", c.name);
+    t.append(el("small", "", c.goal));
+    b.append(el("span", "disc " + (done ? "s2" : n ? "s1" : "s0")), t, el("span", "count", done ? "aprovado" : `${n}/${c.concepts.length}`));
+    return b;
+  }
+
+  MC.initCourse = async function () {
+    if (!L.index) MC.motion.skeleton($("cu-years"), 4);
+    try { await L.load(); } catch (e) { $("cu-years").replaceChildren(el("p", "note", FAIL)); return; }
+    const next = MC.nextStep(), srs = MC.srs.all(), done = K.list.filter(K.passed).length;
+    MC.courseTrack($("cu-track"));
+    $("cu-next").textContent = next.text;
+    $("cu-go").textContent = next.label;
+    $("cu-go").onclick = next.go;
+    $("cu-years").replaceChildren(...K.years.map((y) => {
+      const d = el("details"), s = el("summary", "", y.title), box = el("div");
+      s.append(el("span", "note", `${y.courses.filter(K.passed).length} de ${y.courses.length}`));
+      box.append(...y.courses.map((c) => courseItem(c, srs)));
+      d.open = next.course ? y.courses.includes(next.course) : false;
+      d.append(s, box);
+      return d;
+    }));
+    $("cu-end").textContent = done === K.list.length
+      ? `Diploma conquistado em ${new Date(Math.max(...K.list.map((c) => K.result(c).at))).toLocaleDateString("pt-BR")}: as ${done} disciplinas aprovadas.`
+      : `Diploma: ${done} de ${K.list.length} disciplinas aprovadas. Já sabe a matéria? Abra a disciplina e vá direto à prova.`;
+  };
+
+  MC.initSubject = async function () {
+    const id = location.hash.split("/")[1];
+    try { await L.load(); } catch (e) { $("cd-goal").textContent = FAIL; return; }
+    if (location.hash.split("/")[1] !== id) return; // left while loading
+    const c = K.byId[id];
+    $("cd-body").hidden = !c;
+    $("cd-name").textContent = c ? c.name : "Disciplina não encontrada";
+    $("cd-goal").textContent = c ? c.goal : "Este endereço não existe no curso. Volte ao Curso e escolha uma disciplina.";
+    if (!c) return;
+    document.title = c.name + " | MagnumChess";
+    const srs = MC.srs.all(), n = K.started(c, srs), r = K.result(c), todo = c.concepts.find((x) => L.state(x, srs) === "novo"), size = K.exam(c).length;
+    $("cd-count").textContent = `${n} de ${c.concepts.length} tópicos estudados`;
+    $("cd-meter").style.setProperty("--v", (100 * n) / c.concepts.length);
+    $("cd-go").hidden = !todo;
+    if (todo) { $("cd-go").textContent = (n ? "Continuar: " : "Começar: ") + todo.name; $("cd-go").onclick = () => MC.openConcept(todo.id); }
+    $("cd-list").replaceChildren(...c.concepts.map((x) => MC.conceptItem(x, srs)));
+    const lessons = [...new Set(c.concepts.map((x) => x.lesson).filter(Boolean))].map((l) => MC.LESSONS.find((x) => x.id === l));
+    $("cd-lessons").replaceChildren(...lessons.map((l) => button("chip", l.title, () => MC.openLesson(l.id))));
+    $("cd-lab").hidden = !lessons.length;
+    $("cd-rule").textContent = `${size} questões, uma tentativa em cada. Aprovação com ${K.needed(size)} certas. Pode repetir quando quiser.`;
+    $("cd-last").textContent = r ? `${r.pass ? "Aprovado" : "Última tentativa"}: ${r.ok} de ${r.n} em ${new Date(r.at).toLocaleDateString("pt-BR")}.` : "";
+    $("cd-exam").classList.toggle("primary", !todo && !K.passed(c));
+    $("cd-exam").onclick = () => exam(c);
+  };
+
+  // ---------- Exam ----------
+  const X = { board: null, ex: null, course: null, list: [], ok: [] };
+
+  function ask() {
+    $("pr-meta").textContent = `Questão ${X.ok.length + 1} de ${X.list.length}`;
+    X.ex.load(X.list[X.ok.length]);
+    $("pr-skip").disabled = false;
+  }
+  function answered(ok, ms) {
+    L.record(X.list[X.ok.length], ok, ms); // a miss comes back in the review
+    X.ok.push(ok);
+    if (X.ok.length < X.list.length) ask(); else end();
+  }
+  function start() {
+    X.list = K.exam(X.course);
+    X.ok = [];
+    $("pr-result").replaceChildren();
+    $("pr-skip").hidden = false;
+    ask();
+  }
+  function end() {
+    const right = X.ok.filter(Boolean).length, c = X.course, pass = K.finish(c, right, X.list.length), srs = MC.srs.all();
+    const missed = [...new Set(X.list.filter((x, i) => !X.ok[i]).map((x) => x.concept))], next = MC.nextStep();
+    $("pr-meta").textContent = "";
+    $("pr-ask").textContent = "Prova encerrada.";
+    $("pr-opts").replaceChildren();
+    $("pr-status").textContent = "";
+    $("pr-dot").className = "dot";
+    $("pr-skip").hidden = true;
+    const score = el("p", "bigscore");
+    score.append(el("b", "", `${right}/${X.list.length}`), pass ? "Aprovado." : `Ainda não: a aprovação pede ${K.needed(X.list.length)}. Estude os tópicos abaixo e tente de novo.`);
+    $("pr-result").replaceChildren(el("h2", "", "Resultado"), score,
+      pass ? button("primary", next.label, next.go) : button("primary", "Tentar de novo", start), button("", "Voltar à disciplina", () => open(c)));
+    if (missed.length) $("pr-result").append(el("h3", "", "Para rever"), ...missed.map((m) => MC.conceptItem(m, srs)));
+  }
+
+  MC.initExam = async function () {
+    const id = location.hash.split("/")[1];
+    if (!X.board) {
+      X.board = new MC.Board($("pr-board"), $("pr-arrowLayer"), { getGame: () => new Chess(), interactive: false, choosePromo: true });
+      X.board.render();
+      $("pr-skip").onclick = () => { $("pr-skip").disabled = true; X.ex.skip(); };
+    }
+    try { await L.load(); } catch (e) { $("pr-ask").textContent = FAIL; return; }
+    if (location.hash.split("/")[1] !== id) return;
+    const c = K.byId[id];
+    if (!c) { MC.goTo("curso"); return; }
+    X.ex = X.ex || MC.exercisePlayer("pr", X.board, answered, true);
+    $("pr-name").textContent = "Prova: " + c.name;
+    document.title = `Prova: ${c.name} | MagnumChess`;
+    if (X.course === c && X.ok.length < X.list.length) return; // came back in the middle of it
+    X.course = c;
+    start();
+  };
+})(window.MC);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pixel art of the site: python3 tools/pixel.py (needs Pillow for the app icons).
-Writes fonts/magnum-pixel.ttf, js/sprites.js, icons/*.png and the <symbol> list of index.html."""
+Writes fonts/magnum-pixel.ttf, js/core/sprites.js, icons/*.png, docs/img/banner.svg and the <symbol> list of index.html."""
 import re, struct
 from pathlib import Path
 
@@ -157,11 +157,30 @@ def path_of(rows, chars):
 
 def write_sprites():
     lines = [f'  {k}: ["{path_of(g, "#o=")}", "{path_of(g, "o")}", "{path_of(g, "=")}"],' for k, g in ((k, grid(v, 16)) for k, v in PIECES.items())]
-    (ROOT / "js/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces in a 16x16 grid: [outline, body, inner lines].\n'
+    (ROOT / "js/core/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces in a 16x16 grid: [outline, body, inner lines].\n'
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "\n".join(lines) + "\n};\n")
     page = ROOT / "index.html"
     symbols = "".join(f'    <symbol id="i-{k}" viewBox="0 0 12 12"><path d="{path_of(grid(v, 12), "#")}"/></symbol>\n' for k, v in ICONS.items())
     page.write_text(re.sub(r"(  <svg hidden>\n).*?(  </svg>)", lambda m: m[1] + symbols + m[2], page.read_text(), count=1, flags=re.S))
+
+
+def write_banner():
+    """Top of the README: the name over the first rank."""
+    tone = lambda name: re.search(rf"--{name}: (#\w{{6}})", (ROOT / "css/tokens.css").read_text())[1]
+    letters, dots, x = glyphs(), set(), 0
+    for c in "MagnumChess":
+        shape, wide = letters[ord(c)]
+        dots |= {(x + a, 6 - b) for a, b in shape}
+        x += wide
+    name = "".join(f"M{a} {b}h{n}v1h-{n}z" for a, b, n in runs(dots))
+    at = f"translate({(200 - 2 * (x - 1)) // 2} 10) scale(2)"
+    out = [f'<path fill="{tone("bg")}" d="M0 0h200v64H0z"/>', f'<path fill="{tone("line")}" transform="translate(1 1) {at}" d="{name}"/>', f'<path fill="{tone("accent")}" transform="{at}" d="{name}"/>']
+    for i, p in enumerate("rnbqkbnr"):
+        g = grid(PIECES[p], 16)
+        out.append(f'<path fill="{tone("sq-dark" if i % 2 == 0 else "sq-light")}" d="M{20 + 20 * i} 36h20v20h-20z"/>')
+        out.append(f'<g transform="translate({22 + 20 * i} 38)"><path fill="{tone("pc-black")}" d="{path_of(g, "#o=")}"/><path fill="{tone("pc-white")}" d="{path_of(g, "o")}"/></g>')
+    (ROOT / "docs/img").mkdir(parents=True, exist_ok=True)
+    (ROOT / "docs/img/banner.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" shape-rendering="crispEdges" role="img" aria-label="MagnumChess">' + "".join(out) + "</svg>\n")
 
 
 def write_icons():
@@ -189,4 +208,5 @@ def write_icons():
 if __name__ == "__main__":
     write_font(ROOT / "fonts/magnum-pixel.ttf")
     write_sprites()
+    write_banner()
     write_icons()

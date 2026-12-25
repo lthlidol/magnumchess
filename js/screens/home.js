@@ -41,18 +41,28 @@
 
   async function renderTodo(all) {
     let next = null;
-    try { await MC.library.load(); next = MC.skills.recommend()[0]; } catch (e) {} // without the Biblioteca the other suggestions still show
+    try {
+      await MC.library.load();
+      next = MC.skills.recommend()[0];
+      const step = MC.nextStep();
+      $("hm-next").textContent = step.text;
+      $("hm-go").textContent = step.label;
+      $("hm-go").onclick = step.go;
+      $("hm-go").disabled = false;
+      MC.courseTrack($("hm-track"));
+    } catch (e) { $("hm-next").textContent = "Não foi possível carregar o curso. Verifique a internet e recarregue a página."; } // the other suggestions still show
     const box = $("hm-todo"), p = MC.profile.get(), days = MC.profile.streak();
     const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
     const todo = [];
-    if (!p.diag || !p.diag.end) todo.push(["target", p.diag && p.diag.answers ? "Continuar o diagnóstico" : "Fazer o diagnóstico", "Cerca de 40 perguntas, em 4 blocos, dão nota às suas competências", () => MC.goTo("diagnostico")]);
-    if (next) todo.push(["book", "Treinar: " + next.c.name, next.why, () => MC.goTo("competencias/" + next.c.id)]);
     if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
     const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;
     if (lib) todo.push(["repeat", `Rever ${lib} exercício${lib > 1 ? "s" : ""} da Biblioteca`, "Já está na hora de repetir", () => MC.openChallenges("rever")]);
+    if (!p.diag || !p.diag.end) todo.push(["target", p.diag && p.diag.answers ? "Continuar o diagnóstico" : "Fazer o diagnóstico", "Cerca de 40 perguntas, em 4 blocos, dão nota às suas competências", () => MC.goTo("diagnostico")]);
+    else if (next) todo.push(["book", "Treinar: " + next.c.name, next.why, () => MC.goTo("competencias/" + next.c.id)]);
+    todo.push(["eye", "Estudo de caso", "Uma posição em 5 etapas, da visão ao plano", () => MC.openChallenges("i")]);
     todo.push(["clock", "Jogar contra o motor", "Escolha a força e a cor", () => MC.goTo("treino")]);
     box.className = "tips";
-    box.replaceChildren(...todo.map(([icon, title, why, open]) => {
+    box.replaceChildren(...todo.slice(0, 4).map(([icon, title, why, open]) => {
       const b = document.createElement("button"), t = document.createElement("span"), s = document.createElement("small");
       b.className = "item";
       s.textContent = why;

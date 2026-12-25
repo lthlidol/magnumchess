@@ -1111,5 +1111,269 @@
   {"id":"superprotecao-1","task":18,"start":"r1bqr1k1/pp1nbppp/2n1p3/3pP3/3P4/2PB1N2/PP3PPP/R1BQR1K1 w - - 0 1","ask":"Clique no ponto avançado das brancas que merece reforço.","kind":"square","squares":["e5"],"why":"O peão de e5 tira f6 do cavalo preto e apoia o jogo na ala do rei."},
   {"id":"superprotecao-2","task":18,"start":"","ask":"O que se ganha ao defender um ponto-chave mais vezes que o necessário?","kind":"choice","options":["Pontos a mais no material","Um defensor pode sair para agir sem perder o ponto","O direito de ignorar as ameaças"],"right":1,"why":"A sobra de defensores vira liberdade de movimento."}
  ]
-}
+},
+ {
+  "id": "mudar-estrutura",
+  "name": "Mudar a estrutura de peões",
+  "intl": "Changing the pawn structure",
+  "aka": ["trocar de estrutura"],
+  "sub": "estruturas",
+  "level": 3,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Decisão de trocar ou avançar um peão que muda o desenho dos peões e, com ele, os planos dos dois lados.",
+  "why": "Peão não anda para trás. Depois da troca, colunas, casas fortes e alvos são outros, e o plano antigo pode não servir.",
+  "how": "Antes de trocar ou avançar, diga quem ganha a coluna que abre e quem ganha a casa que fica sem defesa. Se a sua estrutura já é melhor, melhore as peças e deixe os peões quietos.",
+  "mistakes": "Trocar peões por impulso quando a estrutura já favorecia você.",
+  "summary": ["Cada troca de peão muda o plano", "Estrutura melhor: não mexa sem motivo", "Depois da troca, avalie de novo"],
+  "requires": ["centro"],
+  "related": ["ruptura", "escolher-plano"],
+  "examples": [
+   {"start": "e4 c6 d4 d5", "line": ["exd5", "cxd5"], "marks": ["e4", "d5"], "text": "As brancas trocam em d5. A coluna e fica semiaberta para elas, e a coluna c, para as pretas. Cada lado ganhou um caminho novo."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "e4 c6 d4 d5 exd5 cxd5", "ask": "Depois desta troca, qual coluna semiaberta é das pretas?", "kind": "choice", "options": ["Coluna c", "Coluna e", "Coluna d", "Coluna f"], "right": 0, "why": "O peão de c foi para d5, então a torre preta age em c contra c2.", "id": "mudar-estrutura-1"},
+   {"task": 18, "start": "e4 c6 d4 d5 exd5 cxd5", "ask": "Sua estrutura é melhor e não há ameaça contra você. O que fazer primeiro?", "kind": "choice", "options": ["Melhorar as peças e manter os peões", "Trocar o máximo de peões", "Avançar os peões do roque", "Devolver a vantagem de espaço"], "right": 0, "why": "A vantagem da estrutura não foge. As peças é que precisam aproveitá-la.", "id": "mudar-estrutura-2"}
+  ]
+ },
+ {
+  "id": "estrutura-caro",
+  "name": "Estrutura Caro-Kann e Eslava",
+  "intl": "Caro-Kann and Slav structure",
+  "aka": ["triângulo c6-e6"],
+  "sub": "estruturas",
+  "level": 3,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Peão branco em d4 contra peões pretos em c6 e e6, depois da troca do peão de d5.",
+  "why": "As brancas têm mais espaço e casas para cavalos. As pretas não têm fraquezas, mas ficam apertadas se não reagirem.",
+  "how": "Brancas: cavalo em e5 e, na hora certa, o avanço d4-d5. Pretas: atacar d4 com ...c5, ou com ...e5 quando for possível.",
+  "mistakes": "Com as pretas, só esperar: sem ...c5 ou ...e5, o aperto cresce.",
+  "summary": ["d4 contra c6 e e6", "Brancas: e5, c5 e d4-d5", "Pretas: ...c5 ou ...e5"],
+  "requires": ["mudar-estrutura"],
+  "related": ["caro-kann", "espaco", "posto-avancado"],
+  "examples": [
+   {"start": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3 Nd7 Bd3 Bxd3 Qxd3 e6", "line": ["O-O", "Ngf6"], "marks": ["d4", "c6", "e6", "e5", "c5"], "text": "O peão de d4 domina c5 e e5. Os peões de c6 e e6 seguram d5 e não têm fraqueza."}
+  ],
+  "exercises": [
+   {"task": 0, "start": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3 Nd7 Bd3 Bxd3 Qxd3 e6", "ask": "O peão de d4 domina duas casas. Clique na da coluna e, boa para o cavalo branco.", "kind": "square", "squares": ["e5"], "why": "Em e5 o cavalo pressiona f7 e c6. Expulsá-lo com ...f6 enfraquece o peão de e6.", "id": "estrutura-caro-1"},
+   {"task": 18, "start": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3 Nd7 Bd3 Bxd3 Qxd3 e6", "ask": "Qual avanço das pretas ataca d4 e solta o jogo?", "kind": "choice", "options": ["...c5", "...h5", "...a5", "...g5"], "right": 0, "why": "Trocar o peão de c pelo de d4 desfaz a vantagem de espaço.", "id": "estrutura-caro-2"}
+  ]
+ },
+ {
+  "id": "estrutura-maroczy",
+  "name": "Estrutura Maróczy",
+  "intl": "Maróczy bind",
+  "aka": ["cerco de Maróczy"],
+  "sub": "estruturas",
+  "level": 4,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Peões brancos em c4 e e4 contra um peão preto em d6 ou d7, sem peão branco em d4.",
+  "why": "Os dois peões impedem ...d5. As brancas jogam com mais espaço, mas as rupturas estão do lado das pretas.",
+  "how": "Brancas: vigiar d5, evitar trocas fáceis e tirar o cavalo de d4 da troca. Pretas: trocar peças e preparar ...b5 ou ...f5.",
+  "mistakes": "Com as pretas, jogar sem ruptura; com as brancas, esquecer o peão de e4, que pode virar alvo.",
+  "summary": ["c4 e e4 seguram d5", "Brancas têm espaço", "Pretas buscam ...b5, ...f5 e trocas"],
+  "requires": ["mudar-estrutura", "espaco"],
+  "related": ["siciliana", "restricao", "espaco-trocas"],
+  "examples": [
+   {"start": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3", "line": ["O-O", "Be2"], "marks": ["c4", "e4", "d5"], "text": "Os peões de c4 e e4 vigiam d5. As pretas ainda não têm como avançar o peão de d duas casas."}
+  ],
+  "exercises": [
+   {"task": 0, "start": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3", "ask": "Clique na casa central vigiada pelos dois peões, o de c4 e o de e4.", "kind": "square", "squares": ["d5"], "why": "Enquanto ela estiver vigiada, ...d5 perde um peão.", "id": "estrutura-maroczy-1"},
+   {"task": 18, "start": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4 Bg7 Be3 Nf6 Nc3", "ask": "Quais avanços de peão as pretas preparam contra esta estrutura?", "kind": "choice", "options": ["...b5 e ...f5", "...h5 e ...a6", "...e5 e ...g5", "...h6 e ...a5"], "right": 0, "why": "São os que atacam c4 e e4, os dois peões do cerco.", "id": "estrutura-maroczy-2"}
+  ]
+ },
+ {
+  "id": "estrutura-scheveningen",
+  "name": "Estrutura Scheveningen",
+  "intl": "Scheveningen structure",
+  "aka": ["centro pequeno da Siciliana"],
+  "sub": "estruturas",
+  "level": 4,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Peões pretos em d6 e e6 contra o peão branco de e4, com a coluna c semiaberta.",
+  "why": "As pretas têm dois peões centrais contra um. As brancas têm mais espaço e tempo para atacar o rei.",
+  "how": "Brancas: f4 e depois e5, f5 ou g4-g5. Pretas: pressão na coluna c e ...d5 no momento em que e4 estiver mal defendido.",
+  "mistakes": "Com as pretas, jogar ...d5 cedo demais e deixar um peão fraco; com as brancas, avançar e5 sem peças para apoiar.",
+  "summary": ["d6 e e6 contra e4", "Brancas atacam com f4, e5, f5 ou g4", "Pretas respondem com a coluna c e ...d5"],
+  "requires": ["mudar-estrutura", "pequeno-centro"],
+  "related": ["siciliana", "tempestade"],
+  "examples": [
+   {"start": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 Be2 Be7 O-O O-O", "line": ["f4", "Nc6"], "marks": ["d6", "e6", "e4"], "text": "Os peões de d6 e e6 vigiam c5, d5, e5 e f5. Com f4, as brancas preparam e5 ou f5."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 Be2 Be7 O-O O-O", "ask": "Qual avanço, bem preparado, liberta as pretas no centro?", "kind": "choice", "options": ["...d5", "...h6", "...g5", "...a6"], "right": 0, "why": "Ele troca o peão de e4 e abre linhas para todas as peças pretas.", "id": "estrutura-scheveningen-1"},
+   {"task": 0, "start": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 Be2 Be7 O-O O-O", "ask": "Clique em qualquer casa da coluna semiaberta das pretas.", "kind": "square", "squares": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8"], "why": "O peão de c foi trocado por d4: a torre preta vai para c8.", "id": "estrutura-scheveningen-2"}
+  ]
+ },
+ {
+  "id": "estrutura-boleslavski",
+  "name": "Estrutura com buraco em d5",
+  "intl": "Boleslavsky hole",
+  "aka": ["estrutura Boleslavski", "buraco de d5"],
+  "sub": "estruturas",
+  "level": 4,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Peões pretos em d6 e e5: ganham espaço no centro, mas nenhum peão defende mais d5.",
+  "why": "As pretas aceitam uma casa fraca em troca de peças ativas. A luta inteira gira em torno de d5.",
+  "how": "Brancas: trocar as peças que defendem d5 e pôr um cavalo ali. Pretas: contar os defensores de d5 e avançar ...d5 quando puder.",
+  "mistakes": "Com as brancas, ocupar d5 e ter de recapturar com peão, o que tampa a própria casa forte.",
+  "summary": ["e5 e d6 deixam d5 fraca", "Brancas trocam os defensores", "Pretas sonham com ...d5"],
+  "requires": ["mudar-estrutura", "casa-fraca"],
+  "related": ["siciliana", "posto-avancado", "atrasado"],
+  "examples": [
+   {"start": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3", "line": ["Be7", "O-O", "O-O"], "marks": ["d5", "d6", "e5"], "text": "Nenhum peão preto alcança d5. O peão de d6 está atrasado, mas as pretas jogam rápido."}
+  ],
+  "exercises": [
+   {"task": 0, "start": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3", "ask": "Clique na casa central que nenhum peão preto pode mais defender.", "kind": "square", "squares": ["d5"], "why": "Os peões das colunas c e e já passaram ou saíram do tabuleiro.", "id": "estrutura-boleslavski-1"},
+   {"task": 13, "start": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3", "ask": "Qual troca ajuda as brancas a dominar d5?", "kind": "choice", "options": ["Bispo por cavalo em f6", "Cavalo de c3 por peão", "Dama por dama", "Torre por torre"], "right": 0, "why": "O cavalo de f6 é o principal defensor de d5.", "id": "estrutura-boleslavski-2"}
+  ]
+ },
+ {
+  "id": "estrutura-carlsbad",
+  "name": "Estrutura Carlsbad",
+  "intl": "Carlsbad structure",
+  "aka": ["variante das trocas do Gambito da Dama"],
+  "sub": "estruturas",
+  "level": 4,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Peões brancos em d4 e e3 contra pretos em c6 e d5, com a coluna c semiaberta para as brancas e a coluna e para as pretas.",
+  "why": "É uma das estruturas mais jogadas e cada lado tem um plano claro.",
+  "how": "Brancas: avançar b4-b5 para enfraquecer c6, ou preparar e4. Pretas: cavalo em e4 e jogo contra o rei.",
+  "mistakes": "Com as pretas, defender c6 sem criar ameaça nenhuma.",
+  "summary": ["Brancas: b4-b5 ou e4", "Pretas: casa e4 e ataque", "c6 é o alvo"],
+  "requires": ["mudar-estrutura"],
+  "related": ["ataque-minoria", "gambito-dama", "coluna-aberta"],
+  "examples": [
+   {"start": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 O-O Qc2 Nbd7", "line": ["Nf3", "Re8", "O-O"], "marks": ["d4", "e3", "d5", "c6", "e4"], "text": "As brancas têm a coluna c e as pretas têm a coluna e. A casa e4 é o posto natural do cavalo preto."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 O-O Qc2 Nbd7", "ask": "Qual plano das brancas cria um peão fraco em c6?", "kind": "choice", "options": ["Avançar b4 e b5", "Avançar h4 e h5", "Trocar as damas", "Jogar f4 e g4"], "right": 0, "why": "Depois de bxc6 bxc6, o peão de c6 fica atrasado na coluna semiaberta.", "id": "estrutura-carlsbad-1"},
+   {"task": 18, "start": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 O-O Qc2 Nbd7", "ask": "Clique na casa avançada que o cavalo preto quer ocupar no centro.", "kind": "square", "squares": ["e4"], "why": "O peão de d5 a apoia, e a coluna e fica atrás dela.", "id": "estrutura-carlsbad-2"}
+  ]
+ },
+ {
+  "id": "estrutura-india-rei",
+  "name": "Estrutura da Índia do Rei",
+  "intl": "King's Indian structure",
+  "aka": ["cadeia de d5"],
+  "sub": "estruturas",
+  "level": 4,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Centro fechado com peões brancos em c4, d5 e e4 contra pretos em d6 e e5.",
+  "why": "Cada cadeia de peões aponta para uma ala, e quem chega primeiro costuma vencer.",
+  "how": "Brancas: ruptura c4-c5 na ala da dama. Pretas: ruptura ...f5 e ataque ao rei. Cada lance conta como em uma corrida.",
+  "mistakes": "Defender passivamente na ala em que o adversário ataca, sem avançar na sua.",
+  "summary": ["Centro travado: jogo nas alas", "Brancas: c5", "Pretas: ...f5"],
+  "requires": ["cadeia", "centro-fechado"],
+  "related": ["india-rei", "ruptura", "tempestade"],
+  "examples": [
+   {"start": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", "line": ["Ne1", "Nd7", "f3", "f5"], "marks": ["c4", "d5", "e4", "d6", "e5"], "text": "As pretas tiram o cavalo de f6 e soltam ...f5. As brancas vão preparar c5."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", "ask": "Qual é a ruptura natural das brancas?", "kind": "choice", "options": ["c4-c5", "g2-g4", "h2-h4", "a2-a3"], "right": 0, "why": "Ela ataca d6, a base da cadeia preta.", "id": "estrutura-india-rei-1"},
+   {"task": 18, "start": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", "ask": "Qual é a ruptura natural das pretas?", "kind": "choice", "options": ["...f7-f5", "...a7-a6", "...h7-h6", "...b7-b6"], "right": 0, "why": "Ela ataca e4, a base da cadeia branca, e abre linhas contra o rei.", "id": "estrutura-india-rei-2"}
+  ]
+ },
+ {
+  "id": "estrutura-stonewall",
+  "name": "Estrutura Stonewall",
+  "intl": "Stonewall",
+  "aka": ["muro de pedra", "muralha de pedra"],
+  "sub": "estruturas",
+  "level": 3,
+  "type": "conceito",
+  "pieces": ["P", "B"],
+  "def": "Muro de peões em c3, d4, e3 e f4 (ou c6, d5, e6 e f5 para as pretas).",
+  "why": "O muro segura o centro e dá um posto ao cavalo em e5. O preço é uma casa fraca em e4 e um bispo preso atrás dos peões.",
+  "how": "Quem tem o muro: cavalo em e5 e ataque ao rei. Quem joga contra: trocar o bispo bom do adversário e ocupar a casa fraca.",
+  "mistakes": "Trocar o bispo bom e ficar só com o que está preso no muro.",
+  "summary": ["Posto forte em e5", "Casa fraca em e4", "Um bispo bom, outro preso"],
+  "requires": ["mudar-estrutura", "bispo-bom-mau"],
+  "related": ["posto-avancado", "casa-fraca"],
+  "examples": [
+   {"start": "d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3", "line": ["Nc6", "Nf3"], "marks": ["c3", "d4", "e3", "f4", "e5"], "text": "Os peões de d4 e f4 apoiam e5. O cavalo de f3 está a um lance do posto."}
+  ],
+  "exercises": [
+   {"task": 0, "start": "d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3", "ask": "Clique na casa central que os peões brancos não podem mais defender.", "kind": "square", "squares": ["e4"], "why": "Os peões vizinhos já passaram de d3 e f3: um cavalo preto em e4 fica firme.", "id": "estrutura-stonewall-1"},
+   {"task": 0, "start": "d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3", "ask": "Clique no bispo branco preso atrás do muro.", "kind": "square", "squares": ["c1"], "why": "Os peões de c3, d4, e3 e f4 estão nas casas escuras, as mesmas dele.", "id": "estrutura-stonewall-2"}
+  ]
+ },
+ {
+  "id": "trocar-defensor",
+  "name": "Trocar o defensor das casas",
+  "intl": "Trading the key defender",
+  "aka": ["trocar o bispo do fianqueto"],
+  "sub": "casas",
+  "level": 3,
+  "type": "conceito",
+  "pieces": ["B"],
+  "def": "Trocar a peça que defende um grupo de casas da mesma cor, para depois ocupá-las.",
+  "why": "Peões avançados deixam buracos. Se a única peça que os cobre some, as casas ficam fracas para o resto da partida.",
+  "how": "Veja a cor das casas fracas e ache a peça que as defende. Ofereça a troca com uma peça sua que não faça falta.",
+  "mistakes": "Trocar o próprio bispo que cobria as casas em volta do seu rei.",
+  "summary": ["Ache a cor fraca", "Troque quem defende", "Ocupe as casas"],
+  "requires": ["casas-cor"],
+  "related": ["fianqueto", "troca-estrategica", "remocao-defensor"],
+  "examples": [
+   {"start": "r2q1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR3R w - - 0 1", "line": ["Bh6", "Rc8", "Bxg7", "Kxg7"], "marks": ["h6", "g7"], "text": "O bispo vai a h6 e troca o bispo de g7. Sem ele, f6, g7 e h6 perdem o melhor defensor."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "r2q1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR3R w - - 0 1", "ask": "Clique na peça preta que mais defende as casas escuras em volta do rei.", "kind": "square", "squares": ["g7"], "why": "O bispo de g7 cobre f6, h6 e f8.", "id": "trocar-defensor-1"},
+   {"task": 13, "start": "r2q1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR3R w - - 0 1", "ask": "Brancas jogam. Ofereça a troca do defensor das casas escuras.", "kind": "move", "accept": ["Bh6"], "then": [], "why": "A dama de d2 apoia o bispo, e as pretas não têm como evitar a troca sem prejuízo.", "rule": true, "id": "trocar-defensor-2"}
+  ]
+ },
+ {
+  "id": "duas-fraquezas",
+  "name": "Princípio das duas fraquezas",
+  "intl": "Principle of two weaknesses",
+  "aka": ["segunda fraqueza"],
+  "sub": "planos",
+  "level": 4,
+  "type": "conceito",
+  "pieces": ["P", "R"],
+  "def": "Uma fraqueza só costuma ser defensável. Com duas, distantes entre si, a defesa não chega a tempo.",
+  "why": "As peças do defensor ficam presas ao primeiro alvo. Quem ataca muda de lado mais rápido.",
+  "how": "Prenda as peças adversárias ao primeiro alvo. Sem pressa, crie outro na ala oposta e alterne os ataques.",
+  "mistakes": "Insistir para sempre em um alvo bem defendido.",
+  "summary": ["Um alvo prende", "O segundo decide", "Troque de ala"],
+  "requires": ["fraquezas"],
+  "related": ["manobra", "isolado", "finais-torre"],
+  "examples": [
+   {"start": "3r2k1/p4ppp/1p6/3p4/3R4/4P1P1/PP3PKP/8 w - - 0 1", "line": ["a4", "Kf8", "a5"], "marks": ["d5", "a7", "b6"], "text": "A torre preta fica presa a d5. Com a4 e a5, as brancas criam um segundo alvo na ala da dama."}
+  ],
+  "exercises": [
+   {"task": 15, "start": "3r2k1/p4ppp/1p6/3p4/3R4/4P1P1/PP3PKP/8 w - - 0 1", "ask": "A torre preta defende d5 e as brancas não conseguem ganhá-lo. Qual é o plano?", "kind": "choice", "options": ["Criar um segundo alvo em outra ala", "Trocar as torres já", "Repetir lances e empatar", "Entregar o peão de e3"], "right": 0, "why": "Com dois alvos, uma torre só não dá conta.", "id": "duas-fraquezas-1"},
+   {"task": 18, "start": "3r2k1/p4ppp/1p6/3p4/3R4/4P1P1/PP3PKP/8 w - - 0 1", "ask": "Onde o segundo alvo costuma funcionar melhor?", "kind": "choice", "options": ["Longe do primeiro", "Ao lado do primeiro", "Perto do seu próprio rei", "Na mesma coluna do primeiro"], "right": 0, "why": "A distância é o que quebra a defesa.", "id": "duas-fraquezas-2"}
+  ]
+ },
+ {
+  "id": "espaco-trocas",
+  "name": "Espaço e trocas",
+  "intl": "Space and exchanges",
+  "aka": ["trocar quando apertado"],
+  "sub": "centro",
+  "level": 3,
+  "type": "conceito",
+  "pieces": ["B", "N"],
+  "def": "Quem tem menos espaço quer trocar peças. Quem tem mais costuma evitar trocas.",
+  "why": "Em pouco espaço as peças se atrapalham. Cada troca alivia o aperto.",
+  "how": "Apertado: procure trocar cavalos e bispos. Com espaço: recue a peça em vez de trocar, a não ser que a troca tire a melhor peça do adversário.",
+  "mistakes": "Aplicar a regra sem olhar a posição: às vezes a troca certa aumenta a vantagem de espaço.",
+  "summary": ["Apertado: troque", "Com espaço: mantenha", "A posição decide a exceção"],
+  "requires": ["espaco"],
+  "related": ["troca-estrategica", "simplificacao", "estrutura-maroczy"],
+  "examples": [
+   {"start": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Bg4", "line": ["O-O", "Bxf3", "Bxf3"], "marks": ["c4", "d4", "e4", "g4"], "text": "As brancas têm três peões na quarta fileira. As pretas trocam um bispo para respirar melhor."}
+  ],
+  "exercises": [
+   {"task": 13, "start": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Bg4", "ask": "Quem ganha mais com trocas de peças nesta posição?", "kind": "choice", "options": ["As pretas, que têm menos espaço", "As brancas, que têm menos espaço", "Ninguém, o espaço é igual", "As brancas, que têm peças a mais"], "right": 0, "why": "Os peões de c4, d4 e e4 dão mais espaço às brancas.", "id": "espaco-trocas-1"},
+   {"task": 18, "start": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Bg4", "ask": "Você tem mais espaço e o adversário oferece uma troca comum. Qual é a resposta usual?", "kind": "choice", "options": ["Recuar e manter as peças", "Trocar sempre", "Trocar as damas primeiro", "Entregar um peão"], "right": 0, "why": "Com as peças no tabuleiro, o aperto dele continua.", "id": "espaco-trocas-2"}
+  ]
+ }
 ]

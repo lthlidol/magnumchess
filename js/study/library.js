@@ -1,5 +1,5 @@
 "use strict";
-// Biblioteca: loads library/*.json and keeps the study rules (progress, review, search). No screen code here.
+// Biblioteca: loads data/library/*.json and keeps the study rules (progress, review, search). No screen code here.
 (function (MC) {
   const DAY = 86400000;
   // challenge number -> offline puzzle themes that train the same thing
@@ -25,11 +25,12 @@
     },
     load() {
       const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
-      return (loading = loading || json("library/index.json")
+      return (loading = loading || json("data/library/index.json")
         .then(async (index) => {
-          const [skills, practice, integrated, ...lists] = await Promise.all([json("library/competencies.json"), json("library/pratica.json"), json("library/integrados.json"), ...index.modules.map((m) => json("library/" + m.file))]);
+          const [skills, practice, integrated, course, ...lists] = await Promise.all([json("data/library/competencies.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
           L.fill(index, lists, practice, integrated);
           MC.skills.fill(skills);
+          MC.course.fill(course);
         })
         .catch((e) => { loading = null; throw e; })); // the next visit retries
     },

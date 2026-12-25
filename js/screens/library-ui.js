@@ -208,6 +208,17 @@
     box.replaceChildren(el("p", "note", s.why), button("primary", s.c.name, () => MC.openConcept(s.c.id)));
   }
 
+  // what each book taught, in our words, and the concepts that came from it
+  function renderBooks() {
+    $("bi-books").replaceChildren(...MC.course.books.map((b) => {
+      const d = el("details"), box = el("div"), chips = el("div", "chips");
+      chips.append(...links(b.concepts));
+      box.append(el("p", "note", b.author), el("p", "", b.learned), chips);
+      d.append(el("summary", "", b.title), box);
+      return d;
+    }));
+  }
+
   function renderProgress() {
     const lib = MC.profile.get().library, srs = MC.srs.all(), sum = (list, k) => list.reduce((t, c) => t + ((lib[c.id] || {})[k] || 0), 0);
     $("bi-stats").replaceChildren(...L.index.modules.map((m) => {
@@ -237,6 +248,7 @@
       $("bi-clear").onclick = () => { [...FIELDS, "q"].forEach((k) => ($("bi-" + k).value = "")); renderList(); $("bi-q").focus(); };
     }
     renderNext();
+    renderBooks();
     renderList();
     renderProgress();
   };
@@ -291,7 +303,7 @@
       return b;
     }));
     $("co-help").hidden = !exercise;
-    $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : "Próximo conceito";
+    $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : MC.course.after(C.c) ? "Próximo tópico" : "Fechar a disciplina";
     $("co-go").classList.toggle("primary", !exercise);
     if (exercise) { C.ex.load(s); navState(); return; }
     Object.assign(C.board.opts, { getGame: () => C.game, onMove: tryMove, onSquare: null, interactive: true });
@@ -328,19 +340,21 @@
       $("co-go").onclick = () => {
         if (!C.steps[C.i].kind) markSeen();
         if (C.i < C.steps.length - 1) { openStep(C.i + 1); return; }
-        const n = L.all[L.all.indexOf(C.c) + 1];
-        if (n) MC.openConcept(n.id); else MC.goTo("biblioteca");
+        const n = MC.course.after(C.c);
+        if (n) MC.openConcept(n.id); else MC.goTo("curso/" + C.c.course.id);
       };
       C.board.render();
     }
     try { await L.load(); } catch (e) { $("co-def").textContent = FAIL; return; }
     if (location.hash.split("/")[1] !== id) return; // left while loading
     const c = L.byId[id];
-    $("co-body").hidden = !c;
+    $("co-body").hidden = $("co-course").hidden = !c;
     if (!c) { C.c = null; $("co-name").textContent = "Conceito não encontrado"; $("co-def").textContent = "Este endereço não existe na Biblioteca. Volte à lista e use a busca."; return; }
     document.title = c.name + " | MagnumChess";
     $("co-name").textContent = c.name;
     $("co-def").textContent = c.def;
+    $("co-course").textContent = `${c.course.name}: ${c.course.concepts.indexOf(c) + 1} de ${c.course.concepts.length}`;
+    $("co-course").onclick = () => MC.goTo("curso/" + c.course.id);
     $("co-meta").textContent = `${c.module.title}, ${c.module.subs[c.sub].toLowerCase()}. Nível ${c.level}: ${L.index.levels[c.level - 1].toLowerCase()}. Tipo: ${c.type}.`;
     $("co-names").textContent = `Nome internacional: ${c.intl}.` + (c.aka.length ? ` Também chamado de: ${c.aka.join(", ")}.` : "");
     $("co-why").textContent = c.why;

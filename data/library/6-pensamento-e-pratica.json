@@ -976,5 +976,29 @@
   {"id":"apuro-rival-1","task":18,"start":"","ask":"Você está ganhando, tem 10 minutos, e o adversário tem 30 segundos. O que fazer?","kind":"choice","options":["Jogar no mesmo ritmo dele","Seguir o plano com calma e conferir cada lance","Arriscar um sacrifício para assustar"],"right":1,"why":"A posição já ganha a partida. A pressa só ajuda quem está perdendo."},
   {"id":"apuro-rival-2","task":18,"start":"","ask":"Você está perdendo, e só o adversário está sem tempo. O que dá mais chances?","kind":"choice","options":["Trocar tudo e simplificar","Manter peças e criar problemas que exijam cálculo","Repetir lances fáceis de responder"],"right":1,"why":"Posições simples se jogam sem pensar. As complicadas gastam relógio."}
  ]
-}
+},
+ {
+  "id": "avaliar-posicao",
+  "name": "Avaliar antes de planejar",
+  "intl": "Judgement and planning",
+  "aka": ["avaliação e plano"],
+  "sub": "decisao",
+  "level": 3,
+  "type": "pensamento",
+  "pieces": ["K"],
+  "def": "Descrever a posição por fatos (material, reis, peões, colunas, casas e peças) e tirar o plano deles.",
+  "why": "Plano que não nasce da posição é só vontade. Os fatos dizem onde jogar e o que evitar.",
+  "how": "Percorra a lista: material, segurança dos reis, peões fracos, colunas abertas, casas fortes, peça pior. Escolha o fato mais importante e faça dele um alvo.",
+  "mistakes": "Escolher o plano de que você gosta e procurar razões depois.",
+  "summary": ["Primeiro os fatos", "Depois um alvo", "Por fim o lance"],
+  "requires": ["vantagem"],
+  "related": ["escolher-plano", "comparar-candidatos", "equilibrio"],
+  "examples": [
+   {"start": "r4rk1/pp3ppp/8/3p4/8/4P3/PP3PPP/2R2RK1 w - - 0 1", "line": ["Rc7"], "marks": ["c1", "d5"], "text": "Material igual e reis seguros. Há dois fatos: a torre branca domina a coluna aberta e o peão de d5 está isolado. O plano nasce deles: ocupar a sétima e atacar d5."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "r4rk1/pp3ppp/8/3p4/8/4P3/PP3PPP/2R2RK1 w - - 0 1", "ask": "Clique no peão preto que é um alvo fixo.", "kind": "square", "squares": ["d5"], "why": "Não há peões pretos em c ou e para defendê-lo.", "id": "avaliar-posicao-1"},
+   {"task": 18, "start": "r4rk1/pp3ppp/8/3p4/8/4P3/PP3PPP/2R2RK1 w - - 0 1", "ask": "Qual fato favorece as brancas nesta posição?", "kind": "choice", "options": ["A torre na coluna aberta", "Um peão a mais", "O par de bispos", "O rei preto no centro"], "right": 0, "why": "A coluna c está aberta, e a torre branca chegou primeiro.", "id": "avaliar-posicao-2"}
+  ]
+ }
 ]
