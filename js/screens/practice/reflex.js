@@ -20,7 +20,7 @@
     if (record) MC.profile.set("best." + R.mode, R.right);
     score();
     say(`Fim: ${R.right} ${R.right === 1 ? "acerto" : "acertos"}.`, "ok");
-    if (record) MC.sound.fx("win");
+    MC.effects.scene(record ? "win" : "done", record ? "Novo recorde" : "Fim da rodada", `${R.right} ${R.right === 1 ? "acerto" : "acertos"}`);
     tell(record ? `${R.right}. É o seu novo recorde.` : m.count && R.right === m.count ? "Nenhum erro. Assim se joga." : "Bom treino. Rapidez vem depois da calma, nunca antes.", { mood: record ? "feliz" : "calmo", actions: [["Mais uma", begin, "primary"]] });
   }
 
@@ -35,6 +35,7 @@
     R.pool = (mode === "ameaca" ? D.threats(set) : set).map((p) => [p, mode === "ameaca" ? Math.random() : p.rating + Math.random() * 300]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
     $("rx-go").textContent = "Parar";
     MC.magno.close();
+    MC.sound.fx("begin");
     R.timer = rule().secs ? setInterval(() => { score(); if (Date.now() >= R.end) finish(); }, 250) : null;
     next();
   }
@@ -89,7 +90,7 @@
     R.n++;
     R.run = ok ? R.run + 1 : 0;
     if (ok) { R.right++; MC.profile.bump("drills"); }
-    MC.sound.fx(ok ? "right" : "wrong");
+    MC.effects.answer(R.board, ok);
     if (R.mode === "corrida") R.end += (ok ? D.bonus(R.run) : -10) * 1000;
     say(ok ? "Certo." : text, ok ? "ok" : "err");
     score();
@@ -117,7 +118,7 @@
     if (!r) return false;
     if (!r.ok) { R.board.setArrow(R.q.solution[R.idx]); answer(false, `Era ${MC.sanOf(R.game.fen(), R.q.solution[R.idx])}.`); return false; }
     R.idx = r.idx;
-    R.board.setLastMove(r.last);
+    r.moves.forEach((m) => R.board.setLastMove(m));
     if (r.done) answer(true);
     return true;
   }

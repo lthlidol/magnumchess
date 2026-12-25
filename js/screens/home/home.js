@@ -15,10 +15,11 @@
     if (!H.p || H.idx >= H.p.solution.length) return false;
     const r = MC.stepLine(H.game, H.p.solution, H.idx, from, to);
     if (!r) return false;
-    if (!r.ok) { say(`${r.sans ? r.sans[0] : "Esse lance"} não dá mate. Tente de novo.`, "err"); return false; }
+    if (!r.ok) { say(`${r.sans ? r.sans[0] : "Esse lance"} não dá mate. Tente de novo.`, "err"); MC.effects.answer(H.board, false); return false; }
     H.idx = H.p.solution.length;
     H.board.opts.interactive = false;
-    H.board.setLastMove(r.last);
+    r.moves.forEach((m) => H.board.setLastMove(m));
+    MC.effects.answer(H.board, true);
     say("Xeque-mate! Amanhã tem outra posição.", "ok");
     return true;
   }

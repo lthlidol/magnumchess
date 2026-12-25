@@ -30,6 +30,7 @@ js/
   world/               aparência e som
     world.js           fundo, estilos escolhidos, Magno flutuante e rosto dos adversários
     sound.js           voz, efeitos e músicas (Web Audio)
+    effects.js         efeitos do tabuleiro (deslizar, captura, ameaça, xeque, mate) e faixas de início e fim
     sprites.js         desenho das peças e do Magno (gerado)
   study/               regras de estudo, sem tela
     content/           o que se estuda
@@ -107,6 +108,16 @@ python tools/voz.py pt_BR-jeff-medium.onnx
 ```
 
 Só grava o que falta e apaga o que sobrou. Também precisa do `ffmpeg`.
+
+## Efeitos
+
+O tabuleiro avisa sozinho: quem chama `board.setLastMove(lance)` e depois desenha já ganha deslize, captura, xeque e mate, com som. Para vários lances de uma vez, chame `setLastMove` em cada um. Se a posição nova não vem desses lances, nada se move.
+
+- `MC.effects.answer(tabuleiro, certo)`: resposta certa ou errada.
+- `MC.effects.scene(tipo, título, texto)`: faixa de início ou fim. Tipos: `begin`, `done`, `stage`, `stageEnd`, `win`, `lose`, `draw`.
+- `MC.sound.fx(nome)`: só o som; as melodias estão em `TUNES`, em `sound.js`.
+
+Tudo dura no máximo três segundos e nada se repete sozinho. A faixa e as peças que caem são enfeite (`aria-hidden`): a tela precisa dizer o mesmo em texto.
 
 ## Design
 

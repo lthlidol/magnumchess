@@ -59,6 +59,7 @@
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
     MC.sound.hush();
+    MC.effects.clear();
     MC.leaveReflex();
     MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio"].includes(id)); // these speak for themselves
     SECTIONS[id].init();
@@ -118,7 +119,7 @@
   }
   MC.profile.onGain = () => MC.habit.check().forEach((what) => {
     toast(what === "goal" ? "Meta do dia cumprida. Magno anotou." : "As três missões de hoje, feitas: mais 15 XP.");
-    MC.sound.fx("win");
+    MC.effects.scene("win", what === "goal" ? "Meta do dia" : "Missões", what === "goal" ? "Cumprida" : "As três feitas");
   });
 
   // everything the header search can open; titles that match come before descriptions

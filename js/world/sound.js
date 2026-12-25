@@ -196,6 +196,31 @@
     tape.play().catch(() => { if (talk === id) murmur(text, done); });
   }
 
+  // short melodies: [notes, seconds between them, voice]; the effects made of noise are in fx()
+  const TUNES = {
+    pick: [[69], 0, { type: "triangle", vol: .07, dur: .05 }],
+    step: [[64, 71], .06, { type: "triangle", vol: .1, dur: .12 }],
+    promo: [[67, 72, 76, 79, 84], .06, { type: "square", vol: .05, dur: .16, low: 2800 }],
+    threat: [[63, 62], .09, { type: "triangle", vol: .15, dur: .14, low: 1400 }],
+    check: [[81, 76, 81], .08, { type: "square", vol: .06, dur: .12, low: 2600 }],
+    mate: [[69, 65, 62, 57], .13, { type: "square", vol: .07, dur: .4, low: 1800 }],
+    right: [[72, 76], .09, { type: "triangle", vol: .16, dur: .22 }],
+    wrong: [[55, 52], .13, { type: "triangle", vol: .16, dur: .26, low: 900 }],
+    win: [[60, 64, 67, 71, 74], .11, { type: "triangle", vol: .16, dur: .5 }],
+    draw: [[62, 62, 57], .17, { type: "triangle", vol: .14, dur: .32 }],
+    lose: [[60, 57, 53, 48], .2, { type: "triangle", vol: .15, dur: .5, low: 1200 }],
+    begin: [[57, 64, 69], .1, { type: "triangle", vol: .13, dur: .3 }],
+    done: [[64, 69, 73, 76], .09, { type: "triangle", vol: .15, dur: .4 }],
+    stage: [[45, 52, 57, 64], .12, { type: "square", vol: .06, dur: .4, low: 2000 }],
+    stageEnd: [[57, 61, 64, 69, 64, 69, 73, 76], .12, { type: "square", vol: .06, dur: .4, low: 2600 }],
+    magnoIn: [[57, 62], .07, { type: "triangle", vol: .07, dur: .14 }],
+    magnoOut: [[62, 57], .07, { type: "triangle", vol: .06, dur: .12 }],
+    combo: [[69, 72, 76, 81], .05, { type: "square", vol: .06, dur: .12, low: 3000 }],
+    fall: [[57, 53, 50, 45, 41], .16, { type: "sawtooth", vol: .1, dur: .4, low: 700 }],
+    climb: [[45, 52, 57, 60, 64, 69], .08, { type: "square", vol: .07, dur: .16, low: 2400 }],
+    card: [[76, 83], .07, { type: "square", vol: .06, dur: .2, low: 3000 }],
+  };
+
   const S = {
     syllables,
     canRead: () => !!ptVoice(),
@@ -213,21 +238,20 @@
       if (window.speechSynthesis) speechSynthesis.cancel();
       if (band) band.gain.setTargetAtTime(1, ctx.currentTime, .4);
     },
-    // name: move, take, right, wrong, win; in the Torre: fight, hit, combo, ko, fall, climb, card
-    fx(name) {
-      if (!set().voice || !wake()) return;
-      const t = ctx.currentTime + .01, tune = (notes, gap, o) => notes.forEach((m, i) => note(m, t + i * gap, o));
-      if (name === "move" || name === "take") { note(name === "take" ? 50 : 57, t, { type: "triangle", vol: .3, dur: .09, low: 900 }); brush(t, name === "take" ? .12 : .05, .05); }
-      if (name === "right") tune([72, 76], .09, { type: "triangle", vol: .16, dur: .22 });
-      if (name === "wrong") tune([55, 52], .13, { type: "triangle", vol: .16, dur: .26, low: 900 });
-      if (name === "win") tune([60, 64, 67, 71, 74], .11, { type: "triangle", vol: .16, dur: .5 });
+    // `later`: seconds from now
+    fx(name, later = 0) {
+      if (!set().voice || (navigator.userActivation && !navigator.userActivation.hasBeenActive) || !wake()) return;
+      const t = ctx.currentTime + .01 + later, tune = ([notes, gap, o]) => notes.forEach((m, i) => note(m, t + i * gap, o));
+      if (TUNES[name]) tune(TUNES[name]);
+      if (name === "move" || name === "take" || name === "castle") { note(name === "take" ? 50 : 57, t, { type: "triangle", vol: .3, dur: .09, low: 900 }); brush(t, name === "take" ? .12 : .05, .05); }
+      if (name === "take") { note(38, t, { type: "square", vol: .12, dur: .12, low: 500 }); [74, 69, 65].forEach((m, i) => note(m, t + .03 + i * .035, { type: "square", vol: .035, dur: .06, low: 2600 })); } // the piece breaks
+      if (name === "castle") note(52, t + .12, { type: "triangle", vol: .3, dur: .1, low: 900 });
+      if (name === "mate") { note(29, t, { type: "sawtooth", vol: .2, dur: .8, low: 420 }); brush(t + .5, .25, .3); note(33, t + .5, { type: "square", vol: .16, dur: .2, low: 500 }); } // and the king hits the floor
+      if (name === "stage" || name === "stageEnd") { note(33, t, { type: "sawtooth", vol: .14, dur: .9, low: 500 }); brush(t, .18, .3); }
+      if (name === "magnoIn" || name === "magnoOut") note(name === "magnoIn" ? 38 : 33, t, { type: "triangle", vol: .22, dur: .16, low: 600 }); // stone on stone
       if (name === "fight") { [38, 45, 50, 57].forEach((m) => note(m, t, { type: "sawtooth", vol: .1, dur: 1.4, low: 700 })); brush(t, .25, .5); } // a gong
       if (name === "hit") { note(34, t, { type: "square", vol: .22, dur: .14, low: 500 }); brush(t, .28, .09); }
-      if (name === "combo") tune([69, 72, 76, 81], .05, { type: "square", vol: .06, dur: .12, low: 3000 });
       if (name === "ko") { note(29, t, { type: "sawtooth", vol: .25, dur: .9, low: 420 }); brush(t, .35, .45); [57, 64, 69, 76, 81].forEach((m, i) => note(m, t + .45 + i * .09, { type: "square", vol: .07, dur: .5, low: 2600 })); }
-      if (name === "fall") tune([57, 53, 50, 45, 41], .16, { type: "sawtooth", vol: .1, dur: .4, low: 700 });
-      if (name === "climb") tune([45, 52, 57, 60, 64, 69], .08, { type: "square", vol: .07, dur: .16, low: 2400 });
-      if (name === "card") tune([76, 83], .07, { type: "square", vol: .06, dur: .2, low: 3000 });
     },
     // `mood` is asked again at every bar; `song` names the music, and another one starts at once
     music(mood, song = mood ? playing : "") {

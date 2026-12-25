@@ -92,6 +92,7 @@
     const mv = new Chess(q.final).move(q.answer);
     V.board.render();
     V.board.setArrow(mv.from + mv.to);
+    MC.effects.answer(V.board, ok);
     if (ok) MC.profile.bump("visSolved");
     // every question is new, so the time is its id; 1, 2, 3-4, 6 and 8 moves are levels 1 to 5
     MC.profile.evidence({ id: "vis:" + Date.now(), ok, by: "vis", d: { 1: 1, 2: 2, 3: 3, 4: 3, 6: 4, 8: 5 }[q.sans.length], t: ["visao"] });
@@ -140,11 +141,13 @@
     C.sans.push(...r.sans);
     showLine();
     if (r.done) return endCalc(true, "Linha completa!");
+    MC.sound.fx("step");
     setStatus("ca", "Certo. O adversário respondeu; continue de cabeça.", "busy");
   }
 
   function endCalc(ok, msg) {
     C.over = true;
+    MC.effects.answer(C.board, ok);
     if (!MC.srs.state(C.p.id)) MC.profile.rate(C.p.themes, C.p.rating, ok);
     MC.srs.record(C.p.id, ok);
     MC.profile.evidence({ id: C.p.id, ok, by: "calc", d: MC.ratingLevel(C.p.rating), t: ["calculo", ...C.p.themes] });
@@ -205,9 +208,11 @@
     $("di-skip").hidden = false;
     $("di-result").replaceChildren();
     ask();
+    MC.effects.scene("stage", `Bloco ${D.block} de 4`, MC.skills.levels[D.block - 1].title);
   }
 
   function endBlock() {
+    MC.effects.scene("stageEnd", "Bloco concluído", `${D.block} de 4`);
     D.block = 0;
     D.x = null;
     if (!nextBlock()) MC.profile.set("diag", { ...MC.profile.get().diag, end: Date.now() });

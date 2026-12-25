@@ -41,6 +41,7 @@
 - **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
 - **Teclado:** no tabuleiro, setas andam pelas casas e Enter escolhe a peça e o destino. Cada casa tem rótulo para leitor de tela.
 - **Endereços:** cada tela tem o seu (`#puzzles`, `#analise`), então links e o botão Voltar funcionam.
+- **Efeitos:** em qualquer tabuleiro a peça desliza, a capturada se parte, o rei em xeque fica marcado e, no mate, cai. Na Partida, na Torre e na Análise, a peça que passa a ficar ameaçada treme; o som de ameaça só toca, na Partida e na Torre, quando ela é sua. Início e fim de partida, aula, tópico, prova, etapa e bloco do diagnóstico têm uma faixa curta, com som, que não bloqueia o clique. O Magno entra e sai com animação. Durante provas e no diagnóstico, o som é o mesmo para certo e errado. Os sons se ligam em "Voz do Magno e efeitos sonoros", no Perfil.
 - **Animações:** seguem a preferência do sistema ("reduzir movimento" começa desligado). Para mudar, use o botão ＋ do topo ou o Perfil.
 - **Ações sem volta** (zerar progresso, restaurar backup) exigem segurar o botão. Por leitor de tela, são dois cliques.
 

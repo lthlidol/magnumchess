@@ -95,6 +95,7 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
 .sq.d.lastmove { background: var(--sq-last-dark); }
 .sq.sel.sel { background: var(--sq-select); }
 .sq.hang { box-shadow: inset 0 0 0 4px var(--hang); }
+.sq.incheck { box-shadow: inset 0 0 0 5px var(--hang); }
 .sq.hintsq { box-shadow: inset 0 0 0 5px var(--mark); }
 .sq.marked::after { content: ""; position: absolute; inset: 3px; border: var(--px) dashed var(--mark); }
 .sq:focus { outline: none; }
@@ -215,6 +216,20 @@ html[data-theme="light"] .coins { color: var(--warning); }
 .tally { display: grid; justify-items: center; font-size: var(--fs-small); }
 .tally b { font: 700 30px/1 var(--font-display); color: var(--primary); }
 .callout { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; opacity: 0; font: 700 clamp(30px, 12cqw, 60px)/1 var(--font-display); text-align: center; color: var(--pc-white); text-shadow: 3px 3px 0 var(--pc-black), -3px -3px 0 var(--pc-black), 3px -3px 0 var(--pc-black), -3px 3px 0 var(--pc-black); }
+
+/* What js/world/effects.js draws: over a board, or over the page. It never takes a click */
+.fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.fx.rain { position: fixed; z-index: 27; overflow: hidden; }
+.fx .bit, .fx .ring, .fx .ghost { position: absolute; }
+.fx .ring { border: calc(2 * var(--px)) solid var(--hang); }
+.fx .ghost { display: grid; place-items: center; }
+.scene { position: fixed; left: 0; right: 0; top: 32%; z-index: 28; display: grid; justify-items: center; gap: var(--s1); padding: var(--s4); pointer-events: none; text-align: center; background: var(--surface); border-block: calc(2 * var(--px)) solid var(--accent); }
+.scene b { font: 700 var(--fs-huge)/1 var(--font-display); color: var(--text); }
+.scene span { font-size: var(--fs-h3); color: var(--text-2); }
+.scene span:empty { display: none; }
+.scene.done, .scene.stageEnd { border-color: var(--success); }
+.scene.lose { border-color: var(--error); }
+.scene.draw { border-color: var(--primary); }
 
 /* Report of a game */
 .badge { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; clip-path: var(--notch); font: 700 16px/1 var(--font-mono); color: var(--mg-ink); }

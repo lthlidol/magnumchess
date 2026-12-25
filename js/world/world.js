@@ -102,11 +102,21 @@
   const buttons = (actions, after) => actions.map(([label, go, cls]) => Object.assign(document.createElement("button"), { textContent: label, className: cls || "", onclick: () => { after(); go(); } }));
 
   // Magno floats over every screen. Touching him brings his last words back, or a tip about the screen
-  const M = { face: null, last: null, tips: {}, screen: "", nth: {}, seen: new Set(), timer: null };
-  function open(on) {
-    $("mg-bubble").hidden = !on;
+  const M = { face: null, last: null, tips: {}, screen: "", nth: {}, seen: new Set(), timer: null, leaving: null };
+  // quiet: no exit to watch, the whole screen is changing
+  function open(on, quiet) {
+    const bubble = $("mg-bubble"), was = !bubble.hidden && !M.leaving, whole = !set().mentor, node = whole ? $("mentor") : bubble;
     clearTimeout(M.timer);
     $("mg-face").setAttribute("aria-expanded", on);
+    if (on || quiet) {
+      if (M.leaving) M.leaving.cancel();
+      M.leaving = null;
+      bubble.hidden = !on;
+      if (on && !was) MC.effects.magno(node, true, whole);
+    } else if (was) {
+      const a = (M.leaving = MC.effects.magno(node, false, whole)), end = () => { bubble.hidden = true; if (a) a.cancel(); M.leaving = null; };
+      if (a) a.onfinish = end; else end();
+    }
   }
   function tell(text, opts = {}) {
     const mood = opts.mood || "calmo";
@@ -135,9 +145,11 @@
     enter(screen, silent) {
       M.screen = screen;
       M.silent = silent;
+      const away = $("mentor").hidden || !M.last && !M.seen.size;
       $("mentor").hidden = screen === "chegada"; // there he is already on the page
       M.last = null;
-      open(false);
+      open(false, true);
+      if (away && screen !== "chegada" && set().mentor) MC.effects.magno($("mentor"), true, true);
       if (M.face) M.face.mood("calmo");
       const list = M.tips[screen];
       if (silent || !list || M.seen.has(screen)) return;
@@ -167,6 +179,7 @@
     say(box, text, opts = {}) {
       const mood = opts.mood || "calmo", svg = portrait(mood), b = document.createElement("button"), bubble = document.createElement("div"), p = document.createElement("p"), row = document.createElement("div");
       box.classList.add("teacher");
+      const first = !box.firstChild;
       b.className = "face";
       b.setAttribute("aria-label", "Ouvir o Magno");
       b.append(svg);
@@ -178,6 +191,7 @@
       row.append(...buttons(opts.actions || [], () => {}));
       bubble.append(p, row);
       box.replaceChildren(b, bubble);
+      if (first) MC.effects.magno(b, true);
       speak(svg, text, mood);
     },
   };

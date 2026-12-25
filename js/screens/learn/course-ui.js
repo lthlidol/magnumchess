@@ -104,9 +104,14 @@
     $("pr-result").replaceChildren();
     $("pr-skip").hidden = false;
     ask();
+    MC.effects.scene("begin", "Prova", X.course.name);
   }
   function end() {
-    const right = X.ok.filter(Boolean).length, c = X.course, pass = K.finish(c, right, X.list.length), srs = MC.srs.all();
+    const right = X.ok.filter(Boolean).length, c = X.course, had = K.passed(c), pass = K.finish(c, right, X.list.length), srs = MC.srs.all();
+    const stage = K.stages.find((y) => y.courses.includes(c)), closed = pass && !had && stage.courses.every(K.passed), all = closed && K.list.every(K.passed);
+    MC.effects.scene(pass ? "done" : "lose", pass ? "Aprovado" : "Ainda não", `${right} de ${X.list.length} certas`);
+    if (closed) MC.effects.scene("stageEnd", "Etapa concluída", stage.title);
+    if (all) MC.effects.scene("win", "Diploma", "As 16 disciplinas");
     const missed = [...new Set(X.list.filter((x, i) => !X.ok[i]).map((x) => x.concept))], next = MC.nextStep();
     $("pr-meta").textContent = "";
     $("pr-ask").textContent = "Prova encerrada.";
@@ -118,6 +123,7 @@
     score.append(el("b", "", `${right}/${X.list.length}`), pass ? "Aprovado." : `Ainda não: a aprovação pede ${K.needed(X.list.length)}. Estude os tópicos abaixo e tente de novo.`);
     $("pr-result").replaceChildren(el("h2", "", "Resultado"), score,
       pass ? button("primary", next.label, next.go) : button("primary", "Tentar de novo", start), button("", "Voltar à disciplina", () => open(c)));
+    if (closed) score.after(el("p", "", `Você concluiu a etapa "${stage.title}".${all ? " O diploma é seu." : ""}`));
     if (missed.length) $("pr-result").append(el("h3", "", "Para rever"), ...missed.map((m) => MC.conceptItem(m, srs)));
   }
 

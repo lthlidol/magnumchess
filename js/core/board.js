@@ -50,11 +50,17 @@
       this.lastMove = null;
       this.hint = null;
       this.marks = []; // squares to point out, with no other meaning
+      this.queue = []; // moves made since the last drawing, for world/effects.js
       MC.gridNav(boardEl);
     }
-    setLastMove(m) { this.lastMove = m; }
+    setLastMove(m) { this.lastMove = m; if (m) this.queue.push(m); else this.queue = []; }
     setHint(sq) { this.hint = sq || null; this.render(); }
-    setHanging(list) { this.hanging = list || []; this.render(); }
+    setHanging(list) {
+      const old = this.hanging;
+      this.hanging = list || [];
+      this.fresh = this.hanging.filter((h) => !old.some((o) => o.square === h.square && o.color === h.color));
+      this.render();
+    }
     setArrow(uci) { this.arrow = uci || null; this.drawArrow(); }
     toggleFlip() { this.flip = !this.flip; this.render(); this.drawArrow(); }
 
@@ -70,6 +76,7 @@
         game.moves({ square: this.sel, verbose: true }).forEach((m) => targets.add(m.to));
       }
       const hang = new Set(this.hanging.map((h) => h.square));
+      const inCheck = this.lastMove && /[+#]$/.test(this.lastMove.san) ? game.turn() : ""; // only after a move: an exercise may ask who is in check
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const dr = this.flip ? 7 - r : r;
@@ -79,7 +86,9 @@
           const d = document.createElement("div");
           d.className = "sq " + ((dr + dc) % 2 === 0 ? "l" : "d");
           d.dataset.sq = sq;
-          d.setAttribute("aria-label", MC.squareLabel(sq, cell) + (this.marks.includes(sq) ? ", marcada" : "") + (targets.has(sq) ? ", lance possível" : ""));
+          const checked = !!cell && cell.type === "k" && cell.color === inCheck;
+          if (checked) d.classList.add("incheck");
+          d.setAttribute("aria-label", MC.squareLabel(sq, cell) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (targets.has(sq) ? ", lance possível" : ""));
           d.setAttribute("aria-pressed", this.sel === sq);
           if (this.sel === sq) d.classList.add("sel");
           if (this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
@@ -99,6 +108,7 @@
         }
       }
       MC.gridRestore(el, hadFocus);
+      MC.effects.watch(this);
     }
 
     onClick(sq) {
@@ -119,6 +129,7 @@
         return;
       }
       this.sel = piece && piece.color === game.turn() ? sq : null;
+      if (this.sel) MC.sound.fx("pick");
       this.render();
     }
 

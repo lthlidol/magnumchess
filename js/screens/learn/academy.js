@@ -33,7 +33,7 @@
     });
   }
 
-  function openLesson(l) { L.lesson = l; L.i = 0; renderStep(); renderList(); }
+  function openLesson(l) { L.lesson = l; L.i = 0; renderStep(); renderList(); MC.effects.scene("begin", "Aula", l.title); }
 
   function renderStep() {
     const s = L.lesson.steps[L.i], last = L.i === L.lesson.steps.length - 1;
@@ -64,6 +64,7 @@
     if (!s.ok.includes(mv.san)) {
       L.game.undo();
       status(`${mv.san} não é o lance pedido. Tente de novo.`, "err");
+      MC.effects.answer(L.board, false);
       return false;
     }
     L.solved = true;
@@ -72,17 +73,20 @@
     L.board.setHint(null);
     L.board.setArrow(null);
     status(`${mv.san}. ${s.win}`, "ok");
+    MC.effects.answer(L.board, true);
     $("ac-hint").disabled = true;
     $("ac-next").disabled = false;
     return true;
   }
 
   function next() {
-    if (L.i < L.lesson.steps.length - 1) { L.i++; renderStep(); return; }
+    if (L.i < L.lesson.steps.length - 1) { L.i++; renderStep(); MC.sound.fx("step"); return; }
     MC.profile.finishLesson(L.lesson.id);
+    MC.effects.scene("done", "Aula concluída", L.lesson.title);
     const following = MC.LESSONS[MC.LESSONS.indexOf(L.lesson) + 1];
     if (following) return openLesson(following);
     renderList();
+    MC.effects.scene("stageEnd", "Trilha concluída", "Todas as aulas");
     status("Você chegou ao fim da trilha.", "ok");
   }
 

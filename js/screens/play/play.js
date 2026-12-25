@@ -11,6 +11,12 @@
   };
   // kept, because the player may be on another screen or come back to it
   const tell = (text, opts) => { P.said = [text, opts]; if ($("tab-treino").classList.contains("on")) MC.magno.tell(text, opts); };
+  // at the end of a game: his bubble must not cover the king that is falling
+  function tellLater(text, opts) {
+    const { at } = P, said = (P.said = [text, opts]);
+    if (!MC.magno.wide()) MC.magno.close();
+    MC.effects.after(() => { if (P.at === at && P.said === said) tell(text, opts); });
+  }
   const myMoves = () => P.game.history({ verbose: true }).filter((m) => m.color === P.human).length;
   const mine = (white) => (P.human === "w" ? white : -white);
 
@@ -55,24 +61,26 @@
     P.res = res;
     renderClocks();
     setStatus(text + (res === 1 ? " Você venceu." : res === 0 ? " Você perdeu." : ""), res === 0 ? "err" : "ok");
-    MC.sound.fx(P.tower ? (res === 1 ? "ko" : res === 0 ? "fall" : "right") : res === 1 ? "win" : res === 0 ? "wrong" : "right");
+    const { at } = P, kind = res === 1 ? "win" : res === 0 ? "lose" : "draw";
+    // the Torre has its own words and sounds, over the board
+    if (P.tower) MC.effects.after(() => { if (P.at !== at) return; MC.sound.fx({ win: "ko", lose: "fall", draw: "draw" }[kind]); MC.effects.party(kind); callout({ win: "K.O.", lose: "Fim da luta", draw: "Empate" }[kind]); });
+    else MC.effects.scene(kind, P.goal ? (res ? "Objetivo cumprido" : "Ainda não foi") : { win: "Vitória", lose: "Derrota", draw: "Empate" }[kind], P.goal ? P.goal.name : text);
     $("p-analyze").disabled = false;
     if (P.tower) {
       count();
-      callout(res === 1 ? "K.O." : res === 0 ? "Fim da luta" : "Empate");
       P.run = MC.towerRun();
       const said = MC.towerEnd(res, P.fight, myMoves());
       $("p-undo").disabled = $("p-hint").disabled = true;
-      return tell(said.text, { mood: res === 1 ? "feliz" : "calmo", actions: [...said.actions, ["Analisar partida", analyzeGame]] });
+      return tellLater(said.text, { mood: res === 1 ? "feliz" : "calmo", actions: [...said.actions, ["Analisar partida", analyzeGame]] });
     }
     if (P.test) return scored(res);
     if (P.goal) {
       if (res) MC.profile.bump("goals");
       const again = ["Tentar de novo", start, "primary"], study = ["Estudar o tema", () => MC.openConcept(P.goal.concept)];
-      return tell(res ? "Objetivo cumprido. Repita amanhã, até fazer sem pensar." : "Ainda não foi. Olhe a técnica no tema e volte: a posição é a mesma.", { mood: res ? "feliz" : "calmo", actions: [again, study] });
+      return tellLater(res ? "Objetivo cumprido. Repita amanhã, até fazer sem pensar." : "Ainda não foi. Olhe a técnica no tema e volte: a posição é a mesma.", { mood: res ? "feliz" : "calmo", actions: [again, study] });
     }
     count();
-    tell(res === 1 ? "Boa vitória. Vamos ver se ela foi limpa?" : res === 0 ? "Perder ensina mais, se você olhar onde a partida virou. Vamos ver juntos?" : "Empate. Vamos ver se havia algo melhor?",
+    tellLater(res === 1 ? "Boa vitória. Vamos ver se ela foi limpa?" : res === 0 ? "Perder ensina mais, se você olhar onde a partida virou. Vamos ver juntos?" : "Empate. Vamos ver se havia algo melhor?",
       { mood: res === 1 ? "feliz" : "calmo", actions: [["Analisar partida", analyzeGame, "primary"], ["Nova partida", start]] });
   }
   // a game counts when it was really played
@@ -100,7 +108,7 @@
     }
     if (!P.game.game_over()) return true;
     if (P.game.in_checkmate()) finish(P.game.turn() === P.human ? 0 : 1, "Xeque-mate.");
-    else finish(.5, "Empate.");
+    else finish(.5, P.game.in_stalemate() ? "Empate por afogamento." : P.game.insufficient_material() ? "Empate: falta material para o mate." : P.game.in_threefold_repetition() ? "Empate por repetição." : "Empate pela regra dos 50 lances.");
     return false;
   }
   function clearHelp() { P.hint = null; P.board.setHint(null); P.board.setArrow(null); }
@@ -115,7 +123,6 @@
     clearHelp();
     P.board.setLastMove(mv);
     if (P.tower) score(before, mv);
-    MC.sound.fx(mv.captured ? (P.tower ? "hit" : "take") : "move");
     if (!refresh()) return true;
     if (P.coach) comment(before, mv);
     else { startTimer(); engineMove(); }
@@ -204,7 +211,6 @@
     const mv = P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
     if (P.clockOn) P.time[P.human === "w" ? "b" : "w"] += P.inc;
     P.board.setLastMove(mv);
-    MC.sound.fx(mv.captured ? (P.tower ? "hit" : "take") : "move");
     P.turnAt = Date.now();
     if (!refresh()) return;
     if (P.test && myMoves() >= MC.coach.MOVES) return decide();
@@ -228,12 +234,12 @@
     const t = MC.coach.scoreTest(testNow(), P.bot, res), n = t.games.length;
     MC.profile.set("test", t);
     if (!t.end) {
-      return tell(`${res === 1 ? "Venceu. O próximo é mais forte." : res === 0 ? "Essa foi embora. O próximo é mais fraco." : "Empate honesto."} Por enquanto, seu nível fica perto de ${t.r}. ${n === 4 ? "Falta uma partida." : `Faltam ${MC.coach.GAMES - n} partidas.`}`,
+      return tellLater(`${res === 1 ? "Venceu. O próximo é mais forte." : res === 0 ? "Essa foi embora. O próximo é mais fraco." : "Empate honesto."} Por enquanto, seu nível fica perto de ${t.r}. ${n === 4 ? "Falta uma partida." : `Faltam ${MC.coach.GAMES - n} partidas.`}`,
         { mood: res === 1 ? "feliz" : "calmo", actions: [["Próxima partida", MC.startTest, "primary"], ["Continuar depois", leaveTest]] });
     }
     if (!MC.profile.get().elo.n) MC.profile.set("elo.r", t.r); // exercises start from here
     const stage = MC.course.stages[MC.coach.stageFor(t.r)];
-    tell(`Pronto. Seu nível fica perto de ${t.r}. É uma estimativa minha, não um rating oficial. O seu ponto do curso é a ${stage ? stage.title : "1ª etapa"}. O que você já sabe, resolva direto na prova.`,
+    tellLater(`Pronto. Seu nível fica perto de ${t.r}. É uma estimativa minha, não um rating oficial. O seu ponto do curso é a ${stage ? stage.title : "1ª etapa"}. O que você já sabe, resolva direto na prova.`,
       { mood: "feliz", actions: [["Ir para o curso", () => MC.goTo("curso"), "primary"], ["Analisar partida", analyzeGame]] });
   }
   function leaveTest() { P.test = false; start(); }
@@ -286,6 +292,7 @@
       tell(`${P.bot.name}. ${P.bot.bio} Jogue como você joga sempre.`, { mood: "pensa" });
     } else if (goal) tell(MC.coach.goalText(goal), { mood: "pensa" });
     else tell(P.bot ? `Seu adversário é ${P.bot.name}. ${P.bot.bio}` : "Hoje o adversário é o Stockfish. Procure lances firmes.", { quiet: true });
+    if (!tower) MC.effects.scene("begin", test ? `Partida ${t.games.length + 1} de ${MC.coach.GAMES}` : goal ? "Final" : "Partida", goal ? goal.name : `Contra ${P.bot ? P.bot.name : "Stockfish"}`);
     refresh();
     if (P.game.turn() !== P.human) engineMove();
     else { startTimer(); setStatus("Seu lance.", "busy"); }
@@ -300,6 +307,7 @@
       P.saved = null;
       MC.sound.fx("card");
     }
+    else MC.sound.fx("step");
     // undo back to the human's turn (one or two half-moves)
     P.game.undo();
     if (P.game.turn() !== P.human) P.game.undo();
@@ -422,6 +430,8 @@
       getGame: () => P.game,
       onMove: (f, to, pr) => onUserMove(f, to, pr),
       choosePromo: true,
+      me: () => P.human,
+      heavy: () => P.tower,
     });
     $("p-skillVal").textContent = $("p-skill").value;
     $("p-skill").addEventListener("input", () => ($("p-skillVal").textContent = $("p-skill").value));

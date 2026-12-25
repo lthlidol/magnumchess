@@ -7,7 +7,7 @@
   const P = { game: null, solution: [], idx: 0, board: null, id: null, hintLevel: 0, failed: false, puzzle: null, req: 0, queue: [], total: 0 }; // queue: the mistakes of one game, in order
 
   function setStatus(t, cls) { $("pz-status").textContent = t; $("pz-dot").className = "dot" + (cls ? " " + cls : ""); }
-  function playUci(uci) { P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : "q" }); }
+  function playUci(uci) { return P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : "q" }); }
 
   function startFrom(p) {
     P.puzzle = p;
@@ -49,7 +49,7 @@
     }
     P.idx = r.idx;
     P.board.setHint(null); P.board.setArrow(null);
-    P.board.setLastMove(r.last);
+    r.moves.forEach((m) => P.board.setLastMove(m));
     if (r.done) return finish();
     P.board.render();
     setStatus("Certo! Continue.", "busy");
@@ -60,6 +60,7 @@
     P.failed = true;
     rate(false);
     setStatus("Não é a melhor. Tente de novo.", "err");
+    MC.effects.answer(P.board, false);
   }
 
   // a position from a real game may have more than one good move
@@ -81,6 +82,7 @@
 
   function finish() {
     P.board.render();
+    MC.effects.answer(P.board, true);
     const success = !P.failed && P.hintLevel === 0;
     rate(success);
     MC.profile.bump("puzzlesSolved");
@@ -162,7 +164,7 @@
   function solve() {
     if (P.idx >= P.solution.length) return;
     rate(false);
-    while (P.idx < P.solution.length) { playUci(P.solution[P.idx]); P.idx++; }
+    while (P.idx < P.solution.length) { P.board.setLastMove(playUci(P.solution[P.idx])); P.idx++; }
     P.board.setArrow(null); P.board.setHint(null); P.board.render();
     MC.srs.record(P.id, false);
     setStatus("Solução mostrada.", "ok");

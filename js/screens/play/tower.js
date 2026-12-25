@@ -38,7 +38,7 @@
         const c = W.card(id), b = el("button", "item card"), t = el("span", "", c.name);
         t.append(el("small", "", c.text));
         b.append(MC.icon("star"), t);
-        b.onclick = () => { MC.saveTowerRun(W.take(run, id)); MC.sound.fx("climb"); render(); box.querySelector("button").focus(); };
+        b.onclick = () => { MC.saveTowerRun(W.take(run, id)); MC.sound.fx("climb"); MC.effects.party("done"); render(); box.querySelector("button").focus(); };
         return b;
       }));
       return;

@@ -38,7 +38,7 @@
     const buttons = () => { if (!test) $(p + "-hint").disabled = $(p + "-solve").disabled = E.done; };
 
     E.load = function (x) {
-      Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, done: false, checking: false, t0: Date.now() });
+      Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, shown: false, done: false, checking: false, t0: Date.now() });
       Object.assign(board.opts, { getGame: () => E.game, interactive: x.kind === "move", onMove, onSquare: x.kind === "square" ? onSquare : null });
       board.sel = board.hint = null;
       board.marks = [];
@@ -59,15 +59,17 @@
       E.done = true;
       board.opts.interactive = false;
       board.opts.onSquare = null;
+      MC.sound.fx("step"); // the same for right and wrong
       onDone(ok, time());
       return ok;
     }
-    function miss(text) { if (test) return endTest(false); E.failed = true; say(text, "err"); return false; }
+    function miss(text) { if (test) return endTest(false); E.failed = true; say(text, "err"); MC.effects.answer(board, false); return false; }
 
     function finish(late) {
       if (test) return endTest(true);
       const ok = !E.failed && !E.help;
       E.done = true;
+      if (!E.shown) MC.effects.answer(board, true);
       board.opts.interactive = false;
       board.opts.onSquare = null;
       board.hint = null;
@@ -148,7 +150,7 @@
     };
     E.solve = function (late) {
       if (E.done) return;
-      E.failed = true;
+      E.failed = E.shown = true;
       if (E.x.kind === "choice") mark();
       else if (E.x.kind === "square") board.marks = E.x.squares;
       else [wanted()[0], ...E.x.then.slice(E.step * 2)].forEach((s) => board.setLastMove(E.game.move(s)));
@@ -324,13 +326,20 @@
     $("co-state").textContent = `Situação: ${STATES[L.state(C.c)]}.` + (p ? ` Acertos de primeira: ${p.ok} de ${p.n}.` : " Resolva os exercícios para registrar progresso.");
   }
 
+  // the first topic of a stage opens the stage too
+  function begin(c) {
+    const K = MC.course, stage = K.stages.find((y) => y.courses.includes(c.course)), srs = MC.srs.all();
+    if (!stage.courses.some((x) => K.started(x, srs) || K.result(x))) MC.effects.scene("stage", ...stage.title.split(": "));
+    MC.effects.scene("begin", "Tópico", c.name);
+  }
+
   MC.openConcept = function (id) { MC.goTo("biblioteca/" + id); };
 
   MC.initConcept = async function () {
     const id = location.hash.split("/")[1];
     if (!C.board) {
       C.board = new MC.Board($("co-board"), $("co-arrowLayer"), { getGame: () => C.game, onMove: tryMove, choosePromo: true });
-      C.ex = player("co", C.board, () => { renderState(); $("co-go").classList.add("primary"); });
+      C.ex = player("co", C.board, () => { renderState(); $("co-go").classList.add("primary"); if (C.i === C.steps.length - 1) MC.effects.scene("done", "Tópico concluído", C.c.name); });
       $("co-first").onclick = () => showPly(0);
       $("co-prev").onclick = () => showPly(C.free ? C.ply : C.ply - 1);
       $("co-next").onclick = () => showPly(C.free ? C.ply : C.ply + 1);
@@ -369,7 +378,7 @@
     if (c.theme) more.push(button("", "Puzzles deste tema", () => MC.openPuzzles(c.theme)));
     if (c.opening) more.push(button("", "Ver na árvore de aberturas", () => MC.openOpening(c.opening)));
     $("co-more").replaceChildren(...more);
-    if (C.c !== c) { C.c = c; C.steps = [...c.examples, ...c.exercises]; openStep(0); }
+    if (C.c !== c) { C.c = c; C.steps = [...c.examples, ...c.exercises]; openStep(0); begin(c); }
     renderState();
   };
 
@@ -422,6 +431,7 @@
     $("de-ask").textContent = `Etapa ${r.i + 1} de ${r.g.steps.length}. ${D.x.ask}`;
     $("de-new").textContent = "Próxima etapa";
     $("de-new").disabled = true;
+    MC.sound.fx("step");
     startClock();
   }
   function endStep(ok) {
@@ -430,6 +440,7 @@
     $("de-new").disabled = false;
     if (!last) return;
     $("de-new").textContent = "Nova posição";
+    MC.effects.scene("done", "Posição resolvida", `${r.ok.filter(Boolean).length} de ${r.ok.length} etapas de primeira`);
     const failed = r.g.steps.filter((s, i) => !r.ok[i]).map((s) => MC.skills.byId[s.comp]);
     $("de-result").replaceChildren(el("h2", "", `${r.ok.filter(Boolean).length} de ${r.ok.length} etapas certas de primeira`),
       el("p", "note", failed.length ? "A posição travou nestas competências. Abra uma para treinar:" : "Você resolveu a posição inteira."),

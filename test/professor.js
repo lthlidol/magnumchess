@@ -4,11 +4,21 @@ const assert = require("assert");
 const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sound"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sound", "world/effects"]) require(`../js/${f}.js`);
 const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles/puzzles-offline.json");
 MC.library = MC.library || { exById: {} };
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// effects: which pieces move and which fall between two positions
+const between = (fen, ...sans) => { const g = new Chess(fen), moves = sans.map((m) => g.move(m)); return MC.effects.plan(fen, moves, g.fen()); };
+const trade = between("4k3/8/2p5/3p4/4P3/8/8/4K3 w - - 0 1", "exd5", "cxd5"); // both captured pieces fall, one after the other
+assert.deepEqual(trade.map((k) => [k.color, k.sq, k.hops.length, !!k.dead]), [["b", "d5", 0, true], ["w", "d5", 1, true], ["b", "d5", 1, false]]);
+assert(trade[0].dead < trade[1].dead);
+assert.deepEqual(between("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "exd6").map((k) => [k.sq, !!k.dead]), [["d5", true], ["d6", false]]); // en passant
+assert.deepEqual(between("4k3/8/8/8/8/8/8/R3K3 w Q - 0 1", "O-O-O").map((k) => k.type + k.sq), ["kc1", "rd1"]);
+assert.equal(between("4k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a8=Q")[0].type, "q");
+assert.equal(MC.effects.plan(new Chess().fen(), [new Chess("4k3/8/8/8/8/8/8/R3K3 w - - 0 1").move("Ra2")], "4k3/8/8/8/8/8/R7/4K3 b - - 1 1"), null); // another position: nothing to animate
 
 // a move is judged by the winning chance it costs, not by pawns
 assert.equal(MC.classify(900, 700, false).k, "good");

@@ -1,0 +1,187 @@
+"use strict";
+// What the player sees and hears when something happens: moves, captures, threats, check and mate on any board,
+// and the short scenes for the start and the end of a game, a lesson or a stage. Nothing here repeats or blocks a click.
+// With animations off only the sounds remain; the screens already say everything in text.
+(function (MC) {
+  const SLIDE = 190, GAP = 420; // ms: one move, and from one move to the next when several are shown
+  let until = 0; // when the effects now on a board end: what follows waits for it
+  const still = () => !MC.motion.on();
+  const at = (sq, flip) => { const f = sq.charCodeAt(0) - 97, r = +sq[1]; return flip ? [7 - f, r - 1] : [f, 8 - r]; };
+  const after = (fn) => setTimeout(() => setTimeout(fn, Math.max(0, until - performance.now())), 40); // 40: the board draws first
+
+  // Pieces that move or fall between two positions: {type, color, hops: [{t, from, to}], sq, dead (ms)}.
+  // null when these moves do not lead from one to the other (the player jumped to another position).
+  function plan(before, moves, now) {
+    const g = new Chess(), tokens = [];
+    if (!g.load(before)) return null;
+    const on = {}, token = (sq, p) => { if (!on[sq]) tokens.push((on[sq] = { ...p, hops: [], sq })); return on[sq]; };
+    const hop = (t, from, to, p) => { const k = token(from, p); delete on[from]; k.hops.push({ t, from, to }); k.sq = to; on[to] = k; return k; };
+    for (const [i, m] of moves.entries()) {
+      const t = i * GAP, p = g.get(m.from), hit = m.flags.includes("e") ? m.to[0] + m.from[1] : m.to, prey = m.captured && g.get(hit);
+      if (!p || !g.move({ from: m.from, to: m.to, promotion: m.promotion })) return null;
+      if (prey) { token(hit, prey).dead = t + SLIDE; delete on[hit]; }
+      const k = hop(t, m.from, m.to, p);
+      if (m.promotion) k.type = m.promotion;
+      const row = m.from[1];
+      if (m.flags.includes("k")) hop(t, "h" + row, "f" + row, { type: "r", color: p.color });
+      if (m.flags.includes("q")) hop(t, "a" + row, "d" + row, { type: "r", color: p.color });
+    }
+    return g.fen() === now ? tokens : null;
+  }
+
+  // one animation for all the hops of a piece, measured from the square where it ends
+  function travel(node, k, flip, size, end) {
+    const [x, y] = at(k.sq, flip), place = (sq) => { const [a, b] = at(sq, flip); return `translate(${(a - x) * size}px, ${(b - y) * size}px)`; };
+    const frames = [{ offset: 0, transform: place(k.hops[0].from) }];
+    for (const h of k.hops) frames.push({ offset: h.t / end, transform: place(h.from), easing: "ease-out" }, { offset: Math.min(1, (h.t + SLIDE) / end), transform: place(h.to) });
+    node.animate(frames, { duration: end });
+  }
+  function dot(box, x, y, color, size) {
+    const d = document.createElement("i");
+    d.className = "bit";
+    d.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:var(--${color})`;
+    box.append(d);
+    return d;
+  }
+  // a piece breaks into its own dots
+  function shatter(box, x, y, size, color, delay) {
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * 2 * Math.PI, far = size * (.5 + Math.random() * .6), d = dot(box, x, y, i % 3 ? color : "accent", Math.max(4, size / 9));
+      d.animate([{ opacity: 1, transform: "none" }, { opacity: 1, offset: .6 }, { opacity: 0, transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far + size * .4}px)` }], { duration: 420, delay, easing: "steps(9)", fill: "both" });
+    }
+  }
+  function ring(box, x, y, size, delay) {
+    const d = document.createElement("i");
+    d.className = "ring";
+    d.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
+    box.append(d);
+    d.animate([{ opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, offset: .4 }, { opacity: 1, scale: 1.15, offset: .7 }, { opacity: 0, scale: 1 }], { duration: 560, delay, easing: "steps(10)", fill: "both" });
+  }
+  const shiver = (node, delay) => node && node.animate([{ translate: "0" }, { translate: "-3px" }, { translate: "3px" }, { translate: "-3px" }, { translate: "0" }], { duration: 320, delay, easing: "steps(4)" });
+
+  function play(board) {
+    const game = board.opts.getGame(), now = game.fen(), before = board.shownFen, moves = board.queue.splice(0), fresh = board.fresh || [];
+    board.shownFen = now;
+    board.fresh = [];
+    if (!before || !moves.length || !board.el.offsetParent) return;
+    const tokens = plan(before, moves, now);
+    if (!tokens) return;
+    const end = (moves.length - 1) * GAP + SLIDE, last = moves[moves.length - 1], mate = last.san.endsWith("#"), check = last.san.endsWith("+");
+    const me = board.opts.me && board.opts.me(), scared = !mate && fresh.some((h) => h.color === me);
+    moves.forEach((m, i) => {
+      const t = (i * GAP + (m.captured ? SLIDE : 40)) / 1000;
+      MC.sound.fx(m.captured ? (board.opts.heavy && board.opts.heavy() ? "hit" : "take") : /[kq]/.test(m.flags) ? "castle" : "move", t);
+      if (m.promotion) MC.sound.fx("promo", t + .1);
+    });
+    if (mate || check) MC.sound.fx(mate ? "mate" : "check", end / 1000 + .06);
+    else if (scared) MC.sound.fx("threat", end / 1000 + .1);
+    until = performance.now() + (still() ? 0 : end) + (mate ? 1000 : check || scared ? 400 : last.captured ? 250 : 0);
+    if (still()) return;
+
+    const size = board.el.clientWidth / 8, stage = board.el.parentNode, box = document.createElement("div"), centre = (sq) => at(sq, board.flip).map((v) => (v + .5) * size);
+    const piece = (sq) => board.el.querySelector(`[data-sq="${sq}"] .pc`);
+    box.className = "fx";
+    box.setAttribute("aria-hidden", "true");
+    stage.append(box);
+    setTimeout(() => box.remove(), end + 1300);
+    for (const k of tokens) {
+      if (!k.dead) { if (piece(k.sq)) travel(piece(k.sq), k, board.flip, size, end); continue; }
+      const [x, y] = centre(k.sq), ghost = document.createElement("div");
+      ghost.className = "ghost";
+      ghost.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
+      ghost.append(MC.piece(k.type, k.color));
+      box.append(ghost);
+      if (k.hops.length) travel(ghost, k, board.flip, size, end);
+      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 60, delay: k.dead - 60, fill: "forwards" });
+      shatter(box, x, y, size, k.color === "w" ? "pc-white" : "pc-black", k.dead - 40);
+    }
+    if (last.captured) board.el.animate([{ translate: "0" }, { translate: "3px 2px" }, { translate: "-2px -2px" }, { translate: "0" }], { duration: 160, delay: end, easing: "steps(3)" });
+    fresh.forEach((h) => shiver(piece(h.square), end + 80));
+    if (!mate && !check) return;
+    const king = Object.entries(MC.pieceMap(now)).find(([, p]) => p.type === "k" && p.color === game.turn())[0], [x, y] = centre(king);
+    ring(box, x, y, size, end);
+    shiver(piece(king), end + 60);
+    if (!mate) return;
+    // the king falls and stays down for a moment
+    piece(king).animate([{ transform: "none" }, { transform: "rotate(90deg)", offset: .35 }, { transform: "rotate(82deg)", offset: .45 }, { transform: "rotate(90deg)", offset: .55 }, { transform: "rotate(90deg)" }], { duration: 1600, delay: end + 300, easing: "steps(8)" });
+    shatter(box, x, y, size, "hang", end + 480);
+  }
+
+  // ---------- Scenes: a band across the screen for a second and a half ----------
+  // kind: [sound, what falls, how many]
+  const KINDS = {
+    begin: ["begin"], done: ["done", ["success", "accent"], 14],
+    stage: ["stage"], stageEnd: ["stageEnd", ["accent", "success", "primary", "cl-chance"], 30],
+    win: ["win", ["accent", "success", "primary"], 26], lose: ["lose", ["control", "line"], 12], draw: ["draw", ["primary", "control"], 12],
+  };
+  const waiting = [];
+  let now = null, turn = 0, busy = false; // turn: a cleared scene must not start later
+
+  function rain(colors, count, slow) {
+    const box = document.createElement("div");
+    box.className = "fx rain";
+    box.setAttribute("aria-hidden", "true");
+    document.body.append(box);
+    const w = innerWidth, h = innerHeight;
+    for (let i = 0; i < count; i++) {
+      const d = dot(box, Math.random() * w, -20, colors[i % colors.length], 6 + (i % 3) * 3), side = (Math.random() - .5) * 160;
+      d.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translate(${side}px, ${h * (.55 + Math.random() * .45)}px) rotate(${slow ? 0 : 360}deg)`, opacity: 0 }], { duration: (slow ? 1900 : 1300) + Math.random() * 500, delay: Math.random() * 300, easing: "steps(24)", fill: "both" });
+    }
+    setTimeout(() => box.remove(), 2900);
+    return box;
+  }
+  const party = (kind) => { const [, colors, count] = KINDS[kind]; return colors && !still() ? rain(colors, count, kind === "lose") : null; };
+  function next(id) {
+    if (id !== turn) return;
+    const s = waiting.shift();
+    busy = !!s;
+    if (!s) return;
+    MC.sound.fx(KINDS[s.kind][0]);
+    if (!still()) {
+      const band = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span");
+      band.className = "scene " + s.kind;
+      band.setAttribute("aria-hidden", "true");
+      b.textContent = s.title;
+      t.textContent = s.text || "";
+      band.append(b, t);
+      document.body.append(band);
+      band.onanimationend = (e) => { if (e.target === band) band.remove(); };
+      now = [band, party(s.kind)];
+    }
+    setTimeout(next, still() ? 700 : 1450, id);
+  }
+
+  MC.effects = {
+    plan, after, party,
+    // called by every drawing of a board; one look per frame, when all is drawn
+    watch(board) { board.frame = board.frame || requestAnimationFrame(() => { board.frame = 0; play(board); }); },
+    // a right or a wrong answer, on the board where it was given
+    answer(board, ok) {
+      after(() => {
+        MC.sound.fx(ok ? "right" : "wrong");
+        if (still()) return;
+        const stage = board.el.parentNode;
+        if (!ok) shiver(stage, 0);
+        stage.classList.remove("yes", "no");
+        void stage.offsetWidth; // restart the animation
+        stage.classList.add(ok ? "yes" : "no");
+      });
+    },
+    // the same kind again replaces the one still waiting
+    scene(kind, title, text) {
+      const i = waiting.findIndex((s) => s.kind === kind);
+      if (i >= 0) waiting.splice(i, 1);
+      waiting.push({ kind, title, text });
+      if (!busy) { busy = true; const id = ++turn; after(() => next(id)); }
+    },
+    // another screen: what was about the last one goes away
+    clear() { waiting.length = 0; turn++; busy = false; if (now) now.forEach((n) => n && n.remove()); now = null; },
+    // Magno, or only his bubble, comes in (true) or leaves. Returns the animation, or null when nothing moves
+    magno(node, on, whole) {
+      MC.sound.fx(on ? "magnoIn" : "magnoOut");
+      if (still()) return null;
+      const out = whole ? { translate: "0 130%" } : { scale: .15, opacity: 0 }, home = whole ? { translate: "0" } : { scale: 1, opacity: 1 };
+      return node.animate(on ? [out, home] : [home, out], { duration: on ? 260 : 180, easing: `steps(${on ? 6 : 4})`, fill: on ? "none" : "forwards" });
+    },
+  };
+})(window.MC);

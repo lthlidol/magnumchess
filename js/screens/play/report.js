@@ -142,7 +142,7 @@
     MC.asGood(R.game.fen(), after).catch(() => false).then((good) => {
       if (R.retry !== t) return;
       t.busy = false;
-      MC.sound.fx(good ? "right" : "wrong");
+      MC.effects.answer(R.board, good);
       $("rp-dot").className = "dot " + (good ? "ok" : "err");
       $("rp-status").textContent = good ? `${mv.san}. Era isso.` : `${mv.san} ainda não. Tente de novo.`;
       MC.magno.react(good);
