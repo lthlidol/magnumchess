@@ -40,7 +40,7 @@ As dicas têm voz gravada; os comentários de lance saem num murmúrio. As músi
 
 ![A Torre: oito andares, cada um com um adversário e seu rating](docs/img/torre.png)
 
-Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma carta. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
+Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma carta. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos ratings: cada andar treina um golpe, do garfo ao ataque ao rei, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
 
 Os ratings são do próprio site: ordenam os adversários e não equivalem a um rating oficial.
 
@@ -54,7 +54,7 @@ Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lance
 
 - **Estudar:** Curso, Aulas, Biblioteca, Aberturas e Glossário.
 - **Praticar:** Puzzles, Desafios, Reflexos, Visualização, Cálculo e Laboratório.
-- **Jogar:** Partida contra oito adversários, o Stockfish ou sete finais com objetivo; Torre; Análise e Revisão das suas partidas públicas.
+- **Jogar:** Partida contra oito adversários, o Stockfish ou sete finais com objetivo; duas Torres; Análise e Revisão das suas partidas públicas.
 - **Progresso:** 15 competências com nota, Diagnóstico, Perfil e Diário. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.
@@ -93,7 +93,7 @@ Abra `http://localhost:8000`.
 
 ## Privacidade
 
-O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Perfil para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha.
+O Perfil mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Perfil para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha.
 
 ## Licenças
 

@@ -149,7 +149,7 @@ MOODS = {
     "pensa": ({"#": [(8, 8), (9, 8), (8, 9), (9, 9)]}, [(12, 16), (13, 16)]),
     "alerta": ({"#": [(7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10)]}, [(11, 16), (12, 16), (11, 17), (12, 17)]),
 }
-# ---- the eight opponents: left half of a 16x16 face, mirrored. # outline, a b c own colours, w white ----
+# ---- the opponents of the two Torres: left half of a 16x16 face, mirrored. # outline, a b c own colours, w white ----
 FACES = {
     "pingo": ".......# ......#a .....#aa ....#aaa ...#aaaa ..#aaaaa ..#aaaaa .#aaaaaa .#aawwaa .#aaw#aa .#aaaaaa .#abaaa# .#bbaaaa ..#bbbaa ...#bbbb ....####",
     "trote": "..##.... ..#a#... ..#aa### ..#aaacc ..#aaacc .#aaaacc .#aw#aac .#aw#aaa .#aaaaaa ..#aaaaa ..#aabbb ...#bbbb ...#b#bb ...#bbbb ....#b## .....###",
@@ -159,6 +159,14 @@ FACES = {
     "regua": ".......# ......#c ..###### ..#aaaaa ..#a#a#a ..#aaaaa .##bbbbb .#cb###b .##bwc#b ..#b###b ..#bbbbb ..#bb### ..#bb#w# ..#bb### ..#bbbbb ..######",
     "sombra": ".....### ...##aaa ..#aaaaa ..#aaabb .#aaab## .#aab### .#aab#cc .#aab#cc .#aab### .#aab### .#aaab## .#aaaab# #aaaaaab #aaaaaaa #abababa ########",
     "muralha": "##.##.## #a##a##a #aaaaaaa #bbbbbbb #aaa#aaa #aa###aa #a#cc#aa #a#cc#aa #aa##aaa #bbbbbbb #aaaaaaa #a###### #a#w#w#w #a###### #aaaaaaa ########",
+    "zuca": "........ ...##### ..#aaaaa .#aaaaaa .#a##aaa #aaw#aaa #aaw#aaa #aaaaaaa #a###### #a#w#w#w #a#ccccc #a#ccccc #a#w#w#w #aa##### .#aaaabb ..######",
+    "tridente": "#.....#. ##...##. #c#..#c# #c#..#c# #cc##cc# .#cccccc ..##aaaa .#aaaaaa .#a##aaa .#aaw#aa .#aaw#aa .#aaaaaa .#aa#### ..#aaaww ...#aabb ....####",
+    "agulha": ".......# ......#c ......#c .....#cc .....##c ....#aaa ...#aaaa ..#aaaaa ..#a##aa ..#aw#aa ..#aaaaa ..#aaaa# ...#aaa# ...#bbaa ....#bbb .....###",
+    "brasa": "......#. .....#c# ...#.#cc ..#c##cc ..#cccww ..##cwww .#aa###w .#aaaaa# #aa##aaa #aac#aaa #aac#aaa #aaaaaaa #abaa### .#baaaaa ..#bbbaa ...#####",
+    "cortina": "######## #bbbbbbb ######## #aa#aa#. #aa#aa## #aa#a#ww #aa#a#w# #aa#a#w# #aa#a#ww #aa#aa## #cc#cc#. #aa#a#.. #aa#a#.. #aa#aa#. #aa#aa#. ########",
+    "tunel": "...##### ..#aaaaa .#aaaaaa .#a##### .#a#wwww .#a#w##w .#a#w##w .#a#wwww .#a##### .#aaaaaa .#acca#b .#acca#b .#aaaaaa .####### ..#b#b#b .#######",
+    "oferta": "..###... .#ccc#.. .#c##c#. ..#ccc#c ...####c ######## #aaaaa#c #aaaaa#c ######## .#aaaa#c .#a##a#c .#aw#a#c .#aaaa#c .#aa###c .#bbbb#c .#######",
+    "tormenta": "....###. ...#aaa# ..#aaaaa .##aaaaa #aaaaaaa #aa##aaa #aaa##aa #aaaw#aa #aaaaaaa #bbaa### .#bbbbbb ..###### ...#cc#. ..#cc##. ..##c#.. ...##...",
 }
 # ---- icons: 12x12, same rule ----
 ICONS = {

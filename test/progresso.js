@@ -111,7 +111,7 @@ assert.throws(() => MC.parseBackup("oi"));
 const evil = MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: { stats: { gamesPlayed: "<img>" }, lessons: { nope: true, valor: true }, elo: { r: "9" }, diary: [{ at: 1 }, null], diag: 3 },
   srs: { x: null }, mistakes: [{ id: "m", fen: "lixo", solution: ["e2e4"] }, { id: "n", fen: new Chess().fen(), solution: ["<b>"] }] }));
 // Torre in a backup: a climb is kept, and impossible values are not
-P.set("tower", { run: { floor: 3, fichas: 2, score: 900, cards: ["olho"], offer: null }, best: 3, score: 900, tops: 0 });
+P.set("tower", { run: { t: "classica", floor: 3, fichas: 2, score: 900, cards: ["olho"], offer: null }, best: 3, score: 900, tops: 0 });
 assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, P.get().tower);
 P.set("tower", { run: { floor: 99 }, best: 99, score: -1, tops: "x" });
 assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, { run: null, best: 8, score: 0, tops: 0 });

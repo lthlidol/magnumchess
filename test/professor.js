@@ -4,7 +4,7 @@ const assert = require("assert");
 const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sound", "world/effects"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sprites", "world/sound", "world/effects"]) require(`../js/${f}.js`);
 const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles/puzzles-offline.json");
 MC.library = MC.library || { exById: {} };
 let seed = 7;
@@ -150,7 +150,7 @@ assert.equal(W.end({ ...W.newRun(), fichas: 1 }, f, 0, 20).run, null);
 assert.equal(W.end(run, f, .5, 20).run, run);
 let up = W.newRun();
 for (let i = 0; i < W.size(); i++) {
-  assert(new Chess().load((W.RULES[i] || {}).fen || start));
+  assert(new Chess().load((W.rule(up) || {}).fen || start));
   const e = W.end(up, f, 1, 30, rnd);
   assert(e.score > up.score);
   if (i === W.size() - 1) { assert(e.top && !e.run); break; }
@@ -159,6 +159,30 @@ for (let i = 0; i < W.size(); i++) {
   up = W.take(e.run, e.run.offer[0]);
 }
 assert.equal(W.canHelp({ ...run, cards: ["volta"], floor: 7 }, "volta"), false, "sem ajuda no chefe");
+// Torre da Tática: ideas that a move creates
+const idea = (fen, san) => T.motifs(fen, new Chess(fen).move(san));
+assert.deepEqual(idea("r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1", "Nc7+"), ["garfo"]);
+assert.deepEqual(idea("4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "Bb5"), ["cravada"]);
+assert.deepEqual(idea("4k3/3n4/8/8/B7/8/8/4K3 w - - 0 1", "Bb5"), [], "andar na mesma linha não crava de novo");
+assert.deepEqual(idea("r7/8/8/3k4/8/8/8/4KB2 w - - 0 1", "Bg2+"), ["espeto"]);
+assert.deepEqual(idea("4k3/8/8/4q3/8/4N3/8/4RK2 w - - 0 1", "Nc4"), ["descoberto"]);
+assert.deepEqual(idea("6k1/5ppp/8/8/8/8/8/R3K3 w Q - 0 1", "Ra8#"), ["corredor"]);
+assert.deepEqual(idea("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1", "O-O"), []);
+{
+  const run = W.newRun("tatica"), f = W.fight(run), fen = "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1", mv = new Chess(fen).move("Nc7+");
+  assert.equal(W.move(run, f, fen, mv).gain, 30, "garfo 25 + xeque 5");
+  assert.equal(W.move(W.newRun(), f, fen, mv).gain, 5, "na Clássica o golpe não vale pontos");
+  const bots = W.TOWERS.tatica.bots;
+  assert.deepEqual(bots.map((b) => b.r), T.BOTS.map((b) => b.r));
+  for (const b of bots) { assert(new Chess().load(b.rule.fen)); assert(concepts.has(b.rule.concept), b.rule.concept); assert(!T.bot(b.id)); }
+  const both = [...bots, ...T.BOTS]; assert.equal(new Set(both.map((b) => b.id)).size, 16); assert(both.every((b) => MC.FACES[b.id]));
+  // the taste shows: with two equal moves, Tridente prefers the fork
+  let n = 0; for (let i = 0; i < 500; i++) if (T.botMove(fen, [{ move: "d5f4", cp: 0 }, { move: "d5c7", cp: 0 }], { ...bots[1], casual: 0 }, rnd) === "d5c7") n++;
+  assert(n > 350, "garfos: " + n);
+  P.set("towers.tatica", { run: { ...run, floor: 2 }, best: 2, score: 10, tops: 0 }); P.set("towerAt", "tatica");
+  const back = MC.parseBackup(MC.makeBackup()).profile;
+  assert.deepEqual([back.towers, back.towerAt], [P.get().towers, "tatica"]);
+}
 assert.equal(W.life("4k3/8/8/8/8/8/8/4K3 w - - 0 1", start, "w"), 0);
 assert.deepEqual(MC.sound.syllables("Olá, rei.").list.map((s) => s.v), ["o", "a", "e"]);
 console.log(`ok: ${T.BOTS.length} adversários, ${T.GOALS.length} finais, ${threats.length} ameaças`);
@@ -177,19 +201,19 @@ if (process.argv[2] === "motor") {
   });
   const val = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
   (async () => {
-    const pairs = [[2, 0], [4, 2], [6, 4], [7, 5]], part = process.argv[3]; // "motor 0" plays only the first pair
+    const pairs = [[2, 0], [4, 2], [6, 4], [7, 5], [3, 1], [7, 4]], part = process.argv[3]; // "motor 0" plays only the first pair
     for (const [hi, lo] of part ? [pairs[part]] : pairs) {
       let points = 0;
       for (let n = 0; n < 4; n++) {
-        const x = new Chess(), strong = n % 2 ? "b" : "w";
+        const x = new Chess(), strong = n % 2 ? "b" : "w", B = part > 3 ? W.TOWERS.tatica.bots : T.BOTS; // the last two pairs are of the Torre da Tática
         for (let ply = 0; ply < 80 && !x.game_over(); ply++) {
-          const bot = T.BOTS[x.turn() === strong ? hi : lo], m = T.botMove(x.fen(), await ask(x.fen(), bot), bot);
+          const bot = B[x.turn() === strong ? hi : lo], m = T.botMove(x.fen(), await ask(x.fen(), bot), bot);
           assert(x.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] }), m + " " + x.fen());
         }
         const mat = x.board().flat().filter(Boolean).reduce((t, p) => t + val[p.type] * (p.color === strong ? 1 : -1), 0);
         points += x.in_checkmate() ? (x.turn() === strong ? 0 : 1) : mat > 2 ? 1 : mat < -2 ? 0 : .5;
       }
-      console.log(`${T.BOTS[hi].name} x ${T.BOTS[lo].name}: ${points} de 4`);
+      console.log(`${part > 3 ? "Tática, " : ""}andar ${hi + 1} x andar ${lo + 1}: ${points} de 4`);
       assert(points >= 2, "o mais forte perdeu");
     }
     process.exit(0);

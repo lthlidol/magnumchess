@@ -40,7 +40,7 @@ js/
       drills.js        perguntas de Reflexos
     coach/             o professor
       coach.js         adversários, selos e motivo dos erros, desafio de nível, finais com objetivo
-      tower.js         Torre: pontos, cartas, fichas e regras dos andares
+      tower.js         as duas Torres: adversários, pontos, cartas, fichas e regras dos andares
       habit.js         meta do dia, missões e o que se ganha
     progress/          o que o jogador já fez
       profile.js       perfil e estatísticas (localStorage)

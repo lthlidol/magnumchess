@@ -25,6 +25,7 @@
     ["Técnica de final", "cumpra 5 finais com objetivo", (p) => p.stats.goals >= 5],
     ["Meio caminho", "vença o 4º andar da Torre", (p) => p.tower.best >= 4],
     ["Dono da Torre", "chegue ao topo da Torre", (p) => p.tower.tops >= 1],
+    ["Olho tático", "chegue ao topo da Torre da Tática", (p) => p.towers.tatica.tops >= 1],
     ["Bom reflexo", "acerte 100 perguntas em Reflexos", (p) => p.stats.drills >= 100],
     ["Palavra cumprida", "alcance a meta do dia 10 vezes", (p) => Object.keys(p.hits).length >= 10],
     ["Quatro dígitos", "alcance 1000 de Elo de treino", (p) => p.elo.r >= 1000],

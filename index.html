@@ -286,7 +286,7 @@
         <p id="p-towerinfo"></p>
         <p class="gain" id="p-source" role="status"></p>
         <button id="p-towerout">Ver a torre</button>
-        <p class="note">Pontos = (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador. Sair não perde a luta; desistir perde.</p>
+        <p class="note">Pontos = (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador. Na Torre da Tática, garfo, cravada, espeto, ataque descoberto e corredor também valem. Sair não perde a luta; desistir perde.</p>
       </div>
       <div class="block" id="p-testbox" hidden>
         <h2>Desafio do Magno</h2>
@@ -751,6 +751,7 @@
   <section class="section doc two" id="tab-torre">
     <header class="intro"><h1>Torre</h1><p>Oito adversários, um por andar, do mais fraco ao mais forte. Vença todos para chegar ao topo.</p></header>
     <div class="panel">
+      <div class="block"><div class="chips" id="to-pick" role="group" aria-label="Qual Torre"></div><p class="note" id="to-about"></p></div>
       <div class="block" id="to-now"></div>
       <div class="block" id="to-cardbox"><h2>Suas cartas</h2><ul class="tips" id="to-cards"></ul></div>
       <div class="block"><h2>Recordes</h2><p id="to-best"></p><button class="danger" id="to-quit">Desistir da subida</button></div>

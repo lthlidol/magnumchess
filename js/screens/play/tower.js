@@ -3,15 +3,27 @@
 (function (MC) {
   const $ = MC.$, W = MC.tower;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  const saved = () => MC.profile.get().tower;
-  const save = (t) => MC.profile.set("tower", { ...saved(), ...t });
-  MC.towerRun = () => saved().run;
-  MC.saveTowerRun = (run) => save({ run });
+  // t = which Torre; without it, the one on the screen
+  const at = () => MC.profile.get().towerAt;
+  const saved = (t = at()) => (t === "classica" ? MC.profile.get().tower : MC.profile.get().towers[t]);
+  const save = (v, t = at()) => MC.profile.set(t === "classica" ? "tower" : "towers." + t, { ...saved(t), ...v });
+  MC.towerRun = (t) => saved(t).run;
+  MC.saveTowerRun = (run, t) => save({ run }, t);
+
+  function picker() {
+    $("to-pick").replaceChildren(...Object.entries(W.TOWERS).map(([t, w]) => {
+      const b = el("button", "chip" + (t === at() ? " on" : ""), w.name);
+      b.setAttribute("aria-pressed", t === at());
+      b.onclick = () => { MC.profile.set("towerAt", t); MC.sound.fx("step"); render(); $("to-pick").querySelector(".on").focus(); };
+      return b;
+    }));
+    $("to-about").textContent = W.TOWERS[at()].text;
+  }
 
   function floors(run) {
     const now = run ? run.floor : -1;
-    return MC.coach.BOTS.map((b, i) => {
-      const li = el("li", "floor" + (i === now ? " now" : i < now ? " done" : "")), t = el("div"), rule = W.RULES[i];
+    return W.TOWERS[at()].bots.map((b, i) => {
+      const li = el("li", "floor" + (i === now ? " now" : i < now ? " done" : "")), t = el("div"), rule = W.TOWERS[at()].rules[i];
       if (i === now) li.setAttribute("aria-current", "step");
       t.append(el("b", "", b.name), el("small", "", rule ? rule.name : b.bio));
       li.append(el("span", "nth", i + 1), MC.botFace(b.id), t, el("span", "rate", b.r), el("span", "state", i < now ? "Vencido" : i === now ? "Agora" : ""));
@@ -21,16 +33,17 @@
   const coins = (n) => { const s = el("span", "coins"); s.setAttribute("role", "img"); s.setAttribute("aria-label", `${n} ${n === 1 ? "ficha" : "fichas"}`); s.append(...Array.from({ length: n }, () => MC.icon("coin"))); return s; };
 
   function render() {
-    const { run, best, score, tops } = saved(), box = $("to-now"), bot = run && MC.coach.BOTS[run.floor];
+    const { run, best, score, tops } = saved(), box = $("to-now"), bot = run && W.bot(run);
+    picker();
     $("to-floors").replaceChildren(...floors(run));
-    $("to-best").textContent = best ? `Andar mais alto: ${best} de ${W.size()}. Maior placar: ${score}.${tops ? ` Topo alcançado: ${tops} ${tops === 1 ? "vez" : "vezes"}.` : ""}` : "Você ainda não subiu.";
+    $("to-best").textContent = best ? `Andar mais alto: ${best} de ${W.size(at())}. Maior placar: ${score}.${tops ? ` Topo alcançado: ${tops} ${tops === 1 ? "vez" : "vezes"}.` : ""}` : "Você ainda não subiu.";
     $("to-quit").hidden = !run;
     $("to-cardbox").hidden = !run;
     if (run) $("to-cards").replaceChildren(...(run.cards.length ? run.cards.map((id) => { const c = W.card(id), li = el("li", "", c.name + ": "); li.append(c.text); return li; }) : [el("li", "note", "Nenhuma ainda. Você escolhe uma a cada andar vencido.")]));
     if (!run) {
       box.replaceChildren(el("h2", "", "Oito andares, oito adversários"),
         el("p", "", `Vença para subir. Perder gasta uma das ${W.FICHAS} fichas; empate não gasta. A cada andar você escolhe uma carta.`),
-        Object.assign(el("button", "primary", "Começar a subida"), { id: "to-start", onclick: () => { MC.saveTowerRun(W.newRun()); MC.startTower(); } }));
+        Object.assign(el("button", "primary", "Começar a subida"), { id: "to-start", onclick: () => { MC.saveTowerRun(W.newRun(at())); MC.startTower(); } }));
       return;
     }
     if (run.offer) {
@@ -43,8 +56,8 @@
       }));
       return;
     }
-    const vs = el("div", "versus"), you = el("div"), it = el("div"), rule = W.RULES[run.floor];
-    const king = el("span", "you"); king.append(MC.piece("k", W.human(run.floor)));
+    const vs = el("div", "versus"), you = el("div"), it = el("div"), rule = W.rule(run);
+    const king = el("span", "you"); king.append(MC.piece("k", W.human(run)));
     you.append(king, el("b", "", MC.profile.get().name || "Você"));
     it.append(MC.botFace(bot.id), el("b", "", bot.name), el("small", "", "rating " + bot.r));
     vs.append(you, el("span", "vs", "VS"), it);
@@ -53,15 +66,16 @@
   }
 
   // called when a fight ends; returns what Magno says about it
-  MC.towerEnd = function (res, f, moves) {
-    const t = saved(), run = t.run, bot = MC.coach.BOTS[run.floor], out = W.end(run, f, res, moves);
-    save({ run: out.run, best: Math.max(t.best, run.floor + (res === 1 ? 1 : 0)), score: Math.max(t.score, out.score), tops: t.tops + (out.top ? 1 : 0) });
+  MC.towerEnd = function (res, f, moves, id) {
+    const t = saved(id), run = t.run, bot = W.bot(run), rule = W.rule(run), out = W.end(run, f, res, moves);
+    save({ run: out.run, best: Math.max(t.best, run.floor + (res === 1 ? 1 : 0)), score: Math.max(t.score, out.score), tops: t.tops + (out.top ? 1 : 0) }, id);
     const back = [out.top ? "Ver a torre" : "Voltar à torre", () => MC.goTo("torre"), "primary"], again = ["Tentar de novo", MC.startTower, "primary"];
+    const study = rule && rule.concept ? [["Estudar: " + rule.name.toLowerCase(), () => MC.openConcept(rule.concept)]] : [];
     if (out.top) return { text: `O topo. Você passou pelos oito, com ${out.score} pontos. Eu guardo esta torre há muito tempo, e poucos chegam aqui.`, actions: [back] };
     if (res === 1) return { text: `${bot.name} caiu. ${f.points} de jogadas, ${bot.r} do andar${out.speed ? ` e ${out.speed} de rapidez` : ""}: mais ${out.prize} pontos. Suba e escolha uma carta.`, actions: [back] };
     if (res === .5) return { text: "Empate. Ninguém desce, ninguém sobe. Outra vez?", actions: [again, ["Voltar à torre", back[1]]] };
-    if (out.run) return { text: `${bot.name} segurou o andar. ${out.run.fichas === 1 ? "Resta uma ficha" : `Restam ${out.run.fichas} fichas`}. Quer rever o que aconteceu antes de voltar?`, actions: [again, ["Voltar à torre", back[1]]] };
-    return { text: `As fichas acabaram no andar ${run.floor + 1}, com ${out.score} pontos. Analise esta partida: ela mostra o que treinar antes da próxima subida.`, actions: [back] };
+    if (out.run) return { text: `${bot.name} segurou o andar. ${out.run.fichas === 1 ? "Resta uma ficha" : `Restam ${out.run.fichas} fichas`}. Quer rever o que aconteceu antes de voltar?`, actions: [again, ...study, ["Voltar à torre", back[1]]] };
+    return { text: `As fichas acabaram no andar ${run.floor + 1}, com ${out.score} pontos. Analise esta partida: ela mostra o que treinar antes da próxima subida.`, actions: [back, ...study] };
   };
 
   MC.initTower = function () {

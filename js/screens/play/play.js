@@ -6,7 +6,7 @@
     game: new Chess(), board: null, human: "w", thinking: false,
     clockOn: false, time: { w: 0, b: 0 }, inc: 0, timer: null, over: false,
     spent: [], turnAt: 0, at: 0, flagged: false, // thinking time by half-move, start of this turn, start of the game, lost on time
-    bot: null, goal: null, test: false, coach: false, tower: false, fight: null, // opponent (null = Stockfish), endgame goal, level test, Magno comments on each move, fight of the Torre and its counters
+    bot: null, goal: null, test: false, coach: false, tower: false, fight: null, // opponent (null = Stockfish), endgame goal, level test, Magno comments on each move, which Torre and the counters of its fight
     wait: false, res: null, hint: null, lesson: null, // waiting for an answer to Magno, result, position of the last hint, position sent by a lesson
   };
   // kept, because the player may be on another screen or come back to it
@@ -68,8 +68,8 @@
     $("p-analyze").disabled = false;
     if (P.tower) {
       count();
-      P.run = MC.towerRun();
-      const said = MC.towerEnd(res, P.fight, myMoves());
+      P.run = MC.towerRun(P.tower);
+      const said = MC.towerEnd(res, P.fight, myMoves(), P.tower);
       $("p-undo").disabled = $("p-hint").disabled = true;
       return tellLater(said.text, { mood: res === 1 ? "feliz" : "calmo", actions: [...said.actions, ["Analisar partida", analyzeGame]] });
     }
@@ -258,16 +258,16 @@
   function begin({ test = false, goal = null, lesson = null, tower = false }) {
     stopTimer();
     Object.assign(P, { over: false, counted: false, thinking: false, wait: false, res: null, spent: [], flagged: false, test, goal, lesson, tower, saved: null });
-    const run = tower && MC.towerRun(), rule = tower && MC.tower.RULES[run.floor];
+    const run = tower && MC.towerRun(tower), rule = tower && MC.tower.rule(run);
     if (tower) P.fight = MC.tower.fight(run);
     P.at = Math.max(Date.now(), P.at + 1); // also names the game: never the same twice
     P.turnAt = Date.now();
     P.game.load(goal ? goal.fen : lesson ? lesson.fen : (rule && rule.fen) || START);
     P.start = P.game.fen();
     const t = test && testNow();
-    P.bot = tower ? MC.coach.BOTS[run.floor] : test ? MC.coach.testBot(t) : goal || lesson ? null : MC.coach.bot($("p-bot").value) || null;
+    P.bot = tower ? MC.tower.bot(run) : test ? MC.coach.testBot(t) : goal || lesson ? null : MC.coach.bot($("p-bot").value) || null;
     P.coach = !test && !goal && !tower && $("p-coach").checked;
-    P.human = tower ? MC.tower.human(run.floor) : test ? (t.games.length % 2 ? "b" : "w") : goal ? P.game.turn() : lesson ? lesson.color : $("p-color").value;
+    P.human = tower ? MC.tower.human(run) : test ? (t.games.length % 2 ? "b" : "w") : goal ? P.game.turn() : lesson ? lesson.color : $("p-color").value;
     P.clockOn = !test && !goal && !tower && $("p-clockon").checked;
     const mins = Math.max(1, Math.min(60, +$("p-clockmin").value || 5));
     P.inc = Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
@@ -279,14 +279,14 @@
     $("p-setup").hidden = test || tower;
     $("p-towerbox").hidden = !tower;
     $("p-source").textContent = "";
-    $("tab-treino").classList.toggle("fight", tower);
+    $("tab-treino").classList.toggle("fight", !!tower);
     $("p-testbox").hidden = !test;
     $("p-hint").disabled = $("p-undo").disabled = $("p-analyze").disabled = test || tower; // analysing is help too
     if (tower) {
-      $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size()}, contra ${P.bot.name}, rating ${P.bot.r}.${rule ? ` ${rule.name}: ${rule.text}` : ""}`;
-      tell(rule ? `Andar ${run.floor + 1}. ${rule.text}` : `Andar ${run.floor + 1}: ${P.bot.name}. ${P.bot.bio}`, { mood: "alerta" });
+      $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(tower)}, contra ${P.bot.name}, rating ${P.bot.r}.${rule ? ` ${rule.name}: ${rule.text}` : ""}`;
+      tell(rule ? `Andar ${run.floor + 1}: ${P.bot.name}. ${rule.text}` : `Andar ${run.floor + 1}: ${P.bot.name}. ${P.bot.bio}`, { mood: "alerta" });
       MC.sound.fx("fight");
-      callout(run.floor === MC.tower.size() - 1 ? "Chefe final" : `Andar ${run.floor + 1}`);
+      callout(run.floor === MC.tower.size(tower) - 1 ? "Chefe final" : `Andar ${run.floor + 1}`);
     } else if (test) {
       $("p-testinfo").textContent = `Partida ${t.games.length + 1} de ${MC.coach.GAMES}, contra ${P.bot.name}. Sem dica e sem voltar lance. Depois de ${MC.coach.MOVES} lances seus, a posição decide.`;
       tell(`${P.bot.name}. ${P.bot.bio} Jogue como você joga sempre.`, { mood: "pensa" });
@@ -301,8 +301,8 @@
   function undo() {
     if ((P.thinking && !P.wait) || P.test || !P.game.history().length) return;
     if (P.tower) {
-      if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(), "volta")) return;
-      MC.saveTowerRun(MC.tower.spend(MC.towerRun(), "volta"));
+      if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(P.tower), "volta")) return;
+      MC.saveTowerRun(MC.tower.spend(MC.towerRun(P.tower), "volta"), P.tower);
       P.fight = P.saved.fight;
       P.saved = null;
       MC.sound.fx("card");
@@ -326,8 +326,8 @@
   async function hint() {
     if (P.game.turn() !== P.human || P.thinking || P.over || P.test) return;
     if (P.tower && !(P.hint && P.hint.fen === P.game.fen())) {
-      if (!MC.tower.canHelp(MC.towerRun(), "olho")) return;
-      MC.saveTowerRun(MC.tower.spend(MC.towerRun(), "olho"));
+      if (!MC.tower.canHelp(MC.towerRun(P.tower), "olho")) return;
+      MC.saveTowerRun(MC.tower.spend(MC.towerRun(P.tower), "olho"), P.tower);
       MC.sound.fx("card");
     }
     const fen = P.game.fen(), res = await ask(fen, { movetime: 400, multipv: 1 });
@@ -343,7 +343,7 @@
   // what anyone can see on the board: the music follows it
   MC.gameMood = function () {
     const lead = Object.values(MC.pieceMap(P.game.fen())).reduce((t, p) => t + (p.type === "k" ? 0 : MC.VALUE[p.type] * (p.color === P.human ? 1 : -1)), 0);
-    return { song: P.tower ? "torre" : "jogar", floor: P.tower ? MC.coach.BOTS.indexOf(P.bot) : 0, phase: MC.phaseOf(P.game.fen(), P.game.history().length), check: P.game.in_check(), lead, hurry: P.clockOn && P.time[P.human] < 30000 };
+    return { song: P.tower ? "torre" : "jogar", floor: P.tower ? MC.tower.TOWERS[P.tower].bots.indexOf(P.bot) : 0, phase: MC.phaseOf(P.game.fen(), P.game.history().length), check: P.game.in_check(), lead, hurry: P.clockOn && P.time[P.human] < 30000 };
   };
 
   // ---- post-game analysis: the report screen shows it ----
@@ -361,10 +361,10 @@
 
   // ---- Torre: a fight of the climb, with score and life bars ----
   MC.startTower = function () {
-    const run = MC.towerRun();
+    const run = MC.towerRun(), tower = MC.profile.get().towerAt;
     if (!run || run.offer) return MC.goTo("torre");
-    if (P.tower && !P.over && P.game.history().length) MC.goTo("treino"); // back to the fight that is going on
-    else enter({ tower: true });
+    if (P.tower === tower && !P.over && P.game.history().length) MC.goTo("treino"); // back to the fight that is going on
+    else enter({ tower });
   };
   function callout(text) {
     const c = $("p-callout");
@@ -376,7 +376,7 @@
   function hud() {
     $("p-hud").hidden = !P.tower;
     if (!P.tower) return;
-    const foe = P.human === "w" ? "b" : "w", run = P.over ? P.run : MC.towerRun();
+    const foe = P.human === "w" ? "b" : "w", run = P.over ? P.run : MC.towerRun(P.tower);
     for (const [id, c, name] of [["me", P.human, MC.profile.get().name || "Você"], ["foe", foe, P.bot.name]]) {
       const life = Math.round(100 * MC.tower.life(P.game.fen(), P.start, c));
       $("p-life-" + id).style.setProperty("--v", life);
@@ -391,10 +391,10 @@
   }
   function score(before, mv) {
     P.saved = { fight: P.fight };
-    const r = MC.tower.move(MC.towerRun(), P.fight, before, mv);
+    const r = MC.tower.move(MC.towerRun(P.tower), P.fight, before, mv);
     P.fight = r.f;
     $("p-source").textContent = r.text || (r.broke ? "Peça solta: o multiplicador voltou a ×1." : "");
-    if (r.up) { MC.sound.fx("combo"); callout(`Combo ×${MC.tower.mult(MC.towerRun(), P.fight)}`); }
+    if (r.up) { MC.sound.fx("combo"); callout(`Combo ×${MC.tower.mult(MC.towerRun(P.tower), P.fight)}`); }
   }
 
   MC.startPlayFrom = function (fen, color) {

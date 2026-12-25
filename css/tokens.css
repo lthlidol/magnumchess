@@ -44,6 +44,14 @@
   --bt-regua-a: #ffd24a; --bt-regua-b: #9fb0c8; --bt-regua-c: #ff6b6b;
   --bt-sombra-a: #5a4a9c; --bt-sombra-b: #392c70; --bt-sombra-c: #7dffd8;
   --bt-muralha-a: #b8705c; --bt-muralha-b: #8a4a3e; --bt-muralha-c: #ffe066;
+  --bt-zuca-a: #7ad06a; --bt-zuca-b: #4c9a48; --bt-zuca-c: #e0566f;
+  --bt-tridente-a: #e8776a; --bt-tridente-b: #b04a4a; --bt-tridente-c: #ffb02e;
+  --bt-agulha-a: #d9dcea; --bt-agulha-b: #9fb0c8; --bt-agulha-c: #e0566f;
+  --bt-brasa-a: #6a5a66; --bt-brasa-b: #463a48; --bt-brasa-c: #ff8a3a;
+  --bt-cortina-a: #b83a5a; --bt-cortina-b: #8a2a48; --bt-cortina-c: #ffd24a;
+  --bt-tunel-a: #5aa0a8; --bt-tunel-b: #3a6f7a; --bt-tunel-c: #ffd24a;
+  --bt-oferta-a: #f0a0c8; --bt-oferta-b: #c86a9c; --bt-oferta-c: #6cc4ff;
+  --bt-tormenta-a: #8f9cc8; --bt-tormenta-b: #5f6ca0; --bt-tormenta-c: #ffe066;
 
   /* badges of the game report, with --mg-ink on top */
   --cl-brilhante: #5ee0d0;

@@ -62,7 +62,7 @@
     if (!p.diag || !p.diag.end) todo.push(["target", p.diag && p.diag.answers ? "Continuar o diagnóstico" : "Fazer o diagnóstico", "Cerca de 40 perguntas, em 4 blocos, dão nota às suas competências", () => MC.goTo("diagnostico")]);
     else if (next) todo.push(["book", "Treinar: " + next.c.name, next.why, () => MC.goTo("competencias/" + next.c.id)]);
     todo.push(["eye", "Estudo de caso", "Uma posição em 5 etapas, da visão ao plano", () => MC.openChallenges("i")]);
-    todo.push(["clock", p.tower.run ? `Continuar a Torre, andar ${p.tower.run.floor + 1}` : "Subir a Torre", "Oito andares, do Pingo à Muralha", () => MC.goTo("torre")]);
+    todo.push(["clock", MC.towerRun() ? `Continuar a Torre, andar ${MC.towerRun().floor + 1}` : "Subir a Torre", MC.tower.TOWERS[p.towerAt].text, () => MC.goTo("torre")]);
     box.className = "tips";
     box.replaceChildren(...todo.slice(0, 4).map(([icon, title, why, open]) => {
       const b = document.createElement("button"), t = document.createElement("span"), s = document.createElement("small");

@@ -25,6 +25,61 @@
     const [f, r] = at(sq);
     return Object.keys(map).filter((s) => map[s].color !== color && MC.attackers(map, ...at(s), color).some((a) => a.f === f && a.r === r));
   }
+  // a target counts when it is worth more than the attacker, or has no defender
+  const worth = (map, hit, piece) => hit.filter((s) => MC.VALUE[map[s].type] > MC.VALUE[piece] || !MC.attackers(map, ...at(s), map[s].color).length);
+  // nothing can take the piece on `sq`, except a king that would be in check there
+  const safe = (map, sq, color) => !MC.attackers(map, ...at(sq), color === "w" ? "b" : "w").some((a) => a.type !== "k" || !MC.attackers(map, ...at(sq), color).length);
+
+  const LINES = { b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+  LINES.q = [...LINES.b, ...LINES.r];
+  // pairs of enemy pieces, one behind the other, on the lines of the piece on `sq`
+  function pairs(map, sq, type, color) {
+    return (LINES[type] || []).map(([df, dr]) => {
+      const seen = [];
+      for (let [f, r] = at(sq), i = 1; i < 8 && seen.length < 2; i++) {
+        const x = f + df * i, y = r + dr * i;
+        if (x < 0 || x > 7 || y < 0 || y > 7) break;
+        const s = MC.FILES[x] + (y + 1);
+        if (map[s]) seen.push(s);
+      }
+      return seen;
+    }).filter((p) => p.length === 2 && p.every((s) => map[s].color !== color));
+  }
+  // tactical ideas that a move creates: garfo, cravada, espeto, descoberto, corredor. mv = move of chess.js
+  function motifs(fen, mv) {
+    const g = new Chess(fen), old = MC.pieceMap(fen), out = [], me = mv.color;
+    g.move(mv);
+    const map = MC.pieceMap(g.fen()), type = map[mv.to].type, V = (s) => MC.VALUE[map[s].type], king = Object.keys(map).find((s) => map[s].type === "k" && map[s].color !== me);
+    if (safe(map, mv.to, me)) {
+      if (worth(map, targets(map, mv.to, me), type).filter((s) => V(s) > 1).length > 1) out.push("garfo");
+      const before = pairs(old, mv.from, type, me).map((p) => p.join()); // moving along the same line creates nothing new
+      for (const [a, b] of pairs(map, mv.to, type, me)) {
+        if (before.includes(a + "," + b) || V(a) < 3) continue;
+        if (V(b) > V(a) && V(b) > MC.VALUE[type]) out.push("cravada");
+        else if (V(a) > V(b) && V(b) >= 3 && V(a) > MC.VALUE[type]) out.push("espeto");
+      }
+    }
+    if (!/^O/.test(mv.san) && Object.keys(map).some((s) => {
+      if (s === mv.to || map[s].color !== me || !LINES[map[s].type]) return false;
+      const was = targets(old, s, me);
+      return worth(map, targets(map, s, me).filter((t) => t !== mv.to && !was.includes(t)), map[s].type).some((t) => V(t) >= 3);
+    })) out.push("descoberto");
+    if (g.in_check() && "rq".includes(type) && king[1] === (me === "w" ? "8" : "1") && mv.to[1] === king[1]) out.push("corredor");
+    return [...new Set(out)];
+  }
+  // how much an opponent of the Torre da Tática likes a move, in centipawns
+  function taste(fen, uci, likes) {
+    const g = new Chess(fen), mv = g.move(parts(uci));
+    if (!mv) return 0;
+    const map = MC.pieceMap(g.fen()), king = at(Object.keys(map).find((s) => map[s].type === "k" && map[s].color !== mv.color)), [f, r] = at(mv.to);
+    const found = motifs(fen, mv);
+    if (mv.captured) found.push("captura");
+    if (g.in_check()) found.push("xeque");
+    if (mv.piece !== "k" && Math.max(Math.abs(king[0] - f), Math.abs(king[1] - r)) <= 2) found.push("rei");
+    if (MC.VALUE[mv.piece] - (mv.captured ? MC.VALUE[mv.captured] : 0) >= 2 && MC.attackers(map, f, r, g.turn()).length) found.push("oferta");
+    return found.reduce((t, k) => t + (likes[k] || 0), 0);
+  }
+
   // What the side to move wins with this move: {tag, text, concept}, or null when nothing concrete is seen.
   function gain(fen, uci) {
     const g = new Chess(fen), victim = g.get(uci.slice(2, 4)), mv = g.move(parts(uci));
@@ -38,10 +93,8 @@
     }
     const hit = targets(map, mv.to, mv.color), king = Object.keys(map).find((s) => map[s].type === "k" && map[s].color !== mv.color);
     if (g.in_check() && !hit.includes(king)) return { tag: "descoberto", text: `${mv.san} abre um xeque descoberto`, concept: "ataque-descoberto" };
-    // a target counts when it is worth more than the attacker, or has no defender
-    const real = hit.filter((s) => MC.VALUE[map[s].type] > MC.VALUE[mv.piece] || !MC.attackers(map, ...at(s), map[s].color).length);
-    const safe = !MC.attackers(map, ...at(mv.to), g.turn()).some((a) => a.type !== "k" || !MC.attackers(map, ...at(mv.to), mv.color).length);
-    if (safe && real.length > 1) return { tag: "garfo", text: `${mv.san} ataca ${real.map((s) => NAME[map[s].type]).join(" e ")} ao mesmo tempo`, concept: "garfo" };
+    const real = worth(map, hit, mv.piece);
+    if (safe(map, mv.to, mv.color) && real.length > 1) return { tag: "garfo", text: `${mv.san} ataca ${real.map((s) => NAME[map[s].type]).join(" e ")} ao mesmo tempo`, concept: "garfo" };
     return null;
   }
 
@@ -57,7 +110,7 @@
   ];
 
   const T = {
-    BOTS, GOALS, NAME, targets,
+    BOTS, GOALS, NAME, targets, motifs,
     bot: (id) => BOTS.find((b) => b.id === id),
 
     // the opponent's move from the engine lines (best first). Weak bots err like people: a loose move now and then, the rest close to good
@@ -69,7 +122,7 @@
         return uci(pick(loose, rnd));
       }
       const cp = (l) => (l.mate !== undefined ? (l.mate > 0 ? 10000 - l.mate : -10000 - l.mate) : l.cp);
-      const best = cp(lines[0]), w = lines.map((l) => Math.exp((cp(l) - best) / bot.temp));
+      const value = lines.map((l) => cp(l) + (bot.likes ? taste(fen, l.move, bot.likes) : 0)), best = Math.max(...value), w = value.map((v) => Math.exp((v - best) / bot.temp));
       let x = rnd() * w.reduce((a, b) => a + b, 0);
       return (lines.find((l, i) => (x -= w[i]) < 0) || lines[0]).move;
     },
