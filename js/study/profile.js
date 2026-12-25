@@ -5,12 +5,13 @@
   const DEFAULT = {
     name: "",
     // motion: true/false = chosen, null = follow the system. Sound stays off until the player accepts it
-    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, pieces: "classico", board: "azul", backdrop: "redemoinho" },
+    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho" },
     intro: null, // {at, exp}: first visit finished
     goal: 30, // XP wanted per day
     day: null, // {d: day, ...counters when it began}: what was done today is the difference
     hits: {}, // day -> true when the daily goal was reached
     test: null, // level test: {r, games: [{b: bot, s: score}], end}
+    tower: { run: null, best: 0, score: 0, tops: 0 }, // Torre: the climb going on (MC.tower.newRun), highest floor beaten, best score, times at the top
     best: {}, // records of Reflexos by mode
     stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0, drills: 0, goals: 0, missions: 0 },
     lessons: {}, // lesson id -> true when finished
@@ -148,6 +149,11 @@
   };
 
   // puzzle rating -> level 1 to 5; positions from the user's own games have no rating
+  MC.pickOne = (list) => list[(Math.random() * list.length) | 0];
+  // puzzles close to the training rating; the net widens until there is a choice
+  MC.nearMe = function (list) {
+    for (let w = 150; ; w += 150) { const near = list.filter((p) => Math.abs(p.rating - data.elo.r) <= w); if (near.length >= 12 || w > 3000) return near; }
+  };
   MC.ratingLevel = (r) => (!r ? 3 : r < 800 ? 1 : r < 1000 ? 2 : r < 1300 ? 3 : r < 1700 ? 4 : 5);
   MC.profile = P;
 })(window.MC);

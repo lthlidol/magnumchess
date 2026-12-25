@@ -61,7 +61,7 @@
     if (!p.diag || !p.diag.end) todo.push(["target", p.diag && p.diag.answers ? "Continuar o diagnóstico" : "Fazer o diagnóstico", "Cerca de 40 perguntas, em 4 blocos, dão nota às suas competências", () => MC.goTo("diagnostico")]);
     else if (next) todo.push(["book", "Treinar: " + next.c.name, next.why, () => MC.goTo("competencias/" + next.c.id)]);
     todo.push(["eye", "Estudo de caso", "Uma posição em 5 etapas, da visão ao plano", () => MC.openChallenges("i")]);
-    todo.push(["clock", "Jogar uma partida", "Oito adversários, do Pingo à Muralha", () => MC.goTo("treino")]);
+    todo.push(["clock", p.tower.run ? `Continuar a Torre, andar ${p.tower.run.floor + 1}` : "Subir a Torre", "Oito andares, do Pingo à Muralha", () => MC.goTo("torre")]);
     box.className = "tips";
     box.replaceChildren(...todo.slice(0, 4).map(([icon, title, why, open]) => {
       const b = document.createElement("button"), t = document.createElement("span"), s = document.createElement("small");
@@ -93,9 +93,10 @@
 
   // what Magno says on arrival; players from before he existed are introduced first
   function greet(next) {
+    if (!$("tab-inicio").classList.contains("on")) return; // left while it loaded
     const p = MC.profile.get(), hour = new Date().getHours(), hi = hour < 5 || hour >= 18 ? "Boa noite" : hour < 12 ? "Bom dia" : "Boa tarde";
-    if (!p.intro) return MC.magno.say($("hm-teacher"), "Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
-    MC.magno.say($("hm-teacher"), `${hi}${p.name ? ", " + p.name : ""}. ${next}`, { quiet: true });
+    if (!p.intro) return MC.magno.tell("Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
+    MC.magno.tell(`${hi}${p.name ? ", " + p.name : ""}. ${next}`, { quiet: true });
   }
 
   MC.initHome = async function () {

@@ -18,7 +18,7 @@ São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com 
 | 3ª Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
 | 4ª Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
 
-No total: 218 conceitos, 451 exercícios, 450 puzzles, 18 aulas e 3865 linhas de abertura.
+No total: 218 conceitos, 451 exercícios, 3981 puzzles, 18 aulas e 3865 linhas de abertura.
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |
@@ -30,15 +30,31 @@ No total: 218 conceitos, 451 exercícios, 450 puzzles, 18 aulas e 3865 linhas de
 
 Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele pergunta o nome, a experiência e a meta por dia, e propõe um desafio: cinco partidas curtas que estimam o nível. Dá para recusar, parar no meio e voltar depois.
 
-Ele joga junto: comenta cada lance, para a partida quando um erro tem explicação e deixa voltar. A dica vem em duas partes, primeiro a peça, depois o lance. No fim ele mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
+Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você está. No Perfil dá para deixá-lo aparecer só quando tem algo a dizer.
 
-A voz e o jazz são feitos pelo próprio site, sem arquivos de áudio. A música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga no Perfil ou no botão ＋.
+Na partida ele joga junto: comenta cada lance, para a partida quando um erro tem explicação e deixa voltar. A dica vem em duas partes, primeiro a peça, depois o lance. No fim, um relatório lance a lance mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
+
+A voz e as músicas são feitas pelo próprio site, sem arquivos de áudio. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga no Perfil ou no botão ＋.
+
+## A Torre
+
+![A Torre: oito andares, cada um com um adversário e seu rating](docs/img/torre.png)
+
+Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma carta. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
+
+Os ratings são do próprio site: ordenam os adversários e não equivalem a um rating oficial.
+
+## O relatório da partida
+
+![Relatório: cada lance com um selo, a comparação dos dois lados e o comentário do Magno](docs/img/relatorio.png)
+
+Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lances, ir direto aos decisivos, ver o melhor e tentar de novo no próprio tabuleiro.
 
 ## As quatro áreas
 
 - **Estudar:** Curso, Aulas, Biblioteca, Aberturas e Glossário.
 - **Praticar:** Puzzles, Desafios, Reflexos, Visualização, Cálculo e Laboratório.
-- **Jogar:** oito adversários, do Pingo à Muralha, o Stockfish e sete finais com objetivo; Análise e Revisão das suas partidas públicas.
+- **Jogar:** Partida contra oito adversários, o Stockfish ou sete finais com objetivo; Torre; Análise e Revisão das suas partidas públicas.
 - **Progresso:** 15 competências com nota, Diagnóstico, Perfil e Diário. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.

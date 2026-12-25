@@ -17,19 +17,26 @@
   // the summary for the report of several games; older games do not have it
   const cleanGame = (g) => (!Number.isFinite(g.acc) ? {} : { res: [0, .5, 1].includes(g.res) ? g.res : null, acc: Math.min(100, num(g.acc)), had: g.had === true, low: g.low === true, punish: score(g.punish), tags: mapObj(g.tags, (k, v) => k in MC.coach.TAGS && num(v) > 0, (v) => num(v)) });
 
+  function cleanRun(r) {
+    if (!r || !Number.isInteger(r.floor) || r.floor < 0 || r.floor >= MC.tower.size()) return null;
+    const cards = (list) => [...new Set(arr(list))].filter((id) => MC.tower.card(id)), offer = cards(r.offer);
+    return { floor: r.floor, fichas: Math.min(20, Math.max(1, Math.round(num(r.fichas, 1)))), score: num(r.score), cards: cards(r.cards), offer: offer.length ? offer.slice(0, 3) : null };
+  }
+
   function cleanProfile(p) {
     const stats = obj(p.stats), elo = obj(p.elo), themes = new Set(Object.keys(MC.THEMES));
     return {
       name: typeof p.name === "string" ? p.name : "",
       settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark", motion: typeof obj(p.settings).motion === "boolean" ? p.settings.motion : null,
-        ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)),
+        ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)), mentor: obj(p.settings).mentor !== false,
         ...Object.fromEntries(Object.entries(MC.LOOKS).map(([k, list]) => [k, (list.find((x) => x.id === obj(p.settings)[k]) || list[0]).id])) },
       intro: p.intro && Number.isFinite(p.intro.at) ? { at: p.intro.at, exp: Object.keys(MC.coach.START).includes(p.intro.exp) ? p.intro.exp : "basico" } : null,
       goal: [20, 30, 60].includes(p.goal) ? p.goal : 30,
       day: p.day && /^\d{4}-\d\d-\d\d$/.test(p.day.d) ? { d: p.day.d, ...Object.fromEntries(["xp", "puzzles", "study", "games", "drills", "missions"].map((k) => [k, num(p.day[k])])) } : null,
       hits: mapObj(p.hits, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
-      test: p.test && Number.isFinite(p.test.r) ? { r: Math.min(1900, Math.max(150, p.test.r)), end: num(p.test.end),
+      test: p.test && Number.isFinite(p.test.r) ? { r: Math.min(1700, Math.max(50, p.test.r)), end: num(p.test.end),
         games: arr(p.test.games).filter((g) => g && MC.coach.bot(g.b) && [0, .5, 1].includes(g.s)).slice(0, MC.coach.GAMES).map((g) => ({ b: g.b, s: g.s })) } : null,
+      tower: { run: cleanRun(obj(p.tower).run), best: Math.min(MC.tower.size(), Math.round(num(obj(p.tower).best))), score: num(obj(p.tower).score), tops: num(obj(p.tower).tops) },
       best: mapObj(p.best, (k, v) => /^[a-z]+$/.test(k) && num(v) > 0, (v) => num(v)),
       stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "goals", "missions"].map((k) => [k, num(stats[k])])),
       lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),

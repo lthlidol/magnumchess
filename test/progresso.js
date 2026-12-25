@@ -7,7 +7,7 @@ global.document = { getElementById: () => null, documentElement: { setAttribute(
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
-for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "coach", "habit", "library", "skills", "course", "home"]) require(["core", "study", "screens"].map((d) => `${__dirname}/../js/${d}/${f}.js`).find((p) => require("fs").existsSync(p)));
+for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "coach", "tower", "habit", "library", "skills", "course", "home"]) require(["core", "study", "screens"].map((d) => `${__dirname}/../js/${d}/${f}.js`).find((p) => require("fs").existsSync(p)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -81,6 +81,15 @@ assert.throws(() => MC.parseBackup("null"));
 assert.throws(() => MC.parseBackup("oi"));
 const evil = MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: { stats: { gamesPlayed: "<img>" }, lessons: { nope: true, valor: true }, elo: { r: "9" }, diary: [{ at: 1 }, null], diag: 3 },
   srs: { x: null }, mistakes: [{ id: "m", fen: "lixo", solution: ["e2e4"] }, { id: "n", fen: new Chess().fen(), solution: ["<b>"] }] }));
+// Torre in a backup: a climb is kept, and impossible values are not
+P.set("tower", { run: { floor: 3, fichas: 2, score: 900, cards: ["olho"], offer: null }, best: 3, score: 900, tops: 0 });
+assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, P.get().tower);
+P.set("tower", { run: { floor: 99 }, best: 99, score: -1, tops: "x" });
+assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, { run: null, best: 8, score: 0, tops: 0 });
+P.reset();
+// near the player's rating, in every theme
+P.set("elo", { r: 800, n: 5 });
+for (const t in MC.THEMES) { const near = MC.nearMe(set.filter((p) => p.themes.includes(t))); assert(near.length >= 12 && near.every((p) => p.rating < 1500), t + ": sem puzzles perto do iniciante"); }
 assert.deepEqual([evil.profile.stats.gamesPlayed, evil.profile.lessons, evil.profile.elo.r, evil.profile.diary, evil.profile.diag, evil.srs, evil.mistakes], [0, { valor: true }, 800, [], null, {}, []]);
 const realSet = localStorage.setItem, saved = { ...store };
 let writes = 0;
@@ -163,7 +172,7 @@ assert.equal(L.search({ q: "xyzxyz" }).length, 0);
 assert(L.search({ piece: "N", level: "2" }).every((x) => x.pieces.includes("N") && x.level === 2));
 libIndex.challenges.forEach((t, i) => assert(L.pool(i, 0, set).length, t));
 assert(L.pool(1, 1, set).every((x) => x.level === 1), "o filtro de nível vale para puzzles");
-for (const x of L.pool(1, 0, set).filter((x) => x.puzzle)) assert.equal(L.game(x.start).move(x.accept[0]).san, x.accept[0]);
+for (const x of L.pool(1, 0, set).filter((x) => x.puzzle).map((x) => L.fromPuzzle(x.puzzle, x.task))) assert.equal(L.game(x.start).move(x.accept[0]).san, x.accept[0]);
 
 // ---- competencies ----
 const S = MC.skills, clean = () => { P.reset(); MC.srs.forget("lib:"); };

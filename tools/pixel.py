@@ -149,6 +149,17 @@ MOODS = {
     "pensa": ({"#": [(8, 8), (9, 8), (8, 9), (9, 9)]}, [(12, 16), (13, 16)]),
     "alerta": ({"#": [(7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10)]}, [(11, 16), (12, 16), (11, 17), (12, 17)]),
 }
+# ---- the eight opponents: left half of a 16x16 face, mirrored. # outline, a b c own colours, w white ----
+FACES = {
+    "pingo": ".......# ......#a .....#aa ....#aaa ...#aaaa ..#aaaaa ..#aaaaa .#aaaaaa .#aawwaa .#aaw#aa .#aaaaaa .#abaaa# .#bbaaaa ..#bbbaa ...#bbbb ....####",
+    "trote": "..##.... ..#a#... ..#aa### ..#aaacc ..#aaacc .#aaaacc .#aw#aac .#aw#aaa .#aaaaaa ..#aaaaa ..#aabbb ...#bbbb ...#b#bb ...#bbbb ....#b## .....###",
+    "faisca": ".#...... .##...#. .#c#.#c# .#cc#ccc ..#ccccc ##cccccc #ccaaaaa .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .#aaaa## ..#aaaww ..#aaaa# ...#baaa ....####",
+    "bento": "....#### ...#aaaa ..#aaaaa ..#aaaaa .#caaaaa .#ccaaaa .#ca###a .#caw#aa .#caaaaa .#caaaab ..#aaaaa ..#aa### ..#ccccc ..#ccccc ...#cccc ....####",
+    "iris": ".#...#.. .##.##.# .#c#cc#c .#cccccc ..#ccccc ..###### .#aaaaaa #aaawwww #aawwwbb #aawwb## #aawwb## #aawwwbb #aaawwww .#aaaaaa ..#aaa## ...#####",
+    "regua": ".......# ......#c ..###### ..#aaaaa ..#a#a#a ..#aaaaa .##bbbbb .#cb###b .##bwc#b ..#b###b ..#bbbbb ..#bb### ..#bb#w# ..#bb### ..#bbbbb ..######",
+    "sombra": ".....### ...##aaa ..#aaaaa ..#aaabb .#aaab## .#aab### .#aab#cc .#aab#cc .#aab### .#aab### .#aaab## .#aaaab# #aaaaaab #aaaaaaa #abababa ########",
+    "muralha": "##.##.## #a##a##a #aaaaaaa #bbbbbbb #aaa#aaa #aa###aa #a#cc#aa #a#cc#aa #aa##aaa #bbbbbbb #aaaaaaa #a###### #a#w#w#w #a###### #aaaaaaa ########",
+}
 # ---- icons: 12x12, same rule ----
 ICONS = {
     "search": "...####..... .##....##... .#......#... #........#.. #........#.. #........#.. #........#.. .#......##.. .##....####. ...####..### .........### ..........#.",
@@ -170,6 +181,8 @@ ICONS = {
     "mute": "......#..... .....##..... ....###..... .######.#..# .######..##. .######..##. .######.#..# .######..... .######..... ....###..... .....##..... ......#.....",
     "flame": ".....#...... .....##..... ....###..#.. ...####..##. ..#####.###. ..#########. .##########. .####..####. .###....###. .###....###. ..###..###.. ...######...",
     "lock": "............ ....####.... ...#....#... ...#....#... ...#....#... .##########. .##########. .####..####. .####..####. .##########. .##########. ............",
+    "coin": "....####.... ..##....##.. .#...##...#. .#..####..#. #...#..#...# #...#..#...# #...#..#...# #...#..#...# .#..####..#. .#...##...#. ..##....##.. ....####....",
+    "close": "............ .##......##. .###....###. ..###..###.. ...######... ....####.... ....####.... ...######... ..###..###.. .###....###. .##......##. ............",
     "repeat": "..######..#. .#......#.#. #........##. .......####. ............ ............ ............ ............ .####....... .##........# .#.#......#. .#..######..",
 }
 
@@ -209,11 +222,13 @@ def write_sprites():
         "criaturas": {"size": 16, **{k: trio(creature[k]) for k in PIECES}},
     }
     base = grid(MAGNO, 24)
+    faces = {k: {c: path_of(grid(" ".join(r + r[::-1] for r in v.split()), 16), c) for c in "#abcw"} for k, v in FACES.items()}
     magno = {"base": {c: path_of(base, c) for c in "#sdwmy"},
              "moods": {m: {c: path_dots(d + [(x + 8, y) for x, y in d]) for c, d in eyes.items()} | {"mouth": path_dots(mouth)} for m, (eyes, mouth) in MOODS.items()}}
     (ROOT / "js/core/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces by style: [outline, body, inner lines] in a grid of `size` dots. Magno is the teacher.\n'
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
-                                        f"window.MC.MAGNO = {json.dumps(magno)};\n")
+                                        f"window.MC.MAGNO = {json.dumps(magno)};\n"
+                                        f"window.MC.FACES = {json.dumps(faces)};\n")
     page = ROOT / "index.html"
     symbols = "".join(f'    <symbol id="i-{k}" viewBox="0 0 12 12"><path d="{path_of(grid(v, 12), "#")}"/></symbol>\n' for k, v in ICONS.items())
     page.write_text(re.sub(r"(  <svg hidden>\n).*?(  </svg>)", lambda m: m[1] + symbols + m[2], page.read_text(), count=1, flags=re.S))

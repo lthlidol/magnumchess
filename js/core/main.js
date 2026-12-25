@@ -19,6 +19,8 @@
     desafios: { label: "Desafios", init: () => MC.initChallenges() },
     reflexos: { label: "Reflexos", init: () => MC.initReflex() },
     treino: { label: "Partida", init: () => MC.initPlay() },
+    torre: { label: "Torre", init: () => MC.initTower() },
+    relatorio: { label: "Relatório", under: "treino", init: () => MC.initReport() },
     lab: { label: "Laboratório", init: () => MC.initLab() },
     visao: { label: "Visualização", init: () => MC.initVision() },
     calculo: { label: "Cálculo", init: () => MC.initCalc() },
@@ -31,7 +33,7 @@
   const PILLARS = [
     { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario"] },
     { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "reflexos", "visao", "calculo", "lab"] },
-    { id: "jogar", icon: "clock", label: "Jogar", sections: ["treino", "analise", "revisao"] },
+    { id: "jogar", icon: "clock", label: "Jogar", sections: ["treino", "torre", "analise", "revisao"] },
     { id: "progresso", icon: "chart", label: "Progresso", sections: ["competencias", "diagnostico", "perfil", "diario"] },
   ];
 
@@ -58,8 +60,14 @@
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
     MC.sound.hush();
     MC.leaveReflex();
+    MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio"].includes(id)); // these speak for themselves
     SECTIONS[id].init();
-    MC.sound.music(id === "treino" ? MC.gameMood : null);
+    if (!$("tab-" + id).classList.contains("on")) return; // the screen sent the player somewhere else
+    // one song for each area; none in Início and Progresso, where people only read
+    const area = pillar && pillar.id !== "progresso" ? pillar.id : "", still = { song: id === "torre" ? id : area, phase: "abertura", floor: 0, lead: 0 };
+    const mood = id === "treino" ? MC.gameMood : area ? () => still : null;
+    MC.sound.music(mood, mood ? mood().song : "");
+    MC.look.scene(mood && mood().song === "torre" ? "arcada" : null);
   }
   // "#biblioteca/garfo" is the concept screen; null = the hash is not a screen
   const screenOf = (hash) => {
@@ -68,6 +76,7 @@
     if (id === "curso" && concept) return part === "prova" ? "prova" : "disciplina";
     if (id === "biblioteca" && concept) return "conceito";
     if (id === "competencias" && concept) return "competencia";
+    if (id === "relatorio") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
     return SECTIONS[id] && !SECTIONS[id].under ? id : null;
   };
@@ -143,7 +152,8 @@
     $("gs").addEventListener("focusin", () => MC.library.load().catch(() => {})); // concepts join the search once loaded
     MC.motion.menu($("menuBtn"), $("menu"), () => [
       ["Resolver puzzles", () => MC.goTo("puzzles")],
-      ["Jogar contra o motor", () => MC.goTo("treino")],
+      ["Jogar uma partida", () => MC.goTo("treino")],
+      ["Subir a Torre", () => MC.goTo("torre")],
       ["Anotar no diário", () => { MC.goTo("diario"); $("dy-text").focus(); }],
       [MC.profile.get().settings.voice || MC.profile.get().settings.music ? "Desligar todo o som" : "Ligar som e música", toggleSound],
       [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],
@@ -156,6 +166,7 @@
     MC.profile.applyTheme();
     MC.motion.apply(MC.profile.get().settings.motion);
     MC.look.apply();
+    MC.magno.init();
     // offline copy; the site works the same without it
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     const nav = $("pillars");

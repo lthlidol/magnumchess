@@ -34,7 +34,6 @@
     if (!u) { $("r-status").textContent = "Digite o nome de usuário."; $("r-user").focus(); return; }
     const site = $("r-site").value;
     MC.motion.skeleton($("r-list"), 6);
-    $("r-report").innerHTML = "";
     $("r-status").textContent = "Buscando partidas…";
     try {
       games = site === "lichess" ? await fetchLichess(u) : await fetchChessCom(u);
@@ -68,71 +67,16 @@
       g.blackName.toLowerCase() === g.user ? "b" : null;
     if (!userColor) { $("r-status").textContent = "Usuário não é um dos jogadores desta partida."; return; }
 
-    const rep = new Chess();
-    const fens = [rep.fen()];
-    for (const m of verbose) { rep.move(m); fens.push(rep.fen()); }
-
-    const mt = Math.max(80, Math.min(1000, +$("r-movetime").value || 180));
-    const evalsWhite = new Array(fens.length);
-    const bestUci = new Array(fens.length);
-    $("r-report").innerHTML = "";
-    const bar = MC.motion.progress(btn);
+    const bar = MC.motion.progress(btn), start = new Chess().fen();
     $("r-list").inert = true; // two reviews at once would mix engine answers
-    for (let i = 0; i < fens.length; i++) {
-      bar.set(i / fens.length);
-      $("r-status").textContent = `Analisando ${i + 1}/${fens.length}…`;
-      const turn = fens[i].split(" ")[1];
-      const res = await MC.engine.analyze(fens[i], { movetime: mt, multipv: 1 });
-      evalsWhite[i] = MC.toWhiteCp(res.top, turn);
-      bestUci[i] = res.bestmove;
-    }
+    const seen = await MC.examine(start, verbose, Math.max(80, Math.min(1000, +$("r-movetime").value || 180)), (n, of) => { bar.set(n / of); $("r-status").textContent = `Analisando ${n + 1}/${of}…`; });
     bar.end(true);
     $("r-list").inert = false;
-
-    const sum = MC.coach.game({ fens, ev: evalsWhite, best: bestUci, verbose, human: userColor });
-    sum.moves.filter((m) => m.bad && m.best).forEach((m) => MC.srs.addGameMistake(m.fen, m.best, m.i));
     const head = chess.header(), res = { "1-0": userColor === "w" ? 1 : 0, "0-1": userColor === "b" ? 1 : 0, "1/2-1/2": .5 }[head.Result] ?? null;
-    const at = Date.parse(`${(head.UTCDate || head.Date || "").replace(/\./g, "-")}T${head.UTCTime || "00:00:00"}Z`);
-    if (sum.moves.length >= 5 && at) MC.profile.game({ at, flag: false, ...MC.coach.record(sum, res) }); // the same game again replaces itself
-    renderReport(g, userColor, sum);
-    MC.motion.reveal($("r-report"));
+    const at = Date.parse(`${(head.UTCDate || head.Date || "").replace(/\./g, "-")}T${head.UTCTime || "00:00:00"}Z`) || 0;
     MC.profile.bump("gamesReviewed");
-    renderHabits();
     $("r-status").textContent = "Revisão concluída.";
-  }
-
-  function renderReport(g, userColor, sum) {
-    const count = { great: 0, good: 0, best: 0, inacc: 0, mistake: 0, blunder: 0 }, um = sum.moves;
-    um.forEach((m) => (count[m.cl.k]++));
-    const phases = MC.gameReport(um).phases;
-    const worstPhase = Object.keys(phases).filter((k) => phases[k].bad).sort((a, b) => phases[b].bad - phases[a].bad)[0];
-    const worst = um.filter((m) => m.drop > .05).sort((a, b) => b.drop - a.drop).slice(0, 3);
-
-    const tips = [];
-    if (worstPhase === "abertura") tips.push("Seus piores lances são na abertura: siga princípios (centro, desenvolver, roque).");
-    if (worstPhase === "final") tips.push("Você perde pontos no final: treine os finais com objetivo (tela Partida).");
-    if (sum.tags.indefesa >= 2) tips.push(`Você deixou peça solta em ${sum.tags.indefesa} lances: treine "Lance seguro" em Reflexos.`);
-    if (count.blunder + count.mistake >= 5) tips.push("Muitos erros grandes: baixe o ritmo e cheque capturas e ameaças a cada lance.");
-    if (!tips.length) tips.push("Base sólida. Foque em táticas (Puzzles) para subir.");
-
-    const sevRow = (k, lbl) => `<div class="sev"><b>${count[k]}</b>${lbl}</div>`;
-    $("r-report").innerHTML = `
-      <div class="panel report block">
-        <h2>${MC.esc(g.label)}</h2>
-        <p>Você jogou de ${userColor === "w" ? "brancas" : "pretas"}. Precisão: <b>${sum.acc}%</b>.${worstPhase ? ` Fase mais fraca: <b>${worstPhase}</b>.` : ""}</p>
-        <div class="sevs">
-          ${sevRow("best", "Melhor")} ${sevRow("great", "Ótimo")} ${sevRow("good", "Bom")}
-          ${sevRow("inacc", "Imprecisão")} ${sevRow("mistake", "Erro")} ${sevRow("blunder", "Capivarada")}
-        </div>
-        <h3>Onde focar</h3>
-        <ul>${tips.map((t) => `<li>${t}</li>`).join("")}</ul>
-        ${worst.length ? "<h3>Piores lances</h3>" : ""}
-        <ul class="worst">${worst.map((m) =>
-          `<li><span><b>${m.fen.split(" ")[5]}. ${m.san}</b> ${m.cl.label}.${m.best ? ` Melhor era ${MC.sanOf(m.fen, m.best)}.` : ""}${m.why ? " " + m.why.text : ""}</span>
-           <button data-fen="${m.fen}" class="mini-open" aria-label="Abrir o lance ${m.san} na Análise">Abrir</button></li>`).join("")}</ul>
-      </div>`;
-    $("r-report").querySelectorAll(".mini-open").forEach((b) =>
-      (b.onclick = () => MC.openFenInAnalysis(b.dataset.fen)));
+    MC.openReport({ ...seen, start, verbose, human: userColor, names: { w: g.whiteName, b: g.blackName }, at, res, from: "revisao" });
   }
 
   // what repeats over the analysed games, from Partida and from here

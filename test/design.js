@@ -25,6 +25,8 @@ PAIRS.push(["on-accent", "accent", 4.5], ["text", "error-soft", 4.5], ["sq-text"
 for (const [name, t] of [["escuro", dark], ["claro", light], ...looks.trim().split("\n").map((l) => [l.split("{")[0], { ...dark, ...vars(l) }])])
   for (const [fg, bg, min] of PAIRS) assert(ratio(t[fg], t[bg]) >= min, `${name}: ${fg} sobre ${bg} = ${ratio(t[fg], t[bg]).toFixed(2)}, mínimo ${min}`);
 
+for (const [k, v] of Object.entries(dark)) if (k.startsWith("cl-")) assert(ratio(v, dark["mg-ink"]) >= 4.5, k);
+
 // colours live in tokens.css only, and every var() exists
 const defined = new Set([...(tokens + read("css/style.css") + read("css/motion.css") + js.map((x) => x.code).join()).matchAll(/["'\s{;](--[\w-]+)["']?\s*[:,]/g)].map((m) => m[1]));
 for (const f of ["css/style.css", "css/motion.css"]) {

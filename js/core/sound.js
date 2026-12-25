@@ -1,5 +1,5 @@
 "use strict";
-// All sound is made here, with no audio files: Magno's murmur, short effects and the jazz of the Partida screen.
+// Sound made here, with no audio files: Magno's murmur, short effects and one song for each area.
 // Nothing plays before the player accepts sound and touches the page.
 (function (MC) {
   const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
@@ -98,43 +98,102 @@
     speechSynthesis.speak(u);
   }
 
-  // ---------- Jazz that follows the board ----------
-  // Only what everyone can see on the board changes it (phase, check, pieces won or lost): the engine's opinion would be a hint.
-  const CHORDS = { // notes over C3 = 48, root first
+  // ---------- Music: one song for each area ----------
+  // chords: notes over C3 = 48, root first
+  const CHORDS = {
+    // Partida: only what everyone can see on the board changes it (phase, check, pieces won or lost). The engine's opinion would be a hint
     calm: [[50, 60, 64, 65, 69], [43, 59, 64, 65, 69], [48, 59, 62, 64, 67], [45, 60, 64, 67, 71]],
     ahead: [[48, 59, 62, 64, 67], [52, 59, 62, 67, 71], [53, 60, 64, 67, 69], [43, 59, 64, 65, 69]],
     behind: [[50, 60, 62, 65, 68], [43, 59, 63, 65, 68], [48, 58, 62, 63, 67], [44, 60, 63, 67, 70]],
     check: [[47, 59, 62, 65, 68]],
+    // Estudar: slow and open, made to be forgotten
+    estudar: [[48, 60, 64, 67, 71], [45, 60, 64, 67, 71], [53, 60, 64, 65, 69], [52, 59, 62, 67, 71]],
+    // Praticar: short and light, bossa pulse
+    praticar: [[53, 60, 64, 67, 69], [50, 60, 65, 67, 69], [55, 59, 62, 65, 69], [48, 59, 62, 64, 67]],
+    // Torre: minor and driving
+    torre: [[45, 57, 60, 64, 69], [41, 57, 60, 65, 69], [43, 55, 59, 62, 67], [40, 56, 59, 64, 68]],
+    torreCheck: [[44, 56, 59, 62, 65]],
   };
-  // mood {phase, check, lead: pieces ahead or behind, hurry} + bar number -> what to play
+  // mood {song, phase, check, lead: pieces ahead or behind, hurry, floor 0-7} + bar number -> what to play
   MC.jazz = function (mood, bar) {
-    const kind = mood.check ? "check" : mood.lead >= 3 ? "ahead" : mood.lead <= -3 ? "behind" : "calm", list = CHORDS[kind];
+    const song = mood.song || "jogar", tower = song === "torre";
+    const kind = song === "jogar" ? (mood.check ? "check" : mood.lead >= 3 ? "ahead" : mood.lead <= -3 ? "behind" : "calm") : tower && mood.check ? "torreCheck" : song, list = CHORDS[kind];
     const [root, ...chord] = list[bar % list.length], next = list[(bar + 1) % list.length][0], end = mood.phase === "final";
+    const p = { song, kind, chord, root };
+    if (tower) return { ...p, bpm: 116 + 5 * (mood.floor || 0) + (mood.hurry ? 14 : 0), bass: [root, root, root + 12, root, root, root + 7, root + 12, root + 7], drums: true };
+    if (song === "estudar") return { ...p, bpm: 58, bass: [root, null, null, null], drums: false };
+    if (song === "praticar") return { ...p, bpm: 88, bass: [root, null, root + 7, root + 7], drums: true };
     return {
-      kind, chord, bpm: (end ? 70 : mood.phase === "abertura" ? 84 : 96) + (mood.hurry ? 14 : 0),
+      ...p, bpm: (end ? 70 : mood.phase === "abertura" ? 84 : 96) + (mood.hurry ? 14 : 0),
       bass: end ? [root, null, root + 7, null] : [root, root + 7, root + 12, next + (next > root ? -1 : 1)], // walks to the next chord
       drums: !end && mood.phase !== "abertura",
     };
   };
-  let timer = null, moodOf = null, bar = 0, when = 0;
+  let timer = null, moodOf = null, playing = "", bar = 0, when = 0;
+  function kick(at) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(130, at);
+    o.frequency.exponentialRampToValueAtTime(42, at + .11);
+    g.gain.setValueAtTime(.24, at);
+    g.gain.exponentialRampToValueAtTime(.0001, at + .16);
+    o.connect(g).connect(band);
+    o.start(at);
+    o.stop(at + .18);
+  }
+  const maybe = (p) => Math.random() < p, any = (a) => a[(Math.random() * a.length) | 0];
+  const PLAY = {
+    jogar(p, beat, n) {
+      const swing = beat * .66;
+      p.chord.forEach((m) => { // soft electric piano
+        n(m, 0, { vol: .05, dur: beat * 3, attack: .02 });
+        n(m + 12, 0, { vol: .012, dur: beat * 1.2 });
+        if (p.drums) n(m, beat * 2 + swing, { vol: .03, dur: beat });
+      });
+      p.bass.forEach((m, i) => m && n(m - 12, i * beat, { type: "triangle", vol: .2, dur: beat * .95, attack: .01, low: 420 }));
+      if (p.drums) for (let i = 0; i < 4; i++) { brush(when + i * beat, i % 2 ? .05 : .02, i % 2 ? .18 : .08, band); if (i % 2) brush(when + i * beat + swing, .02, .06, band); }
+      // a short phrase now and then, always from the notes of the chord
+      if (maybe(.55)) for (let i = 0; i < 3; i++) if (maybe(.7)) n(any(p.chord) + 12, beat * (1 + i) + (i % 2 ? swing : 0), { type: "triangle", vol: .035, dur: beat * .9, attack: .01, low: 1800 });
+    },
+    estudar(p, beat, n) {
+      p.chord.forEach((m, i) => n(m, i * .09, { vol: .04, dur: beat * 4.2, attack: .5 })); // rolled, like a slow hand
+      n(p.root - 12, 0, { type: "triangle", vol: .12, dur: beat * 3.6, attack: .08, low: 300 });
+      if (maybe(.45)) n(any(p.chord) + 12, beat * any([1, 2, 2.5, 3]), { vol: .03, dur: beat * 2, attack: .04 });
+    },
+    praticar(p, beat, n) {
+      [0, 1.5, 2.5, 3].forEach((b, k) => p.chord.forEach((m, i) => i !== k && n(m, b * beat, { vol: .035, dur: beat * .5 })));
+      p.bass.forEach((m, i) => m && n(m - 12, i * beat, { type: "triangle", vol: .16, dur: beat * .9, attack: .01, low: 420 }));
+      for (let i = 0; i < 8; i++) brush(when + i * beat / 2, i % 2 ? .012 : .022, .04, band);
+      if (maybe(.4)) [0, .5, 1].forEach((b) => n(any(p.chord) + 12, beat * (1 + b), { type: "triangle", vol: .03, dur: beat * .45, low: 2200 }));
+    },
+    torre(p, beat, n) {
+      p.bass.forEach((m, i) => n(m - 12, i * beat / 2, { type: "sawtooth", vol: .08, dur: beat * .42, low: 480 }));
+      for (let i = 0; i < 16; i++) n(p.chord[[0, 1, 2, 3, 2, 1, 3, 2][i % 8]] + (i > 11 ? 12 : 0), i * beat / 4, { type: "square", vol: .022, dur: beat * .22, low: 2600 });
+      for (let i = 0; i < 4; i++) { kick(when + i * beat); brush(when + (i + .5) * beat, .03, .05, band); if (i % 2) brush(when + i * beat, .11, .14, band); }
+      if (maybe(.5)) [0, .75, 1.5, 2, 3].forEach((b) => maybe(.75) && n(any(p.chord) + 12, b * beat, { type: "square", vol: .03, dur: beat * .5, low: 1900 }));
+    },
+  };
   function playBar() {
-    const p = MC.jazz(moodOf(), bar), beat = 60 / p.bpm, swing = beat * .66;
-    p.chord.forEach((m) => { // soft electric piano
-      note(m, when, { vol: .05, dur: beat * 3, attack: .02, to: band });
-      note(m + 12, when, { vol: .012, dur: beat * 1.2, to: band });
-      if (p.drums) note(m, when + beat * 2 + swing, { vol: .03, dur: beat, to: band });
-    });
-    p.bass.forEach((m, i) => m && note(m - 12, when + i * beat, { type: "triangle", vol: .2, dur: beat * .95, attack: .01, low: 420, to: band }));
-    if (p.drums) for (let i = 0; i < 4; i++) { brush(when + i * beat, i % 2 ? .05 : .02, i % 2 ? .18 : .08, band); if (i % 2) brush(when + i * beat + swing, .02, .06, band); }
-    // a short phrase now and then, always from the notes of the chord
-    if (Math.random() < .55) for (let i = 0; i < 3; i++) if (Math.random() < .7) note(p.chord[(Math.random() * 4) | 0] + 12, when + beat * (1 + i) + (i % 2 ? swing : 0), { type: "triangle", vol: .035, dur: beat * .9, attack: .01, low: 1800, to: band });
+    const p = MC.jazz(moodOf(), bar), beat = 60 / p.bpm;
+    PLAY[p.song](p, beat, (m, at, o) => note(m, when + at, { ...o, to: band }));
     when += beat * 4;
     bar++;
   }
   function tick() {
     if (document.hidden || ctx.state !== "running") return;
     if (when < ctx.currentTime) when = ctx.currentTime + .1;
-    while (when < ctx.currentTime + 1.2) playBar(); // bars last 2.5 s: the change of mood is heard in the next one
+    while (when < ctx.currentTime + 1.2) playBar(); // a change of mood is heard in the next bar
+  }
+
+  // ---------- Recorded lines of Magno, when they exist (made by tools/voz.py) ----------
+  let takes = {}, tape = null;
+  fetch("data/vozes.json").then((r) => r.json()).then((t) => (takes = t)).catch(() => {});
+  function playTake(file, text, done) {
+    const id = ++talk;
+    tape = new Audio(file);
+    tape.volume = set().volume / 100;
+    tape.onended = () => { if (talk === id) finish(done); };
+    tape.onerror = () => { if (talk === id) murmur(text, done); };
+    tape.play().catch(() => { if (talk === id) murmur(text, done); });
   }
 
   const S = {
@@ -145,15 +204,16 @@
       S.hush();
       if (!set().voice || !wake()) { done(); return; }
       band.gain.setTargetAtTime(.35, ctx.currentTime, .1);
-      if (set().speech && ptVoice()) read(text, done); else murmur(text, done);
+      if (takes[text]) playTake(takes[text], text, done); else if (set().speech && ptVoice()) read(text, done); else murmur(text, done);
     },
     hush() {
       talk++;
       if (murmur.bus) { murmur.bus.disconnect(); murmur.bus = null; }
+      if (tape) { tape.pause(); tape = null; }
       if (window.speechSynthesis) speechSynthesis.cancel();
       if (band) band.gain.setTargetAtTime(1, ctx.currentTime, .4);
     },
-    // name: move, take, right, wrong, win
+    // name: move, take, right, wrong, win; in the Torre: fight, hit, combo, ko, fall, climb, card
     fx(name) {
       if (!set().voice || !wake()) return;
       const t = ctx.currentTime + .01, tune = (notes, gap, o) => notes.forEach((m, i) => note(m, t + i * gap, o));
@@ -161,10 +221,20 @@
       if (name === "right") tune([72, 76], .09, { type: "triangle", vol: .16, dur: .22 });
       if (name === "wrong") tune([55, 52], .13, { type: "triangle", vol: .16, dur: .26, low: 900 });
       if (name === "win") tune([60, 64, 67, 71, 74], .11, { type: "triangle", vol: .16, dur: .5 });
+      if (name === "fight") { [38, 45, 50, 57].forEach((m) => note(m, t, { type: "sawtooth", vol: .1, dur: 1.4, low: 700 })); brush(t, .25, .5); } // a gong
+      if (name === "hit") { note(34, t, { type: "square", vol: .22, dur: .14, low: 500 }); brush(t, .28, .09); }
+      if (name === "combo") tune([69, 72, 76, 81], .05, { type: "square", vol: .06, dur: .12, low: 3000 });
+      if (name === "ko") { note(29, t, { type: "sawtooth", vol: .25, dur: .9, low: 420 }); brush(t, .35, .45); [57, 64, 69, 76, 81].forEach((m, i) => note(m, t + .45 + i * .09, { type: "square", vol: .07, dur: .5, low: 2600 })); }
+      if (name === "fall") tune([57, 53, 50, 45, 41], .16, { type: "sawtooth", vol: .1, dur: .4, low: 700 });
+      if (name === "climb") tune([45, 52, 57, 60, 64, 69], .08, { type: "square", vol: .07, dur: .16, low: 2400 });
+      if (name === "card") tune([76, 83], .07, { type: "square", vol: .06, dur: .2, low: 3000 });
     },
-    // the screen of the game says when there is music; `mood` is asked again at every bar
-    music(mood) {
+    // `mood` is asked again at every bar; `song` names the music, and another one starts at once
+    music(mood, song = mood ? playing : "") {
+      if (timer && song !== playing) { const m = moodOf; moodOf = null; S.music(null, playing); moodOf = m; }
+      if (song !== playing) bar = 0;
       moodOf = mood;
+      playing = song;
       const want = !!mood && set().music && wake();
       if (want && !timer) { when = 0; timer = setInterval(tick, 300); }
       if (!want && timer) {

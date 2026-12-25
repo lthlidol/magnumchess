@@ -3,7 +3,7 @@
 (function (MC) {
   const DAY = 86400000;
   // challenge number -> offline puzzle themes that train the same thing
-  const PUZZLES = { 1: ["mateIn1"], 3: ["hangingPiece"], 4: ["fork"], 5: ["pin"], 8: ["skewer", "discoveredAttack"], 11: ["mateIn2"], 20: ["mateIn3"] };
+  const PUZZLES = { 1: ["mateIn1"], 3: ["hangingPiece"], 4: ["fork"], 5: ["pin"], 8: ["skewer", "discoveredAttack", "trappedPiece"], 10: ["promotion"], 11: ["mateIn2"], 20: ["mateIn3"] };
   const PIECES = { P: "peão", N: "cavalo", B: "bispo", R: "torre", Q: "dama", K: "rei" };
   const sid = (x) => "lib:" + x.id; // key in the spaced-repetition store
   let loading = null;
@@ -91,10 +91,10 @@
     },
 
     // exercises of one challenge (null = every one), up to a level, with the offline puzzles of the same theme
-    pool(task, level, puzzles) {
+    pool(task, level, puzzles) { // puzzles come unconverted: fromPuzzle only for the one shown
       const own = L.exercises.filter((x) => (!level || x.level <= level) && (task === null || x.task === task));
       const themes = PUZZLES[task] || [];
-      return own.concat(puzzles.filter((p) => (!level || MC.ratingLevel(p.rating) <= level) && p.themes.some((t) => themes.includes(t))).map((p) => L.fromPuzzle(p, task)));
+      return own.concat(puzzles.filter((p) => (!level || MC.ratingLevel(p.rating) <= level) && p.themes.some((t) => themes.includes(t))).map((p) => ({ id: p.id, puzzle: p, level: MC.ratingLevel(p.rating), task })));
     },
     // the challenge a puzzle belongs to, from its theme
     taskOf: (p) => +Object.keys(PUZZLES).find((t) => PUZZLES[t].some((h) => p.themes.includes(h))),

@@ -91,8 +91,10 @@
   }
 
   function pickOffline(theme) {
-    const pool = theme ? offlineSet.filter((p) => p.themes.includes(theme)) : offlineSet;
-    return pool[(Math.random() * pool.length) | 0];
+    const all = theme ? offlineSet.filter((p) => p.themes.includes(theme)) : offlineSet, level = $("pz-level").value, [lo, hi] = level.split("-").map(Number);
+    const pool = level === "meu" ? MC.nearMe(all) : all.filter((p) => p.rating >= lo && p.rating < hi);
+    const from = pool.length ? pool : all, fresh = from.filter((p) => !MC.srs.state(p.id)); // new ones first
+    return MC.pickOne(fresh.length ? fresh : from);
   }
 
   async function newPuzzle() {
@@ -192,7 +194,7 @@
   };
 
   // mistakes and spaced repetition have their own order, not a theme
-  function syncTheme() { $("pz-theme").disabled = ["mistakes", "srs"].includes($("pz-source").value); }
+  function syncTheme() { const s = $("pz-source").value; $("pz-theme").disabled = ["mistakes", "srs"].includes(s); $("pz-level").disabled = s !== "offline"; }
 
   MC.initPuzzles = function () {
     if (P.board) { updateSrInfo(); return; }
@@ -200,9 +202,11 @@
       getGame: () => P.game || new Chess(),
       onMove: onUserMove,
     });
+    $("pz-theme").append(...Object.entries(MC.THEMES).map(([k, name]) => new Option(name, k)));
+    MC.puzzlesReady.then((all) => ($("pz-source").options[0].textContent = `No site (${all.length} puzzles)`));
     $("pz-new").onclick = newPuzzle;
     $("pz-source").onchange = () => { P.queue = []; syncTheme(); newPuzzle(); };
-    $("pz-theme").onchange = newPuzzle;
+    $("pz-theme").onchange = $("pz-level").onchange = newPuzzle;
     $("pz-hint").onclick = hint;
     $("pz-solve").onclick = solve;
     updateSrInfo();

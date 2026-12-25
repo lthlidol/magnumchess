@@ -22,6 +22,7 @@
   <script src="js/study/profile.js" defer></script>
   <script src="js/study/srs.js" defer></script>
   <script src="js/study/coach.js" defer></script>
+  <script src="js/study/tower.js" defer></script>
   <script src="js/study/habit.js" defer></script>
   <script src="js/study/drills.js" defer></script>
   <script src="js/core/sound.js" defer></script>
@@ -32,6 +33,8 @@
   <script src="js/screens/review.js" defer></script>
   <script src="js/screens/puzzles.js" defer></script>
   <script src="js/screens/play.js" defer></script>
+  <script src="js/screens/tower.js" defer></script>
+  <script src="js/screens/report.js" defer></script>
   <script src="js/screens/lab.js" defer></script>
   <script src="js/study/lessons.js" defer></script>
   <script src="js/screens/academy.js" defer></script>
@@ -68,6 +71,8 @@
     <symbol id="i-mute" viewBox="0 0 12 12"><path d="M6 0h1v1h-1zM5 1h2v1h-2zM4 2h3v1h-3zM1 3h6v1h-6zM8 3h1v1h-1zM11 3h1v1h-1zM1 4h6v1h-6zM9 4h2v1h-2zM1 5h6v1h-6zM9 5h2v1h-2zM1 6h6v1h-6zM8 6h1v1h-1zM11 6h1v1h-1zM1 7h6v1h-6zM1 8h6v1h-6zM4 9h3v1h-3zM5 10h2v1h-2zM6 11h1v1h-1z"/></symbol>
     <symbol id="i-flame" viewBox="0 0 12 12"><path d="M5 0h1v1h-1zM5 1h2v1h-2zM4 2h3v1h-3zM9 2h1v1h-1zM3 3h4v1h-4zM9 3h2v1h-2zM2 4h5v1h-5zM8 4h3v1h-3zM2 5h9v1h-9zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h3v1h-3zM8 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM2 10h3v1h-3zM7 10h3v1h-3zM3 11h6v1h-6z"/></symbol>
     <symbol id="i-lock" viewBox="0 0 12 12"><path d="M4 1h4v1h-4zM3 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 12 12"><path d="M4 0h4v1h-4zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM5 2h2v1h-2zM10 2h1v1h-1zM1 3h1v1h-1zM4 3h4v1h-4zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM4 8h4v1h-4zM10 8h1v1h-1zM1 9h1v1h-1zM5 9h2v1h-2zM10 9h1v1h-1zM2 10h2v1h-2zM8 10h2v1h-2zM4 11h4v1h-4z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 12 12"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></symbol>
     <symbol id="i-repeat" viewBox="0 0 12 12"><path d="M2 0h6v1h-6zM10 0h1v1h-1zM1 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM9 2h2v1h-2zM7 3h4v1h-4zM1 8h4v1h-4zM1 9h2v1h-2zM11 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM4 11h6v1h-6z"/></symbol>
   </svg>
   <canvas class="backdrop" id="backdrop" width="128" height="72" aria-hidden="true" hidden></canvas>
@@ -107,7 +112,7 @@
   <section class="section study" id="tab-inicio">
     <header class="intro">
       <h1>Seu curso de xadrez</h1>
-      <div id="hm-teacher"><p>Abrindo o seu curso…</p></div>
+      <p>Um passo por dia. O próximo está no botão.</p>
       <button class="primary" id="hm-go" disabled>Continuar</button>
     </header>
     <div class="board-col">
@@ -196,7 +201,6 @@
         <div class="status" role="status"><span id="r-status">Digite seu usuário e busque as últimas partidas.</span></div>
         <ul class="gamelist" id="r-list"></ul>
       </div>
-      <div id="r-report"></div>
       <div class="block"><h2>O que se repete</h2><div class="library" id="r-habits"></div></div>
     </div>
   </section>
@@ -212,21 +216,20 @@
     <div class="panel">
       <div class="block">
         <div class="field"><label for="pz-source">Fonte</label><select id="pz-source">
-          <option value="offline">No site (450 puzzles)</option>
+          <option value="offline">No site</option>
           <option value="online">Online (lichess.org)</option>
           <option value="mistakes">Meus erros</option>
           <option value="srs">Revisão espaçada</option>
         </select></div>
         <div class="field"><label for="pz-theme">Tema</label><select id="pz-theme">
           <option value="">Qualquer</option>
-          <option value="mateIn1">Mate em 1</option>
-          <option value="mateIn2">Mate em 2</option>
-          <option value="mateIn3">Mate em 3</option>
-          <option value="fork">Garfo</option>
-          <option value="pin">Cravada</option>
-          <option value="skewer">Espeto</option>
-          <option value="discoveredAttack">Ataque descoberto</option>
-          <option value="hangingPiece">Peça pendurada</option>
+        </select></div>
+        <div class="field"><label for="pz-level">Dificuldade</label><select id="pz-level">
+          <option value="meu">No meu nível</option>
+          <option value="0-1000">Fácil, até 1000</option>
+          <option value="1000-1400">Médio, 1000 a 1400</option>
+          <option value="1400-1800">Difícil, 1400 a 1800</option>
+          <option value="1800-9999">Muito difícil, acima de 1800</option>
         </select></div>
         <div class="meta" id="pz-meta"></div>
         <div class="meta" id="pz-srinfo"></div>
@@ -264,13 +267,24 @@
   <section class="section study" id="tab-treino">
     <header class="intro"><h1>Partida</h1><p>Escolha um adversário e jogue. O Magno acompanha e, no fim, mostra onde a partida virou.</p></header>
     <div class="board-col">
+      <div class="hud" id="p-hud" hidden>
+        <div class="side"><b id="p-name-me"></b><div class="life" role="img"><i id="p-life-me"></i></div></div>
+        <div class="tally"><b id="p-mult"></b><span id="p-points"></span></div>
+        <div class="side foe"><span id="p-face"></span><b id="p-name-foe"></b><div class="life" role="img"><i id="p-life-foe"></i></div></div>
+      </div>
       <div class="clocks" id="p-clocks" hidden><span class="clock" id="p-clock-b">Pretas <b></b></span><span class="clock" id="p-clock-w">Brancas <b></b></span></div>
-      <div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg></div>
+      <div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg><div class="callout" id="p-callout" aria-hidden="true"></div></div>
       <div class="ctrl"><button id="p-hint">Dica</button><button id="p-undo">Desfazer</button><button id="p-flip">Girar</button><button id="p-resign">Desistir</button></div>
       <div class="status" role="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
     </div>
     <div class="panel">
-      <div class="block"><div id="p-teacher"></div></div>
+      <div class="block" id="p-towerbox" hidden>
+        <h2>Torre</h2>
+        <p id="p-towerinfo"></p>
+        <p class="gain" id="p-source" role="status"></p>
+        <button id="p-towerout">Ver a torre</button>
+        <p class="note">Pontos = (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador. Sair não perde a luta; desistir perde.</p>
+      </div>
       <div class="block" id="p-testbox" hidden>
         <h2>Desafio do Magno</h2>
         <p id="p-testinfo"></p>
@@ -300,16 +314,13 @@
           <label class="chk"><input type="checkbox" id="p-clockon"> Jogar com relógio</label>
           <div class="row" id="p-clockset" hidden><div class="field"><label for="p-clockmin">Minutos</label><input id="p-clockmin" type="number" min="1" max="60" value="5" data-tip="Minutos por jogador"></div><div class="field"><label for="p-clockinc">Bônus (s)</label><input id="p-clockinc" type="number" min="0" max="60" value="0" data-tip="Segundos ganhos por lance"></div></div>
         </div>
-        <label class="chk"><input type="checkbox" id="p-music"> Jazz que acompanha a partida</label>
+        <label class="chk"><input type="checkbox" id="p-music"> Música</label>
         <button class="primary" id="p-start">Nova partida</button>
       </div>
       <div class="block">
         <h2>Planilha</h2>
         <div class="sheet-box" id="p-sheet"></div>
         <button id="p-analyze">Analisar partida</button>
-        <div id="p-graph"></div>
-        <div class="library" id="p-report"></div>
-        <ul class="tips" id="p-review"></ul>
       </div>
     </div>
   </section>
@@ -324,7 +335,6 @@
     </div>
     <div class="panel">
       <div class="block"><h2>Treino</h2><div class="chips" id="rx-modes"></div></div>
-      <div class="block"><div id="rx-teacher"></div></div>
       <div class="block">
         <div class="bigscore"><div><b id="rx-score">0</b> certos</div><div id="rx-left"></div></div>
         <p class="note" id="rx-best"></p>
@@ -606,13 +616,14 @@
         <div class="field"><label for="pf-goal">Meta por dia</label><select id="pf-goal"><option value="20">Leve, 20 XP</option><option value="30">Normal, 30 XP</option><option value="60">Intensa, 60 XP</option></select></div>
         <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
         <label class="chk"><input type="checkbox" id="pf-motion"> Animações</label>
+        <label class="chk"><input type="checkbox" id="pf-mentor"> Magno sempre na tela</label>
+        <p class="note">Desligado, ele só aparece quando tem algo a dizer.</p>
       </div>
       <div class="block">
         <h2>Som</h2>
-        <div id="pf-teacher"></div>
         <label class="chk"><input type="checkbox" id="pf-voice"> Voz do Magno e sons das jogadas</label>
         <label class="chk"><input type="checkbox" id="pf-speech"> Ler as falas em português</label>
-        <label class="chk"><input type="checkbox" id="pf-music"> Jazz durante as partidas</label>
+        <label class="chk"><input type="checkbox" id="pf-music"> Uma música para cada área</label>
         <div class="field"><label for="pf-volume">Volume</label><input id="pf-volume" type="range" min="0" max="100" step="5"></div>
         <button id="pf-listen">Ouvir o Magno</button>
         <p class="note">Ler em português usa a voz instalada no aparelho. Sem ela, fica o murmúrio.</p>
@@ -728,6 +739,53 @@
     </div>
   </section>
 
+  <!-- ============ TORRE ============ -->
+  <section class="section doc two" id="tab-torre">
+    <header class="intro"><h1>Torre</h1><p>Oito adversários, um por andar, do mais fraco ao mais forte. Vença todos para chegar ao topo.</p></header>
+    <div class="panel">
+      <div class="block" id="to-now"></div>
+      <div class="block" id="to-cardbox"><h2>Suas cartas</h2><ul class="tips" id="to-cards"></ul></div>
+      <div class="block"><h2>Recordes</h2><p id="to-best"></p><button class="danger" id="to-quit">Desistir da subida</button></div>
+    </div>
+    <ol class="tower" id="to-floors" reversed aria-label="Andares, do topo à base"></ol>
+  </section>
+
+  <!-- ============ RELATÓRIO ============ -->
+  <section class="section study" id="tab-relatorio">
+    <header class="intro"><h1>Relatório da partida</h1><p>Lance a lance, com o que cada um valeu.</p></header>
+    <div class="board-col">
+      <div class="evalbar" id="rp-bar" role="img" aria-label="Avaliação"><div class="evalfill" id="rp-fill"></div><span class="evalnum" id="rp-num">0.0</span></div>
+      <div class="board-stage"><div class="board" id="rp-board"></div><svg class="arrow-layer" id="rp-arrowLayer"></svg></div>
+      <div class="ctrl"><button id="rp-first">Início</button><button id="rp-prev" aria-label="Lance anterior"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="rp-next" aria-label="Próximo lance"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button><button class="primary" id="rp-key">Decisivo</button></div>
+      <div class="status" role="status"><span class="dot" id="rp-dot"></span><span id="rp-status"></span></div>
+    </div>
+    <div class="panel" id="rp-panel">
+      <div class="block">
+        <div class="verdict" id="rp-verdict" role="status"></div>
+        <p id="rp-text"></p>
+        <div class="ctrl"><button id="rp-show">Ver o melhor</button><button id="rp-try">Tentar de novo</button></div>
+        <button id="rp-study" hidden></button>
+      </div>
+      <div class="block"><div id="rp-graph"></div><div class="sheet-box" id="rp-sheet"></div></div>
+      <div class="block"><h2>Os dois lados</h2><table class="versus-table" id="rp-table"></table></div>
+      <div class="block">
+        <h2>Os seus lances</h2>
+        <dl class="figures" id="rp-facts"></dl>
+        <button class="primary" id="rp-redo" hidden></button>
+        <div class="ctrl"><button id="rp-flip">Girar</button><button id="rp-open">Abrir na Análise</button></div>
+        <button id="rp-back">Voltar</button>
+      </div>
+    </div>
+  </section>
+
   </main>
+  <aside class="mentor" id="mentor" aria-label="Magno, o professor">
+    <div class="bubble" id="mg-bubble" hidden>
+      <p id="mg-text" role="status"></p>
+      <div class="row" id="mg-actions"></div>
+      <button class="icon-btn" id="mg-close" aria-label="Fechar a fala"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <button class="face" id="mg-face" aria-label="Falar com o Magno" aria-controls="mg-bubble" aria-expanded="false"></button>
+  </aside>
 </body>
 </html>

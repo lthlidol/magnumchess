@@ -76,6 +76,12 @@ button.progress { background: var(--surface-2); color: transparent; opacity: 1; 
 .liquid > span { padding: 1px 9px; background: var(--surface); color: var(--text); font: 700 20px/1.3 var(--font-display); }
 
 /* off: everything still works, nothing moves. The hold bar stays: it tells how long to press */
+/* Magno bows a little when he speaks; the words of a fight hit the board and leave */
+.bob .magno { animation: bob .3s steps(3); }
+@keyframes bob { 50% { translate: 0 -9px; } }
+.callout.go { animation: slam 1.1s steps(8) both; }
+@keyframes slam { 0% { opacity: 1; scale: 2.2; } 18%, 75% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; } }
+.floor.now .bot-face { animation: bob .4s steps(3) 2; }
 html[data-motion="off"] *:not(.hold), html[data-motion="off"] *::after, html[data-motion="off"] *:not(.hold)::before { animation: none !important; transition: none !important; }
 html[data-motion="off"] button:active { scale: 1; }
 html[data-motion="off"] .unveil::after { display: none; }

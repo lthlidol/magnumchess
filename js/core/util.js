@@ -174,7 +174,7 @@ window.MC = window.MC || {};
   MC.classify = function (before, after, isBest) {
     if (isBest) return { k: "best", label: "Melhor", cls: "ok" };
     const drop = MC.winProb(before) - MC.winProb(after);
-    if (drop <= .02) return { k: "great", label: "Ótimo", cls: "ok" };
+    if (drop <= .02) return { k: "great", label: "Excelente", cls: "ok" };
     if (drop <= .05) return { k: "good", label: "Bom", cls: "ok" };
     if (drop <= .1) return { k: "inacc", label: "Imprecisão", cls: "warn" };
     if (drop <= .15) return { k: "mistake", label: "Erro", cls: "err" };

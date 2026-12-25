@@ -179,6 +179,9 @@
   MC.THEMES = {
     mateIn1: "Mate em 1", mateIn2: "Mate em 2", mateIn3: "Mate em 3", hangingPiece: "Peças penduradas",
     fork: "Garfo", pin: "Cravada", skewer: "Espeto", discoveredAttack: "Ataque descoberto",
+    discoveredCheck: "Xeque descoberto", deflection: "Desvio", attraction: "Atração", sacrifice: "Sacrifício",
+    trappedPiece: "Peça sem saída", backRankMate: "Mate do corredor", promotion: "Promoção", defensiveMove: "Defesa",
+    quietMove: "Lance silencioso", zugzwang: "Zugzwang", pawnEndgame: "Finais de peões", rookEndgame: "Finais de torres",
   };
 
   MC.GLOSSARY = {

@@ -35,6 +35,28 @@
   --mg-moss: #5fbf8b;
   --mg-scarf: #ffd24a;
 
+  /* the eight opponents of the Torre: a main, b shade or detail, c own mark */
+  --bt-pingo-a: #6cc4ff; --bt-pingo-b: #3a8fd6; --bt-pingo-c: #6cc4ff;
+  --bt-trote-a: #c98a56; --bt-trote-b: #f0c79c; --bt-trote-c: #6b3f24;
+  --bt-faisca-a: #ffd9b0; --bt-faisca-b: #e8a878; --bt-faisca-c: #ffb02e;
+  --bt-bento-a: #eec39f; --bt-bento-b: #c98a6a; --bt-bento-c: #d9dcea;
+  --bt-iris-a: #c79bf0; --bt-iris-b: #2fae86; --bt-iris-c: #ffd24a;
+  --bt-regua-a: #ffd24a; --bt-regua-b: #9fb0c8; --bt-regua-c: #ff6b6b;
+  --bt-sombra-a: #5a4a9c; --bt-sombra-b: #392c70; --bt-sombra-c: #7dffd8;
+  --bt-muralha-a: #b8705c; --bt-muralha-b: #8a4a3e; --bt-muralha-c: #ffe066;
+
+  /* badges of the game report, with --mg-ink on top */
+  --cl-brilhante: #5ee0d0;
+  --cl-otimo: #8fb8ff;
+  --cl-melhor: #7fdc8f;
+  --cl-excelente: #b2e58a;
+  --cl-bom: #cdd6b4;
+  --cl-livro: #dcb88c;
+  --cl-imprecisao: #ffe066;
+  --cl-chance: #f7a8e0;
+  --cl-erro: #ffb060;
+  --cl-capivarada: #ff8fa6;
+
   /* the board looks the same in both themes */
   --sq-light: #e6eaf9;
   --sq-dark: #8596d6;

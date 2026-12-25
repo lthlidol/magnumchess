@@ -7,16 +7,16 @@
   const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 
   // `casual` = chance of a move played without thinking; `temp` = how much worse a thought move may be, in centipawns.
-  // `r` is a rough guess of strength, only used to order the opponents and to estimate the player.
+  // `r` is the rating inside this site: it orders the opponents and estimates the player. It is not measured against real players.
   const BOTS = [
-    { id: "pingo", name: "Pingo", r: 300, casual: .6, temp: 300, depth: 1, bio: "Acabou de aprender como as peças andam." },
-    { id: "trote", name: "Trote", r: 500, casual: .4, temp: 220, depth: 2, bio: "Ataca com gosto e esquece de defender." },
-    { id: "faisca", name: "Faísca", r: 700, casual: .27, temp: 160, depth: 2, bio: "Vê capturas, mas deixa peças soltas." },
-    { id: "bento", name: "Bento", r: 900, casual: .17, temp: 120, depth: 3, bio: "Joga firme e se distrai de vez em quando." },
-    { id: "iris", name: "Íris", r: 1100, casual: .1, temp: 90, depth: 4, bio: "Conhece os golpes básicos. Cuidado com garfos." },
-    { id: "regua", name: "Régua", r: 1300, casual: .05, temp: 60, depth: 5, bio: "Calcula alguns lances e pune descuidos." },
-    { id: "sombra", name: "Sombra", r: 1500, casual: .02, temp: 40, depth: 7, bio: "Erra pouco e espera o seu erro." },
-    { id: "muralha", name: "Muralha", r: 1700, casual: 0, temp: 25, depth: 9, bio: "Quase não dá chances." },
+    { id: "pingo", name: "Pingo", r: 100, casual: .6, temp: 300, depth: 1, bio: "Acabou de aprender como as peças andam." },
+    { id: "trote", name: "Trote", r: 250, casual: .4, temp: 220, depth: 2, bio: "Ataca com gosto e esquece de defender." },
+    { id: "faisca", name: "Faísca", r: 400, casual: .27, temp: 160, depth: 2, bio: "Vê capturas, mas deixa peças soltas." },
+    { id: "bento", name: "Bento", r: 600, casual: .17, temp: 120, depth: 3, bio: "Joga firme e se distrai de vez em quando." },
+    { id: "iris", name: "Íris", r: 800, casual: .1, temp: 90, depth: 4, bio: "Conhece os golpes básicos. Cuidado com garfos." },
+    { id: "regua", name: "Régua", r: 1000, casual: .05, temp: 60, depth: 5, bio: "Calcula alguns lances e pune descuidos." },
+    { id: "sombra", name: "Sombra", r: 1250, casual: .02, temp: 40, depth: 7, bio: "Erra pouco e espera o seu erro." },
+    { id: "muralha", name: "Muralha", r: 1500, casual: 0, temp: 25, depth: 9, bio: "Quase não dá chances." },
   ];
 
   // ---------- why a move was bad ----------
@@ -84,8 +84,38 @@
     },
     TAGS: { mate: "Deixar levar mate", promocao: "Deixar um peão promover", indefesa: "Deixar peça solta", descoberto: "Xeque descoberto", garfo: "Cair em garfo", chance: "Perder uma chance", plano: "Piorar a posição sem perceber" },
 
+    // badge of each move in the report. glyph = up to two signs, or the name of an icon; mark = sign in the scoresheet
+    LABELS: {
+      brilhante: { name: "Brilhante", glyph: "!!", mark: "!!" },
+      otimo: { name: "Ótimo", glyph: "!", mark: "!" },
+      melhor: { name: "Melhor", glyph: "star" },
+      excelente: { name: "Excelente", glyph: "check" },
+      bom: { name: "Bom", glyph: "+" },
+      livro: { name: "Livro", glyph: "book" },
+      imprecisao: { name: "Imprecisão", glyph: "?!", mark: "?!" },
+      chance: { name: "Chance perdida", glyph: "x", mark: "?" },
+      erro: { name: "Erro", glyph: "?", mark: "?" },
+      capivarada: { name: "Capivarada", glyph: "??", mark: "??" },
+    },
+    // x: {fen, mv, k: from MC.classify, before, after, second: winning chances of the mover, gift: the opponent had just erred, book, prev: last move}
+    label(x) {
+      const legal = new Chess(x.fen).moves().length;
+      if (x.book && x.k !== "mistake" && x.k !== "blunder") return "livro";
+      if (x.gift && x.before - x.after >= .1) return "chance";
+      if (x.k === "blunder") return "capivarada";
+      if (x.k === "mistake") return "erro";
+      if (x.k === "inacc") return "imprecisao";
+      if (legal === 1) return "bom"; // no choice, no merit
+      const top = x.k === "best" || x.k === "great";
+      // gives up at least two points on the square and stands well, without being already won
+      if (top && x.mv.piece !== "k" && !x.mv.promotion && x.after >= .5 && x.before < .95 && MC.drills.net(x.fen, { from: x.mv.from, to: x.mv.to }) <= -2) return "brilhante";
+      const retake = x.prev && x.prev.captured && x.prev.to === x.mv.to;
+      if (x.k === "best" && x.second !== null && x.before - x.second >= .15 && !retake) return "otimo";
+      return { best: "melhor", great: "excelente", good: "bom" }[x.k];
+    },
+
     // Everything the screens say about one player's moves. ev = White's centipawns for each position, best = engine move for each
-    game({ fens, ev, best, verbose, human, spent = [] }) {
+    game({ fens, ev, best, alt = [], verbose, human, spent = [] }) {
       const mine = (w) => (human === "w" ? w : -w), prob = ev.map((e) => MC.winProb(mine(e)));
       const moves = [], tags = {}, punish = { ok: 0, n: 0 };
       verbose.forEach((m, i) => {
@@ -97,8 +127,23 @@
         if (i && prob[i] - prob[i - 1] >= .15) { punish.n++; if (!bad) punish.ok++; } // the opponent had just erred
         moves.push({ i, san: m.san, cl, bad, why, best: best[i], fen: fens[i], drop: Math.max(0, prob[i] - prob[i + 1]), phase: MC.phaseOf(fens[i], i), ms: spent[i] ?? null });
       });
+      // both sides, with a badge for each move
+      let book = true;
+      const pr = (color, white) => MC.winProb(color === "w" ? white : -white);
+      const all = verbose.map((m, i) => {
+        const c = m.color, before = pr(c, ev[i]), after = pr(c, ev[i + 1]), uci = m.from + m.to + (m.promotion || ""), own = moves.find((x) => x.i === i), sign = c === "w" ? 1 : -1;
+        book = book && i < 20 && !!MC.openingFor(fens[i + 1]);
+        const k = MC.classify(sign * ev[i], sign * ev[i + 1], best[i] === uci).k;
+        const label = T.label({ fen: fens[i], mv: m, k, before, after, second: alt[i] == null ? null : pr(c, alt[i]), gift: i > 0 && before - pr(c, ev[i - 1]) >= .15, book, prev: verbose[i - 1] });
+        return { i, san: m.san, uci, color: c, label, best: best[i], fen: fens[i], after: fens[i + 1], drop: Math.max(0, before - after), why: own ? own.why : null };
+      });
+      const both = Object.fromEntries(["w", "b"].map((c) => {
+        const list = all.filter((m) => m.color === c), count = {};
+        list.forEach((m) => (count[m.label] = (count[m.label] || 0) + 1));
+        return [c, { count, acc: list.length ? Math.round(list.reduce((t, m) => t + 100 * Math.exp(-5 * m.drop), 0) / list.length) : 0 }];
+      }));
       const acc = moves.length ? Math.round(moves.reduce((t, m) => t + 100 * Math.exp(-5 * m.drop), 0) / moves.length) : 0;
-      return { moves, tags, punish, acc, had: Math.max(...prob) >= .8, low: Math.min(...prob) <= .2 };
+      return { moves, all, both, tags, punish, acc, had: Math.max(...prob) >= .8, low: Math.min(...prob) <= .2 };
     },
     // the part of a game kept in the profile. res: 1 won, 0.5 drew, 0 lost, null = not finished
     record: (g, res) => ({ res, acc: g.acc, had: g.had, low: g.low, punish: g.punish, tags: g.tags, ...MC.gameReport(g.moves) }),
@@ -123,17 +168,17 @@
 
     // ---------- level test ----------
     GAMES: 5, MOVES: 30, // after 30 moves of the player the engine decides the game, so the test stays short
-    START: { nunca: 300, basico: 500, casual: 900, serio: 1300 },
-    newTest: (exp) => ({ r: T.START[exp] || 500, games: [], end: 0 }),
+    START: { nunca: 100, basico: 250, casual: 600, serio: 1000 },
+    newTest: (exp) => ({ r: T.START[exp] || 250, games: [], end: 0 }),
     testBot: (t) => BOTS.reduce((a, b) => (Math.abs(b.r - t.r) < Math.abs(a.r - t.r) ? b : a)),
     // big steps first, smaller ones as the estimate settles
     scoreTest(t, bot, s) {
       const k = [340, 270, 210, 160, 120][t.games.length], e = 1 / (1 + Math.pow(10, (bot.r - t.r) / 400));
       const games = [...t.games, { b: bot.id, s }];
-      return { r: Math.min(1900, Math.max(150, Math.round(t.r + k * (s - e)))), games, end: games.length === T.GAMES ? Date.now() : 0 };
+      return { r: Math.min(1700, Math.max(50, Math.round(t.r + k * (s - e)))), games, end: games.length === T.GAMES ? Date.now() : 0 };
     },
     verdict: (cp) => (cp >= 200 ? 1 : cp <= -200 ? 0 : .5),
-    stageFor: (r) => (r < 700 ? 0 : r < 1100 ? 1 : r < 1500 ? 2 : 3),
+    stageFor: (r) => (r < 500 ? 0 : r < 900 ? 1 : r < 1300 ? 2 : 3),
 
     // ---------- goal of an endgame: null = still playing, else true or false ----------
     goalResult(goal, game, human, moves) {

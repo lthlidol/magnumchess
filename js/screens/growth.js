@@ -23,6 +23,8 @@
     ["Uma semana", "estude 7 dias seguidos", () => MC.profile.streak() >= 7],
     ["Apresentações feitas", "termine o desafio das 5 partidas", (p) => !!p.test && !!p.test.end],
     ["Técnica de final", "cumpra 5 finais com objetivo", (p) => p.stats.goals >= 5],
+    ["Meio caminho", "vença o 4º andar da Torre", (p) => p.tower.best >= 4],
+    ["Dono da Torre", "chegue ao topo da Torre", (p) => p.tower.tops >= 1],
     ["Bom reflexo", "acerte 100 perguntas em Reflexos", (p) => p.stats.drills >= 100],
     ["Palavra cumprida", "alcance a meta do dia 10 vezes", (p) => Object.keys(p.hits).length >= 10],
     ["Quatro dígitos", "alcance 1000 de Elo de treino", (p) => p.elo.r >= 1000],
@@ -43,8 +45,10 @@
     $("pf-volume").onchange = () => { MC.profile.set("settings.volume", +$("pf-volume").value); MC.sound.apply(); };
     $("pf-listen").onclick = () => {
       if (!MC.profile.get().settings.voice) { $("pf-voice").checked = true; $("pf-voice").onchange(); }
-      MC.magno.say($("pf-teacher"), MC.profile.get().settings.speech && !MC.sound.canRead() ? "Este aparelho não tem uma voz em português instalada. Continuo no meu murmúrio." : "Calma. A posição não vai a lugar nenhum. Olhe outra vez.");
+      MC.magno.tell(MC.profile.get().settings.speech && !MC.sound.canRead() ? "Este aparelho não tem uma voz em português instalada. Continuo no meu murmúrio." : "Calma. A posição não vai a lugar nenhum. Olhe outra vez.");
     };
+    $("pf-mentor").checked = MC.profile.get().settings.mentor;
+    $("pf-mentor").onchange = () => { MC.profile.set("settings.mentor", $("pf-mentor").checked); MC.magno.apply(); };
     $("pf-goal").value = MC.profile.get().goal;
     $("pf-goal").onchange = () => MC.profile.set("goal", +$("pf-goal").value);
   }

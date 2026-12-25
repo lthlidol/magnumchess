@@ -9,12 +9,16 @@
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   let ctx = null, img = null, clock = 0, timer = null, used = 0, polar = null;
   // value from 0 to 4 for a dot, at a time in seconds
+  let scene = null; // a screen may ask for its own backdrop; "liso" is respected
+  const kind = () => (scene && set().backdrop !== "liso" ? scene : set().backdrop);
   const DRAW = {
     redemoinho(i, x, y, t) {
       const [r, a] = polar[i], turn = a + 2.6 / (r + .35) + t * .12;
       return 2 + 1.1 * Math.sin(turn * 3 + Math.sin(r * 5 - t * .5) * 1.3) + .9 * Math.sin(r * 7 + turn * 2 - t * .35);
     },
     mare: (i, x, y, t) => 2 + 1.2 * Math.sin(y * .16 + Math.sin(x * .06 + t * .4) * 1.8 + t * .3) + .8 * Math.sin(x * .05 - y * .07 + t * .25),
+    // rows of blocks falling, like an old arcade
+    arcada: (i, x, y, t) => ((x >> 3) + (Math.floor(y - t * 3) >> 3)) % 3 ? .7 : 1.6 + ((Math.floor(y - t * 3) & 7) > 5 || (x & 7) > 5 ? 0 : 1.6),
     casas(i, x, y, t) {
       const u = x + 7 * Math.sin(y * .07 + t * .35), v = y + 7 * Math.sin(x * .06 + t * .3);
       return (Math.floor(u / 12) + Math.floor(v / 12)) & 1 ? 2.6 + Math.sin(x * .05 + t * .3) : .8;
@@ -23,7 +27,7 @@
   const rgb = (name) => { const h = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); };
   let colours = [];
   function frame() {
-    const f = DRAW[set().backdrop], d = img.data;
+    const f = DRAW[kind()], d = img.data;
     for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
       const v = f(i, x, y, clock) + (BAYER[(y & 3) * 4 + (x & 3)] / 16 - .5) * .9, c = colours[v < 1 ? 0 : v < 2 ? 1 : v < 3 ? 2 : 3];
       d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
@@ -37,10 +41,10 @@
   }
   function run() {
     used = Date.now();
-    if (!timer && !document.hidden && DRAW[set().backdrop] && MC.motion.on()) timer = setInterval(step, FRAME);
+    if (!timer && !document.hidden && DRAW[kind()] && MC.motion.on()) timer = setInterval(step, FRAME);
   }
   function backdrop() {
-    const on = !!DRAW[set().backdrop];
+    const on = !!DRAW[kind()];
     $("backdrop").hidden = !on;
     clearInterval(timer);
     timer = null;
@@ -57,6 +61,7 @@
   }
 
   MC.look = {
+    scene(name) { if (name !== scene) { scene = name; backdrop(); } },
     apply() {
       document.documentElement.dataset.board = set().board;
       document.documentElement.dataset.pieces = set().pieces;
@@ -94,11 +99,73 @@
     if (set().voice && MC.motion.on()) mouth = setInterval(() => svg.mood((open = !open) ? "fala" : mood), 170);
     MC.sound.say(text, () => { clearInterval(mouth); svg.mood(mood); });
   }
+  const buttons = (actions, after) => actions.map(([label, go, cls]) => Object.assign(document.createElement("button"), { textContent: label, className: cls || "", onclick: () => { after(); go(); } }));
+
+  // Magno floats over every screen. Touching him brings his last words back, or a tip about the screen
+  const M = { face: null, last: null, tips: {}, screen: "", nth: {}, seen: new Set(), timer: null };
+  function open(on) {
+    $("mg-bubble").hidden = !on;
+    clearTimeout(M.timer);
+    $("mg-face").setAttribute("aria-expanded", on);
+  }
+  function tell(text, opts = {}) {
+    const mood = opts.mood || "calmo";
+    M.last = { text, opts };
+    M.face.mood(mood);
+    $("mg-text").textContent = text;
+    $("mg-actions").replaceChildren(...buttons(opts.actions || [], () => open(false)));
+    open(true);
+    // without a question he goes quiet again after time to read twice; touching him brings the words back
+    if (!opts.actions && !opts.stay) M.timer = setTimeout(() => open(false), 5000 + text.length * 90);
+    $("mg-face").classList.remove("bob");
+    void $("mg-face").offsetWidth; // restart the animation
+    $("mg-face").classList.add("bob");
+    if (!opts.quiet) speak(M.face, text, mood);
+  }
+  function tip() {
+    const list = M.tips[M.screen] || [], n = (M.nth[M.screen] = (M.nth[M.screen] ?? -1) + 1);
+    if (list.length) tell(list[n % list.length]);
+  }
   MC.magno = {
-    portrait,
-    // opts: mood, actions [[label, onclick, "primary"?]], quiet = only written (touching him makes him speak)
+    portrait, tell,
+    // he has a column of his own (style.css): what he says covers nothing
+    wide: () => matchMedia("(min-width: 1180px)").matches && set().mentor,
+    close: () => open(false),
+    // a new screen: he introduces it once a visit, and then waits to be called
+    enter(screen, silent) {
+      M.screen = screen;
+      M.silent = silent;
+      $("mentor").hidden = screen === "chegada"; // there he is already on the page
+      M.last = null;
+      open(false);
+      if (M.face) M.face.mood("calmo");
+      const list = M.tips[screen];
+      if (silent || !list || M.seen.has(screen)) return;
+      M.seen.add(screen);
+      M.nth[screen] = 0;
+      tell(list[0], { quiet: true });
+    },
+    // a look, without words
+    react(ok) { if (!M.face) return; M.face.mood(ok ? "feliz" : "pensa"); clearTimeout(M.back); M.back = setTimeout(() => M.face.mood("calmo"), 1800); },
+    apply() { $("mentor").classList.toggle("away", !set().mentor); },
+    async init() {
+      M.face = portrait("calmo");
+      $("mg-face").append(M.face);
+      $("mg-face").onclick = () => {
+        const shown = !$("mg-bubble").hidden, l = M.last;
+        if (!shown && l && l.opts.actions) return tell(l.text, { ...l.opts, quiet: false });
+        if (shown && l && l.opts.quiet) { l.opts.quiet = false; return tell(l.text, l.opts); } // written only: now he says it
+        if (shown && l && l.opts.actions) return open(false);
+        tip();
+      };
+      $("mg-close").onclick = () => { open(false); MC.sound.hush(); $("mg-face").focus(); };
+      MC.magno.apply();
+      M.tips = await fetch("data/falas.json").then((r) => r.json()).catch(() => ({}));
+      if (!M.last && M.screen) MC.magno.enter(M.screen, M.silent); // the first screen opened before the lines arrived
+    },
+    // the large Magno inside a screen (Chegada)
     say(box, text, opts = {}) {
-      const mood = opts.mood || "calmo", svg = portrait(mood), b = document.createElement("button"), bubble = document.createElement("div"), p = document.createElement("p");
+      const mood = opts.mood || "calmo", svg = portrait(mood), b = document.createElement("button"), bubble = document.createElement("div"), p = document.createElement("p"), row = document.createElement("div");
       box.classList.add("teacher");
       b.className = "face";
       b.setAttribute("aria-label", "Ouvir o Magno");
@@ -107,15 +174,26 @@
       bubble.className = "bubble";
       p.textContent = text;
       p.setAttribute("role", "status");
-      bubble.append(p);
-      if (opts.actions) {
-        const row = document.createElement("div");
-        row.className = "row";
-        row.append(...opts.actions.map(([label, go, cls]) => Object.assign(document.createElement("button"), { textContent: label, onclick: go, className: cls || "" })));
-        bubble.append(row);
-      }
+      row.className = "row";
+      row.append(...buttons(opts.actions || [], () => {}));
+      bubble.append(p, row);
       box.replaceChildren(b, bubble);
-      if (!opts.quiet) speak(svg, text, mood);
+      speak(svg, text, mood);
     },
+  };
+
+  // face of an opponent of the Torre
+  MC.botFace = function (id) {
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("class", "bot-face");
+    svg.setAttribute("aria-hidden", "true");
+    for (const [c, d] of Object.entries(MC.FACES[id])) {
+      const p = document.createElementNS(SVG, "path");
+      p.setAttribute("d", d);
+      p.style.fill = `var(${{ "#": "--mg-ink", w: "--pc-white" }[c] || `--bt-${id}-${c}`})`;
+      svg.append(p);
+    }
+    return svg;
   };
 })(window.MC);

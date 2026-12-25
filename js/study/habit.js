@@ -21,6 +21,7 @@
       { id: "redemoinho", name: "Redemoinho" },
       { id: "mare", name: "Maré" },
       { id: "casas", name: "Casas" },
+      { id: "arcada", name: "Arcada", need: ["Vença o 4º andar da Torre", () => MC.profile.get().tower.best >= 4] },
       { id: "liso", name: "Liso, sem desenho" },
     ],
   };

@@ -4,7 +4,7 @@
   const $ = MC.$, D = MC.drills;
   const R = { mode: "casas", board: null, game: new Chess(), on: false, q: null, right: 0, n: 0, run: 0, end: 0, timer: null, wait: null, pool: [] };
   const say = (t, cls) => { $("rx-status").textContent = t; $("rx-dot").className = "dot " + cls; };
-  const tell = (t, o) => MC.magno.say($("rx-teacher"), t, o);
+  const tell = (t, o) => MC.magno.tell(t, o);
   const rule = () => D.MODES[R.mode];
 
   function score() {
@@ -26,7 +26,7 @@
 
   async function begin() {
     stop();
-    const mode = R.mode, set = await MC.puzzlesReady;
+    const mode = R.mode, all = await MC.puzzlesReady, set = mode === "corrida" ? all : all.filter((p) => p.rating <= 1100); // quick questions stay simple; the race climbs
     if (mode !== R.mode) return;
     if (!set.length) return say("Não foi possível carregar os puzzles. Recarregue a página.", "err");
     Object.assign(R, { on: true, right: 0, n: 0, run: 0, q: null, end: Date.now() + (rule().secs || 0) * 1000 });
@@ -34,7 +34,7 @@
     // easy first, a little shuffled
     R.pool = (mode === "ameaca" ? D.threats(set) : set).map((p) => [p, mode === "ameaca" ? Math.random() : p.rating + Math.random() * 300]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
     $("rx-go").textContent = "Parar";
-    $("rx-teacher").replaceChildren();
+    MC.magno.close();
     R.timer = rule().secs ? setInterval(() => { score(); if (Date.now() >= R.end) finish(); }, 250) : null;
     next();
   }

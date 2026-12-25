@@ -4,7 +4,7 @@ const assert = require("assert");
 const { Chess } = require("../lib/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/lessons", "study/profile", "study/srs", "study/coach", "study/habit", "study/drills", "study/backup", "core/sound"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/lessons", "study/profile", "study/srs", "study/coach", "study/tower", "study/habit", "study/drills", "study/backup", "core/sound"]) require(`../js/${f}.js`);
 const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles-offline.json");
 MC.library = MC.library || { exById: {} };
 let seed = 7;
@@ -42,7 +42,7 @@ good.slice(1).forEach((n, i) => assert(n > good[i], "ordem dos adversários: " +
 assert(T.botMove("7k/8/8/8/8/8/8/K6R b - - 0 1", [], T.BOTS[0], rnd));
 
 // level test: five results move the estimate the right way and stay in range
-for (const [s, ok] of [[1, (r) => r > 1000], [0, (r) => r <= 300], [.5, (r) => r > 400 && r < 700]]) {
+for (const [s, ok] of [[1, (r) => r > 800], [0, (r) => r <= 100], [.5, (r) => r > 150 && r < 600]]) {
   let t = T.newTest("basico");
   for (let i = 0; i < T.GAMES; i++) { assert(!t.end); t = T.scoreTest(t, T.testBot(t), s); }
   assert(t.end && ok(t.r), `${s}: ${t.r}`);
@@ -99,6 +99,57 @@ for (const x of MC.LOOKS.pieces) if (x.id !== "neon") assert("kqrbnp".split("").
 const mood = (m) => MC.jazz({ phase: "meio-jogo", check: false, lead: 0, hurry: false, ...m }, 0);
 assert.deepEqual([mood({}), mood({ lead: 5 }), mood({ lead: -5 }), mood({ lead: 5, check: true })].map((x) => x.kind), ["calm", "ahead", "behind", "check"]);
 assert(mood({ phase: "final" }).bpm < mood({}).bpm && mood({ hurry: true }).bpm > mood({}).bpm);
+// each area has its own song, and the Torre gets faster as it goes up
+const songs = ["estudar", "praticar", "torre", "jogar"].map((song) => MC.jazz({ song, phase: "abertura", lead: 0, floor: 0 }, 0));
+assert.equal(new Set(songs.map((s) => s.chord.join())).size, 4);
+assert.equal(new Set(songs.map((s) => s.bpm)).size, 4);
+assert(MC.jazz({ song: "torre", floor: 7 }, 0).bpm > songs[2].bpm);
+
+// badges of the report
+const lab = (fen, san, x) => { const y = new Chess(fen), mv = y.move(san); assert(mv, san); return T.label({ fen, mv, k: "best", before: .6, after: .6, second: .58, ...x }); };
+const open = "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3";
+assert.equal(lab(open, "Bc5", {}), "melhor");
+assert.equal(lab(open, "Bc5", { book: true }), "livro");
+assert.equal(lab(open, "Bc5", { second: .3 }), "otimo");
+assert.equal(lab(open, "Bc5", { second: .3, prev: { captured: "p", to: "c5" } }), "melhor", "retomar é óbvio");
+assert.equal(lab(open, "Bc5", { k: "mistake", after: .4, gift: true }), "chance");
+assert.equal(lab(open, "Bc5", { k: "blunder", after: .2 }), "capivarada");
+assert.equal(lab("6k1/5ppp/8/8/8/8/5PPP/Q3R1K1 w - - 0 1", "Qa8+", {}), "melhor");
+assert.equal(lab("r5k1/5ppp/8/8/8/8/5PPP/Q3R1K1 w - - 0 1", "Qxa8#", { before: .8, after: 1, second: .75 }), "melhor");
+assert.equal(lab("3r2k1/5ppp/8/8/8/8/1Q3PPP/3R2K1 w - - 0 1", "Qxg7+", { after: .7 }), "brilhante");
+assert.equal(lab("7k/8/8/8/8/8/6q1/7K w - - 0 1", "Kxg2", { second: null }), "bom", "lance forçado não tem mérito");
+assert.equal(sum.all.length, 7);
+assert.deepEqual([sum.all[6].label, sum.all[5].label, sum.both.w.count[sum.all[6].label] >= 1], [sum.all[6].label, "capivarada", true]);
+assert(sum.both.w.acc > sum.both.b.acc);
+
+// Torre
+const W = MC.tower, start = new Chess().fen();
+let run = W.newRun(), f = W.fight(run);
+const play = (fen, san) => { const y = new Chess(fen), mv = y.move(san); assert(mv, san); const r = W.move(run, f, fen, mv); f = r.f; return r; };
+for (const m of ["e4", "d4", "Nf3"]) play(start, m);
+assert.equal(W.mult(run, f), 2, "três lances firmes");
+const take = play("4k3/8/8/3p4/8/8/8/3QK3 w - - 0 1", "Qxd5");
+assert.deepEqual([take.gain, take.text], [20, "Peão 10, vezes 2 = 20"]);
+assert.equal(play("4k3/8/4p3/3p4/8/8/8/3QK3 w - - 0 1", "Qxd5").broke, true);
+assert.equal(W.mult(run, f), 1, "peça solta zera");
+run = { ...run, cards: ["embalo", "cavalaria"] }; f = W.fight(run);
+assert.equal(play("4k3/8/8/3p4/8/4N3/8/4K3 w - - 0 1", "Nxd5").gain, 60);
+const lost = W.end(W.newRun(), f, 0, 20);
+assert.deepEqual([lost.run.floor, lost.run.fichas], [0, 2]);
+assert.equal(W.end({ ...W.newRun(), fichas: 1 }, f, 0, 20).run, null);
+assert.equal(W.end(run, f, .5, 20).run, run);
+let up = W.newRun();
+for (let i = 0; i < W.size(); i++) {
+  assert(new Chess().load((W.RULES[i] || {}).fen || start));
+  const e = W.end(up, f, 1, 30, rnd);
+  assert(e.score > up.score);
+  if (i === W.size() - 1) { assert(e.top && !e.run); break; }
+  assert(new Set(e.run.offer).size === e.run.offer.length && e.run.offer.length >= 2); // near the top few cards are left
+  assert(e.run.offer.every((id) => id === "ficha" || !up.cards.includes(id)), "carta repetida");
+  up = W.take(e.run, e.run.offer[0]);
+}
+assert.equal(W.canHelp({ ...run, cards: ["volta"], floor: 7 }, "volta"), false, "sem ajuda no chefe");
+assert.equal(W.life("4k3/8/8/8/8/8/8/4K3 w - - 0 1", start, "w"), 0);
 assert.deepEqual(MC.sound.syllables("Olá, rei.").list.map((s) => s.v), ["o", "a", "e"]);
 console.log(`ok: ${T.BOTS.length} adversários, ${T.GOALS.length} finais, ${threats.length} ameaças`);
 

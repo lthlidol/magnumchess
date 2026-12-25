@@ -378,7 +378,7 @@
   const SECONDS = [30, 45, 60, 90, 120]; // by level of the exercise
 
   const same = (x) => !!D.x && x.id === D.x.id;
-  // at the level the student is ready for; half the time from the Biblioteca, so 450 puzzles do not hide it
+  // at the level the student is ready for; half the time from the Biblioteca, so the puzzles do not hide it
   function nearest(list, level) {
     const kind = Math.random() < 0.5, part = list.filter((x) => !!x.puzzle === kind), from = part.length ? part : list;
     const gap = Math.min(...from.map((x) => Math.abs(x.level - level))), best = from.filter((x) => Math.abs(x.level - level) === gap);
@@ -467,8 +467,9 @@
       $("de-dot").className = "dot";
       return;
     }
-    D.x = skill ? nearest(from, MC.skills.target(skill)) : from[(Math.random() * from.length) | 0];
-    if (skill && D.x.puzzle) D.x = L.fromPuzzle(D.x.puzzle, L.taskOf(D.x.puzzle)); // only the chosen one is converted
+    const cap = MC.ratingLevel(MC.profile.get().elo.r) + 1, fit = +$("de-level").value ? from : from.filter((x) => !x.puzzle || x.level <= cap); // no level chosen: nothing far above the player
+    D.x = skill ? nearest(from, MC.skills.target(skill)) : MC.pickOne(fit.length ? fit : from);
+    if (D.x.puzzle) D.x = L.fromPuzzle(D.x.puzzle, D.x.task ?? L.taskOf(D.x.puzzle)); // only the chosen one is converted
     D.ex.load(D.x);
     $("de-study").hidden = true; // the concept name would give the answer away
   }

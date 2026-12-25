@@ -112,7 +112,7 @@
   async function newCalc() {
     const pool = (await MC.puzzlesReady).filter((p) => p.solution.length >= 3);
     if (!pool.length) { setStatus("ca", "Não foi possível carregar os exercícios.", "err"); return; }
-    C.p = pick(pool);
+    C.p = pick(MC.nearMe(pool));
     C.shown.load(C.p.fen);
     C.game.load(C.p.fen);
     C.idx = 0; C.sans = []; C.over = false;

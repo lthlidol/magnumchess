@@ -170,7 +170,7 @@
   // The game as a tournament scoresheet: number, White, Black.
   // opts: { start: FEN of the first position, ply: moves already on the board,
   //         marks: { moveIndex: "??" }, onPick(ply): makes each move a button }
-  const MARKS = { "??": "erro grave", "?": "erro", "?!": "imprecisão" };
+  const MARKS = { "!!": "brilhante", "!": "ótimo",  "??": "erro grave", "?": "erro", "?!": "imprecisão" };
   MC.sheet = function (box, sans, opts) {
     const o = opts || {}, f = (o.start || "").split(" ");
     const offset = f[1] === "b" ? 1 : 0, first = +f[5] || 1;
@@ -195,7 +195,7 @@
         if (i >= 0 && i < sans.length) {
           const c = document.createElement(o.onPick ? "button" : "span"), mark = (o.marks || {})[i];
           c.textContent = sans[i] + (mark || "");
-          if (mark) { c.classList.toggle("bad", mark !== "?!"); c.setAttribute("aria-label", `${sans[i]}, ${MARKS[mark]}`); if (!o.onPick) c.setAttribute("role", "img"); }
+          if (mark) { c.classList.toggle("bad", ["?", "??"].includes(mark)); c.setAttribute("aria-label", `${sans[i]}, ${MARKS[mark]}`); if (!o.onPick) c.setAttribute("role", "img"); }
           if (o.onPick) c.onclick = () => { o.onPick(i + 1); box.querySelector(".cur").focus({ preventScroll: true }); };
           if (i === o.ply - 1) { cur = c; c.classList.add("cur"); c.setAttribute("aria-current", "true"); }
           td.appendChild(c);
