@@ -1,8 +1,8 @@
 // node test/academia.js — checks every Academia exercise against the rules and Stockfish.
 const assert = require("assert");
-const { Chess } = require("../lib/chess.js");
+const { Chess } = require("../vendor/chess/chess.js");
 global.window = { MC: {} };
-require("../js/study/lessons.js");
+require("../js/study/content/lessons.js");
 const { LESSONS, OPENING_IDEAS } = window.MC;
 delete global.window; // stockfish.js would take Node for a browser
 
@@ -21,7 +21,7 @@ for (const s of steps) {
 }
 LESSONS.forEach((l) => l.play && load(l.play[0]));
 
-const tree = require("../data/openings-tree.json"), names = require("../data/openings.json");
+const tree = require("../data/openings/openings-tree.json"), names = require("../data/openings/openings.json");
 for (const o of OPENING_IDEAS) o.moves.split(" ").reduce((n, m) => (assert(n[m], o.name + ": fora da árvore"), n[m]), tree);
 let named = 0;
 (function walk(node, g) {
@@ -36,7 +36,7 @@ assert(named >= Object.keys(names).length, "nomes inalcançáveis: " + named);
 console.log(`regras ok: ${LESSONS.length} aulas, ${steps.length} passos, ${named} posições nomeadas`);
 
 // Engine: an accepted move must be within 1 pawn of the best; list rejected moves that are just as good.
-const sf = require("../engine/stockfish.js")();
+const sf = require("../vendor/stockfish/stockfish.js")();
 // "node test/academia.js 0 3" checks every third step from the first: run 0, 1 and 2 of 3 side by side to finish sooner
 const [part, parts] = process.argv.length > 3 ? process.argv.slice(2).map(Number) : [0, 1];
 const ex = steps.filter((s) => s.ok).filter((_, n) => n % parts === part);

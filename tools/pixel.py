@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pixel art of the site: python3 tools/pixel.py (needs Pillow for the app icons).
-Writes fonts/magnum-pixel.ttf, js/core/sprites.js, icons/*.png, docs/img/banner.svg and the <symbol> list of index.html."""
+Writes assets/fonts/magnum-pixel.ttf, js/world/sprites.js, icons/*.png, docs/img/banner.svg and the <symbol> list of index.html."""
 import json, re, struct
 from pathlib import Path
 
@@ -225,7 +225,7 @@ def write_sprites():
     faces = {k: {c: path_of(grid(" ".join(r + r[::-1] for r in v.split()), 16), c) for c in "#abcw"} for k, v in FACES.items()}
     magno = {"base": {c: path_of(base, c) for c in "#sdwmy"},
              "moods": {m: {c: path_dots(d + [(x + 8, y) for x, y in d]) for c, d in eyes.items()} | {"mouth": path_dots(mouth)} for m, (eyes, mouth) in MOODS.items()}}
-    (ROOT / "js/core/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces by style: [outline, body, inner lines] in a grid of `size` dots. Magno is the teacher.\n'
+    (ROOT / "js/world/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces by style: [outline, body, inner lines] in a grid of `size` dots. Magno is the teacher.\n'
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
                                         f"window.MC.MAGNO = {json.dumps(magno)};\n"
                                         f"window.MC.FACES = {json.dumps(faces)};\n")
@@ -272,11 +272,11 @@ def write_icons():
         big = Image.new("RGB", (size, size), tone("bg"))
         side = size // 24 * 24
         big.paste(img.resize((side, side), Image.NEAREST), ((size - side) // 2,) * 2)
-        big.save(ROOT / f"icons/icon-{size}.png", optimize=True)
+        big.save(ROOT / f"assets/icons/icon-{size}.png", optimize=True)
 
 
 if __name__ == "__main__":
-    write_font(ROOT / "fonts/magnum-pixel.ttf")
+    write_font(ROOT / "assets/fonts/magnum-pixel.ttf")
     write_sprites()
     write_banner()
     write_icons()

@@ -160,7 +160,7 @@
       };
       $("mg-close").onclick = () => { open(false); MC.sound.hush(); $("mg-face").focus(); };
       MC.magno.apply();
-      M.tips = await fetch("data/falas.json").then((r) => r.json()).catch(() => ({}));
+      M.tips = await fetch("data/magno/falas.json").then((r) => r.json()).catch(() => ({}));
       if (!M.last && M.screen) MC.magno.enter(M.screen, M.silent); // the first screen opened before the lines arrived
     },
     // the large Magno inside a screen (Chegada)

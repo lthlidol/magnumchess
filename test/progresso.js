@@ -1,17 +1,18 @@
 // node test/progresso.js — offline puzzles, endgame questions, visualisation and progress rules.
 const assert = require("assert");
-const { Chess } = require("../lib/chess.js");
+const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 global.Chess = Chess;
 global.document = { getElementById: () => null, documentElement: { setAttribute() {} } };
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
-for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "coach", "tower", "habit", "library", "skills", "course", "home"]) require(["core", "study", "screens"].map((d) => `${__dirname}/../js/${d}/${f}.js`).find((p) => require("fs").existsSync(p)));
+const SOURCES = require("fs").readdirSync(__dirname + "/../js", { recursive: true }).sort((a, b) => a.startsWith("screens") - b.startsWith("screens")); // tower.js: the rules, not the screen
+for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "coach", "tower", "habit", "library", "skills", "course", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
-const set = require("../data/puzzles-offline.json");
+const set = require("../data/puzzles/puzzles-offline.json");
 assert.equal(new Set(set.map((p) => p.id)).size, set.length, "id repetido");
 for (const p of set) {
   const g = new Chess();
@@ -34,7 +35,7 @@ assert.equal(MC.stepLine(g, ["d1d8"], 0, "a1", "a2"), null);
 assert.equal(MC.stepLine(g, ["d1d8"], 0, "e1", "e8").done, true);
 
 // visualisation
-const tree = require("../data/openings-tree.json");
+const tree = require("../data/openings/openings-tree.json");
 for (let i = 0; i < 200; i++) {
   const n = [1, 2, 3, 4, 6, 8][i % 6], q = MC.makeVision(tree, n);
   assert.equal(q.sans.length, n);
@@ -109,6 +110,11 @@ for (const m of fs.readFileSync(root + "css/tokens.css", "utf8").matchAll(/url\(
 const libIndex = JSON.parse(fs.readFileSync(root + "data/library/index.json"));
 used.push(...libIndex.modules.map((m) => "data/library/" + m.file)); // opened by name from the index
 used.forEach((f) => assert(files.includes(f), f + " fora da lista de sw.js"));
+
+// every tip of Magno has its recording, and no recording is left over
+const tips = Object.values(JSON.parse(fs.readFileSync(root + "data/magno/falas.json"))).flat(), takes = JSON.parse(fs.readFileSync(root + "data/magno/vozes.json"));
+assert.deepEqual(Object.keys(takes).sort(), [...tips].sort(), "rode tools/voz.py");
+assert.deepEqual(fs.readdirSync(root + "assets/audio/magno").map((f) => "assets/audio/magno/" + f).sort(), Object.values(takes).sort(), "gravações sobrando ou faltando");
 
 // animation choice: kept by a backup, and anything but true/false means "follow the system"
 for (const [saved, want] of [[true, true], [false, false], ["x", null], [undefined, null]]) {
@@ -281,8 +287,8 @@ old.libLog = [{ at: 20, ex: "garfo-1", ok: false }, { at: 10, ex: "garfo-2", ok:
 const oldBack = MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: old })).profile;
 assert(!("evid" in oldBack));
 store.mc_profile_v1 = JSON.stringify(oldBack);
-delete require.cache[require.resolve("../js/study/profile.js")];
-require("../js/study/profile.js");
+delete require.cache[require.resolve("../js/study/progress/profile.js")];
+require("../js/study/progress/profile.js");
 assert.deepEqual(MC.profile.get().evid, [{ at: 10, id: "garfo-2", ok: true, by: "lib" }, { at: 20, id: "garfo-1", ok: false, by: "lib" }]);
 
 console.log(`ok: ${set.length} puzzles, ${S.list.length} competências`);

@@ -114,7 +114,7 @@
   let tree = null;
   MC.loadTree = async function () {
     if (tree) return tree;
-    const res = await fetch("data/openings-tree.json");
+    const res = await fetch("data/openings/openings-tree.json");
     if (!res.ok) throw new Error("HTTP " + res.status);
     return (tree = await res.json());
   };

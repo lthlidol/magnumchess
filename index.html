@@ -6,48 +6,48 @@
   <title>MagnumChess — estudo de xadrez</title>
   <meta name="theme-color" content="#141b3c">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <meta name="description" content="Estude xadrez no navegador: aulas, puzzles, partidas contra o motor e análise. Sem conta e de graça.">
-  <link rel="preload" href="fonts/magnum-pixel.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/magnum-pixel.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/motion.css">
-  <script src="lib/chess.js" defer></script>
+  <script src="vendor/chess/chess.js" defer></script>
   <script src="js/core/motion.js" defer></script>
-  <script src="js/core/sprites.js" defer></script>
+  <script src="js/world/sprites.js" defer></script>
   <script src="js/core/util.js" defer></script>
   <script src="js/core/engine.js" defer></script>
   <script src="js/core/board.js" defer></script>
-  <script src="js/study/profile.js" defer></script>
-  <script src="js/study/srs.js" defer></script>
-  <script src="js/study/coach.js" defer></script>
-  <script src="js/study/tower.js" defer></script>
-  <script src="js/study/habit.js" defer></script>
-  <script src="js/study/drills.js" defer></script>
-  <script src="js/core/sound.js" defer></script>
-  <script src="js/core/world.js" defer></script>
-  <script src="js/screens/reflex.js" defer></script>
-  <script src="js/screens/welcome.js" defer></script>
-  <script src="js/screens/analysis.js" defer></script>
-  <script src="js/screens/review.js" defer></script>
-  <script src="js/screens/puzzles.js" defer></script>
-  <script src="js/screens/play.js" defer></script>
-  <script src="js/screens/tower.js" defer></script>
-  <script src="js/screens/report.js" defer></script>
-  <script src="js/screens/lab.js" defer></script>
-  <script src="js/study/lessons.js" defer></script>
-  <script src="js/screens/academy.js" defer></script>
-  <script src="js/screens/think.js" defer></script>
-  <script src="js/screens/growth.js" defer></script>
-  <script src="js/study/backup.js" defer></script>
-  <script src="js/study/library.js" defer></script>
-  <script src="js/study/skills.js" defer></script>
-  <script src="js/study/course.js" defer></script>
-  <script src="js/screens/library-ui.js" defer></script>
-  <script src="js/screens/skills-ui.js" defer></script>
-  <script src="js/screens/course-ui.js" defer></script>
-  <script src="js/screens/home.js" defer></script>
+  <script src="js/study/progress/profile.js" defer></script>
+  <script src="js/study/progress/srs.js" defer></script>
+  <script src="js/study/coach/coach.js" defer></script>
+  <script src="js/study/coach/tower.js" defer></script>
+  <script src="js/study/coach/habit.js" defer></script>
+  <script src="js/study/content/drills.js" defer></script>
+  <script src="js/world/sound.js" defer></script>
+  <script src="js/world/world.js" defer></script>
+  <script src="js/screens/practice/reflex.js" defer></script>
+  <script src="js/screens/home/welcome.js" defer></script>
+  <script src="js/screens/play/analysis.js" defer></script>
+  <script src="js/screens/play/review.js" defer></script>
+  <script src="js/screens/practice/puzzles.js" defer></script>
+  <script src="js/screens/play/play.js" defer></script>
+  <script src="js/screens/play/tower.js" defer></script>
+  <script src="js/screens/play/report.js" defer></script>
+  <script src="js/screens/practice/lab.js" defer></script>
+  <script src="js/study/content/lessons.js" defer></script>
+  <script src="js/screens/learn/academy.js" defer></script>
+  <script src="js/screens/practice/think.js" defer></script>
+  <script src="js/screens/progress/growth.js" defer></script>
+  <script src="js/study/progress/backup.js" defer></script>
+  <script src="js/study/content/library.js" defer></script>
+  <script src="js/study/progress/skills.js" defer></script>
+  <script src="js/study/content/course.js" defer></script>
+  <script src="js/screens/learn/library-ui.js" defer></script>
+  <script src="js/screens/progress/skills-ui.js" defer></script>
+  <script src="js/screens/learn/course-ui.js" defer></script>
+  <script src="js/screens/home/home.js" defer></script>
   <script src="js/core/main.js" defer></script>
 </head>
 <body>
@@ -78,7 +78,7 @@
   <canvas class="backdrop" id="backdrop" width="128" height="72" aria-hidden="true" hidden></canvas>
   <a class="skip" href="#conteudo" id="skip">Pular para o conteúdo</a>
   <header class="top">
-    <a class="logo" href="#inicio" aria-label="MagnumChess, início"><img src="icons/icon-192.png" alt="" width="32" height="32">MagnumChess</a>
+    <a class="logo" href="#inicio" aria-label="MagnumChess, início"><img src="assets/icons/icon-192.png" alt="" width="32" height="32">MagnumChess</a>
     <nav class="pillars" id="pillars" aria-label="Áreas"></nav>
     <div class="tools">
       <div class="search" id="gs" role="search">
@@ -626,7 +626,7 @@
         <label class="chk"><input type="checkbox" id="pf-music"> Uma música para cada área</label>
         <div class="field"><label for="pf-volume">Volume</label><input id="pf-volume" type="range" min="0" max="100" step="5"></div>
         <button id="pf-listen">Ouvir o Magno</button>
-        <p class="note">Ler em português usa a voz instalada no aparelho. Sem ela, fica o murmúrio.</p>
+        <p class="note">As dicas já têm voz gravada. Nas outras falas, ler em português usa a voz instalada no aparelho; sem ela, fica o murmúrio.</p>
       </div>
       <div class="block">
         <h2>Aparência</h2>

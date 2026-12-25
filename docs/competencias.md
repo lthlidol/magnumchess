@@ -2,7 +2,7 @@
 
 ## Como a nota das competências é calculada
 
-Cada resposta de primeira vira uma evidência, com data, dificuldade (1 a 5) e origem. Valem os exercícios da Biblioteca, puzzles, Cálculo, Visualização e Diagnóstico. A mesma posição conta uma vez por dia. As regras estão em `js/study/skills.js`:
+Cada resposta de primeira vira uma evidência, com data, dificuldade (1 a 5) e origem. Valem os exercícios da Biblioteca, puzzles, Cálculo, Visualização e Diagnóstico. A mesma posição conta uma vez por dia. As regras estão em `js/study/progress/skills.js`:
 
 1. Vale a última resposta a cada exercício, nos 60 mais recentes. Repetir um exercício não soma.
 2. Taxa de acerto ponderada: a dificuldade pesa de 1 (nível 1) a 2 (nível 5), e o peso cai pela metade a cada 60 dias.

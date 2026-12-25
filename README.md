@@ -34,7 +34,7 @@ Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você
 
 Na partida ele joga junto: comenta cada lance, para a partida quando um erro tem explicação e deixa voltar. A dica vem em duas partes, primeiro a peça, depois o lance. No fim, um relatório lance a lance mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
 
-A voz e as músicas são feitas pelo próprio site, sem arquivos de áudio. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga no Perfil ou no botão ＋.
+As dicas têm voz gravada; os comentários de lance saem num murmúrio. As músicas e os efeitos são feitos pelo próprio site. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga no Perfil ou no botão ＋.
 
 ## A Torre
 
@@ -69,6 +69,21 @@ python3 -m http.server 8000
 
 Abra `http://localhost:8000`.
 
+## O que há em cada pasta
+
+| Pasta | Conteúdo |
+| --- | --- |
+| [`js/screens`](js/screens) | As telas, separadas como no menu: início, estudar, praticar, jogar e progresso |
+| [`js/study`](js/study) | As regras de estudo: conteúdo, professor e progresso |
+| [`js/world`](js/world) | Magno, desenhos, fundo e som |
+| [`js/core`](js/core) | Navegação, tabuleiro e motor |
+| [`css`](css) | Cores, componentes e animações |
+| [`data`](data) | Biblioteca, aberturas, puzzles e falas |
+| [`assets`](assets) | Áudio, letra e ícones |
+| [`vendor`](vendor) | Stockfish e chess.js |
+| [`test`](test), [`tools`](tools) | Testes e geradores |
+| [`docs`](docs) | Documentação e imagens |
+
 ## Documentação
 
 - [Funcionalidades](docs/funcionalidades.md): o que cada tela faz.
@@ -82,4 +97,4 @@ O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre 
 
 ## Licenças
 
-Inclui Stockfish.js (**GPL**) e chess.js (**BSD-2-Clause**). A letra Magnum Pixel, as peças e os ícones são do próprio projeto. Por conter Stockfish, o projeto é distribuído sob **GPL-3.0** (ver `LICENSE`).
+Inclui Stockfish.js (**GPL**) e chess.js (**BSD-2-Clause**). A letra Magnum Pixel, as peças e os ícones são do próprio projeto. A voz do Magno foi gerada com o Piper e a voz pt_BR Jeff, de gravações CC0. Por conter Stockfish, o projeto é distribuído sob **GPL-3.0** (ver `LICENSE`).

@@ -1,7 +1,7 @@
 // node test/biblioteca.js — data/library/*.json: links, fields, legality of every position and line, then Stockfish on the answers.
 // node test/biblioteca.js rapido — the same without Stockfish.
 const assert = require("assert"), fs = require("fs"), { spawn } = require("child_process");
-const { Chess } = require("../lib/chess.js");
+const { Chess } = require("../vendor/chess/chess.js");
 const DIR = __dirname + "/../data/library/", index = JSON.parse(fs.readFileSync(DIR + "index.json"));
 const all = index.modules.flatMap((m) => JSON.parse(fs.readFileSync(DIR + m.file)).map((c) => ({ ...c, module: m })));
 const practice = JSON.parse(fs.readFileSync(DIR + "pratica.json"));
@@ -31,10 +31,10 @@ const quick = () => {
   const ids = new Set(all.map((c) => c.id)), names = new Map(), exIds = new Set(), errs = [];
   const check = (f) => { try { f(); } catch (e) { errs.push(e.message.split("\n")[0]); } };
   global.window = { MC: {} };
-  require("../js/study/lessons.js");
+  require("../js/study/content/lessons.js");
   const lessons = new Set(window.MC.LESSONS.map((l) => l.id));
   delete global.window;
-  const tree = require("../data/openings-tree.json"), themes = new Set(require("../data/puzzles-offline.json").flatMap((p) => p.themes));
+  const tree = require("../data/openings/openings-tree.json"), themes = new Set(require("../data/puzzles/puzzles-offline.json").flatMap((p) => p.themes));
   check(() => assert.equal(ids.size, all.length, "id repetido"));
   for (const [id, g] of Object.entries(index.games)) check(() => { const x = load(g.moves, id); assert(x.in_checkmate(), id + ": não termina em mate"); });
   const skills = JSON.parse(fs.readFileSync(DIR + "competencies.json"));
@@ -108,7 +108,7 @@ const makeJobs = () => [...all.flatMap((c) => c.exercises), ...practice, ...inte
 
 // an accepted move must be within 1 pawn of the best; moves just as good that are not accepted are reported
 function engine(part, of) {
-  const list = makeJobs().filter((_, i) => i % of === part), sf = require("../engine/stockfish.js")();
+  const list = makeJobs().filter((_, i) => i % of === part), sf = require("../vendor/stockfish/stockfish.js")();
   let i = -1, lines, bad = 0;
   const next = () => {
     if (++i === list.length) process.exit(bad ? 1 : 0);

@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
-"""Records the fixed lines of Magno (data/falas.json) with the claude-voice skill and lists them in data/vozes.json.
+"""Records the fixed lines of Magno (data/magno/falas.json) with Piper, offline, and lists them in data/magno/vozes.json.
 
-Needs the skill installed and an ElevenLabs key saved by its own setup. The key is read by the skill and never enters the project.
-    python3 tools/voz.py              shows how many characters are missing
-    python3 tools/voz.py gravar       records them (uses credits of the account)
+Only new or changed lines are recorded; recordings of lines that no longer exist are removed.
+Run it with the Python that has piper-tts installed; it also needs ffmpeg. See docs/desenvolvimento.md.
+    python tools/voz.py <voice.onnx>
 """
-import glob, hashlib, importlib.util, json, os, sys, threading
+import hashlib, io, json, subprocess, sys, wave
+from pathlib import Path
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-LIST = os.path.join(ROOT, "data", "vozes.json")
+from piper_tts import PiperVoice
 
-lines = [t for ts in json.load(open(os.path.join(ROOT, "data", "falas.json"), encoding="utf-8")).values() for t in ts]
-known = json.load(open(LIST, encoding="utf-8"))
-missing = [t for t in lines if t not in known]
-print(f"{len(lines)} falas, faltam {len(missing)} ({sum(map(len, missing))} caracteres)")
-if sys.argv[1:] != ["gravar"] or not missing:
-    sys.exit()
+ROOT = Path(__file__).resolve().parent.parent
+LIST, AUDIO = ROOT / "data/magno/vozes.json", ROOT / "assets/audio/magno"
+PITCH = .85  # below 1 is deeper: Magno is an old stone tower
 
-found = sorted(glob.glob(os.path.expanduser("~/.claude/plugins/cache/animaecho/claude-voice/*/skills/claude-voice/elevenlabs.py")))
-if not found:
-    sys.exit("Instale antes a skill claude-voice.")
-spec = importlib.util.spec_from_file_location("elevenlabs_skill", found[-1])
-skill = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(skill)
-
-key, cfg = skill.api_key(), skill.load_config()  # stops here, with instructions, when there is no key
-os.makedirs(os.path.join(ROOT, "audio"), exist_ok=True)
-for text in missing:
-    name = f"audio/{hashlib.sha1(text.encode()).hexdigest()[:12]}.mp3"
-    try:
-        sound = skill.synthesize(text, cfg.get("voice_id", skill.DEFAULT_VOICE), cfg.get("model_id", skill.DEFAULT_MODEL), key, threading.Event())
-    except skill.VoiceError as e:
-        sys.exit(str(e))
-    with open(os.path.join(ROOT, name), "wb") as f:
-        f.write(sound)
-    known[text] = name
-    with open(LIST, "w", encoding="utf-8") as f:  # after each one, so a stop in the middle loses nothing
-        json.dump({t: known[t] for t in lines if t in known}, f, ensure_ascii=False, indent=0)
-    print(name, text)
+if len(sys.argv) != 2:
+    sys.exit(__doc__)
+voice = PiperVoice.load(sys.argv[1])
+lines = [t for ts in json.loads((ROOT / "data/magno/falas.json").read_text("utf-8")).values() for t in ts]
+AUDIO.mkdir(parents=True, exist_ok=True)
+takes = {}
+for text in lines:
+    out = AUDIO / f"{hashlib.sha1(text.encode()).hexdigest()[:12]}.mp3"
+    takes[text] = out.relative_to(ROOT).as_posix()
+    if out.exists():
+        continue
+    raw = io.BytesIO()
+    with wave.open(raw, "wb") as w:
+        voice.synthesize_wav(text, w)
+    rate = voice.config.sample_rate
+    # playing slower lowers the pitch; atempo gives the speed back
+    deeper = f"asetrate={int(rate * PITCH)},aresample={rate},atempo={1 / PITCH:.4f}"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "wav", "-i", "-", "-af", deeper, "-ac", "1", "-b:a", "48k", str(out)], input=raw.getvalue(), check=True)
+    print(out.name, text)
+for old in AUDIO.glob("*.mp3"):
+    if old.relative_to(ROOT).as_posix() not in takes.values():
+        old.unlink()
+LIST.write_text(json.dumps(takes, ensure_ascii=False, indent=0) + "\n", "utf-8")
+print(f"{len(takes)} falas gravadas")

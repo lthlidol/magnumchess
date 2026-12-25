@@ -1,11 +1,11 @@
 // node test/professor.js — Magno's rules: judging moves, opponents, level test, goals, Reflexos, daily habit, jazz.
 // "node test/professor.js motor" also makes the opponents play each other with Stockfish.
 const assert = require("assert");
-const { Chess } = require("../lib/chess.js");
+const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/lessons", "study/profile", "study/srs", "study/coach", "study/tower", "study/habit", "study/drills", "study/backup", "core/sound"]) require(`../js/${f}.js`);
-const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles-offline.json");
+for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sound"]) require(`../js/${f}.js`);
+const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles/puzzles-offline.json");
 MC.library = MC.library || { exById: {} };
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -89,7 +89,7 @@ assert.equal(seen.length, 2);
 assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.hits, P.get().hits);
 P.onGain = null;
 // looks: every style exists, locked ones open with study, unknown ones never come from a file
-require("../js/core/sprites.js");
+require("../js/world/sprites.js");
 assert(!MC.habit.free("board", MC.LOOKS.board.find((x) => x.id === "ameixa")));
 P.set("settings.pieces", "<script>");
 assert.equal(MC.parseBackup(MC.makeBackup()).profile.settings.pieces, "classico");
@@ -155,7 +155,7 @@ console.log(`ok: ${T.BOTS.length} adversários, ${T.GOALS.length} finais, ${thre
 
 if (process.argv[2] === "motor") {
   delete global.window;
-  const sf = require("../engine/stockfish.js")();
+  const sf = require("../vendor/stockfish/stockfish.js")();
   const ask = (fen, bot) => new Promise((ok) => {
     const lines = {};
     sf.onmessage = (l) => {

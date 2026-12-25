@@ -43,7 +43,7 @@ window.MC = window.MC || {};
   MC.loadOpenings = async function () {
     if (openings) return openings;
     try {
-      openings = await (await fetch("data/openings.json")).json();
+      openings = await (await fetch("data/openings/openings.json")).json();
     } catch (e) {
       openings = {};
     }

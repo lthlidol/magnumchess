@@ -1,23 +1,29 @@
 "use strict";
 // Offline support. Network first, so a published update is never hidden by the cache;
 // the cache only answers when the network fails.
-const CACHE = "magnumchess";
+const CACHE = "magnumchess-2", OLD = "magnumchess"; // renamed when the files changed folder
 const FILES = [
-  "./", "index.html", "manifest.webmanifest", "css/tokens.css", "css/style.css", "css/motion.css", "icons/icon-192.png", "icons/icon-512.png", "fonts/magnum-pixel.ttf",
-  "lib/chess.js", "engine/stockfish.js", "engine/stockfish.wasm",
-  "data/openings.json", "data/openings-tree.json", "data/puzzles-offline.json", "data/falas.json", "data/vozes.json",
+  "./", "index.html", "manifest.webmanifest", "css/tokens.css", "css/style.css", "css/motion.css", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/fonts/magnum-pixel.ttf",
+  "vendor/chess/chess.js", "vendor/stockfish/stockfish.js", "vendor/stockfish/stockfish.wasm",
+  "data/openings/openings.json", "data/openings/openings-tree.json", "data/puzzles/puzzles-offline.json", "data/magno/falas.json", "data/magno/vozes.json",
   "data/library/index.json", "data/library/1-fundamentos.json", "data/library/2-taticas.json", "data/library/3-estrategia.json",
   "data/library/4-aberturas.json", "data/library/5-meio-jogo-e-finais.json",
   "data/library/6-pensamento-e-pratica.json", "data/library/pratica.json", "data/library/integrados.json", "data/library/competencies.json", "data/library/curso.json",
-  "js/core/sprites.js", "js/core/util.js", "js/core/engine.js", "js/core/board.js", "js/study/profile.js", "js/study/srs.js", "js/study/coach.js", "js/study/tower.js", "js/study/habit.js", "js/study/drills.js", "js/core/sound.js", "js/core/world.js", "js/screens/reflex.js", "js/screens/welcome.js", "js/screens/analysis.js", "js/screens/review.js",
-  "js/screens/puzzles.js", "js/screens/play.js", "js/screens/tower.js", "js/screens/report.js", "js/screens/lab.js", "js/study/lessons.js", "js/screens/academy.js", "js/screens/think.js", "js/screens/growth.js",
-  "js/study/backup.js", "js/core/motion.js", "js/study/library.js", "js/screens/library-ui.js", "js/study/skills.js", "js/screens/skills-ui.js", "js/study/course.js", "js/screens/course-ui.js", "js/screens/home.js", "js/core/main.js",
+  "js/world/sprites.js", "js/core/util.js", "js/core/engine.js", "js/core/board.js", "js/study/progress/profile.js", "js/study/progress/srs.js", "js/study/coach/coach.js", "js/study/coach/tower.js", "js/study/coach/habit.js", "js/study/content/drills.js", "js/world/sound.js", "js/world/world.js", "js/screens/practice/reflex.js", "js/screens/home/welcome.js", "js/screens/play/analysis.js", "js/screens/play/review.js",
+  "js/screens/practice/puzzles.js", "js/screens/play/play.js", "js/screens/play/tower.js", "js/screens/play/report.js", "js/screens/practice/lab.js", "js/study/content/lessons.js", "js/screens/learn/academy.js", "js/screens/practice/think.js", "js/screens/progress/growth.js",
+  "js/study/progress/backup.js", "js/core/motion.js", "js/study/content/library.js", "js/screens/learn/library-ui.js", "js/study/progress/skills.js", "js/screens/progress/skills-ui.js", "js/study/content/course.js", "js/screens/learn/course-ui.js", "js/screens/home/home.js", "js/core/main.js",
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(FILES);
+    const takes = await (await cache.match("data/magno/vozes.json")).json();
+    await cache.addAll(Object.values(takes)); // Magno's recorded lines
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (e) => e.waitUntil(caches.delete(OLD).then(() => self.clients.claim())));
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
@@ -27,7 +33,7 @@ self.addEventListener("fetch", (e) => {
     const key = url.origin + url.pathname; // "?v=1" is the same file
     try {
       const res = await fetch(e.request, { cache: "no-cache" }); // ask the server: old and new files must not mix
-      if (res.ok) e.waitUntil(cache.put(key, res.clone()));
+      if (res.status === 200) e.waitUntil(cache.put(key, res.clone()));
       return res;
     } catch (err) {
       const hit = await cache.match(key);

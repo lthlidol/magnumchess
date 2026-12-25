@@ -1,5 +1,5 @@
 "use strict";
-// Sound made here, with no audio files: Magno's murmur, short effects and one song for each area.
+// Magno's voice (recorded tips, murmur for the rest), and effects and one song for each area, both made here with no audio files.
 // Nothing plays before the player accepts sound and touches the page.
 (function (MC) {
   const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
@@ -186,7 +186,7 @@
 
   // ---------- Recorded lines of Magno, when they exist (made by tools/voz.py) ----------
   let takes = {}, tape = null;
-  fetch("data/vozes.json").then((r) => r.json()).then((t) => (takes = t)).catch(() => {});
+  fetch("data/magno/vozes.json").then((r) => r.json()).then((t) => (takes = t)).catch(() => {});
   function playTake(file, text, done) {
     const id = ++talk;
     tape = new Audio(file);

@@ -161,7 +161,7 @@
     ] },
   ];
 
-  // moves: SAN path in data/openings-tree.json
+  // moves: SAN path in data/openings/openings-tree.json
   MC.OPENING_IDEAS = [
     { name: "Italiana", moves: "e4 e5 Nf3 Nc6 Bc4", idea: "Desenvolvimento rápido, bispo mirando f7 e roque cedo. A melhor porta de entrada para iniciantes." },
     { name: "Ruy Lopez (Espanhola)", moves: "e4 e5 Nf3 Nc6 Bb5", idea: "Pressiona o cavalo que defende e5. Leva a jogos longos de manobra no centro." },

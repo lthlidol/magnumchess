@@ -7,8 +7,8 @@
 
   function init() {
     if (ready) return ready;
-    const wasm = new URL("engine/stockfish.wasm", location.href).href;
-    worker = new Worker("engine/stockfish.js#" + wasm);
+    const wasm = new URL("vendor/stockfish/stockfish.wasm", location.href).href;
+    worker = new Worker("vendor/stockfish/stockfish.js#" + wasm);
     worker.onmessage = onMsg;
     ready = new Promise((resolve) => {
       const r = (e) => {

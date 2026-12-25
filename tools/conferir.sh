@@ -1,0 +1,19 @@
+#!/bin/bash
+# Runs the tests before a commit, in parallel. "tools/conferir.sh completo" adds everything that needs Stockfish.
+cd "$(dirname "$0")/.." || exit 1
+out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
+run() { # name, command...
+  local name=$1; shift
+  if "$@" >"$out/$name" 2>&1; then echo "ok     $name"; else echo "FALHOU $name"; tail -15 "$out/$name"; touch "$out/bad"; fi
+}
+run design node test/design.js &
+run progresso node test/progresso.js &
+run professor node test/professor.js &
+run biblioteca-rapido node test/biblioteca.js rapido &
+wait
+if [ "$1" = completo ]; then # at most three engines at once, for modest computers
+  for i in 0 1 2; do run "academia-$i" node test/academia.js $i 3 & done; wait
+  run biblioteca node test/biblioteca.js & run duelos-0 node test/professor.js motor 0 & run duelos-1 node test/professor.js motor 1 & wait
+  run duelos-2 node test/professor.js motor 2 & run duelos-3 node test/professor.js motor 3 & wait
+fi
+[ ! -e "$out/bad" ]

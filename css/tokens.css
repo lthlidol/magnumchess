@@ -1,7 +1,7 @@
 /* Design tokens. Every colour, size and radius of the site lives here; other files only use var().
    Idea: a 16-bit cartridge in the colours of the tournament scoresheet. Blue ink is the identity, yellow
    marks what matters now, pink marks mistakes. Shapes are made of square dots of --px. test/design.js checks the contrast of each pair. */
-@font-face { font-family: "Magnum Pixel"; src: url("../fonts/magnum-pixel.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Magnum Pixel"; src: url("../assets/fonts/magnum-pixel.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
 
 :root {
   color-scheme: dark;

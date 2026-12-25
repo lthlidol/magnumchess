@@ -2,7 +2,7 @@
 (function (MC) {
   const $ = MC.$;
   let offlineSet = [];
-  MC.puzzlesReady = fetch("data/puzzles-offline.json").then((r) => r.json()).then((a) => (offlineSet = a)).catch(() => []);
+  MC.puzzlesReady = fetch("data/puzzles/puzzles-offline.json").then((r) => r.json()).then((a) => (offlineSet = a)).catch(() => []);
 
   const P = { game: null, solution: [], idx: 0, board: null, id: null, hintLevel: 0, failed: false, puzzle: null, req: 0, queue: [], total: 0 }; // queue: the mistakes of one game, in order
 

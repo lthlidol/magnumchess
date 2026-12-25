@@ -12,51 +12,75 @@ python3 -m http.server 8000
 
 ## Estrutura
 
+Cada pasta tem um assunto. Na raiz fica só o que o GitHub Pages e o modo offline exigem ali.
+
 ```
-index.html  404.html  sw.js  manifest.webmanifest   ficam na raiz por exigência do GitHub Pages
+index.html  404.html  sw.js  manifest.webmanifest
 css/
-  tokens.css         cores, letras, espaços e temas (única fonte de cores)
-  style.css          layout e componentes
-  motion.css         animações
-js/core/             base usada por todas as telas
-  main.js            navegação e endereços
-  board.js           tabuleiro
-  engine.js          worker do Stockfish (fila de 1 análise)
-  util.js            FEN/SAN, aberturas, peças penduradas
-  motion.js          animações (lógica)
-  sprites.js         desenho das peças e do Magno (gerado)
-  sound.js           voz, efeitos e músicas (Web Audio, sem arquivos)
-  world.js           fundo, estilos escolhidos, Magno flutuante e rosto dos adversários
-js/study/            regras de estudo, sem tela
-  course.js          curso: disciplinas, próximo passo e provas
-  library.js         Biblioteca: dados, progresso, revisão e busca
-  skills.js          competências: evidências, nota e recomendação
-  srs.js             repetição espaçada
-  coach.js           adversários, selos e motivo dos erros, desafio de nível, finais com objetivo
-  tower.js           Torre: pontos, cartas, fichas e regras dos andares
-  habit.js           meta do dia, missões e o que se ganha
-  drills.js          perguntas de Reflexos
-  profile.js         perfil e estatísticas (localStorage)
-  backup.js          exportar e restaurar
-  lessons.js         texto das aulas, ideias de abertura e glossário
-js/screens/          uma ou mais telas por arquivo
+  tokens.css           cores, letras, espaços e temas (única fonte de cores)
+  style.css            layout e componentes
+  motion.css           animações
+js/
+  core/                base usada por todas as telas
+    main.js            navegação e endereços
+    board.js           tabuleiro
+    engine.js          worker do Stockfish (fila de 1 análise)
+    util.js            FEN/SAN, aberturas, peças penduradas
+    motion.js          animações (lógica)
+  world/               aparência e som
+    world.js           fundo, estilos escolhidos, Magno flutuante e rosto dos adversários
+    sound.js           voz, efeitos e músicas (Web Audio)
+    sprites.js         desenho das peças e do Magno (gerado)
+  study/               regras de estudo, sem tela
+    content/           o que se estuda
+      course.js        curso: disciplinas, próximo passo e provas
+      library.js       Biblioteca: dados, progresso, revisão e busca
+      lessons.js       texto das aulas, ideias de abertura e glossário
+      drills.js        perguntas de Reflexos
+    coach/             o professor
+      coach.js         adversários, selos e motivo dos erros, desafio de nível, finais com objetivo
+      tower.js         Torre: pontos, cartas, fichas e regras dos andares
+      habit.js         meta do dia, missões e o que se ganha
+    progress/          o que o jogador já fez
+      profile.js       perfil e estatísticas (localStorage)
+      skills.js        competências: evidências, nota e recomendação
+      srs.js           repetição espaçada
+      backup.js        exportar e restaurar
+  screens/             telas, nas mesmas áreas do menu
+    home/              Início e primeira visita
+    learn/             Estudar: aulas, curso, Biblioteca, aberturas e glossário
+    practice/          Praticar: puzzles, desafios, reflexos, visualização, cálculo e laboratório
+    play/              Jogar: partida, Torre, análise, relatório e revisão
+    progress/          Progresso: competências, diagnóstico, perfil e diário
 data/
-  library/           conceitos por módulo, exercícios, competências e curso.json
-  openings.json      cerca de 3865 aberturas (base lichess), por EPD
-  openings-tree.json árvore de lances das aberturas
-  puzzles-offline.json  3931 puzzles do lichess (CC0) + 50 mates em 1 gerados; os novos são de uma amostra
-                     da base pública com popularidade de 85 ou mais e 300 partidas ou mais, equilibrada por tema e rating
-  falas.json         dicas do Magno por tela
-  vozes.json         gravação de cada fala, quando existe (feito por tools/voz.py)
-engine/  lib/        Stockfish (GPL) e chess.js (BSD-2-Clause)
-fonts/  icons/       gerados por tools/pixel.py
-test/                testes em Node
-docs/                esta documentação
+  library/             conceitos por módulo, exercícios, competências e curso.json
+  openings/            cerca de 3865 aberturas (base lichess), por EPD, e a árvore de lances
+  puzzles/             3931 puzzles do lichess (CC0) + 50 mates em 1 gerados; os novos são de uma amostra
+                       da base pública com popularidade de 85 ou mais e 300 partidas ou mais, equilibrada por tema e rating
+  magno/               falas.json: dicas por tela; vozes.json: a gravação de cada uma (gerado)
+assets/
+  audio/magno/         gravações das dicas (geradas por tools/voz.py)
+  fonts/  icons/       gerados por tools/pixel.py
+vendor/                código de terceiros, sem alteração: Stockfish (GPL) e chess.js (BSD-2-Clause)
+test/                  testes em Node
+tools/                 geradores (desenhos e voz) e conferir.sh
+docs/                  esta documentação e as imagens do README
 ```
+
+Arquivo novo do site precisa de uma linha em `sw.js` (lista offline) e, se for script, uma em `index.html`. As gravações entram sozinhas, por `vozes.json`.
 
 ## Testes
 
-`academia.js` confere as aulas (posições, lances aceitos, mates) contra as regras e o Stockfish, e a árvore de aberturas contra as regras:
+Antes de publicar:
+
+```
+tools/conferir.sh            # testes rápidos, em paralelo
+tools/conferir.sh completo   # também os que usam o Stockfish; leva alguns minutos
+```
+
+Publicar é enviar para a `main`: o GitHub Pages serve a raiz do repositório.
+
+Cada teste também roda sozinho. `academia.js` confere as aulas (posições, lances aceitos, mates) contra as regras e o Stockfish, e a árvore de aberturas contra as regras:
 
 ```
 node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
@@ -66,22 +90,23 @@ node test/biblioteca.js
 node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam entre si
 ```
 
-`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, e se todos os arquivos do site estão na lista offline de `sw.js`. Arquivo novo precisa entrar nessa lista.
+`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, se todos os arquivos do site estão na lista offline de `sw.js` e se cada dica do Magno tem a sua gravação.
 
 `design.js` confere o contraste das cores nos dois temas (WCAG AA), se há cor fora de `tokens.css`, campo sem rótulo ou ícone inexistente.
 
 `biblioteca.js` joga todas as posições e linhas da Biblioteca pelas regras, confere campos e ligações entre conceitos e valida com o Stockfish as respostas de lance. Exercícios marcados com `"rule": true` pedem um lance de regra ou plano e só têm a legalidade conferida. `node test/biblioteca.js rapido` pula o motor.
 
-## Voz gravada (opcional)
+## Voz do Magno
 
-Sem gravação, o Magno murmura. Para gravar as falas fixas de `data/falas.json`, instale a skill [claude-voice](https://github.com/AnimaEcho/claude-voice), salve nela a sua chave do ElevenLabs e escolha uma voz. Depois:
+As dicas de `data/magno/falas.json` são gravadas com o [Piper](https://github.com/OHF-Voice/piper1-gpl), que roda no próprio computador, sem conta nem chave. A voz é [Jeff](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/jeff/medium), em português do Brasil, treinada com gravações CC0 e deixada mais grave. As falas que mudam (comentário de lance, saudação) continuam no murmúrio.
+
+Mudou uma dica? Instale `piper-tts` num ambiente Python, baixe `pt_BR-jeff-medium.onnx` e o `.onnx.json` da página da voz e rode com o Python desse ambiente:
 
 ```
-python3 tools/voz.py           # quantos caracteres faltam
-python3 tools/voz.py gravar    # grava em audio/ e atualiza data/vozes.json
+python tools/voz.py pt_BR-jeff-medium.onnx
 ```
 
-A chave fica em `~/.claude/voice`, fora do projeto. Antes de publicar os arquivos, confira se o seu plano do ElevenLabs permite. As falas que mudam (comentário de lance, saudação) continuam no murmúrio.
+Só grava o que falta e apaga o que sobrou. Também precisa do `ffmpeg`.
 
 ## Design
 
