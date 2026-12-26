@@ -36,6 +36,7 @@ js/
     content/           o que se estuda
       course.js        curso: disciplinas, paradas da trilha, próximo passo e provas
       library.js       Biblioteca: dados, progresso, revisão e busca
+      narrate.js       o que cada lance faz, em português
       lessons.js       texto das aulas, ideias de abertura e glossário
       drills.js        perguntas de Reflexos
     coach/             o professor
@@ -50,7 +51,7 @@ js/
       backup.js        exportar e restaurar
   screens/             telas, nas mesmas áreas do menu
     home/              Início e primeira visita
-    learn/             Estudar: aulas, curso, Biblioteca, aberturas e glossário
+    learn/             Estudar: aulas, curso (map.js desenha o mapa), Biblioteca, aberturas e glossário
     practice/          Praticar: puzzles, desafios, reflexos, visualização, cálculo e laboratório
     play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
     progress/          Progresso: competências, diagnóstico, perfil e diário

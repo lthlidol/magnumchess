@@ -11,7 +11,9 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, passo a passo, vários exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
 
-O Curso é uma trilha: cada disciplina vira paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, uma revisão do que você errou e a prova no fim. Ao fechar uma parada, o Magno diz o que você já sabe fazer. O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante ou ir direto à prova. "Ver tudo em lista" mostra as disciplinas como antes.
+O Curso é um mapa de jogo, com um mundo por etapa: Campo do Peão, Bosque do Cavalo, Vale das Torres e Montanha do Rei. A estrada passa por paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, um acampamento para rever o que você errou e um castelo com a prova. Cada parada vale até três estrelas: uma por começar todos os tópicos, duas por fazer mais da metade dos exercícios, três por fazer todos sem erro pendente. Ao fechar uma parada, o peão anda pela estrada e o Magno conta seus acertos, o tempo e o que volta na revisão.
+
+O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante, ir direto à prova da disciplina ou fazer a prova da etapa inteira, com 20 questões e aprovação com 16. "Ver tudo em lista" mostra as disciplinas como antes.
 
 Cada tópico tem de 5 a 15 exercícios, quase sempre 8: lances no tabuleiro, casas para clicar, perguntas sobre a ideia, lances para pôr em ordem e o exemplo repetido de memória. No exemplo, cada lance vem com o que ele faz. As teclas 1 a 9 respondem e Enter continua. No fim da prova dá para rever cada resposta, com a certa e o porquê.
 
@@ -26,7 +28,7 @@ No total: 218 conceitos, 1944 exercícios, 4881 puzzles, 31 aulas e 3865 linhas 
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |
-| ![A trilha do curso, com as paradas de uma disciplina](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
+| ![O mapa do curso, com as paradas de uma disciplina](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
 
 ## O professor
 

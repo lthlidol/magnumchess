@@ -65,6 +65,7 @@
   <script src="js/screens/learn/listen.js" defer></script>
   <script src="js/screens/learn/library-ui.js" defer></script>
   <script src="js/screens/progress/skills-ui.js" defer></script>
+  <script src="js/screens/learn/map.js" defer></script>
   <script src="js/screens/learn/course-ui.js" defer></script>
   <script src="js/screens/home/home.js" defer></script>
   <script src="js/core/main.js" defer></script>
@@ -412,7 +413,12 @@
   <section class="section doc" id="tab-curso">
     <header class="intro"><h1>Curso</h1><p id="cu-next"></p><button class="primary" id="cu-go">Continuar</button></header>
     <div class="panel">
-      <div class="block trail" id="cu-trail"></div>
+      <div class="block trail">
+        <div class="lands" id="cu-tabs" role="group" aria-label="Etapas do curso"></div>
+        <p class="note" id="cu-land"></p>
+        <div class="map" id="cu-trail"></div>
+        <div class="ctrl"><button id="cu-skip" hidden>Já sei esta etapa: fazer a prova</button><button id="cu-more" hidden>Ir para a próxima etapa</button></div>
+      </div>
       <div class="block"><details><summary>Ver tudo em lista</summary><div class="library" id="cu-stages"></div></details><p class="note" id="cu-end"></p></div>
     </div>
   </section>
