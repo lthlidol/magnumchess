@@ -53,6 +53,13 @@
   --bt-oferta-a: #f0a0c8; --bt-oferta-b: #c86a9c; --bt-oferta-c: #6cc4ff;
   --bt-tormenta-a: #8f9cc8; --bt-tormenta-b: #5f6ca0; --bt-tormenta-c: #ffe066;
 
+  /* cards of the Torre by kind: the colour of the drawing and of the frame, and its shade */
+  --cd-ajuda: #6cc4ff; --cd-ajuda-2: #3a7fc4;
+  --cd-pontos: #ff8fa8; --cd-pontos-2: #c9506f;
+  --cd-ritmo: #ffa84a; --cd-ritmo-2: #d9702c;
+  --crt: rgba(5, 8, 25, .1);      /* lines of an old screen, over the Torre */
+  --shine: rgba(255, 246, 216, .3);
+
   /* badges of the game report, with --mg-ink on top */
   --cl-brilhante: #5ee0d0;
   --cl-otimo: #8fb8ff;

@@ -89,6 +89,23 @@ button.progress { background: var(--surface-2); color: transparent; opacity: 1; 
 .section.on { animation: enter .2s steps(4); }
 @keyframes enter { from { opacity: 0; } }
 
+/* cards of the Torre: dealt face down, turned, tilted by the pointer (--tx, --ty from tower.js) and turned again when taken */
+.hand .tcard { transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .12s ease-out, scale .55s var(--spring); }
+.hand .tcard:hover:not(:disabled), .hand .tcard:focus-visible { scale: 1.04; }
+.hand .tcard::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), var(--shine), transparent 60%); transition: opacity .2s; }
+.hand .tcard:hover::before { opacity: 1; }
+.hand .tcard::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: repeating-conic-gradient(from 45deg, var(--kind) 0 25%, var(--mg-ink) 0 50%) 0 0 / 24px 24px; }
+.hand.deal .tcard { animation: deal .62s calc(var(--i) * 130ms) backwards ease-out; }
+.hand.deal .tcard::after { animation: deck .62s calc(var(--i) * 130ms) backwards steps(1); }
+@keyframes deal { 0% { opacity: 0; translate: 0 -120px; rotate: -14deg; scale: 1; } 15% { opacity: 1; } 55% { translate: 0; rotate: 0deg; scale: 1; } 72% { scale: 0 1.04; } 100% { scale: 1; } }
+@keyframes deck { 0% { opacity: 1; } 72% { opacity: 0; } }
+.hand .tcard.taken { animation: taken .7s ease-in-out forwards; }
+.hand .tcard.taken::after { animation: taken-back .7s steps(1) forwards; }
+@keyframes taken { 30% { scale: 1.12; translate: 0 -10px; } 50% { scale: 0 1.12; translate: 0 -10px; } 70% { scale: 1.12; translate: 0 -10px; opacity: 1; } 100% { scale: .4; translate: 0 90px; opacity: 0; } }
+@keyframes taken-back { 50% { opacity: 1; } 100% { opacity: 1; } }
+.hand .tcard.left { animation: left .35s ease-in forwards; }
+@keyframes left { to { translate: 0 60px; opacity: 0; } }
+
 /* off: everything still works, nothing moves. The hold bar stays: it tells how long to press */
 /* Magno bows a little when he speaks; the words of a fight hit the board and leave */
 .bob .magno { animation: bob .3s steps(3); }

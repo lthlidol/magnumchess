@@ -81,7 +81,7 @@
     const area = pillar && pillar.id !== "progresso" ? pillar.id : "", still = { song: id === "torre" ? id : area, phase: "abertura", floor: 0, lead: 0 };
     const mood = id === "treino" ? MC.gameMood : area ? () => still : null;
     MC.sound.music(mood, mood ? mood().song : "");
-    MC.look.scene(mood && mood().song === "torre" ? "arcada" : null, !["inicio", "torre", "chegada"].includes(id));
+    MC.look.scene(mood && mood().song === "torre" ? "mesa" : null, !["inicio", "torre", "chegada"].includes(id));
   }
   // "#biblioteca/garfo" is the concept screen; null = the hash is not a screen
   const screenOf = (hash) => {

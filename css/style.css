@@ -324,6 +324,22 @@ html[data-theme="light"] .coins { color: var(--warning); }
 .pal.erase { grid-column: 1 / -1; aspect-ratio: auto; min-height: var(--tap); background: none; border-color: var(--control); }
 .pal.erase.on { background: var(--sq-select); color: var(--on-accent); }
 
+/* cards of the Torre: always dark, like a deck; the kind gives the colour */
+.hand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); max-width: 540px; perspective: 700px; }
+.tcard { --kind: var(--cd-ajuda); --kind-2: var(--cd-ajuda-2); }
+.tcard.pontos { --kind: var(--cd-pontos); --kind-2: var(--cd-pontos-2); }
+.tcard.ritmo { --kind: var(--cd-ritmo); --kind-2: var(--cd-ritmo-2); }
+.hand .tcard { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--s2); align-content: start; justify-items: center; min-height: 236px; padding: var(--s2); border: var(--px) solid var(--kind); background: var(--mg-ink); color: var(--mg-lens); text-align: center; white-space: normal; }
+.hand .tcard:hover:not(:disabled), .hand .tcard:focus-visible { background: var(--mg-ink); border-color: var(--mg-scarf); }
+.hand .tcard:disabled { opacity: 1; }
+.card-art { display: block; width: 100%; padding: 10%; background: repeating-conic-gradient(var(--mg-stone) 0 25%, var(--mg-shade) 0 50%) 0 0 / 12px 12px; shape-rendering: crispEdges; }
+.hand .tcard b { font: 700 var(--fs-h3)/1.15 var(--font-display); }
+.hand .tcard small { font: 400 var(--fs-small)/1.3 var(--font-ui); hyphens: auto; }
+.hand .tcard i { font: 700 12px/1.2 var(--font-mono); color: var(--kind); }
+.tcard-row { display: flex; gap: var(--s3); align-items: center; }
+.tcard-row .card-art { flex: none; width: 44px; padding: 4px; }
+#tab-torre.on::after { content: ""; position: fixed; inset: 0; z-index: 21; pointer-events: none; background: repeating-linear-gradient(var(--crt) 0 2px, transparent 2px 5px); }
+
 /* Curso: the path of 16 squares */
 .track { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: var(--px) solid var(--control); }
 .track:empty { display: none; }

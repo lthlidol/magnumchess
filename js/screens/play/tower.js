@@ -32,6 +32,31 @@
   }
   const coins = (n) => { const s = el("span", "coins"); s.setAttribute("role", "img"); s.setAttribute("aria-label", `${n} ${n === 1 ? "ficha" : "fichas"}`); s.append(...Array.from({ length: n }, () => MC.icon("coin"))); return s; };
 
+  const KIND = { ajuda: "Ajuda", pontos: "Pontos", ritmo: "Ritmo" };
+  function card(run, id, i, hand) {
+    const c = W.card(id), b = el("button", "tcard " + c.kind);
+    b.style.setProperty("--i", i);
+    b.append(MC.cardArt(id), el("b", "", c.name), el("small", "", c.text), el("i", "", KIND[c.kind]));
+    b.onpointermove = (e) => {
+      const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      Object.entries({ "--ty": (x - .5) * 22 + "deg", "--tx": (.5 - y) * 16 + "deg", "--mx": x * 100 + "%", "--my": y * 100 + "%" }).forEach(([k, v]) => b.style.setProperty(k, v));
+    };
+    b.onpointerleave = () => ["--tx", "--ty"].forEach((k) => b.style.removeProperty(k));
+    b.onclick = () => {
+      MC.saveTowerRun(W.take(run, id)); // saved before the show: leaving the page loses nothing
+      MC.sound.fx("climb");
+      MC.effects.party("done");
+      hand.classList.remove("deal");
+      for (const x of hand.children) { x.disabled = true; x.classList.add(x === b ? "taken" : "left"); }
+      setTimeout(() => {
+        hand.remove();
+        render();
+        if ($("tab-torre").classList.contains("on")) $("to-now").querySelector("button").focus();
+      }, MC.motion.on() ? 700 : 0);
+    };
+    return b;
+  }
+
   function render() {
     const { run, best, score, tops } = saved(), box = $("to-now"), bot = run && W.bot(run);
     picker();
@@ -39,7 +64,7 @@
     $("to-best").textContent = best ? `Andar mais alto: ${best} de ${W.size(at())}. Maior placar: ${score}.${tops ? ` Topo alcançado: ${tops} ${tops === 1 ? "vez" : "vezes"}.` : ""}` : "Você ainda não subiu.";
     $("to-quit").hidden = !run;
     $("to-cardbox").hidden = !run;
-    if (run) $("to-cards").replaceChildren(...(run.cards.length ? run.cards.map((id) => { const c = W.card(id), li = el("li", "", c.name + ": "); li.append(c.text); return li; }) : [el("li", "note", "Nenhuma ainda. Você escolhe uma a cada andar vencido.")]));
+    if (run) $("to-cards").replaceChildren(...(run.cards.length ? run.cards.map((id) => { const c = W.card(id), li = el("li", "tcard-row tcard " + c.kind), t = el("span", "", c.name + ": "); t.append(c.text); li.append(MC.cardArt(id), t); return li; }) : [el("li", "note", "Nenhuma ainda. Você escolhe uma a cada andar vencido.")]));
     if (!run) {
       box.replaceChildren(el("h2", "", "Oito andares, oito adversários"),
         el("p", "", `Vença para subir. Perder gasta uma das ${W.FICHAS} fichas; empate não gasta. A cada andar você escolhe uma carta.`),
@@ -47,13 +72,12 @@
       return;
     }
     if (run.offer) {
-      box.replaceChildren(el("h2", "", "Escolha uma carta"), ...run.offer.map((id) => {
-        const c = W.card(id), b = el("button", "item card"), t = el("span", "", c.name);
-        t.append(el("small", "", c.text));
-        b.append(MC.icon("star"), t);
-        b.onclick = () => { MC.saveTowerRun(W.take(run, id)); MC.sound.fx("climb"); MC.effects.party("done"); render(); box.querySelector("button").focus(); };
-        return b;
-      }));
+      const old = box.querySelector(".hand"), hand = el("div", "hand deal"), key = run.t + run.floor;
+      if (old && old.dataset.key === key) return; // already on the table: do not deal again
+      hand.dataset.key = key;
+      hand.append(...run.offer.map((id, i) => card(run, id, i, hand)));
+      box.replaceChildren(el("h2", "", "Escolha uma carta"), hand);
+      run.offer.forEach((_, i) => MC.sound.fx("step", i * .13));
       return;
     }
     const vs = el("div", "versus"), you = el("div"), it = el("div"), rule = W.rule(run);

@@ -19,6 +19,11 @@
     mare: (i, x, y, t) => 2 + 1.2 * Math.sin(y * .16 + Math.sin(x * .06 + t * .4) * 1.8 + t * .3) + .8 * Math.sin(x * .05 - y * .07 + t * .25),
     // rows of blocks falling, like an old arcade
     arcada: (i, x, y, t) => ((x >> 3) + (Math.floor(y - t * 3) >> 3)) % 3 ? .7 : 1.6 + ((Math.floor(y - t * 3) & 7) > 5 || (x & 7) > 5 ? 0 : 1.6),
+    // the table of the Torre: slow smoke folding over itself
+    mesa(i, x, y, t) {
+      const u = x * .045 + 1.4 * Math.sin(y * .06 + t * .11), v = y * .07 + 1.4 * Math.sin(x * .04 - t * .09);
+      return 2 + 1.5 * Math.sin(u + 1.7 * Math.sin(v + t * .07)) * Math.cos(v * .8 - u * .5 + t * .05);
+    },
     // sparks going up over a glow
     brasas: (i, x, y, t) => (y / H) * 2.2 + .7 * Math.sin(x * .09 + t * .5 + Math.sin(y * .1 + t)) + ((x * 7 + Math.floor((y + t * 5) / 3) * 13) % 41 ? 0 : 2.4),
     // diamonds of a card back, breathing
@@ -233,18 +238,20 @@
     },
   };
 
-  // face of an opponent of the Torre
-  MC.botFace = function (id) {
+  // face of an opponent of the Torre, and the drawing of a card (MC.cardArt)
+  MC.botFace = (id) => drawing(MC.FACES[id], "bot-face", (c) => ({ "#": "--mg-ink", w: "--pc-white" }[c] || `--bt-${id}-${c}`));
+  MC.cardArt = (id) => drawing(MC.CARD_ART[id], "card-art", (c) => ({ "#": "--mg-ink", w: "--mg-lens", c: "--mg-scarf", a: "--kind", b: "--kind-2" })[c]);
+  function drawing(parts, cls, color) {
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 16 16");
-    svg.setAttribute("class", "bot-face");
+    svg.setAttribute("class", cls);
     svg.setAttribute("aria-hidden", "true");
-    for (const [c, d] of Object.entries(MC.FACES[id])) {
+    for (const [c, d] of Object.entries(parts)) {
       const p = document.createElementNS(SVG, "path");
       p.setAttribute("d", d);
-      p.style.fill = `var(${{ "#": "--mg-ink", w: "--pc-white" }[c] || `--bt-${id}-${c}`})`;
+      p.style.fill = `var(${color(c)})`;
       svg.append(p);
     }
     return svg;
-  };
+  }
 })(window.MC);

@@ -52,7 +52,9 @@ Chegar ao topo de cada torre libera peças, tabuleiro e fundo novos. Os adversá
 
 ![A Torre: oito andares, cada um com um adversário e seu Elo](docs/img/torre.png)
 
-Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma carta. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos valores de Elo: cada andar esconde um golpe, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
+Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma entre três cartas, dadas na mesa: ajuda, pontos ou ritmo. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos valores de Elo: cada andar esconde um golpe, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
+
+![Três cartas da Torre: Pressão, Ficha extra e Embalo](docs/img/cartas.png)
 
 Os valores de Elo são do próprio site: ordenam os adversários e não equivalem a um Elo oficial.
 

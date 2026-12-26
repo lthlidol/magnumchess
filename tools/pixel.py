@@ -168,6 +168,17 @@ FACES = {
     "oferta": "..###... .#ccc#.. .#c##c#. ..#ccc#c ...####c ######## #aaaaa#c #aaaaa#c ######## .#aaaa#c .#a##a#c .#aw#a#c .#aaaa#c .#aa###c .#bbbb#c .#######",
     "tormenta": "....###. ...#aaa# ..#aaaaa .##aaaaa #aaaaaaa #aa##aaa #aaa##aa #aaaw#aa #aaaaaaa #bbaa### .#bbbbbb ..###### ...#cc#. ..#cc##. ..##c#.. ...##...",
 }
+# ---- the cards of the Torre: same rule as the faces. a colour of the kind of card, b its shade, c yellow, w light ----
+CARDS = {
+    "volta": "..###### ..#aaaaa ..###### ...#wwww ...#wwww ...#cccc ....#ccc .....#cc .....#wc ....#wwc ...#wwwc ...#wwcc ...#cccc ..###### ..#aaaaa ..######",
+    "olho": "....cccc ..cccccc ....#### ..##wwww .#wwwwww #wwwwaaa #wwwaaa# #wwaaa## #wwaaa## #wwwaaa# #bwwwaaa .#bwwwww ..##bbbb ....#### ........ ........",
+    "ficha": "....#### ..##cccc .#cccccc .#cc#### #cc#aaaa #cc#aaw# #cc#aa#w #cc#aaaw #cc#aaaw #cc#aaww #cc#awww #cc#bbbb .#cc#### .#cccccc ..##cccc ....####",
+    "cavalaria": PIECES["n"].replace("o", "a").replace("=", "w"),
+    "marcha": "......## .....#aa .....#aa ......#a ..##.### .#cc#.#a .#cc#.#a ..##..#a .####.#a ..#c##aa ..#c#aaa ..#c#### .#cc#... #cccc#.. ######.. ........",
+    "folego": ".......# ......#a ......#a .....#aa ..#..#aa .#a##aaa .#aaaaac #aaaaacc #aaaaacc #aaaaccw #baaccww #baaccww .#baccww .#bbaccw ..##bacc ....####",
+    "embalo": ".......#######.. ......#cccccc#.. .....#cccccc#... .....#ccccc#.... ....#ccccc#..... ....#cccc######. ...#cccccccccc#. ...#aaaaaaacc#.. ...#####ccca#... .......#cca#.... ......#cca#..... ......#ca#...... .....#ca#....... .....#a#........ ....###......... ....#...........",
+    "xeque": "........ .......# ......#c ##.....# #c#...#a #ac#.#aa #aac#aaa #aaaaaaa #aaaaa## #aaaaa#w #aaaaa#w #aaaaa## #bbbbbbb ######## ........ ........",
+}
 # ---- icons: 12x12, same rule ----
 ICONS = {
     "search": "...####..... .##....##... .#......#... #........#.. #........#.. #........#.. #........#.. .#......##.. .##....####. ...####..### .........### ..........#.",
@@ -244,12 +255,13 @@ def write_sprites():
     }
     base = grid(MAGNO, 24)
     faces = {k: {c: path_of(grid(" ".join(r + r[::-1] for r in v.split()), 16), c) for c in "#abcw"} for k, v in FACES.items()}
+    cards = {k: {c: path_of(grid(v, 16), c) for c in "#abcw"} for k, v in CARDS.items()}
     magno = {"base": {c: path_of(base, c) for c in "#sdwmy"},
              "moods": {m: {c: path_dots(d + [(x + 8, y) for x, y in d]) for c, d in eyes.items()} | {"mouth": path_dots(mouth)} for m, (eyes, mouth) in MOODS.items()}}
     (ROOT / "js/world/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces by style: [outline, body, inner lines] in a grid of `size` dots. Magno is the teacher.\n'
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
                                         f"window.MC.MAGNO = {json.dumps(magno)};\n"
-                                        f"window.MC.FACES = {json.dumps(faces)};\n")
+                                        f"window.MC.FACES = {json.dumps(faces)};\nwindow.MC.CARD_ART = {json.dumps(cards)};\n")
     page = ROOT / "index.html"
     symbols = "".join(f'    <symbol id="i-{k}" viewBox="0 0 12 12"><path d="{path_of(grid(v, 12), "#")}"/></symbol>\n' for k, v in ICONS.items())
     page.write_text(re.sub(r"(  <svg hidden>\n).*?(  </svg>)", lambda m: m[1] + symbols + m[2], page.read_text(), count=1, flags=re.S))

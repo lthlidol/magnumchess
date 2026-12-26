@@ -35,14 +35,14 @@
   };
   const IDEAS = { garfo: ["garfo", 25], cravada: ["cravada", 20], espeto: ["espeto", 25], descoberto: ["ataque descoberto", 25], corredor: ["corredor", 20] };
   const CARDS = [
-    { id: "volta", name: "Voltar no tempo", text: "Desfaz um lance, uma vez na subida.", once: true },
-    { id: "olho", name: "Olho do Magno", text: "Uma dica em duas partes, uma vez na subida.", once: true },
-    { id: "ficha", name: "Ficha extra", text: "Mais uma chance de repetir um andar.", now: true },
-    { id: "cavalaria", name: "Cavalaria", text: "Captura com cavalo vale 20 pontos a mais." },
-    { id: "marcha", name: "Marcha dos peões", text: "Captura com peão vale 20 pontos a mais." },
-    { id: "folego", name: "Fôlego", text: "O multiplicador vai até ×7, em vez de ×5." },
-    { id: "embalo", name: "Embalo", text: "Cada andar começa com o multiplicador em ×2." },
-    { id: "xeque", name: "Pressão", text: "Xeque vale 15 pontos a mais." },
+    { id: "volta", kind: "ajuda", name: "Voltar no tempo", text: "Desfaz um lance, uma vez na subida.", once: true },
+    { id: "olho", kind: "ajuda", name: "Olho do Magno", text: "Uma dica em duas partes, uma vez na subida.", once: true },
+    { id: "ficha", kind: "ajuda", name: "Ficha extra", text: "Mais uma chance de repetir um andar.", now: true },
+    { id: "cavalaria", kind: "pontos", name: "Cavalaria", text: "Captura com cavalo vale 20 pontos a mais." },
+    { id: "marcha", kind: "pontos", name: "Marcha dos peões", text: "Captura com peão vale 20 pontos a mais." },
+    { id: "folego", kind: "ritmo", name: "Fôlego", text: "O multiplicador vai até ×7, em vez de ×5." },
+    { id: "embalo", kind: "ritmo", name: "Embalo", text: "Cada andar começa com o multiplicador em ×2." },
+    { id: "xeque", kind: "pontos", name: "Pressão", text: "Xeque vale 15 pontos a mais." },
   ];
   const STEP = 3; // sound moves in a row for each step of the multiplier
 
