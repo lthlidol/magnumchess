@@ -48,6 +48,7 @@
     $("ac-title").textContent = L.lesson.title;
     $("ac-step").textContent = `Passo ${L.i + 1} de ${L.lesson.steps.length}`;
     $("ac-text").textContent = s.text;
+    MC.listen.show($("ac-listen"), [[`aula-${L.lesson.id}-${L.i}`, $("ac-text")]]);
     status(s.ok ? "Sua vez: faça o lance no tabuleiro." : "Leia e avance.", s.ok ? "busy" : "");
     $("ac-prev").disabled = L.i === 0;
     $("ac-hint").disabled = !s.ok;

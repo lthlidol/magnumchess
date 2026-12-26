@@ -371,7 +371,7 @@
     if (location.hash.split("/")[1] !== id) return; // left while loading
     const c = L.byId[id];
     $("co-body").hidden = $("co-course").hidden = !c;
-    if (!c) { C.c = null; $("co-name").textContent = "Conceito não encontrado"; $("co-def").textContent = "Este endereço não existe na Biblioteca. Volte à lista e use a busca."; return; }
+    if (!c) { $("co-listen").hidden = true; C.c = null; $("co-name").textContent = "Conceito não encontrado"; $("co-def").textContent = "Este endereço não existe na Biblioteca. Volte à lista e use a busca."; return; }
     document.title = c.name + " | MagnumChess";
     $("co-name").textContent = c.name;
     $("co-def").textContent = c.def;
@@ -382,6 +382,7 @@
     $("co-why").textContent = c.why;
     $("co-how").textContent = c.how;
     $("co-mistakes").textContent = c.mistakes;
+    MC.listen.show($("co-listen"), ["def", "how", "mistakes", "why"].map((k) => [`${c.id}-${k}`, $("co-" + k)]));
     $("co-summary").replaceChildren(...c.summary.map((t) => el("li", "", t)));
     $("co-requires").replaceChildren(...(c.requires.length ? links(c.requires) : [el("p", "note", "Nenhum. Pode começar por aqui.")]));
     $("co-related").replaceChildren(...links(c.related));

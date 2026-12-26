@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- only the site's own code runs, and only these two chess sites can be asked for games -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://lichess.org https://api.chess.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://lichess.org https://api.chess.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>MagnumChess: estudo de xadrez</title>
   <meta name="theme-color" content="#141b3c">
   <link rel="manifest" href="manifest.webmanifest">
@@ -61,6 +61,7 @@
   <script src="js/study/content/library.js" defer></script>
   <script src="js/study/progress/skills.js" defer></script>
   <script src="js/study/content/course.js" defer></script>
+  <script src="js/screens/learn/listen.js" defer></script>
   <script src="js/screens/learn/library-ui.js" defer></script>
   <script src="js/screens/progress/skills-ui.js" defer></script>
   <script src="js/screens/learn/course-ui.js" defer></script>
@@ -454,6 +455,7 @@
         <h2 id="ac-title"></h2>
         <div class="meta" id="ac-step"></div>
         <p class="lesson-text" id="ac-text"></p>
+        <div class="row" id="ac-listen" hidden></div>
         <div class="status" role="status"><span class="dot" id="ac-dot"></span><span id="ac-status"></span></div>
         <button id="ac-play" hidden>Praticar contra o motor</button>
       </div>
@@ -498,7 +500,7 @@
     </div>
   </section>
   <section class="section study" id="tab-conceito">
-    <header class="intro"><button class="chip" id="co-course" hidden></button><h1 id="co-name">Conceito</h1><p id="co-def"></p></header>
+    <header class="intro"><button class="chip" id="co-course" hidden></button><h1 id="co-name">Conceito</h1><p id="co-def"></p><div class="row" id="co-listen" hidden></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="co-board"></div><svg class="arrow-layer" id="co-arrowLayer"></svg></div>
       <div class="ctrl"><button id="co-first">Início</button><button id="co-prev">Anterior</button><button id="co-next">Próximo</button><button id="co-last">Fim</button></div>

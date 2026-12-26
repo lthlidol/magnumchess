@@ -254,6 +254,8 @@
       if (window.speechSynthesis) speechSynthesis.cancel();
       if (band) band.gain.setTargetAtTime(1, ctx.currentTime, .4);
     },
+    // the music makes room for a recording played by js/screens/learn/listen.js
+    duck(on) { if (band) band.gain.setTargetAtTime(on ? .25 : 1, ctx.currentTime, .3); },
     // `later`: seconds from now
     fx(name, later = 0) {
       if (!set().voice || (navigator.userActivation && !navigator.userActivation.hasBeenActive) || !wake()) return;

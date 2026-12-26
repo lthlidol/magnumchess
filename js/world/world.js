@@ -130,7 +130,15 @@
   }
 
   let mouth = null; // timer of the moving mouth
+  // only the mouth: the words come from a recording
+  function talking(on) {
+    clearInterval(mouth);
+    if (!M.face) return;
+    let open = false;
+    if (on && MC.motion.on()) mouth = setInterval(() => M.face.talk((open = !open)), 170); else M.face.talk(false);
+  }
   function speak(svg, text, mood) {
+    if (set().voice) MC.listen.stop(); // one voice at a time
     clearInterval(mouth);
     let open = false;
     if (set().voice && MC.motion.on()) mouth = setInterval(() => svg.talk((open = !open)), 170);
@@ -225,7 +233,7 @@
       if (MC.motion.on()) M.face.animate(ok ? [{ translate: "0" }, { translate: "0 -22%", scale: "1 1.08" }, { translate: "0 4%", scale: "1.06 .94" }, { translate: "0" }] : [{ rotate: "0deg" }, { rotate: "-9deg", offset: .3 }, { rotate: "-9deg", offset: .75 }, { rotate: "0deg" }], { duration: ok ? 420 : 900, easing: "ease-out" });
       clearTimeout(M.back); M.back = setTimeout(() => M.face.mood("calmo"), 1800);
     },
-    look: lookAt,
+    look: lookAt, talk: talking,
     // while the engine checks a move
     think(on) { if (M.face) { clearTimeout(M.back); M.face.mood(on ? "pensa" : "calmo"); } },
     apply() { $("mentor").classList.toggle("away", !set().mentor); },

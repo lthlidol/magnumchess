@@ -151,6 +151,16 @@ used.push(...libIndex.modules.map((m) => "data/library/" + m.file)); // opened b
 used.forEach((f) => assert(files.includes(f), f + " fora da lista de sw.js"));
 
 // every tip of Magno has its recording, and no recording is left over
+// lessons read aloud: what was recorded is what is written today, and moves are said in full
+{
+  const texts = require("../tools/leituras.js")(), recorded = JSON.parse(fs.readFileSync(root + "data/magno/aulas.json"));
+  const sha = (t) => require("crypto").createHash("sha1").update(t).digest("hex").slice(0, 12);
+  for (const [k, h] of Object.entries(recorded)) assert(texts[k] && sha(texts[k]) === h && fs.existsSync(`${root}assets/audio/aulas/${k}.mp3`), "gravar de novo: " + k);
+  const say = (o) => JSON.parse(require("child_process").execFileSync("python3", ["-B", root + "tools/voz.py", "ler"], { input: JSON.stringify(o), encoding: "utf8" }));
+  assert.deepEqual(say({ a: "Jogue Nf3 e depois exd4.", b: "Um peão a mais e a coluna c.", c: "Responda ...d5; Qh7# acaba.", d: "O curto (O-O) ou d4-d5, com e8=Q+." }),
+    { a: "Jogue cavalo éfe três e depois é captura em dê quatro.", b: "Um peão a mais e a coluna cê.", c: "Responda dê cinco; dama agá sete, mate acaba.", d: "O curto ou dê quatro, dê cinco, com é oito e vira dama, xeque." });
+  for (const [k, t] of Object.entries(say(texts))) assert(!/\b[a-h][1-8]\b|O-O|\.\.\.|[#+=]/.test(t), "não se lê: " + k + ": " + t);
+}
 const tips = Object.values(JSON.parse(fs.readFileSync(root + "data/magno/falas.json"))).flat(), takes = JSON.parse(fs.readFileSync(root + "data/magno/vozes.json"));
 assert.deepEqual(Object.keys(takes).sort(), [...tips].sort(), "rode tools/voz.py");
 assert.deepEqual(fs.readdirSync(root + "assets/audio/magno").map((f) => "assets/audio/magno/" + f).sort(), Object.values(takes).sort(), "gravações sobrando ou faltando");

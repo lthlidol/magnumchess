@@ -72,6 +72,7 @@
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
     MC.sound.hush();
+    MC.listen.stop();
     MC.effects.clear();
     MC.leaveReflex();
     MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio"].includes(id)); // these speak for themselves

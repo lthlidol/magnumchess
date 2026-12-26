@@ -340,6 +340,11 @@ html[data-theme="light"] .coins { color: var(--warning); }
 .tcard-row .card-art { flex: none; width: 44px; padding: 4px; }
 #tab-torre.on::after { content: ""; position: fixed; inset: 0; z-index: 21; pointer-events: none; background: repeating-linear-gradient(var(--crt) 0 2px, transparent 2px 5px); }
 
+/* the player of a topic stays in reach while the page follows the reading; in a lesson the text is right above it */
+.intro .playing { position: fixed; right: 124px; bottom: var(--s4); z-index: 22; padding: var(--s2); background: var(--surface); border: var(--px) solid var(--control); }
+@media (max-width: 860px) { .intro .playing { right: auto; left: var(--s2); bottom: calc(84px + env(safe-area-inset-bottom)); max-width: calc(100vw - 80px); } }
+.reading { box-shadow: 0 0 0 var(--s2) var(--surface-2), calc(-1 * var(--s2) - 2 * var(--px)) 0 0 0 var(--accent); background: var(--surface-2); }
+
 /* Curso: the path of 16 squares */
 .track { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: var(--px) solid var(--control); }
 .track:empty { display: none; }

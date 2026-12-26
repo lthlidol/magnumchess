@@ -115,10 +115,12 @@ As dicas de `data/magno/falas.json` são gravadas com o [Piper](https://github.c
 Mudou uma dica? Instale `piper-tts` num ambiente Python, baixe `pt_BR-jeff-medium.onnx` e o `.onnx.json` da página da voz e rode com o Python desse ambiente:
 
 ```
-python tools/voz.py pt_BR-jeff-medium.onnx
+python tools/voz.py dicas pt_BR-jeff-medium.onnx .85
 ```
 
-Só grava o que falta e apaga o que sobrou. Também precisa do `ffmpeg`.
+Só grava o que falta e apaga o que sobrou. Também precisa do `ffmpeg`. O número é o tom: 1 é a voz original, menos que isso é mais grave.
+
+O botão "Ouvir" da Biblioteca e das Aulas (`js/screens/learn/listen.js`) toca gravações dos próprios textos, feitas com `python tools/voz.py aulas <voz.onnx> [tom] [etapas]`. `tools/leituras.js` junta os textos na ordem do Curso; `spoken()`, em `voz.py`, escreve lances por extenso (Nf3 vira "cavalo éfe três"). A lista do que foi gravado fica em `data/magno/aulas.json`: sem gravação, o botão não aparece. Mudou um texto já gravado? O teste avisa e a gravação precisa ser refeita. Os áudios só são baixados quando alguém toca em "Ouvir"; depois ficam guardados pelo `sw.js`.
 
 ## Efeitos
 
