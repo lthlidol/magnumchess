@@ -32,7 +32,7 @@
       return b;
     }));
     const row = (k, v) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; };
-    $("ch-record").replaceChildren(row("Partidas", rec.n), row("Vitórias, empates e derrotas", `${rec.w}, ${rec.d} e ${rec.l}`), row("Derrotas no tempo", rec.flag), row("Campeonatos vencidos", rec.cups), row("Melhor colocação", rec.best ? rec.best + "º" : "nenhuma"));
+    $("ch-record").replaceChildren(...(!rec.n ? [el("p", "note", `Nenhuma partida de ${mode.name} ainda. A primeira serve só para sentir o relógio.`)] : [row("Partidas", rec.n), row("Vitórias, empates e derrotas", `${rec.w}, ${rec.d} e ${rec.l}`), row("Derrotas no tempo", rec.flag), row("Campeonatos vencidos", rec.cups), row("Melhor colocação", rec.best ? rec.best + "º" : "nenhuma")]));
 
     const box = $("ch-now"), train = Object.assign(el("button", "", "Treinar uma partida"), { onclick: () => MC.startPace({ mode: S.mode, mins: S.mins }) });
     const fresh = Object.assign(el("button", "primary", "Começar campeonato"), { onclick: () => { save(C.start(S.mode, S.mins, rating())); render(); $("ch-now").querySelector("button").focus(); } });

@@ -10,28 +10,30 @@
   };
 
   // ---------- Perfil ----------
+  const games = (p) => Object.values(p.pace).reduce((t, m) => t + m.n, 0), done = (l, p) => l.filter((x) => p.lessons[x.id]).length;
+  // name, how, icon, how much is needed (a number, or a function), how much there is
   MC.ACHIEVEMENTS = [
-    ["Primeira aula", "conclua uma aula", (p) => Object.keys(p.lessons).length >= 1],
-    ["Base sólida", "conclua a trilha Iniciante", (p) => MC.LESSONS.every((l) => l.level !== "Iniciante" || p.lessons[l.id])],
-    ["Formado", "conclua todas as aulas", (p) => MC.LESSONS.every((l) => p.lessons[l.id])],
-    ["Autoconhecimento", "faça o diagnóstico", (p) => !!p.diag && !!(p.diag.end || p.diag.areas)],
-    ["Caçador de mates", "acerte 10 mates em 1 de primeira", (p) => (p.themes.mateIn1 || { ok: 0 }).ok >= 10],
-    ["Tático", "resolva 50 puzzles", (p) => p.stats.puzzlesSolved >= 50],
-    ["Olhos fechados", "acerte 20 visualizações", (p) => p.stats.visSolved >= 20],
-    ["Calculista", "complete 10 linhas de cálculo", (p) => p.stats.calcSolved >= 10],
-    ["Autocrítico", "revise 3 partidas", (p) => p.stats.gamesReviewed >= 3],
-    ["Uma semana", "estude 7 dias seguidos", () => MC.profile.streak() >= 7],
-    ["Apresentações feitas", "termine o desafio das 5 partidas", (p) => !!p.test && !!p.test.end],
-    ["Técnica de final", "cumpra 5 finais com objetivo", (p) => p.stats.goals >= 5],
-    ["Meio caminho", "vença o 4º andar da Torre", (p) => p.tower.best >= 4],
-    ["Dono da Torre", "chegue ao topo da Torre", (p) => p.tower.tops >= 1],
-    ["Olho tático", "chegue ao topo da Torre da Tática", (p) => p.towers.tatica.tops >= 1],
-    ["No ritmo", "jogue 10 partidas com relógio de campeonato", (p) => Object.values(p.pace).reduce((t, m) => t + m.n, 0) >= 10],
-    ["Campeão", "vença um campeonato", (p) => Object.values(p.pace).some((m) => m.cups >= 1)],
-    ["Bom reflexo", "acerte 100 perguntas em Reflexos", (p) => p.stats.drills >= 100],
-    ["Palavra cumprida", "alcance a meta do dia 10 vezes", (p) => Object.keys(p.hits).length >= 10],
-    ["Quatro dígitos", "alcance 1000 de Elo de treino", (p) => p.elo.r >= 1000],
-  ];
+    ["Primeira aula", "Conclua uma aula", "book", 1, (p) => Object.keys(p.lessons).length],
+    ["Base sólida", "Conclua as aulas de Iniciante", "tower", () => MC.LESSONS.filter((l) => l.level === "Iniciante").length, (p) => done(MC.LESSONS.filter((l) => l.level === "Iniciante"), p)],
+    ["Formado", "Conclua todas as aulas", "cap", () => MC.LESSONS.length, (p) => done(MC.LESSONS, p)],
+    ["Autoconhecimento", "Faça o diagnóstico", "search", 1, (p) => +(!!p.diag && !!(p.diag.end || p.diag.areas))],
+    ["Caçador de mates", "Acerte 10 mates em 1 de primeira", "target", 10, (p) => (p.themes.mateIn1 || { ok: 0 }).ok],
+    ["Tático", "Resolva 50 puzzles", "swords", 50, (p) => p.stats.puzzlesSolved],
+    ["Olhos fechados", "Acerte 20 visualizações", "eye", 20, (p) => p.stats.visSolved],
+    ["Calculista", "Complete 10 linhas de cálculo", "chart", 10, (p) => p.stats.calcSolved],
+    ["Autocrítico", "Revise 3 partidas", "repeat", 3, (p) => p.stats.gamesReviewed],
+    ["Uma semana", "Estude 7 dias seguidos", "flame", 7, () => MC.profile.streak()],
+    ["Apresentações feitas", "Termine o desafio das 5 partidas", "pawn", 5, (p) => (!p.test ? 0 : p.test.end ? 5 : Math.min(4, p.test.games.length))],
+    ["Técnica de final", "Cumpra 5 finais com objetivo", "flag", 5, (p) => p.stats.goals],
+    ["Meio caminho", "Vença o 4º andar da Torre", "steps", 4, (p) => p.tower.best],
+    ["Dono da Torre", "Chegue ao topo da Torre", "crown", 8, (p) => (p.tower.tops ? 8 : Math.min(7, p.tower.best))],
+    ["Olho tático", "Chegue ao topo da Torre da Tática", "hint", 8, (p) => (p.towers.tatica.tops ? 8 : Math.min(7, p.towers.tatica.best))],
+    ["No ritmo", "Jogue 10 partidas com relógio de campeonato", "clock", 10, games],
+    ["Campeão", "Vença um campeonato", "trophy", 1, (p) => Object.values(p.pace).reduce((t, m) => t + m.cups, 0)],
+    ["Bom reflexo", "Acerte 100 perguntas em Reflexos", "bolt", 100, (p) => p.stats.drills],
+    ["Palavra cumprida", "Alcance a meta do dia 10 vezes", "check", 10, (p) => Object.keys(p.hits).length],
+    ["Quatro dígitos", "Alcance 1000 de Elo de treino", "gem", 1000, (p) => (p.elo.n ? p.elo.r : 0)],
+  ].map(([name, how, icon, of, now]) => ({ name, how, icon, of: () => (typeof of === "number" ? of : of()), now }));
 
   MC.syncThemeUI = function () { $("pf-theme").checked = MC.profile.get().settings.theme === "light"; };
 
@@ -81,11 +83,16 @@
       ["Puzzles", MC.srs.tally("puzzle", (id) => puzzles.has(id)), () => MC.openPuzzles("", "erros")],
       ["Desafios e Biblioteca", MC.srs.tally("lib", (id) => !L.index || !!L.exById[id.slice(4)]), () => MC.openChallenges("erros")],
       ["Erros das suas partidas", MC.srs.tally("game", (id) => saved.has(id)), () => MC.openPuzzles("", "mistakes"), saved.size],
-    ].map(([name, t, go, stock]) => {
+    ].map(([name, t, go, stock], i) => {
       const box = el("div", "done-kind"), dl = el("dl", "figures"), rows = [["Feitos", stock === undefined ? t.n : `${t.n} de ${Math.max(t.n, stock)}`]];
       if (t.tried) rows.push(["Certos de primeira", `${Math.round((100 * t.ok) / t.tried)}% (${t.ok} de ${t.tried})`]);
       if (t.n) rows.push(["Erros a recuperar", t.errors ? `${t.errors} (${t.due} para agora)` : 0], ["Erros recuperados", t.won]);
       dl.append(...rows.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
+      if (!t.n && !stock) {
+        const [text, first] = [["Resolver o primeiro puzzle", () => MC.goTo("puzzles")], ["Fazer o primeiro desafio", () => MC.goTo("desafios")], ["Analisar uma partida sua", () => MC.goTo("revisao")]][i];
+        box.append(el("h3", "", name), invite(text, first));
+        return box;
+      }
       box.append(el("h3", "", name), dl);
       const n = stock === undefined ? t.due : MC.srs.dueQueue(MC.srs.mistakes()).length; // a position of a game waits even before the first try
       if (n > 0) box.append(Object.assign(el("button", "", n === 1 ? "Rever 1 erro" : `Rever ${n} erros`), { onclick: go }));
@@ -93,8 +100,8 @@
     }));
   }
 
-  MC.initPerfil = function () {
-    const p = MC.profile.get(), s = p.stats;
+  MC.initSettings = function () {
+    const p = MC.profile.get();
     $("pf-name").value = p.name || "";
     $("pf-name").oninput = () => MC.profile.set("name", $("pf-name").value);
     MC.initBackup();
@@ -102,16 +109,13 @@
     $("pf-theme").onchange = () => { MC.profile.toggleTheme(); MC.look.apply(); };
     initSound();
     renderLooks();
-    $("pf-test").textContent = p.test && p.test.end ? `Nível pelo desafio do Magno: perto de ${p.test.r}.` : "Nível: ainda não medido.";
-    $("pf-retest").textContent = !p.test ? "Fazer o desafio das 5 partidas" : p.test.end ? "Medir de novo" : "Continuar o desafio";
-    $("pf-retest").onclick = MC.startTest;
     $("pf-motion").checked = MC.motion.on();
     $("pf-motion").onchange = () => MC.setMotion($("pf-motion").checked);
     MC.motion.hold($("pf-reset"), "Zerar progresso", () => {
       MC.profile.reset();
       MC.srs.forget("");
       MC.motion.apply(MC.profile.get().settings.motion);
-      MC.initPerfil();
+      MC.initSettings();
       $("pf-status").textContent = "Progresso zerado. O diário, o nome e as preferências ficaram.";
     });
 
@@ -120,7 +124,16 @@
       history.replaceState(null, "", location.pathname);
       location.reload();
     });
+  };
 
+  // a row of zeros tells a beginner nothing: until there is something to count, an invitation
+  const invite = (text, go) => Object.assign(el("button", "", text), { onclick: go });
+
+  MC.initPerfil = function () {
+    const p = MC.profile.get(), s = p.stats;
+    $("pf-test").textContent = p.test && p.test.end ? `Nível pelo desafio do Magno: perto de ${p.test.r}.` : "Nível: ainda não medido.";
+    $("pf-retest").textContent = !p.test ? "Fazer o desafio das 5 partidas" : p.test.end ? "Medir de novo" : "Continuar o desafio";
+    $("pf-retest").onclick = MC.startTest;
     const xp = MC.profile.xp(), lv = MC.profile.level(xp), days = MC.profile.streak();
     $("pf-level").textContent = `Nível ${lv}`;
     $("pf-orb").firstElementChild.textContent = lv;
@@ -129,8 +142,8 @@
     $("pf-streak").textContent = days ? `${days} dia${days > 1 ? "s" : ""} seguido${days > 1 ? "s" : ""} de estudo` : "Estude hoje para começar uma sequência.";
     $("pf-elo").textContent = p.elo.n ? `Elo de treino: ${p.elo.r} (${p.elo.n} resultado${p.elo.n > 1 ? "s" : ""})` : "Elo de treino: faça o Diagnóstico para estimar.";
 
-    $("pf-stats").replaceChildren(...[
-      ["Aulas concluídas", `${Object.keys(p.lessons).length} de ${MC.LESSONS.length}`],
+    const rows = [
+      ["Aulas concluídas", Object.keys(p.lessons).length, ` de ${MC.LESSONS.length}`],
       ["Visualizações certas", s.visSolved],
       ["Linhas calculadas", s.calcSolved],
       ["Partidas revisadas", s.gamesReviewed],
@@ -138,7 +151,9 @@
       ["Finais com objetivo cumprido", s.goals],
       ["Acertos em Reflexos", s.drills],
       ["Dias com a meta cumprida", Object.keys(p.hits).length],
-    ].map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
+    ].filter(([, v]) => v);
+    $("pf-stats").replaceChildren(...rows.map(([k, v, of = ""]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v + of)); return d; }));
+    $("pf-first").replaceChildren(...(rows.length ? [] : [el("p", "", "Tudo começa com um. Escolha o seu:"), invite("Fazer a primeira aula", () => MC.goTo("aulas")), invite("Resolver o primeiro puzzle", () => MC.goTo("puzzles")), invite("Jogar a primeira partida", () => MC.goTo("treino"))]));
 
     renderTally();
 
@@ -150,10 +165,14 @@
 
     const ach = $("pf-ach");
     ach.innerHTML = "";
-    MC.ACHIEVEMENTS.forEach(([name, how, test]) => {
-      const got = test(p);
-      const li = el("li", got ? "got" : "");
-      li.append(MC.icon("star"), `${name}: ${how}${got ? " (conquistada)" : ""}`);
+    const all = MC.ACHIEVEMENTS.map((x) => { const of = x.of(), now = Math.min(of, x.now(p)); return { ...x, of, now, got: now >= of }; });
+    $("pf-achn").textContent = `${all.filter((x) => x.got).length} de ${all.length} conquistadas.`;
+    // earned first, then the closest ones
+    all.sort((x, y) => y.got - x.got || y.now / y.of - x.now / x.of).forEach((x) => {
+      const li = el("li", x.got ? "got" : ""), t = el("div");
+      t.append(el("b", "", x.name), el("small", "", x.how));
+      if (!x.got && x.of > 1) { const m = el("span", "meter proven"), i = el("i"); i.style.setProperty("--v", (100 * x.now) / x.of); m.append(i); t.append(m); }
+      li.append(MC.icon(x.icon), t, el("span", "count", x.got ? "Conquistada" : `${x.now} de ${x.of}`));
       ach.appendChild(li);
     });
   };

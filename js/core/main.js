@@ -26,7 +26,8 @@
     visao: { label: "Visualização", init: () => MC.initVision() },
     calculo: { label: "Cálculo", init: () => MC.initCalc() },
     diagnostico: { label: "Diagnóstico", init: () => MC.initDiag() },
-    perfil: { label: "Perfil", init: () => MC.initPerfil() },
+    perfil: { label: "Meu progresso", init: () => MC.initPerfil() },
+    configuracoes: { label: "Configurações", init: () => MC.initSettings() },
     competencias: { label: "Competências", init: () => MC.initSkills() },
     competencia: { label: "Competência", under: "competencias", init: () => MC.initSkill() }, // #competencias/<id>
     diario: { label: "Diário", init: () => MC.initDiary() },
@@ -37,7 +38,7 @@
     { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario"] },
     { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "reflexos", "visao", "calculo", "lab"] },
     { id: "jogar", icon: "pawn", label: "Jogar", sections: ["treino", "torre", "campeonato", "analise", "revisao"] },
-    { id: "progresso", icon: "chart", label: "Progresso", sections: ["competencias", "diagnostico", "perfil", "diario"] },
+    { id: "progresso", icon: "chart", label: "Progresso", sections: ["competencias", "diagnostico", "perfil", "diario", "configuracoes"] },
   ];
 
   // a real link: opens in a new tab, and its address can be copied
@@ -66,6 +67,8 @@
       }));
     }
     $("subnav").querySelectorAll(".subtab").forEach((b) => mark(b, b.dataset.s === tab));
+    const cur = $("subnav").querySelector(".on"); // on a phone the row is wider than the screen
+    if (cur) $("subnav").scrollLeft = cur.offsetLeft - ($("subnav").clientWidth - cur.offsetWidth) / 2;
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
     MC.sound.hush();
@@ -78,7 +81,7 @@
     const area = pillar && pillar.id !== "progresso" ? pillar.id : "", still = { song: id === "torre" ? id : area, phase: "abertura", floor: 0, lead: 0 };
     const mood = id === "treino" ? MC.gameMood : area ? () => still : null;
     MC.sound.music(mood, mood ? mood().song : "");
-    MC.look.scene(mood && mood().song === "torre" ? "arcada" : null);
+    MC.look.scene(mood && mood().song === "torre" ? "arcada" : null, !["inicio", "torre", "chegada"].includes(id));
   }
   // "#biblioteca/garfo" is the concept screen; null = the hash is not a screen
   const screenOf = (hash) => {
@@ -136,7 +139,7 @@
       if (!names.length) return;
       const list = names.length > 1 ? names.slice(0, -1).join(", ") + " e " + names[names.length - 1] : names[0];
       MC.effects.scene("unlock", names.length > 1 ? "Estilos liberados" : "Estilo liberado", list);
-      MC.magno.add(`${names.length > 1 ? "Chegaram coisas novas" : "Chegou coisa nova"}: ${list}. Ficam no Perfil, em Aparência.`, ["Experimentar", () => { MC.goTo("perfil"); $("pf-pieces").scrollIntoView({ block: "center" }); }]);
+      MC.magno.add(`${names.length > 1 ? "Chegaram coisas novas" : "Chegou coisa nova"}: ${list}. Ficam em Configurações.`, ["Experimentar", () => { MC.goTo("configuracoes"); $("pf-pieces").scrollIntoView({ block: "center" }); }]);
     }), 300);
   };
   MC.profile.onGain = () => { MC.unlocks(); gains(); };
@@ -179,6 +182,7 @@
       ["Resolver puzzles", () => MC.goTo("puzzles")],
       ["Jogar uma partida", () => MC.goTo("treino")],
       ["Subir a Torre", () => MC.goTo("torre")],
+      ["Configurações", () => MC.goTo("configuracoes")],
       ["Anotar no diário", () => { MC.goTo("diario"); $("dy-text").focus(); }],
       [MC.profile.get().settings.voice || MC.profile.get().settings.music ? "Desligar todo o som" : "Ligar som e música", toggleSound],
       [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],

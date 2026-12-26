@@ -30,11 +30,11 @@ No total: 218 conceitos, 451 exercícios, 4881 puzzles, 31 aulas e 3865 linhas d
 
 Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele pergunta o nome, a experiência e a meta por dia, e propõe um desafio: cinco partidas curtas que estimam o nível. Dá para recusar, parar no meio e voltar depois.
 
-Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você está. No Perfil dá para deixá-lo aparecer só quando tem algo a dizer.
+Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você está. No celular, uma marca no rosto avisa que há algo novo. Em Configurações dá para deixá-lo aparecer só quando tem algo a dizer.
 
 Na partida ele ensina: diz para que serve o seu lance e o que jogaria no lugar, com o motivo. Num erro sério, primeiro pergunta o que você queria. Depois diz se o lance fazia isso, o que dá errado e qual é a sugestão dele, e você escolhe entre voltar e seguir. A dica vem em duas partes, primeiro a peça, depois o lance. No fim, um relatório lance a lance mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
 
-As dicas têm voz gravada; os comentários de lance saem num murmúrio. As músicas e os efeitos são feitos pelo próprio site: captura, ameaça, xeque, mate, vitória, derrota, empate e o começo e o fim de cada aula e etapa têm som e animação. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga no Perfil ou no botão ＋.
+As dicas têm voz gravada; os comentários de lance saem num murmúrio. As músicas e os efeitos são feitos pelo próprio site: captura, ameaça, xeque, mate, vitória, derrota, empate e o começo e o fim de cada aula e etapa têm som e animação. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga em Configurações ou no botão ＋.
 
 ## O tabuleiro
 
@@ -69,7 +69,7 @@ Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lance
 - **Estudar:** Curso, Aulas, Biblioteca, Aberturas e Glossário.
 - **Praticar:** Puzzles, Desafios, Reflexos, Visualização, Cálculo e Laboratório.
 - **Jogar:** Partida contra oito adversários, o Stockfish ou sete finais com objetivo; duas Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
-- **Progresso:** 15 competências com nota, Diagnóstico, Perfil e Diário. Meta do dia, três missões e sequência de dias ficam no Início.
+- **Progresso:** 15 competências com nota, Diagnóstico, Meu progresso, Diário e Configurações. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.
 
@@ -108,7 +108,7 @@ Abra `http://localhost:8000`.
 
 ## Privacidade
 
-O Perfil mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Perfil para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha. De tempos em tempos, o Início lembra de baixar um backup. "Apagar todos os meus dados", no Perfil, remove tudo. Detalhes na [página de privacidade](https://lthlidol.github.io/magnumchess/privacidade/).
+"Meu progresso" mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Configurações para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha. De tempos em tempos, o Início lembra de baixar um backup. "Apagar todos os meus dados", em Configurações, remove tudo. Detalhes na [página de privacidade](https://lthlidol.github.io/magnumchess/privacidade/).
 
 ## Licenças
 

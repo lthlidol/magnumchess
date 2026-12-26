@@ -36,7 +36,7 @@
     H.board.flip = H.game.turn() === "b";
     H.board.setLastMove(null);
     H.board.render();
-    $("hm-ask").textContent = `Posição de hoje: as ${H.game.turn() === "w" ? "brancas" : "pretas"} jogam e ganham em um lance.`;
+    $("hm-ask").textContent = `Posição de hoje: ${H.game.turn() === "w" ? "brancas" : "pretas"} dão mate em 1 lance.`;
     say("Arraste a peça, ou clique nela e depois no destino.", "busy");
   }
 
@@ -55,7 +55,7 @@
     const box = $("hm-todo"), p = MC.profile.get(), days = MC.profile.streak();
     const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
     const todo = [];
-    if (MC.profile.unsaved()) todo.push(["star", "Baixar um backup", "Limpar o navegador apaga o progresso. O arquivo guarda tudo", () => { MC.goTo("perfil"); $("bk-export").focus(); $("bk-export").scrollIntoView({ block: "center" }); }]);
+    if (MC.profile.unsaved()) todo.push(["star", "Baixar um backup", "Limpar o navegador apaga o progresso. O arquivo guarda tudo", () => { MC.goTo("configuracoes"); $("bk-export").focus(); $("bk-export").scrollIntoView({ block: "center" }); }]);
     if (!p.test || !p.test.end) todo.push(["target", p.test ? `Continuar o desafio: ${MC.coach.GAMES - p.test.games.length} partidas` : "Desafio do Magno", "Cinco partidas curtas para medir o seu nível", MC.startTest]);
     if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
     const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;

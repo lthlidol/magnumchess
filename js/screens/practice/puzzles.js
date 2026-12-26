@@ -90,6 +90,7 @@
     const success = !P.failed && P.hintLevel === 0;
     rate(success);
     MC.profile.bump("puzzlesSolved");
+    $("pz-new").classList.add("primary");
     setStatus(success ? "Resolvido!" : "Resolvido com ajuda. Ele volta na revisão espaçada.", "ok");
     return true;
   }
@@ -112,6 +113,7 @@
     const redo = P.queue.shift(), nth = P.total - P.queue.length;
     const src = $("pz-source").value, theme = $("pz-theme").value;
     setStatus("Carregando puzzle…", "busy");
+    $("pz-new").classList.remove("primary"); // the main action is on the board until it is solved
     $("pz-meta").textContent = "";
     const stage = $("pz-board").parentNode;
     if (src === "online") MC.motion.veil(stage);
@@ -179,6 +181,7 @@
     rate(false);
     while (P.idx < P.solution.length) { P.board.setLastMove(playUci(P.solution[P.idx])); P.idx++; }
     P.board.setArrow(null); P.board.setHint(null); P.board.render();
+    $("pz-new").classList.add("primary");
     setStatus("Solução mostrada.", "ok");
   }
 

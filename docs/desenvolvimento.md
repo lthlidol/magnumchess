@@ -135,9 +135,10 @@ Tudo dura no máximo três segundos e nada se repete sozinho. A faixa e as peça
 A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta azul como identidade, amarelo para a ação principal e o lance atual, rosa para erros. Tudo é feito de pontos quadrados de 3 px (`--px`): bordas grossas, cantos com um ponto a menos (`--notch`), sombra dura e sem desfoque, barras em células. Regras ao mexer na interface:
 
 - Cores, tamanhos e recortes só por `var()` de `css/tokens.css`.
-- Botão é contornado por padrão. `.primary` só para a ação principal da tela; `.danger` para o que não tem volta.
-- Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. O lado do tabuleiro sai de uma conta só (`--board`, em `style.css`), igual para todas; acima de 960 px, o que não cabe rola dentro do painel, nunca a página. Só a luta e a partida com relógio têm `--chrome` maior. Cada uma abre com `.intro` (título e propósito).
-- A letra de pontos (Magnum Pixel) fica em títulos e números, sempre em múltiplos de 10 px, senão borra. Botões e rótulos usam a letra monoespaçada do sistema; texto de leitura, a letra comum do sistema.
+- Contorno forte (`--control`) quer dizer que dá para clicar. Painel não tem borda, e os blocos dele se separam por espaço.
+- Botão é contornado por padrão. `.primary` só para a ação principal da tela, e só quando ela é o próximo passo: "Novo puzzle" fica amarelo depois da resposta; `.danger` para o que não tem volta.
+- Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. O lado do tabuleiro sai de uma conta só (`--board`, em `style.css`), igual para todas; acima de 960 px, o que não cabe rola dentro do painel, não a página; a exceção é o Início, que rola inteiro. O que fazer agora (`.status` ou `.ask`) fica acima do tabuleiro. Só a luta e a partida com relógio têm `--chrome` maior. Cada uma abre com `.intro` (título e propósito).
+- A letra de pontos (Magnum Pixel) fica em títulos curtos e números, nunca em frases, sempre em múltiplos de 10 px, senão borra. Botões e rótulos usam a letra monoespaçada do sistema; texto de leitura, a letra comum do sistema.
 - Letra, peças (16x16), Magno (24x24), adversários e ícones (16x16 e 12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Só o ícone do aplicativo precisa do Pillow.
 - Ícones se usam pelos `<symbol>` no começo do `index.html`, só onde ajudam a achar a ação: áreas do banner, controles do tabuleiro e ritmos. Abas e textos ficam sem; peças, por `MC.piece`.
 - Até 860 px a navegação desce para o rodapé; a partir de 960 px o painel fica ao lado do tabuleiro.

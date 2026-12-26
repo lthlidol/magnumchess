@@ -95,7 +95,7 @@
   /* box with one dot missing in each corner */
   --notch: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
   --tap: 44px;
-  --bars: 123px;             /* header and row of screens, on a wide window */
+  --bars: 107px;             /* header and row of screens, on a wide window */
 }
 html[data-theme="light"] {
   color-scheme: light;

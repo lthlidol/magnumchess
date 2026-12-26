@@ -12,9 +12,10 @@ run paginas node tools/paginas.js --conferir &
 run professor node test/professor.js &
 run biblioteca-rapido node test/biblioteca.js rapido &
 wait
-if [ "$1" = completo ]; then # at most three engines at once, for modest computers
+if [ "$1" = completo ]; then # few engines at once, for modest computers
   for i in 0 1 2; do run "academia-$i" node test/academia.js $i 3 & done; wait
-  run biblioteca node test/biblioteca.js & run duelos-0 node test/professor.js motor 0 & run duelos-1 node test/professor.js motor 1 & wait
+  run biblioteca node test/biblioteca.js # alone: it has four engines and a time limit for each position
+  run duelos-0 node test/professor.js motor 0 & run duelos-1 node test/professor.js motor 1 & wait
   run duelos-2 node test/professor.js motor 2 & run duelos-3 node test/professor.js motor 3 & wait
   run duelos-4 node test/professor.js motor 4 & run duelos-5 node test/professor.js motor 5 & wait
 fi

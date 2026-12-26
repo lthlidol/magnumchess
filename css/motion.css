@@ -43,8 +43,7 @@ button.progress { background: var(--surface-2); color: transparent; opacity: 1; 
 .menu.open { scale: 1; opacity: 1; visibility: visible; transition: scale .5s var(--spring), opacity .12s ease-out; }
 .menu button { justify-content: flex-start; padding: 0 12px; border: 0; clip-path: none; font-weight: 400; background: none; color: var(--text); text-align: left; cursor: pointer; }
 .menu button:hover, .menu button:focus-visible { background: var(--line); }
-.menu-btn > .icon {  transition: rotate .45s var(--spring); }
-.menu-btn[aria-expanded="true"] > .icon { rotate: 45deg; }
+.menu-btn[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
 
 /* 8. search that opens */
 .search { position: relative; display: flex; height: var(--tap); width: var(--tap); border: var(--px) solid var(--control); background: var(--surface); transition: width .4s cubic-bezier(.3, 1.2, .4, 1), margin .4s cubic-bezier(.3, 1.2, .4, 1); }

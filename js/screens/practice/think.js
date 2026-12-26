@@ -82,6 +82,7 @@
       b.onclick = () => answerVision(o);
       box.appendChild(b);
     });
+    $("vi-new").classList.remove("primary");
     setStatus("vi", "Imagine os lances. O tabuleiro não vai se mexer.", "busy");
   }
 
@@ -96,6 +97,7 @@
     if (ok) MC.profile.bump("visSolved");
     // every question is new, so the time is its id; 1, 2, 3-4, 6 and 8 moves are levels 1 to 5
     MC.profile.evidence({ id: "vis:" + Date.now(), ok, by: "vis", d: { 1: 1, 2: 2, 3: 3, 4: 3, 6: 4, 8: 5 }[q.sans.length], t: ["visao"] });
+    $("vi-new").classList.add("primary");
     setStatus("vi", ok ? "Certo! Esta é a posição final." : `O lance possível era ${q.answer}. Esta é a posição final.`, ok ? "ok" : "err");
   }
 
@@ -123,6 +125,7 @@
     C.board.render();
     $("ca-line").textContent = "";
     $("ca-empty").hidden = false;
+    $("ca-new").classList.remove("primary");
     setStatus("ca", `${C.game.turn() === "w" ? "Brancas" : "Pretas"} jogam. São ${(C.p.solution.length + 1) / 2} lances seus.`, "busy");
   }
 
@@ -161,6 +164,7 @@
     showLine();
     C.shown.load(C.game.fen());
     C.board.render();
+    $("ca-new").classList.add("primary");
     setStatus("ca", msg + (ok ? "" : " Veja a linha completa."), ok ? "ok" : "err");
   }
 

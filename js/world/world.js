@@ -32,7 +32,7 @@
     },
   };
   const rgb = (name) => { const h = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); };
-  let colours = [];
+  let colours = [], calm = false; // calm: screens for reading and studying, where the drawing only hints
   function frame() {
     const f = DRAW[kind()], d = img.data;
     for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
@@ -62,13 +62,14 @@
       polar = Array.from({ length: W * H }, (_, i) => { const x = ((i % W) - W / 2) / H, y = (Math.floor(i / W) - H / 2) / H; return [Math.hypot(x, y) * 2, Math.atan2(y, x)]; });
       ["pointermove", "pointerdown", "keydown", "scroll"].forEach((e) => addEventListener(e, run, { passive: true }));
     }
-    colours = ["--bg", "--bd-1", "--bd-2", "--bd-3"].map(rgb);
+    const [bg, ...rest] = ["--bg", "--bd-1", "--bd-2", "--bd-3"].map(rgb), share = calm ? .25 : .6;
+    colours = [bg, ...rest.map((c) => c.map((v, i) => Math.round(bg[i] + (v - bg[i]) * share)))];
     frame();
     run();
   }
 
   MC.look = {
-    scene(name) { if (name !== scene) { scene = name; backdrop(); } },
+    scene(name, quiet) { if (name !== scene || quiet !== calm) { scene = name; calm = quiet; backdrop(); } },
     apply() {
       document.documentElement.dataset.board = set().board;
       document.documentElement.dataset.pieces = set().pieces;
@@ -114,6 +115,7 @@
   function open(on, quiet) {
     const bubble = $("mg-bubble"), was = !bubble.hidden && !M.leaving, whole = !set().mentor, node = whole ? $("mentor") : bubble;
     clearTimeout(M.timer);
+    if (on) news(false);
     $("mg-face").setAttribute("aria-expanded", on);
     if (on || quiet) {
       if (M.leaving) M.leaving.cancel();
@@ -133,12 +135,19 @@
     const b = board.getBoundingClientRect(), over = b.bottom + 8 - $("mg-bubble").getBoundingClientRect().top, room = b.top - document.querySelector(".top").offsetHeight - 4;
     if (over > 0 && room > 0) scrollBy({ top: Math.min(over, room), behavior: MC.motion.on() ? "smooth" : "auto" });
   }
+  // a mark on his face: he has something to say, and waits for the touch
+  function news(on) {
+    M.news = on;
+    $("mg-face").classList.toggle("news", on);
+    $("mg-face").setAttribute("aria-label", on ? "Ouvir o que o Magno tem a dizer" : "Falar com o Magno");
+  }
   function tell(text, opts = {}) {
     const mood = opts.mood || "calmo";
     M.last = { text, opts };
     M.face.mood(mood);
     $("mg-text").textContent = text;
     $("mg-actions").replaceChildren(...buttons(opts.actions || [], () => open(false)));
+    if (opts.quiet && small() && set().mentor) { open(false); news(true); return; } // on a phone only what was asked for, or needs an answer, opens by itself
     open(true);
     // without a question he goes quiet again after time to read twice; touching him brings the words back
     if (!opts.actions && !opts.stay) M.timer = setTimeout(() => open(false), small() ? 3000 + text.length * 60 : 5000 + text.length * 90);
@@ -164,6 +173,7 @@
       const away = $("mentor").hidden || !M.last && !M.seen.size;
       $("mentor").hidden = screen === "chegada"; // there he is already on the page
       M.last = null;
+      news(false);
       open(false, true);
       if (away && screen !== "chegada" && set().mentor) MC.effects.magno($("mentor"), true, true);
       if (M.face) M.face.mood("calmo");
@@ -186,7 +196,7 @@
       $("mg-face").append(M.face);
       $("mg-face").onclick = () => {
         const shown = !$("mg-bubble").hidden, l = M.last;
-        if (!shown && l && l.opts.actions) return tell(l.text, { ...l.opts, quiet: false });
+        if (!shown && l && (l.opts.actions || M.news)) return tell(l.text, { ...l.opts, quiet: false });
         if (shown && l && l.opts.quiet) { l.opts.quiet = false; return tell(l.text, l.opts); } // written only: now he says it
         if (shown && l && l.opts.actions) return open(false);
         tip();
