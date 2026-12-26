@@ -36,7 +36,7 @@ Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você
 
 Na partida ele ensina: diz para que serve o seu lance e o que jogaria no lugar, com o motivo. Num erro sério, primeiro pergunta o que você queria. Depois diz se o lance fazia isso, o que dá errado e qual é a sugestão dele, e você escolhe entre voltar e seguir. A dica vem em duas partes, primeiro a peça, depois o lance. No fim, um relatório lance a lance mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
 
-Nos exercícios ele reage a cada resposta, e "Magno, me explica" aparece depois do acerto também, para quem acertou no palpite.
+Ele pisca, respira, segue os lances com os olhos, pensa enquanto confere um lance e aponta quando espera uma escolha sua. Fica parado quando ninguém mexe na tela, para poupar bateria. Nos exercícios ele reage a cada resposta, e "Magno, me explica" aparece depois do acerto também, para quem acertou no palpite.
 
 A sequência conta dias de estudo e perdoa: a cada cinco dias você ganha uma folga, guarda até duas, e ela é usada sozinha quando um dia passa em branco. Não há vidas, ligas nem cobrança por faltar.
 

@@ -86,31 +86,55 @@
   };
 
   // ---------- Magno ----------
+  // Layers that move by themselves (css/motion.css): the head breathes, the scarf sways, the eyes look, the hand comes up to point
+  const part = (name, cls) => { const e = document.createElementNS(SVG, name); if (cls) e.setAttribute("class", cls); return e; };
+  const dots = (cls, d) => { const p = part("path", cls); p.setAttribute("d", d); return p; };
+  const TONE = { "#": "mg-ink", s: "mg-stone", d: "mg-shade", w: "mg-lens", m: "mg-moss", y: "mg-scarf" };
   function portrait(mood) {
-    const svg = document.createElementNS(SVG, "svg");
+    const svg = part("svg", "magno"), A = MC.MAGNO, layer = (cls, paths) => { const g = part("g", cls); g.append(...Object.entries(paths).map(([c, d]) => dots(TONE[c], d))); return g; };
     svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("class", "magno");
     svg.setAttribute("aria-hidden", "true");
-    const draw = (parts, group) => Object.entries(parts).forEach(([c, d]) => {
-      const p = document.createElementNS(SVG, "path");
-      p.setAttribute("class", "mg-" + ({ "#": "ink", s: "stone", d: "shade", w: "lens", m: "moss", y: "scarf", mouth: "ink" })[c]);
-      p.setAttribute("d", d);
-      group.appendChild(p);
-    });
-    draw(MC.MAGNO.base, svg);
-    const face = document.createElementNS(SVG, "g");
-    svg.appendChild(face);
-    svg.mood = (m) => { face.replaceChildren(); draw(MC.MAGNO.moods[m], face); };
+    const { chest, tail, hand, head, moss } = A.layers, face = part("g", "mg-face"), top = { lids: dots("mg-stone", ""), eyes: dots("mg-ink mg-eyes", ""), brows: dots("mg-moss mg-brows", ""), mouth: dots("mg-ink", "") };
+    face.append(layer("", head), top.lids, top.eyes, layer("mg-lid", A.blink), top.brows, layer("mg-whiskers", moss), top.mouth);
+    svg.append(layer("", chest), layer("mg-tail", tail), face, layer("mg-hand", hand));
+    let now = mood;
+    svg.mood = (m) => { now = m; for (const k in top) top[k].setAttribute("d", A.moods[m][k]); };
+    svg.talk = (open) => { top.mouth.setAttribute("d", A.moods[open ? "fala" : now].mouth); svg.classList.toggle("talks", open); };
+    svg.look = (x, y) => { top.eyes.style.transform = `translate(${x}px, ${y}px)`; };
     svg.mood(mood);
     return svg;
+  }
+
+  // He blinks and glances around while someone is there; after a while without a touch he stands still, to spare the battery
+  const alive = { used: 0, timer: null, back: null }, IDLE = 45000;
+  const all = (fn) => document.querySelectorAll(".magno").forEach(fn);
+  const center = () => all((m) => m.look(0, 0));
+  function lookAt(x, y, ms = 1500) {
+    if (!MC.motion.on()) return;
+    const side = (v) => (Math.abs(v) < 40 ? 0 : Math.sign(v));
+    all((m) => { const r = m.getBoundingClientRect(); m.look(side(x - r.left - r.width / 2), side(y - r.top - r.height / 2)); });
+    clearTimeout(alive.back);
+    alive.back = setTimeout(center, ms);
+  }
+  function live() {
+    if (document.hidden || !MC.motion.on() || Date.now() - alive.used > IDLE) { clearInterval(alive.timer); alive.timer = null; document.documentElement.classList.add("still"); return; }
+    const luck = Math.random();
+    if (luck < .16) { all((m) => m.classList.add("blinks")); setTimeout(() => all((m) => m.classList.remove("blinks")), 150); }
+    else if (luck < .2) { all((m) => m.look(Math.random() < .5 ? -1 : 1, 0)); clearTimeout(alive.back); alive.back = setTimeout(center, 900); }
+  }
+  function wake() {
+    alive.used = Date.now();
+    if (alive.timer || !MC.motion.on()) return;
+    document.documentElement.classList.remove("still");
+    alive.timer = setInterval(live, 500);
   }
 
   let mouth = null; // timer of the moving mouth
   function speak(svg, text, mood) {
     clearInterval(mouth);
     let open = false;
-    if (set().voice && MC.motion.on()) mouth = setInterval(() => svg.mood((open = !open) ? "fala" : mood), 170);
-    MC.sound.say(text, () => { clearInterval(mouth); svg.mood(mood); });
+    if (set().voice && MC.motion.on()) mouth = setInterval(() => svg.talk((open = !open)), 170);
+    MC.sound.say(text, () => { clearInterval(mouth); svg.talk(false); svg.mood(mood); });
   }
   const buttons = (actions, after) => actions.map(([label, go, cls]) => Object.assign(document.createElement("button"), { textContent: label, className: cls || "", onclick: () => { after(); go(); } }));
 
@@ -150,6 +174,7 @@
     const mood = opts.mood || "calmo";
     M.last = { text, opts };
     M.face.mood(mood);
+    M.face.classList.toggle("points", !!opts.actions);
     $("mg-text").textContent = text;
     $("mg-actions").replaceChildren(...buttons(opts.actions || [], () => open(false)));
     if (opts.quiet && small() && set().mentor) { open(false); news(true); return; } // on a phone only what was asked for, or needs an answer, opens by itself
@@ -181,7 +206,7 @@
       news(false);
       open(false, true);
       if (away && screen !== "chegada" && set().mentor) MC.effects.magno($("mentor"), true, true);
-      if (M.face) M.face.mood("calmo");
+      if (M.face) { M.face.mood("calmo"); M.face.classList.remove("points"); }
       const list = M.tips[screen];
       if (silent || !list || M.seen.has(screen)) return;
       M.seen.add(screen);
@@ -196,13 +221,18 @@
     // a look, without words
     react(ok) {
       if (!M.face) return;
-      M.face.mood(ok ? "feliz" : "pensa");
+      M.face.mood(ok ? "feliz" : "estranha");
       if (MC.motion.on()) M.face.animate(ok ? [{ translate: "0" }, { translate: "0 -22%", scale: "1 1.08" }, { translate: "0 4%", scale: "1.06 .94" }, { translate: "0" }] : [{ rotate: "0deg" }, { rotate: "-9deg", offset: .3 }, { rotate: "-9deg", offset: .75 }, { rotate: "0deg" }], { duration: ok ? 420 : 900, easing: "ease-out" });
       clearTimeout(M.back); M.back = setTimeout(() => M.face.mood("calmo"), 1800);
     },
+    look: lookAt,
+    // while the engine checks a move
+    think(on) { if (M.face) { clearTimeout(M.back); M.face.mood(on ? "pensa" : "calmo"); } },
     apply() { $("mentor").classList.toggle("away", !set().mentor); },
     async init() {
       M.face = portrait("calmo");
+      ["pointermove", "pointerdown", "keydown", "scroll"].forEach((e) => addEventListener(e, wake, { passive: true }));
+      wake();
       $("mg-face").append(M.face);
       $("mg-face").onclick = () => {
         const shown = !$("mg-bubble").hidden, l = M.last;
@@ -221,6 +251,7 @@
     say(box, text, opts = {}) {
       const mood = opts.mood || "calmo", svg = portrait(mood), b = document.createElement("button"), bubble = document.createElement("div"), p = document.createElement("p"), row = document.createElement("div");
       box.classList.add("teacher");
+      svg.classList.toggle("points", !!(opts.actions || []).length);
       const first = !box.firstChild;
       b.className = "face";
       b.setAttribute("aria-label", "Ouvir o Magno");

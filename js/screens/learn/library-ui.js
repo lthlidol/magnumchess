@@ -118,7 +118,9 @@
       const x = E.x;
       E.checking = true;
       say(`Conferindo ${san}…`, "busy");
+      MC.magno.think(true);
       const good = await asGood(fen, after).catch(() => false);
+      MC.magno.think(false);
       if (E.x !== x || !E.checking) return; // another exercise was opened
       E.checking = false;
       if (E.done || E.game.fen() !== fen) return; // the answer was shown meanwhile

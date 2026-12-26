@@ -141,14 +141,36 @@ MAGNO = """........................ ..#####..######..#####.. ..#sss#..#ssss#..#s
 ...#ssssssssssssssdd#... ...#s######ss######d#... ...#s#wwww#ss#wwww#d#... ...#s#wwww####wwww#d#... ...#s#wwww#ss#wwww#d#... ...#s######ss######d#...
 ...#ssssssssssssssdd#... ...#smmsssmmmmsssmmd#... ...#smmmmmmmmmmmmmmd#... ...#ssmmmmssmmmmssdd#... ...#ssssssssssssssdd#... ...#ssssssssssssssdd#...
 ..#yyyyyyyyyyyyyyyyyy#.. ..#yyyyyyyyyyyyyyyyyy#.. ...#sssssssssssyyydd#... ..#ssssssssssssyyyddd#.. .#sssssssssssssyyydddd#. .######################."""
-# dots over the base: eyes are given for the left lens and repeated 8 columns to the right
-MOODS = {
-    "calmo": ({"s": [(6, 8), (7, 8), (8, 8), (9, 8)], "#": [(7, 9), (8, 9), (7, 10), (8, 10)]}, [(10, 16), (11, 16), (12, 16), (13, 16)]),
-    "fala": ({"s": [(6, 8), (7, 8), (8, 8), (9, 8)], "#": [(7, 9), (8, 9), (7, 10), (8, 10)]}, [(x, y) for x in range(10, 14) for y in (16, 17)]),
-    "feliz": ({"#": [(7, 8), (8, 8), (6, 9), (9, 9)]}, [(9, 16), (14, 16), (10, 17), (11, 17), (12, 17), (13, 17)]),
-    "pensa": ({"#": [(8, 8), (9, 8), (8, 9), (9, 9)]}, [(12, 16), (13, 16)]),
-    "alerta": ({"#": [(7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10)]}, [(11, 16), (12, 16), (11, 17), (12, 17)]),
+# Magno in layers, from back to front: chest, end of the scarf, hand, head, moustache; over them eyes, lids, brows and mouth by mood.
+# Dots are (column, line). Eyes and brows are given for the left side; the right one is 8 columns further, unless it has its own.
+row = lambda y, a=6, b=9: [(x, y) for x in range(a, b + 1)]
+PUPIL = [(7, 9), (8, 9), (7, 10), (8, 10)]
+MOODS = { # eyes, lids, brows, mouth [, right eye, right lids, right brow]
+    "calmo": (PUPIL, row(8), row(6), row(16, 10, 13)),
+    "fala": (PUPIL, row(8), row(6), row(16, 10, 13) + row(17, 10, 13)),
+    "feliz": ([(7, 8), (8, 8), (6, 9), (9, 9)], [], [(6, 6), (7, 5), (8, 5), (9, 6)], [(9, 16), (14, 16)] + row(17, 10, 13)),
+    "pensa": ([(8, 8), (9, 8), (8, 9), (9, 9)], [], row(6), row(16, 12, 13), None, None, row(5)),
+    "alerta": (PUPIL + [(7, 8), (8, 8)], [], row(5), [(11, 16), (12, 16), (11, 17), (12, 17)]),
+    "estranha": (PUPIL, row(8), [(6, 5), (7, 5), (8, 6), (9, 6)], [(10, 17), (11, 16), (12, 16), (13, 17)], [(7, 9), (8, 9)], row(8) + row(10), row(5)),
 }
+HAND = "........ ######.. #sssss#. .####ss# ...#sss# ...#sss# ...####. ........" # points to the left; its corner goes to (0, 15)
+
+
+def magno_layers():
+    rows, moved = grid(MAGNO, 24), lambda dots: [(x + 8, y) for x, y in dots]
+    cut = lambda y: [c if not (c == "m" or (c == "y" and y >= 20)) else "s" for c in rows[y]] # what hides under the moustache and the scarf is stone
+    part = lambda a, b: {c: path_dots(d) for c in "#sdwy" if (d := [(x, y) for y in range(a, b) for x, k in enumerate(cut(y)) if k == c])}
+    only = lambda ch, a, b: path_dots([(x, y) for y in range(a, b) for x, k in enumerate(rows[y]) if k == ch])
+    hand = {c: path_dots([(x, y + 15) for y, r in enumerate(HAND.split()) for x, k in enumerate(r) if k == c]) for c in "#s"}
+    lens = [(x, y) for y in range(8, 11) for x in range(6, 10)]
+    moods = {}
+    for m, (eyes, lids, brow, mouth, *right) in MOODS.items():
+        e2, l2, b2 = [r if r is not None else l for r, l in zip(right or [None] * 3, (eyes, lids, brow))]
+        moods[m] = {"lids": path_dots(lids + moved(l2)), "eyes": path_dots(eyes + moved(e2)), "brows": path_dots(brow + moved(b2)), "mouth": path_dots(mouth)}
+    return {"layers": {"chest": part(18, 24), "tail": {"y": only("y", 20, 24)}, "hand": hand, "head": part(0, 18), "moss": {"m": only("m", 0, 24)}},
+            "blink": {"s": path_dots(lens + moved(lens)), "#": path_dots(row(9) + moved(row(9)))}, "moods": moods}
+
+
 # ---- the opponents of the two Torres: left half of a 16x16 face, mirrored. # outline, a b c own colours, w white ----
 FACES = {
     "pingo": ".......# ......#a .....#aa ....#aaa ...#aaaa ..#aaaaa ..#aaaaa .#aaaaaa .#aawwaa .#aaw#aa .#aaaaaa .#abaaa# .#bbaaaa ..#bbbaa ...#bbbb ....####",
@@ -253,11 +275,9 @@ def write_sprites():
         "fichas": {"size": 24, **{k: disc_with(v) for k, v in LETTERS.items()}},
         "criaturas": {"size": 16, **{k: trio(creature[k]) for k in PIECES}},
     }
-    base = grid(MAGNO, 24)
     faces = {k: {c: path_of(grid(" ".join(r + r[::-1] for r in v.split()), 16), c) for c in "#abcw"} for k, v in FACES.items()}
     cards = {k: {c: path_of(grid(v, 16), c) for c in "#abcw"} for k, v in CARDS.items()}
-    magno = {"base": {c: path_of(base, c) for c in "#sdwmy"},
-             "moods": {m: {c: path_dots(d + [(x + 8, y) for x, y in d]) for c, d in eyes.items()} | {"mouth": path_dots(mouth)} for m, (eyes, mouth) in MOODS.items()}}
+    magno = magno_layers()
     (ROOT / "js/world/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces by style: [outline, body, inner lines] in a grid of `size` dots. Magno is the teacher.\n'
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
                                         f"window.MC.MAGNO = {json.dumps(magno)};\n"

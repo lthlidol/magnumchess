@@ -106,6 +106,18 @@ button.progress { background: var(--surface-2); color: transparent; opacity: 1; 
 .hand .tcard.left { animation: left .35s ease-in forwards; }
 @keyframes left { to { translate: 0 60px; opacity: 0; } }
 
+/* Magno's layers, in dots of his 24 x 24 drawing. html.still: nobody around, he rests */
+.mg-lid { opacity: 0; } .blinks .mg-lid { opacity: 1; }
+.mg-eyes { transition: transform .12s steps(2); }
+.mg-hand { transform: translate(-8px, 7px); visibility: hidden; transition: transform .3s steps(5), visibility 0s .3s; }
+.points .mg-hand { transform: none; visibility: visible; transition: transform .3s steps(5); }
+.mg-face { animation: breathe 3.4s steps(1) infinite; }
+.mg-tail { animation: sway 4.2s steps(1) infinite; }
+.talks .mg-whiskers { transform: translateY(-.5px); }
+@keyframes breathe { 0%, 100% { transform: none; } 45%, 85% { transform: translateY(.5px); } }
+@keyframes sway { 0%, 100% { transform: none; } 30%, 60% { transform: translateX(-.5px); } }
+html.still :is(.mg-face, .mg-tail) { animation-play-state: paused; }
+
 /* off: everything still works, nothing moves. The hold bar stays: it tells how long to press */
 /* Magno bows a little when he speaks; the words of a fight hit the board and leave */
 .bob .magno { animation: bob .3s steps(3); }

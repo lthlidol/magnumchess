@@ -78,6 +78,8 @@
     else if (scared) MC.sound.fx("threat", end / 1000 + .1);
     until = performance.now() + (still() ? 0 : end) + (mate ? 1000 : check || scared ? 400 : last.captured ? 250 : 0);
     if (still()) return;
+    const [col, line] = at(last.to, board.flip), area = board.el.getBoundingClientRect();
+    MC.magno.look(area.left + ((col + .5) * area.width) / 8, area.top + ((line + .5) * area.height) / 8, end + 1500);
 
     const size = board.el.clientWidth / 8, stage = board.el.parentNode, box = document.createElement("div"), centre = (sq) => at(sq, board.flip).map((v) => (v + .5) * size);
     const piece = (sq) => board.el.querySelector(`[data-sq="${sq}"] .pc`);
