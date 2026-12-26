@@ -133,7 +133,7 @@ const files = eval(/const FILES = (\[[^\]]*\])/.exec(fs.readFileSync(root + "sw.
 files.filter((f) => f !== "./").forEach((f) => assert(fs.existsSync(root + f), f));
 const html = fs.readFileSync(root + "index.html", "utf8");
 const code = fs.readdirSync(root + "js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => fs.readFileSync(root + "js/" + f, "utf8")).join("\n");
-const used = [...html.matchAll(/(?:src|href)="([^"#]+)"/g), ...code.matchAll(/"([\w/.-]+\.(?:json|wasm))"/g)].map((m) => m[1]);
+const used = [...html.matchAll(/(?:src|href)="(?!https:)([^"#]+)"/g), ...code.matchAll(/"([\w/.-]+\.(?:json|wasm))"/g)].map((m) => m[1]);
 for (const m of fs.readFileSync(root + "css/tokens.css", "utf8").matchAll(/url\("\.\.\/([^"]+)"\)/g)) used.push(m[1]);
 const libIndex = JSON.parse(fs.readFileSync(root + "data/library/index.json"));
 used.push(...libIndex.modules.map((m) => "data/library/" + m.file)); // opened by name from the index
@@ -149,6 +149,23 @@ for (const [saved, want] of [[true, true], [false, false], ["x", null], [undefin
   P.set("settings.motion", saved);
   assert.equal(MC.parseBackup(MC.makeBackup()).profile.settings.motion, want);
 }
+// backup reminder: only with progress to lose, and not again before two weeks
+{
+  const keep = structuredClone(P.get()), D = 86400000;
+  P.reset();
+  assert.equal(P.unsaved(), false);
+  P.get().stats.puzzlesSolved = 30;
+  assert.equal(P.unsaved(), true);
+  P.set("backup", { at: Date.now(), xp: P.xp() });
+  assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.backup, P.get().backup);
+  P.get().stats.puzzlesSolved = 60;
+  assert.equal(P.unsaved(), false);
+  assert.equal(P.unsaved(Date.now() + 15 * D), true);
+  Object.assign(P.get(), keep);
+}
+// broken or hostile backups are refused or cleaned, never half accepted
+for (const t of ["", "{", "null", "[]", "5", '{"app":"magnumchess"}', '{"app":"outro","profile":{}}']) assert.throws(() => MC.parseBackup(t), undefined, t);
+for (const v of [null, 5, "x", [], {}]) MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: { name: v, stats: v, tower: v, towers: v, games: v, diary: v, lessons: v, cup: v, pace: v, settings: v, backup: v, elo: v, evid: v }, srs: v, mistakes: v }));
 // daily position: a mate in 1, the same all day, another one tomorrow
 const day = (d, h) => MC.dailyPuzzle(set, new Date(2026, 11, d, h));
 assert(day(22, 0).themes.includes("mateIn1"));

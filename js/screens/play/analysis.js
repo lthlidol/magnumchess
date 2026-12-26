@@ -110,14 +110,14 @@
 
   function showOpening() {
     const op = MC.openingFor(A.game.fen());
-    $("a-opening").innerHTML = op ? `<span class="eco">${op.eco}</span>${op.name}` : "";
+    $("a-opening").replaceChildren(...(op ? [Object.assign(document.createElement("span"), { className: "eco", textContent: op.eco }), op.name] : []));
   }
   function showTips() {
     // the principles only make sense from the normal starting position
     const verbose = A.start === new Chess().fen() ? A.moves.slice(0, A.ply) : [];
     const w = MC.openingTips(verbose, "w"), b = MC.openingTips(verbose, "b");
     const all = w.map((t) => "Brancas: " + t).concat(b.map((t) => "Pretas: " + t));
-    $("a-tips").innerHTML = all.map((t) => `<li>${t}</li>`).join("");
+    $("a-tips").replaceChildren(...all.map((t) => Object.assign(document.createElement("li"), { textContent: t })));
   }
   function goPly(ply) { A.ply = ply; rebuild(); A.prev = null; afterChange(null); }
   function loadGame(start, moves) { A.start = start; A.moves = moves; goPly(moves.length); }

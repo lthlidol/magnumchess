@@ -125,6 +125,14 @@
       if (a) a.onfinish = end; else end();
     }
   }
+  // on a phone he shares the screen: a remark leaves at the first touch elsewhere, and a question pushes the board up, out from under it
+  const small = () => matchMedia("(max-width: 860px)").matches;
+  function clear() {
+    const board = document.querySelector(".section.on .board-stage");
+    if (!board) return;
+    const b = board.getBoundingClientRect(), over = b.bottom + 8 - $("mg-bubble").getBoundingClientRect().top, room = b.top - document.querySelector(".top").offsetHeight - 4;
+    if (over > 0 && room > 0) scrollBy({ top: Math.min(over, room), behavior: MC.motion.on() ? "smooth" : "auto" });
+  }
   function tell(text, opts = {}) {
     const mood = opts.mood || "calmo";
     M.last = { text, opts };
@@ -133,7 +141,8 @@
     $("mg-actions").replaceChildren(...buttons(opts.actions || [], () => open(false)));
     open(true);
     // without a question he goes quiet again after time to read twice; touching him brings the words back
-    if (!opts.actions && !opts.stay) M.timer = setTimeout(() => open(false), 5000 + text.length * 90);
+    if (!opts.actions && !opts.stay) M.timer = setTimeout(() => open(false), small() ? 3000 + text.length * 60 : 5000 + text.length * 90);
+    if (opts.actions && small()) clear();
     $("mg-face").classList.remove("bob");
     void $("mg-face").offsetWidth; // restart the animation
     $("mg-face").classList.add("bob");
@@ -182,6 +191,7 @@
         if (shown && l && l.opts.actions) return open(false);
         tip();
       };
+      addEventListener("pointerdown", (e) => { if (small() && !$("mentor").contains(e.target) && !$("mg-bubble").hidden && !(M.last && M.last.opts.actions)) open(false); });
       $("mg-close").onclick = () => { open(false); MC.sound.hush(); $("mg-face").focus(); };
       MC.magno.apply();
       M.tips = await fetch("data/magno/falas.json").then((r) => r.json()).catch(() => ({}));

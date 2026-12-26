@@ -97,6 +97,7 @@ Abra `http://localhost:8000`.
 | [`vendor`](vendor) | Stockfish e chess.js |
 | [`test`](test), [`tools`](tools) | Testes e geradores |
 | [`docs`](docs) | Documentação e imagens |
+| `aulas`, `aberturas`, `biblioteca`, `glossario`, `privacidade` | Páginas de texto com endereço próprio, geradas por `tools/paginas.js` |
 
 ## Documentação
 
@@ -107,7 +108,7 @@ Abra `http://localhost:8000`.
 
 ## Privacidade
 
-O Perfil mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Perfil para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha.
+O Perfil mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Perfil para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha. De tempos em tempos, o Início lembra de baixar um backup. "Apagar todos os meus dados", no Perfil, remove tudo. Detalhes na [página de privacidade](https://lthlidol.github.io/magnumchess/privacidade/).
 
 ## Licenças
 

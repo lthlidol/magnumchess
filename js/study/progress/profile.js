@@ -30,6 +30,7 @@
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it
     themes: {}, // puzzle theme -> {ok, n}
     days: {}, // local "YYYY-MM-DD" -> true when something was studied
+    backup: null, // {at, xp}: last backup downloaded
     diary: [], // {at: epochMs, text}, newest first
     diag: null, // {at, end, answers}: answers in the format of `evid`, end = 0 while unfinished. {at, areas} is the old 12-question test
     habits: {}, // competency -> answers of the self-report, 0 to 2 or null
@@ -56,6 +57,7 @@
   const gained = () => { P.save(); if (P.onGain) P.onGain(); };
   const counters = () => ({ xp: P.xp(), puzzles: data.stats.puzzlesSolved, study: Object.values(data.library).reduce((t, c) => t + c.ok, 0), games: data.stats.gamesPlayed, drills: data.stats.drills });
 
+  let wiped = false; // nothing may be written back between deleting and reloading
   const P = {
     get: () => data,
     // what was done since the day began; also called before anything that earns XP, so the day starts on time
@@ -64,7 +66,7 @@
       if (!data.day || data.day.d !== d) { data.day = { d, ...now, missions: data.stats.missions }; P.save(); }
       return Object.fromEntries(Object.keys(now).map((k) => [k, Math.max(0, now[k] - data.day[k])]));
     },
-    save() { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { return false; } },
+    save() { if (wiped) return false; try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { return false; } },
     set(path, value) {
       const parts = path.split(".");
       let o = data;
@@ -138,6 +140,9 @@
         s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30 + s.drills * 3 + s.goals * 25 + s.missions * 15 + Object.values(data.library).reduce((t, c) => t + c.ok * 5, 0);
     },
     level: (xp) => Math.floor(Math.sqrt(xp / 50)) + 1, // level L starts at 50·(L-1)² XP
+    wipe() { wiped = true; },
+    // worth a backup: 200 XP not saved anywhere else, and two weeks since the last one
+    unsaved(now = Date.now()) { const b = data.backup; return P.xp() - (b ? b.xp : 0) >= 200 && (!b || now - b.at >= 14 * 86400000); },
     // the diary, the name and the preferences are not progress: they survive
     reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary, intro: data.intro, name: data.name, settings: data.settings, goal: data.goal }); P.save(); applyTheme(); },
   };

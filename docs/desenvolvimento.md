@@ -65,7 +65,8 @@ assets/
   fonts/  icons/       gerados por tools/pixel.py
 vendor/                código de terceiros, sem alteração: Stockfish (GPL) e chess.js (BSD-2-Clause)
 test/                  testes em Node
-tools/                 geradores (desenhos e voz) e conferir.sh
+tools/                 geradores (desenhos, voz e páginas), conferir.sh e bibliotecas.sh
+aulas/ aberturas/ biblioteca/ glossario/ privacidade/  sitemap.xml   gerados por tools/paginas.js
 docs/                  esta documentação e as imagens do README
 ```
 
@@ -97,6 +98,15 @@ node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam 
 `design.js` confere o contraste das cores nos dois temas (WCAG AA), se há cor fora de `tokens.css`, campo sem rótulo ou ícone inexistente.
 
 `biblioteca.js` joga todas as posições e linhas da Biblioteca pelas regras, confere campos e ligações entre conceitos e valida com o Stockfish as respostas de lance. Exercícios marcados com `"rule": true` pedem um lance de regra ou plano e só têm a legalidade conferida. `node test/biblioteca.js rapido` pula o motor.
+
+## Páginas com endereço próprio
+
+O site é uma página só, com telas em `#`. Para buscadores e links há também páginas de texto (`/glossario/`, `/aberturas/` e outras), feitas do mesmo conteúdo. Mudou aula, abertura, conceito, glossário ou a tela de privacidade? Rode `node tools/paginas.js`; o teste `paginas` avisa quando falta. A imagem de divulgação é `assets/social.png`.
+
+## Segurança
+
+- Tudo o que é digitado ou carregado entra por `textContent`; `design.js` recusa `innerHTML` com valor. A política no começo do `index.html` (Content-Security-Policy) só deixa rodar scripts do próprio site e só permite rede para o Lichess e o Chess.com. Um serviço novo precisa entrar nela e na tela de privacidade.
+- `tools/bibliotecas.sh` consulta a base pública OSV e diz se chess.js ou Stockfish têm falha conhecida. Sem falha, as versões ficam: chess.js 1.x muda os nomes das funções, e os Stockfish novos são bem mais pesados.
 
 ## Voz do Magno
 

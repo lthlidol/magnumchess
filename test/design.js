@@ -36,6 +36,10 @@ for (const f of ["css/style.css", "css/motion.css"]) {
 }
 for (const { f, code } of js) assert(!/["'][^"']*#[0-9a-f]{6}\b/i.test(code), f + ": cor fora de tokens.css");
 
+// what is typed or loaded is shown as text: no markup may be built from a value, except the board's own drawing
+for (const { f, code } of js) if (f !== "core/board.js") assert(!/(?:inner|outer)HTML\s*=(?!\s*"")|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(code), f + ": use textContent");
+assert(/Content-Security-Policy/.test(html) && !/<script(?![^>]*\bsrc=)/.test(html) && !/\son\w+=/.test(html), "script solto na página");
+
 // markup
 const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(new Set(ids).size, ids.length, "id repetido");

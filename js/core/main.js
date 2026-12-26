@@ -30,6 +30,8 @@
     competencias: { label: "Competências", init: () => MC.initSkills() },
     competencia: { label: "Competência", under: "competencias", init: () => MC.initSkill() }, // #competencias/<id>
     diario: { label: "Diário", init: () => MC.initDiary() },
+    privacidade: { label: "Privacidade", init() {} },
+    perdida: { label: "Página não encontrada", under: "perdida", init() {} }, // any address that is not a screen
   };
   const PILLARS = [
     { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario"] },
@@ -37,6 +39,15 @@
     { id: "jogar", icon: "pawn", label: "Jogar", sections: ["treino", "torre", "campeonato", "analise", "revisao"] },
     { id: "progresso", icon: "chart", label: "Progresso", sections: ["competencias", "diagnostico", "perfil", "diario"] },
   ];
+
+  // a real link: opens in a new tab, and its address can be copied
+  function link(address, cls) {
+    const a = document.createElement("a");
+    a.className = cls;
+    a.href = "#" + address;
+    a.onclick = (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); MC.goTo(address); };
+    return a;
+  }
 
   // Every screen has an address (#puzzles): links, reload and the back button work.
   function show(id) {
@@ -48,12 +59,10 @@
     if (ids.join() !== $("subnav").dataset.ids) {
       $("subnav").dataset.ids = ids.join();
       $("subnav").replaceChildren(...ids.map((sid) => {
-        const b = document.createElement("button");
-        b.className = "subtab";
-        b.dataset.s = sid;
-        b.textContent = SECTIONS[sid].label;
-        b.onclick = () => MC.goTo(sid);
-        return b;
+        const a = link(sid, "subtab");
+        a.dataset.s = sid;
+        a.textContent = SECTIONS[sid].label;
+        return a;
       }));
     }
     $("subnav").querySelectorAll(".subtab").forEach((b) => mark(b, b.dataset.s === tab));
@@ -80,15 +89,15 @@
     if (id === "competencias" && concept) return "competencia";
     if (id === "relatorio") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
-    return SECTIONS[id] && !SECTIONS[id].under ? id : null;
+    return Object.hasOwn(SECTIONS, id) && !SECTIONS[id].under && !concept ? id : null;
   };
-  const fromAddress = () => screenOf(location.hash) || "inicio";
+  const fromAddress = () => screenOf(location.hash) || "perdida";
 
   // address = a screen ("puzzles"), a concept ("biblioteca/garfo"), a course ("curso/peoes") or a competency ("competencias/visao")
   MC.goTo = function (address) {
     const hash = "#" + address;
     if ((location.hash || "#inicio") !== hash) { history.pushState(null, "", hash); scrollTo(0, 0); }
-    show(screenOf(hash));
+    show(screenOf(hash) || "perdida");
   };
 
   // practise a lesson position against the engine
@@ -141,6 +150,7 @@
     const all = [
       { title: "Início", kind: "Próximo passo e posição do dia", open: () => MC.goTo("inicio") },
       ...PILLARS.flatMap((p) => p.sections.map((s) => ({ title: SECTIONS[s].label, kind: p.label, open: () => MC.goTo(s) }))),
+      { title: "Privacidade", kind: "Onde ficam os seus dados e como apagar", open: () => MC.goTo("privacidade") },
       ...MC.course.list.map((c) => ({ title: c.name, kind: "Disciplina: " + c.goal, open: () => MC.goTo("curso/" + c.id) })),
       ...MC.LESSONS.map((l) => ({ title: l.title, kind: "Aula, " + l.level, open: () => MC.openLesson(l.id) })),
       ...MC.library.all.map((c) => ({ title: c.name, kind: "Conceito: " + [c.intl, ...c.aka].join(", "), open: () => MC.openConcept(c.id) })),
@@ -187,12 +197,10 @@
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     const nav = $("pillars");
     PILLARS.forEach((p) => {
-      const b = document.createElement("button");
-      b.className = "pillar";
-      b.dataset.p = p.id;
-      b.append(MC.icon(p.icon), p.label);
-      b.onclick = () => MC.goTo(p.sections[0]);
-      nav.appendChild(b);
+      const a = link(p.sections[0], "pillar");
+      a.dataset.p = p.id;
+      a.append(MC.icon(p.icon), p.label);
+      nav.appendChild(a);
     });
     $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); MC.look.apply(); };
     initHeader();
@@ -200,7 +208,7 @@
     MC.engine.init();
     const p = MC.profile.get(), fresh = !p.intro && !MC.profile.xp() && !location.hash;
     if (fresh) MC.goTo("chegada"); else show(fromAddress());
-    addEventListener("popstate", () => { if (screenOf(location.hash)) show(fromAddress()); });
+    addEventListener("popstate", () => show(fromAddress()));
     $("skip").onclick = (e) => { e.preventDefault(); $("conteudo").focus(); };
     const net = () => ($("offline").hidden = navigator.onLine);
     addEventListener("online", net);

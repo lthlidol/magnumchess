@@ -51,5 +51,9 @@
 - **Efeitos:** em qualquer tabuleiro a peça desliza, a capturada se parte, o rei em xeque fica marcado e, no mate, cai. Na Partida, na Torre e na Análise, a peça que passa a ficar ameaçada treme; o som de ameaça só toca, na Partida e na Torre, quando ela é sua. Início e fim de partida, aula, tópico, prova, etapa e bloco do diagnóstico têm uma faixa curta, com som, que não bloqueia o clique. O Magno entra e sai com animação. Durante provas e no diagnóstico, o som é o mesmo para certo e errado. Os sons se ligam em "Voz do Magno e efeitos sonoros", no Perfil.
 - **Animações:** seguem a preferência do sistema ("reduzir movimento" começa desligado). Para mudar, use o botão ＋ do topo ou o Perfil.
 - **Ações sem volta** (zerar progresso, restaurar backup) exigem segurar o botão. Por leitor de tela, são dois cliques.
+- **Endereços:** as áreas e seções do menu são links: abrem em nova aba e podem ser copiados. Endereço que não existe mostra "Página não encontrada". Aulas, aberturas, biblioteca, glossário e privacidade também têm uma página de texto com endereço próprio, para buscadores.
+- **Seus dados:** "Zerar progresso" mantém diário, nome e preferências; "Apagar todos os meus dados" remove tudo, também em outras abas abertas. O Início lembra do backup quando há 200 XP ou mais fora dele e já se passaram duas semanas do último.
+- **Magno no celular:** um comentário some no primeiro toque fora dele; uma pergunta sobe a tela para não cobrir o tabuleiro.
+- **Erros da Revisão:** a tela diz se o usuário não existe, se o site pediu uma pausa, se demorou demais ou se falta internet. O Chess.com esconde do navegador que o usuário não existe; nesse caso a mensagem pede para conferir o nome e a internet.
 
 Todo o progresso fica no `localStorage` do navegador: não sincroniza entre aparelhos e some se os dados do site forem apagados. Para levar a outro aparelho, use o backup.

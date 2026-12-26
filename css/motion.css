@@ -5,8 +5,8 @@
 }
 
 /* 1. elastic button (and 3. magnet, which only sets `translate`) */
-button { transition: scale .55s var(--spring), translate .55s var(--spring); }
-button:active:not(:disabled) { scale: .92; transition-duration: .08s; }
+button, .pillar, .subtab { transition: scale .55s var(--spring), translate .55s var(--spring); }
+:is(button, .pillar, .subtab):active:not(:disabled) { scale: .92; transition-duration: .08s; }
 button.item:active:not(:disabled) { scale: .97; }
 button.pulled { transition: scale .55s var(--spring), translate .12s ease-out; }
 

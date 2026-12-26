@@ -16,9 +16,9 @@ a { color: var(--primary); }
 .skip:focus { top: var(--s2); }
 
 /* Buttons: outlined by default, .primary for the one main action, .danger for what cannot be undone */
-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s4); border: var(--px) solid var(--control); clip-path: var(--notch); background: transparent; color: var(--text); font: 700 15px/1.2 var(--font-mono); cursor: pointer; }
+button, .pillar, .subtab { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s4); border: var(--px) solid var(--control); clip-path: var(--notch); background: transparent; color: var(--text); font: 700 15px/1.2 var(--font-mono); cursor: pointer; }
 button:hover:not(:disabled) { background: var(--surface-2); }
-button:focus-visible { outline-offset: calc(-2 * var(--px)); } /* the cut corners would hide an outer ring */
+:is(button, .pillar, .subtab):focus-visible { outline-offset: calc(-2 * var(--px)); } /* the cut corners would hide an outer ring */
 button:active:not(:disabled) { box-shadow: inset 0 var(--px) 0 var(--line); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: inset 0 calc(-1 * var(--px)) 0 var(--sq-last-dark); }
@@ -47,12 +47,12 @@ output { align-self: center; min-width: 2ch; font-weight: 700; }
 .logo { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); font: 700 20px/1 var(--font-display); color: var(--text); text-decoration: none; }
 .logo img { width: 32px; height: 32px; image-rendering: pixelated; }
 .pillars, .subnav { display: flex; gap: var(--s1); scrollbar-width: none; }
-.pillar, .subtab { border-color: transparent; background: none; color: var(--text-2); }
-.pillar:hover:not(:disabled), .subtab:hover:not(:disabled) { background: none; color: var(--text); }
+.pillar, .subtab { border-color: transparent; background: none; color: var(--text-2); text-decoration: none; }
+.pillar:hover, .subtab:hover { background: none; color: var(--text); }
 .pillar.on { color: var(--on-accent); }
 .pillar-ind { background: var(--accent); clip-path: var(--notch); }
 .subnav { padding: var(--s2) var(--s5) 0; overflow-x: auto; }
-.subnav:not(:has(button)) { display: none; }
+.subnav:not(:has(a)) { display: none; }
 .subtab { flex: none; padding: 0 var(--s3); }
 .subtab.on { color: var(--primary); }
 .subtab-ind { border-bottom: 3px solid var(--primary); }
@@ -415,7 +415,7 @@ html[data-theme="light"] .coins { color: var(--warning); }
   .pillar { flex: 1 1 auto; min-width: 0; min-height: 56px; padding: 0; flex-direction: column; gap: 2px; font: 600 12px/1.2 var(--font-ui); letter-spacing: -.01em; }
   .mentor { right: var(--s2); bottom: calc(76px + env(safe-area-inset-bottom)); gap: var(--s2); }
   .mentor .face { width: 64px; height: 64px; }
-  .mentor .bubble { width: min(420px, 100vw - 88px); min-height: 64px; padding: var(--s2) var(--s3); font-size: var(--fs-small); }
+  .mentor .bubble { width: min(420px, 100vw - 88px); min-height: 64px; max-height: 45dvh; padding: var(--s2) var(--s3); font-size: var(--fs-small); }
   .mentor .bubble .row button { flex-basis: calc(50% - var(--s2)); padding: var(--s1); font-size: 13px; white-space: normal; } /* pairs: the board stays in sight */
   main { padding-bottom: 80px; }
   .search.open { position: absolute; left: var(--s4); right: var(--s4); width: auto; z-index: 26; }

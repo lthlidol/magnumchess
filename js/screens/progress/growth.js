@@ -115,6 +115,12 @@
       $("pf-status").textContent = "Progresso zerado. O diário, o nome e as preferências ficaram.";
     });
 
+    MC.motion.hold($("pf-wipe"), "Apagar todos os meus dados", () => {
+      if (!MC.wipe()) { $("pf-wiped").textContent = "O navegador não deixou apagar. Limpe os dados do site nas opções dele."; return; }
+      history.replaceState(null, "", location.pathname);
+      location.reload();
+    });
+
     const xp = MC.profile.xp(), lv = MC.profile.level(xp), days = MC.profile.streak();
     $("pf-level").textContent = `Nível ${lv}`;
     $("pf-orb").firstElementChild.textContent = lv;

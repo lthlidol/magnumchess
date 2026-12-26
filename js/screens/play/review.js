@@ -3,12 +3,21 @@
   const $ = MC.$;
   let games = []; // normalized {label, pgn, whiteName, blackName, user}
 
+  // e.why = what the player reads. Chess.com hides its 404 from the browser (no CORS), so that one ends in the general message
+  const fail = (why) => Object.assign(new Error(why), { why });
+  async function get(url, opts) {
+    const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(20000) });
+    if (r.status === 404) throw fail("Usuário não encontrado. Confira o nome e o site escolhido.");
+    if (r.status === 429) throw fail("O site pediu uma pausa por excesso de consultas. Tente daqui a um minuto.");
+    if (!r.ok) throw fail(`O site respondeu com um erro (${r.status}). Tente daqui a pouco.`);
+    return r;
+  }
+
   async function fetchLichess(u) {
-    const r = await fetch(
+    const r = await get(
       `https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=12&pgnInJson=true&sort=dateDesc`,
       { headers: { Accept: "application/x-ndjson" } }
     );
-    if (!r.ok) throw new Error("lichess HTTP " + r.status);
     const text = await r.text();
     return text.trim().split("\n").filter(Boolean).map((l) => {
       const j = JSON.parse(l);
@@ -18,9 +27,9 @@
     });
   }
   async function fetchChessCom(u) {
-    const a = await (await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/archives`)).json();
-    if (!a.archives || !a.archives.length) throw new Error("sem partidas públicas");
-    const last = await (await fetch(a.archives[a.archives.length - 1])).json();
+    const a = await (await get(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/archives`)).json();
+    if (!a.archives || !a.archives.length) throw fail("Este usuário não tem partidas públicas.");
+    const last = await (await get(a.archives[a.archives.length - 1])).json();
     return (last.games || []).slice(-12).reverse().map((g) => ({
       label: `${g.white.username} vs ${g.black.username} (${g.time_class || ""})`,
       pgn: g.pgn,
@@ -50,17 +59,19 @@
         ul.appendChild(li);
       });
       MC.motion.reveal(ul);
-      $("r-status").textContent = `${games.length} partidas. Escolha uma para revisar.`;
+      $("r-status").textContent = `${games.length} ${games.length === 1 ? "partida" : "partidas"}. Escolha uma para revisar.`;
     } catch (e) {
       $("r-list").innerHTML = "";
-      $("r-status").textContent = (navigator.onLine ? "Não foi possível buscar as partidas. Confira o usuário e o site escolhido, ou tente daqui a pouco." : "Sem internet. A Revisão precisa de rede para buscar as partidas.") + ` (${e.message})`;
+      games = [];
+      $("r-status").textContent = !navigator.onLine ? "Sem internet. A Revisão precisa de rede para buscar as partidas."
+        : e.why || (e.name === "TimeoutError" ? "O site demorou demais para responder. Tente de novo." : "Não foi possível buscar as partidas. Confira o nome de usuário e a internet, ou tente daqui a pouco.");
     }
   }
 
   async function reviewGame(idx, btn) {
     const g = games[idx];
     const chess = new Chess();
-    if (!chess.load_pgn(g.pgn)) { $("r-status").textContent = "PGN inválido."; return; }
+    if (!chess.load_pgn(g.pgn)) { $("r-status").textContent = "Esta partida não pôde ser lida: pode ser uma variante do xadrez. Escolha outra."; return; }
     const verbose = chess.history({ verbose: true });
     const userColor =
       g.whiteName.toLowerCase() === g.user ? "w" :

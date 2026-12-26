@@ -66,6 +66,7 @@
       elo: { r: num(elo.r, 800), n: num(elo.n) },
       themes: mapObj(p.themes, (k, v) => themes.has(k) && num(obj(v).n) > 0, score),
       days: mapObj(p.days, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
+      backup: p.backup && Number.isFinite(p.backup.at) ? { at: p.backup.at, xp: num(p.backup.xp) } : null,
       diary: arr(p.diary).filter((e) => e && typeof e.text === "string" && Number.isFinite(e.at)).map((e) => ({ at: e.at, text: e.text })),
       diag: !p.diag || !Number.isFinite(p.diag.at) ? null
         : Array.isArray(p.diag.answers) ? { at: p.diag.at, end: num(p.diag.end), answers: cleanAnswers(p.diag.answers).slice(0, 100) }
@@ -83,7 +84,7 @@
 
   // text -> {profile, srs, mistakes}; throws if it is not a MagnumChess backup
   MC.parseBackup = function (text) {
-    const b = JSON.parse(text);
+    const b = JSON.parse(text.replace(/^\uFEFF/, ""));
     if (!b || b.app !== "magnumchess" || !b.profile) throw new Error("not a backup");
     return { profile: cleanProfile(obj(b.profile)), srs: cleanSrs(b.srs), mistakes: cleanMistakes(b.mistakes) };
   };
@@ -107,6 +108,15 @@
     }
   };
 
+  // every key of the site, and only them: other projects may live at the same address
+  MC.wipe = function () {
+    try { Object.values(KEYS).forEach((k) => localStorage.removeItem(k)); } catch (e) { return false; }
+    MC.profile.wipe();
+    return true;
+  };
+  // deleted or restored in another tab: this one must not write its old copy back
+  if (window.addEventListener) addEventListener("storage", (e) => { if (e.key === null || (e.key === KEYS.profile && e.newValue === null)) { MC.profile.wipe(); location.reload(); } });
+
   let pending = null;
   const say = (t) => { $("bk-status").textContent = t; };
 
@@ -114,6 +124,7 @@
     pending = null;
     $("bk-apply").hidden = true;
     $("bk-export").onclick = () => {
+      MC.profile.set("backup", { at: Date.now(), xp: MC.profile.xp() });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([MC.makeBackup()], { type: "application/json" }));
       a.download = `magnumchess-${new Date().toLocaleDateString("en-CA")}.json`;
