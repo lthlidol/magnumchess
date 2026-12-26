@@ -35,7 +35,11 @@
   function player(p, board, onDone, test) {
     const E = { x: null, game: new Chess(), step: 0, help: 0, failed: false, done: true, checking: false, t0: 0 };
     const say = (t, cls) => { $(p + "-status").textContent = t; $(p + "-dot").className = "dot " + cls; };
-    const buttons = () => { if (!test) $(p + "-hint").disabled = $(p + "-solve").disabled = E.done; };
+    const buttons = () => {
+      if (test) return;
+      $(p + "-hint").disabled = $(p + "-solve").disabled = E.done;
+      $(p + "-explain").hidden = !E.done || !E.x.concept;
+    };
 
     const time = () => Math.min(Date.now() - E.t0, 300000); // a forgotten tab is not study time
     E.load = function (x) {
@@ -157,9 +161,12 @@
       else [wanted()[0], ...E.x.then.slice(E.step * 2)].forEach((s) => board.setLastMove(E.game.move(s)));
       finish(late);
     };
+    // only when asked, and after a right answer too: a lucky guess is the one that most needs it
+    E.explain = () => { const c = E.x.concept; MC.magno.tell(`${c.name}. ${c.how}${E.failed ? " Cuidado com isto: " + c.mistakes : ""}`, { stay: true }); };
     E.skip = () => { if (!E.done) endTest(false); };
     if (test) return E;
     $(p + "-hint").onclick = E.hint;
+    $(p + "-explain").onclick = E.explain;
     $(p + "-solve").onclick = () => E.solve();
     return E;
   }
@@ -309,6 +316,7 @@
     $("co-help").hidden = !exercise;
     $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : C.c.stop.concepts.at(-1) !== C.c ? "Próximo tópico" : "Fechar a parada";
     $("co-go").classList.toggle("primary", !exercise);
+    $("co-explain").hidden = true;
     if (exercise) { C.ex.load(s); navState(); return; }
     Object.assign(C.board.opts, { getGame: () => C.game, onMove: tryMove, onSquare: null, interactive: true });
     const g = s.game && L.index.games[s.game];
@@ -471,6 +479,7 @@
     $("de-help").hidden = empty;
     $("de-info").textContent = empty ? "" : `${plural(pool.length, "exercício", "exercícios")} neste filtro, ${fresh.length} para contar agora.`;
     if (empty) {
+      $("de-explain").hidden = true;
       D.x = null;
       D.board.opts.interactive = false;
       D.board.opts.onSquare = null;

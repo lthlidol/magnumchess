@@ -124,14 +124,23 @@
       });
       P.save();
     },
-    // consecutive study days; today may still be pending
-    streak(now) {
-      const d = new Date(now || Date.now());
-      d.setHours(12); // away from daylight-saving edges
-      let n = 0;
-      if (!data.days[dayKey(d)]) d.setDate(d.getDate() - 1);
-      while (data.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
-      return n;
+    // The run of study days, read from the calendar each time. Every 5th day of it earns a day off (two kept at most), which is
+    // spent by itself on a day without study; today may still be pending. {n: study days, off: days off kept, rested: yesterday was one}
+    chain(now) {
+      const end = new Date(now || Date.now()), today = dayKey(end), first = Object.keys(data.days).sort()[0], out = { n: 0, off: 0, rested: false };
+      if (!first) return out;
+      for (const d = new Date(first + "T12:00"); dayKey(d) <= today; d.setDate(d.getDate() + 1)) { // noon: away from daylight-saving edges
+        const day = dayKey(d);
+        if (data.days[day]) { out.n++; if (out.n % 5 === 0) out.off = Math.min(2, out.off + 1); if (day !== today) out.rested = false; }
+        else if (day !== today) { out.rested = out.off > 0; if (out.off) out.off--; else out.n = 0; }
+      }
+      return out;
+    },
+    streak: (now) => P.chain(now).n,
+    streakText() {
+      const { n, off, rested } = P.chain(), days = (k) => `${k} dia${k > 1 ? "s" : ""}`;
+      if (!n) return "Estude hoje para começar uma sequência";
+      return `Sequência de ${days(n)} de estudo` + (rested ? ". Ontem foi folga" : "") + (off ? `. ${off} folga${off > 1 ? "s" : ""} guardada${off > 1 ? "s" : ""}` : "");
     },
     // derived, so it can never disagree with the stats
     xp() {

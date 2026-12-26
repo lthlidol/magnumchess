@@ -189,7 +189,12 @@
       tell(l ? l.text + " " + text : text, { mood: "feliz", actions: [...(l ? l.opts.actions : []), action] });
     },
     // a look, without words
-    react(ok) { if (!M.face) return; M.face.mood(ok ? "feliz" : "pensa"); clearTimeout(M.back); M.back = setTimeout(() => M.face.mood("calmo"), 1800); },
+    react(ok) {
+      if (!M.face) return;
+      M.face.mood(ok ? "feliz" : "pensa");
+      if (MC.motion.on()) M.face.animate(ok ? [{ translate: "0" }, { translate: "0 -22%", scale: "1 1.08" }, { translate: "0 4%", scale: "1.06 .94" }, { translate: "0" }] : [{ rotate: "0deg" }, { rotate: "-9deg", offset: .3 }, { rotate: "-9deg", offset: .75 }, { rotate: "0deg" }], { duration: ok ? 420 : 900, easing: "ease-out" });
+      clearTimeout(M.back); M.back = setTimeout(() => M.face.mood("calmo"), 1800);
+    },
     apply() { $("mentor").classList.toggle("away", !set().mentor); },
     async init() {
       M.face = portrait("calmo");

@@ -22,7 +22,7 @@
     ["Olhos fechados", "Acerte 20 visualizações", "eye", 20, (p) => p.stats.visSolved],
     ["Calculista", "Complete 10 linhas de cálculo", "chart", 10, (p) => p.stats.calcSolved],
     ["Autocrítico", "Revise 3 partidas", "repeat", 3, (p) => p.stats.gamesReviewed],
-    ["Uma semana", "Estude 7 dias seguidos", "flame", 7, () => MC.profile.streak()],
+    ["Uma semana", "Chegue a uma sequência de 7 dias", "flame", 7, () => MC.profile.streak()],
     ["Apresentações feitas", "Termine o desafio das 5 partidas", "pawn", 5, (p) => (!p.test ? 0 : p.test.end ? 5 : Math.min(4, p.test.games.length))],
     ["Técnica de final", "Cumpra 5 finais com objetivo", "flag", 5, (p) => p.stats.goals],
     ["Meio caminho", "Vença o 4º andar da Torre", "steps", 4, (p) => p.tower.best],
@@ -144,12 +144,12 @@
     $("pf-test").textContent = p.test && p.test.end ? `Desafio do Magno: Elo estimado em ${p.test.r}.` : "Desafio do Magno: ainda não terminado.";
     $("pf-retest").textContent = !p.test ? "Fazer o desafio das 5 partidas" : p.test.end ? "Medir de novo" : "Continuar o desafio";
     $("pf-retest").onclick = MC.startTest;
-    const xp = MC.profile.xp(), lv = MC.profile.level(xp), days = MC.profile.streak();
+    const xp = MC.profile.xp(), lv = MC.profile.level(xp);
     $("pf-level").textContent = `Nível ${lv}`;
     $("pf-orb").firstElementChild.textContent = lv;
     $("pf-orb").style.setProperty("--fill", (xp - 50 * (lv - 1) ** 2) / (50 * (2 * lv - 1)));
     $("pf-xp").textContent = `${xp} XP. Faltam ${50 * lv * lv - xp} para o nível ${lv + 1}.`;
-    $("pf-streak").textContent = days ? `${days} dia${days > 1 ? "s" : ""} seguido${days > 1 ? "s" : ""} de estudo` : "Estude hoje para começar uma sequência.";
+    $("pf-streak").textContent = MC.profile.streakText() + ".";
     $("pf-elo").textContent = p.elo.n ? `Elo de treino: ${p.elo.r} (${p.elo.n} resultado${p.elo.n > 1 ? "s" : ""})` : "Elo de treino: faça o Diagnóstico para estimar.";
 
     const rows = [

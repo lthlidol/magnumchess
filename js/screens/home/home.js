@@ -52,7 +52,7 @@
       $("hm-go").disabled = false;
       MC.courseTrack($("hm-track"));
     } catch (e) { greet("Não foi possível carregar o curso. Verifique a internet e recarregue a página."); } // the other suggestions still show
-    const box = $("hm-todo"), p = MC.profile.get(), days = MC.profile.streak();
+    const box = $("hm-todo"), p = MC.profile.get();
     const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
     const todo = [], g = MC.savedGame(), ex = MC.keep.get("exam"), of = ex && MC.course.byId[ex.c];
     if (g) todo.push(["pawn", g.tower ? "Continuar a luta da Torre" : "Continuar a partida", `Contra ${g.foe}, ${MC.gameLength(g)}`, () => MC.goTo("treino")]);
@@ -76,14 +76,14 @@
       b.onclick = open;
       return b;
     }));
-    renderDay(days);
+    renderDay();
   }
 
-  function renderDay(days) {
+  function renderDay() {
     const goal = MC.profile.get().goal, xp = MC.profile.today().xp;
     $("hm-meter").style.setProperty("--v", Math.min(100, (100 * xp) / goal));
     $("hm-xp").textContent = xp >= goal ? `Meta cumprida: ${xp} XP hoje.` : `${xp} de ${goal} XP hoje.`;
-    $("hm-streak").replaceChildren(MC.icon("flame"), days ? `${days} dia${days > 1 ? "s" : ""} seguido${days > 1 ? "s" : ""} de estudo` : "Estude hoje para começar uma sequência");
+    $("hm-streak").replaceChildren(MC.icon("flame"), MC.profile.streakText());
     $("hm-missions").replaceChildren(...MC.habit.missions().map((m) => {
       const b = document.createElement("button"), n = document.createElement("span");
       b.className = "item" + (m.now >= m.of ? " got" : "");

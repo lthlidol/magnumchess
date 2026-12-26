@@ -160,6 +160,7 @@
     watch(board) { board.frame = board.frame || requestAnimationFrame(() => { board.frame = 0; play(board); }); },
     // a right or a wrong answer, on the board where it was given
     answer(board, ok) {
+      MC.magno.react(ok);
       after(() => {
         MC.sound.fx(ok ? "right" : "wrong");
         if (still()) return;

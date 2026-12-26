@@ -19,7 +19,7 @@
       { id: "jardim", name: "Jardim" },
       { id: "obsidiana", name: "Obsidiana", need: ["Chegue ao topo da Torre Clássica", () => MC.profile.get().tower.tops >= 1] },
       { id: "feltro", name: "Mesa de feltro", need: ["Chegue ao topo da Torre da Tática", () => MC.profile.get().towers.tatica.tops >= 1] },
-      { id: "ameixa", name: "Ameixa", need: ["Estude 7 dias seguidos", () => MC.profile.streak() >= 7] },
+      { id: "ameixa", name: "Ameixa", need: ["Chegue a uma sequência de 7 dias", () => MC.profile.streak() >= 7] },
     ],
     backdrop: [
       { id: "redemoinho", name: "Redemoinho" },

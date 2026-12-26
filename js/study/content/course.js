@@ -53,6 +53,13 @@
       if (K.passed(s.course)) return "feita";
       return s.kind === "topicos" && !s.concepts.some(novo) ? "feita" : "adiante";
     },
+    // what a closed stop gives: "reconhecer Garfo e Espeto; usar Cálculo". missed = exercises that will come back
+    gain(s) {
+      const VERB = { "padrão": "reconhecer", regra: "aplicar", "técnica": "usar", final: "jogar", abertura: "jogar", "princípio": "seguir", conceito: "explicar", pensamento: "usar" }, by = {}, srs = MC.srs.all();
+      s.concepts.forEach((c) => (by[VERB[c.type]] = by[VERB[c.type]] || []).push(c.name));
+      const list = new Intl.ListFormat("pt-BR");
+      return { text: Object.entries(by).map(([v, names]) => `${v} ${list.format(names)}`).join("; "), missed: s.concepts.flatMap((c) => c.exercises).filter((x) => (srs["lib:" + x.id] || {}).miss).length };
+    },
     after: (c) => c.course.concepts[c.course.concepts.indexOf(c) + 1] || null,
 
     // questions spread over the topics: a second one from a topic only after every topic gave one

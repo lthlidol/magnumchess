@@ -11,7 +11,7 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
 
-O Curso é uma trilha: cada disciplina vira paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, uma revisão do que você errou e a prova no fim. O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante ou ir direto à prova. "Ver tudo em lista" mostra as disciplinas como antes.
+O Curso é uma trilha: cada disciplina vira paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, uma revisão do que você errou e a prova no fim. Ao fechar uma parada, o Magno diz o que você já sabe fazer. O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante ou ir direto à prova. "Ver tudo em lista" mostra as disciplinas como antes.
 
 | Etapa | Disciplinas |
 | --- | --- |
@@ -35,6 +35,10 @@ Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira 
 Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você está. No celular, uma marca no rosto avisa que há algo novo. Em Configurações dá para deixá-lo aparecer só quando tem algo a dizer.
 
 Na partida ele ensina: diz para que serve o seu lance e o que jogaria no lugar, com o motivo. Num erro sério, primeiro pergunta o que você queria. Depois diz se o lance fazia isso, o que dá errado e qual é a sugestão dele, e você escolhe entre voltar e seguir. A dica vem em duas partes, primeiro a peça, depois o lance. No fim, um relatório lance a lance mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
+
+Nos exercícios ele reage a cada resposta, e "Magno, me explica" aparece depois do acerto também, para quem acertou no palpite.
+
+A sequência conta dias de estudo e perdoa: a cada cinco dias você ganha uma folga, guarda até duas, e ela é usada sozinha quando um dia passa em branco. Não há vidas, ligas nem cobrança por faltar.
 
 As dicas têm voz gravada; os comentários de lance saem num murmúrio. As músicas e os efeitos são feitos pelo próprio site: captura, ameaça, xeque, mate, vitória, derrota, empate e o começo e o fim de cada aula e etapa têm som e animação. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga em Configurações ou no botão ＋.
 

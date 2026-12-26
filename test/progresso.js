@@ -72,6 +72,17 @@ P.get().days["2026-03-01"] = true;
 assert.equal(P.streak(now), 3);
 P.set("days", { "2026-02-27": true });
 assert.equal(P.streak(now), 0);
+// days off: one for every 5 study days, two at most, spent by themselves on a missed day
+{
+  const run = (list, d) => { P.set("days", Object.fromEntries(list.map((n) => [`2026-03-${String(n).padStart(2, "0")}`, true]))); return P.chain(new Date(2026, 2, d, 10).getTime()); }, to = (n) => Array.from({ length: n }, (_, i) => i + 1);
+  assert.deepEqual(run(to(4), 6), { n: 0, off: 0, rested: false }, "sem folga, um dia sem estudo zera");
+  assert.deepEqual(run(to(5), 6), { n: 5, off: 1, rested: false }, "hoje pendente não gasta a folga");
+  assert.deepEqual(run(to(5), 7), { n: 5, off: 0, rested: true });
+  assert.deepEqual(run(to(5), 8), { n: 0, off: 0, rested: false }, "dois dias, uma folga");
+  assert.deepEqual(run([...to(5), 7], 7), { n: 6, off: 0, rested: true });
+  assert.equal(run(to(20), 20).off, 2, "no máximo duas");
+  assert.equal(run([], 5).n, 0);
+}
 
 P.set("lessons", { valor: true });
 P.set("diary", [{ at: 1, text: "x" }]);
@@ -201,6 +212,8 @@ assert.deepEqual(MC.LESSONS.filter((l) => !K.list.some((x) => x.stops.some((s) =
   assert.deepEqual(states(), [a]);
   a.concepts.forEach((x) => x.exercises.forEach((y) => MC.srs.record("lib:" + y.id, false)));
   assert.equal(K.stopState(a), "feita");
+  assert.equal(K.gain(a).missed, a.concepts.flatMap((x) => x.exercises).length);
+  for (const s of K.list.flatMap((x) => x.stops)) if (s.concepts) assert(!K.gain(s).text.includes("undefined"), "tipo de conceito sem verbo");
   assert.deepEqual(states(), [b]);
   assert(K.due(K.list[0]).length && !K.due(K.list[1]).length, "erros voltam na disciplina deles");
   if (was === undefined) delete store.mc_srs_v1; else store.mc_srs_v1 = was;

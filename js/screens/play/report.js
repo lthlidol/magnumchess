@@ -145,7 +145,6 @@
       MC.effects.answer(R.board, good);
       $("rp-dot").className = "dot " + (good ? "ok" : "err");
       $("rp-status").textContent = good ? `${mv.san}. Era isso.` : `${mv.san} ainda não. Tente de novo.`;
-      MC.magno.react(good);
       if (!good) return;
       R.retry = null;
       R.game.move(mv);

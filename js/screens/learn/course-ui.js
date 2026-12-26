@@ -41,7 +41,7 @@
 
   // ---------- The trail: every stop of the course, in order ----------
   const T = { came: null }; // the stop just closed: the trail opens where it is
-  const NAMES = { revisao: "Revisão", prova: "Prova" }, ICONS = { topicos: "book", revisao: "repeat", prova: "cap" };
+  const NAMES = { revisao: "Meus erros e revisão", prova: "Prova" }, ICONS = { topicos: "book", revisao: "repeat", prova: "cap" };
   const stopName = (s) => NAMES[s.kind] || new Intl.ListFormat("pt-BR").format(s.concepts.map((c) => c.name));
 
   function card(s, state, srs) {
@@ -59,8 +59,8 @@
       const fresh = s.concepts.every((x) => L.state(x, srs) === "novo");
       box.append(button("primary", !todo ? "Rever a parada" : fresh ? "Começar a parada" : "Continuar a parada", () => MC.openConcept((todo || s.concepts[0]).id)));
     } else if (s.kind === "revisao") {
-      const n = K.due(c).length;
-      box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever, com os que você errou.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));
+      const due = K.due(c), n = due.length, bad = L.errors().filter((x) => due.includes(x)).length;
+      box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever${bad ? `, ${bad} que você errou` : ""}.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));
       if (n) box.append(button("primary", "Rever agora", () => MC.openChallenges("d:" + c.id)));
     } else {
       const size = K.exam(c).length;
@@ -130,6 +130,11 @@
       return d;
     }));
     if (T.came) {
+      if (K.stopState(T.came) === "feita") {
+        const { text, missed } = K.gain(T.came);
+        MC.effects.scene("done", "Parada fechada", T.came.course.name);
+        MC.magno.tell(`Agora você já sabe ${text}.${missed ? ` ${missed === 1 ? "Um exercício volta" : missed + " exercícios voltam"} na revisão, para firmar.` : ""}`, { mood: "feliz" });
+      } else MC.magno.tell("Quase lá: resolva ao menos um exercício de cada tópico para fechar a parada.");
       const row = $("cu-trail").querySelector("[aria-current]") || [...$("cu-trail").querySelectorAll(".stop")].find((x) => x.stop === T.came).firstChild;
       T.came = null;
       row.closest("details").open = true;
