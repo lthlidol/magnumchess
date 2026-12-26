@@ -125,7 +125,7 @@
         ...rows.filter((r) => r.due).sort((a, b) => b.due - a.due).slice(0, 1)
           .map((r) => ({ c: r.c, why: r.due > 1 ? `${r.due} exercícios já podem ser revistos.` : "Um exercício já pode ser revisto." })),
         ...rows.filter((r) => r.st.score === null && r.c.level <= now)
-          .map((r) => ({ c: r.c, why: `${r.st.n ? `Faltam ${MIN - r.st.n} respostas para ter nota` : "Ainda sem dados"}. É do nível ${r.c.level}, ${S.levels[r.c.level - 1].title.toLowerCase()}.` })),
+          .map((r) => ({ c: r.c, why: `${r.st.n ? `Faltam ${MIN - r.st.n} respostas para ter nota` : "Ainda sem dados"}. Faz parte de: ${S.levels[r.c.level - 1].title.toLowerCase()}.` })),
         ...rows.filter((r) => r.st.score !== null && r.st.state !== "dominada").sort((a, b) => urgent(b) - urgent(a) || a.st.score - b.st.score)
           .map((r) => ({ c: r.c, why: `Está entre as suas notas mais baixas: ${r.st.score} de 100.` })),
       ];

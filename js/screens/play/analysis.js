@@ -121,8 +121,7 @@
   }
   function goPly(ply) { A.ply = ply; rebuild(); A.prev = null; afterChange(null); }
   function loadGame(start, moves) { A.start = start; A.moves = moves; goPly(moves.length); }
-  function invalid(field, text) { $("a-loadmsg").textContent = text; $(field).setAttribute("aria-invalid", "true"); $(field).focus(); }
-  function clearInvalid() { $("a-loadmsg").textContent = ""; ["a-fenIn", "a-pgnIn"].forEach((f) => $(f).removeAttribute("aria-invalid")); }
+  const clearInvalid = () => ["a-fenIn", "a-pgnIn"].forEach((f) => MC.fieldError($(f)));
   function updateNav() {
     $("a-prev").disabled = A.ply <= 0;
     $("a-next").disabled = A.ply >= A.moves.length;
@@ -144,13 +143,13 @@
       const fen = $("a-fenIn").value.trim();
       clearInvalid();
       if (new Chess().load(fen)) loadGame(new Chess(fen).fen(), []);
-      else invalid("a-fenIn", "Posição inválida. O FEN tem 8 fileiras separadas por / e depois w ou b, quem joga.");
+      else MC.fieldError($("a-fenIn"), "Posição inválida. O FEN tem 8 fileiras separadas por / e depois w ou b, quem joga.");
     };
     $("a-loadPgn").onclick = () => {
       const g = new Chess();
       clearInvalid();
       if ($("a-pgnIn").value.trim() && g.load_pgn($("a-pgnIn").value.trim())) loadGame(g.header().FEN || new Chess().fen(), g.history({ verbose: true }));
-      else invalid("a-pgnIn", "Partida inválida. Cole os lances assim: 1. e4 e5 2. Nf3 Nc6.");
+      else MC.fieldError($("a-pgnIn"), "Partida inválida. Cole os lances assim: 1. e4 e5 2. Nf3 Nc6.");
     };
     afterChange(null);
   };

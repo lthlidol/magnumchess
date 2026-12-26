@@ -136,6 +136,9 @@ A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta a
 
 - Cores, tamanhos e recortes só por `var()` de `css/tokens.css`.
 - Contorno forte (`--control`) quer dizer que dá para clicar. Painel não tem borda, e os blocos dele se separam por espaço.
+- Três palavras, três coisas: "Nível" é só o de XP; "Elo" é força de jogador ou adversário ("Elo de treino" é o seu); "Dificuldade" é de puzzle ou exercício.
+- Erro de preenchimento usa `MC.fieldError(campo, texto)`: mensagem com ícone logo abaixo, ligada ao campo. Ajuda que custa algo avisa no próprio botão.
+- O que fica pela metade ou pode ser desfeito passa por `MC.keep` (`backup.js`), fora do backup, e some em "Apagar todos os meus dados".
 - Botão é contornado por padrão. `.primary` só para a ação principal da tela, e só quando ela é o próximo passo: "Novo puzzle" fica amarelo depois da resposta; `.danger` para o que não tem volta.
 - Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. O lado do tabuleiro sai de uma conta só (`--board`, em `style.css`), igual para todas; acima de 960 px, o que não cabe rola dentro do painel, não a página; a exceção é o Início, que rola inteiro. O que fazer agora (`.status` ou `.ask`) fica acima do tabuleiro. Só a luta e a partida com relógio têm `--chrome` maior. Cada uma abre com `.intro` (título e propósito).
 - A letra de pontos (Magnum Pixel) fica em títulos curtos e números, nunca em frases, sempre em múltiplos de 10 px, senão borra. Botões e rótulos usam a letra monoespaçada do sistema; texto de leitura, a letra comum do sistema.

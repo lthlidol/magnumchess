@@ -28,7 +28,7 @@ No total: 218 conceitos, 451 exercícios, 4881 puzzles, 31 aulas e 3865 linhas d
 
 ![Magno, a torre que ensina, convida para o desafio das cinco partidas](docs/img/magno.png)
 
-Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele pergunta o nome, a experiência e a meta por dia, e propõe um desafio: cinco partidas curtas que estimam o nível. Dá para recusar, parar no meio e voltar depois.
+Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele pergunta o nome, a experiência e a meta por dia, e propõe um desafio: cinco partidas curtas que estimam a sua força. Dá para recusar, parar no meio e voltar depois.
 
 Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você está. No celular, uma marca no rosto avisa que há algo novo. Em Configurações dá para deixá-lo aparecer só quando tem algo a dizer.
 
@@ -44,11 +44,11 @@ Em todas as telas dá para arrastar a peça, clicar na origem e no destino, ou u
 
 Chegar ao topo de cada torre libera peças, tabuleiro e fundo novos. Os adversários são apresentados só com uma piada: descobrir como cada um joga faz parte da luta.
 
-![A Torre: oito andares, cada um com um adversário e seu rating](docs/img/torre.png)
+![A Torre: oito andares, cada um com um adversário e seu Elo](docs/img/torre.png)
 
-Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma carta. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos ratings: cada andar esconde um golpe, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
+Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma carta. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos valores de Elo: cada andar esconde um golpe, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
 
-Os ratings são do próprio site: ordenam os adversários e não equivalem a um rating oficial.
+Os valores de Elo são do próprio site: ordenam os adversários e não equivalem a um Elo oficial.
 
 ## O Campeonato
 
@@ -108,7 +108,7 @@ Abra `http://localhost:8000`.
 
 ## Privacidade
 
-"Meu progresso" mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Configurações para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha. De tempos em tempos, o Início lembra de baixar um backup. "Apagar todos os meus dados", em Configurações, remove tudo. Detalhes na [página de privacidade](https://lthlidol.github.io/magnumchess/privacidade/).
+"Meu progresso" mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Configurações para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha. De tempos em tempos, o Início lembra de baixar um backup. "Apagar todos os meus dados", em Configurações, remove tudo. Detalhes na [página de privacidade](https://lthlidol.github.io/magnumchess/privacidade/). Partida e prova interrompidas continuam de onde pararam, mesmo depois de fechar a página; "Zerar progresso" pode ser desfeito por 7 dias.
 
 ## Licenças
 

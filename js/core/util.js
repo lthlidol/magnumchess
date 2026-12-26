@@ -34,6 +34,20 @@ window.MC = window.MC || {};
     svg.appendChild(use);
     return svg;
   };
+  // the mistake is told right under its field and read together with it; no text clears it
+  MC.fieldError = function (input, text) {
+    const id = input.id + "-err", old = MC.$(id);
+    if (old) old.remove();
+    input.toggleAttribute("aria-invalid", !!text);
+    if (!text) { input.removeAttribute("aria-describedby"); return; }
+    const p = Object.assign(document.createElement("p"), { id, className: "field-err" });
+    p.append(MC.icon("alert"), text);
+    input.after(p);
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", id);
+    input.addEventListener("input", () => MC.fieldError(input), { once: true });
+    input.focus();
+  };
   MC.plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); // for searching
   MC.esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   MC.VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };

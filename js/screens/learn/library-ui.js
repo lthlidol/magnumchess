@@ -130,7 +130,7 @@
     function choose(b, i) {
       if (E.done) return;
       if (test) { endTest(i === E.x.right); return; }
-      if (i !== E.x.right) { b.disabled = true; miss("Não é essa. Tente de novo."); return; }
+      if (i !== E.x.right) { b.disabled = true; b.append(MC.icon("close")); miss("Não é essa. Tente de novo."); return; }
       mark();
       finish();
     }
@@ -238,6 +238,7 @@
 
   MC.initLibrary = async function () {
     if (!L.index) MC.motion.skeleton($("bi-list"), 5);
+    $("bi-list").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("bi-list").replaceChildren(el("p", "note", FAIL)); return; }
     if ($("bi-module").options.length === 1) {
       const add = (id, pairs) => pairs.forEach(([v, t]) => $(id).add(new Option(t, v)));
@@ -355,6 +356,7 @@
       };
       C.board.render();
     }
+    $("co-def").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("co-def").textContent = FAIL; return; }
     if (location.hash.split("/")[1] !== id) return; // left while loading
     const c = L.byId[id];
@@ -365,7 +367,7 @@
     $("co-def").textContent = c.def;
     $("co-course").textContent = `${c.course.name}: ${c.course.concepts.indexOf(c) + 1} de ${c.course.concepts.length}`;
     $("co-course").onclick = () => MC.goTo("curso/" + c.course.id);
-    $("co-meta").textContent = `${c.module.title}, ${c.module.subs[c.sub].toLowerCase()}. Nível ${c.level}: ${L.index.levels[c.level - 1].toLowerCase()}. Tipo: ${c.type}.`;
+    $("co-meta").textContent = `${c.module.title}, ${c.module.subs[c.sub].toLowerCase()}. Dificuldade: ${L.index.levels[c.level - 1].toLowerCase()}. Tipo: ${c.type}.`;
     $("co-names").textContent = `Nome internacional: ${c.intl}.` + (c.aka.length ? ` Também chamado de: ${c.aka.join(", ")}.` : "");
     $("co-why").textContent = c.why;
     $("co-how").textContent = c.how;
@@ -474,7 +476,7 @@
       D.board.opts.onSquare = null;
       $("de-opts").replaceChildren();
       $("de-study").hidden = true;
-      $("de-ask").textContent = task === "rever" ? "Nada para rever agora. Escolha um tipo de desafio." : task === "erros" ? "Nenhum erro para rever agora. O que você acertou hoje volta em outro dia, para confirmar." : "Nenhum exercício com este filtro. Aumente o nível.";
+      $("de-ask").textContent = task === "rever" ? "Nada para rever agora. Escolha um tipo de desafio." : task === "erros" ? "Nenhum erro para rever agora. O que você acertou hoje volta em outro dia, para confirmar." : "Nenhum exercício com este filtro. Aumente a dificuldade.";
       $("de-status").textContent = "";
       $("de-dot").className = "dot";
       return;
@@ -505,7 +507,7 @@
     });
     L.index.challenges.forEach((t, i) => $("de-task").add(new Option(t, i)));
     const group = document.createElement("optgroup");
-    group.label = "Por competência, no seu nível";
+    group.label = "Por competência, no seu ponto";
     group.append(...MC.skills.list.filter(MC.skills.measurable).map((c) => new Option(c.name, "c:" + c.id)));
     $("de-task").appendChild(group);
     L.index.levels.forEach((t, i) => $("de-level").add(new Option("Até " + t.toLowerCase(), i + 1)));

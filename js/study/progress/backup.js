@@ -108,14 +108,46 @@
     }
   };
 
+  // Kept only to go back: the unfinished game (play), the unfinished exam (exam) and the copy made before replacing the progress (undo)
+  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
+  MC.keep = {
+    get(k) {
+      try {
+        const v = JSON.parse(localStorage.getItem(LATER[k]));
+        if (k !== "undo" || !v || Date.now() - v.at < UNDO_DAYS * 86400000) return v;
+      } catch (e) {} // damaged: the same as nothing kept
+      MC.keep.drop(k);
+      return null;
+    },
+    set(k, v) { if (MC.profile.wiped()) return false; try { localStorage.setItem(LATER[k], JSON.stringify(v)); return true; } catch (e) { return false; } },
+    drop(k) { try { localStorage.removeItem(LATER[k]); } catch (e) {} },
+  };
+  MC.keepCopy = () => MC.keep.set("undo", { at: Date.now(), data: JSON.parse(MC.makeBackup()) });
+  MC.undoCopy = function () {
+    const copy = MC.keep.get("undo");
+    if (!copy || !MC.restoreBackup(copy.data)) return false;
+    MC.profile.wipe(); // the copy in memory is the old one: it must not be written back
+    MC.keep.drop("undo");
+    return true;
+  };
+
   // every key of the site, and only them: other projects may live at the same address
   MC.wipe = function () {
-    try { Object.values(KEYS).forEach((k) => localStorage.removeItem(k)); } catch (e) { return false; }
+    try { [...Object.values(KEYS), ...Object.values(LATER)].forEach((k) => localStorage.removeItem(k)); } catch (e) { return false; }
     MC.profile.wipe();
     return true;
   };
   // deleted or restored in another tab: this one must not write its old copy back
   if (window.addEventListener) addEventListener("storage", (e) => { if (e.key === null || (e.key === KEYS.profile && e.newValue === null)) { MC.profile.wipe(); location.reload(); } });
+
+  MC.saveBackup = function () {
+    MC.profile.set("backup", { at: Date.now(), xp: MC.profile.xp() });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([MC.makeBackup()], { type: "application/json" }));
+    a.download = `magnumchess-${new Date().toLocaleDateString("en-CA")}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
 
   let pending = null;
   const say = (t) => { $("bk-status").textContent = t; };
@@ -124,12 +156,7 @@
     pending = null;
     $("bk-apply").hidden = true;
     $("bk-export").onclick = () => {
-      MC.profile.set("backup", { at: Date.now(), xp: MC.profile.xp() });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([MC.makeBackup()], { type: "application/json" }));
-      a.download = `magnumchess-${new Date().toLocaleDateString("en-CA")}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      MC.saveBackup();
       say("Backup baixado. Guarde o arquivo: ele contém o seu diário.");
     };
     $("bk-import").onclick = () => $("bk-file").click();
@@ -147,12 +174,12 @@
       }
       const p = pending.profile;
       say(`No backup há aulas: ${Object.keys(p.lessons).length}, puzzles resolvidos: ${p.stats.puzzlesSolved}, anotações: ${p.diary.length}. ` +
-        "Restaurar substitui todo o progresso e o diário atuais, sem volta.");
+        "Restaurar substitui todo o progresso e o diário atuais. Dá para desfazer por 7 dias.");
       $("bk-apply").hidden = false;
     };
     MC.motion.hold($("bk-apply"), "Substituir meu progresso", () => {
       if (!pending) return;
-      if (MC.restoreBackup(pending)) location.reload();
+      if (MC.keepCopy() && MC.restoreBackup(pending)) location.reload();
       else say("Não foi possível restaurar: o navegador recusou o armazenamento. Nada mudou.");
     });
   };

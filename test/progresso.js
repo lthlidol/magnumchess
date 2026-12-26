@@ -336,4 +336,28 @@ delete require.cache[require.resolve("../js/study/progress/profile.js")];
 require("../js/study/progress/profile.js");
 assert.deepEqual(MC.profile.get().evid, [{ at: 10, id: "garfo-2", ok: true, by: "lib" }, { at: 20, id: "garfo-1", ok: false, by: "lib" }]);
 
+// every puzzle theme is explained by the glossary
+for (const t in MC.THEMES) assert(MC.GLOSSARY[MC.themeTerm(t)], t + ": sem explicação no glossário");
+
+// replaced progress can be brought back for 7 days; what is unfinished is kept apart from the backup
+{
+  const now = Date.now, before = P.get().stats.puzzlesSolved;
+  P.save();
+  assert(MC.keepCopy());
+  assert(!MC.makeBackup().includes("mc_undo"));
+  P.reset();
+  assert.equal(P.get().stats.puzzlesSolved, 0);
+  MC.keep.set("play", { moves: ["e4"] });
+  assert.deepEqual(MC.keep.get("play"), { moves: ["e4"] });
+  store.mc_exam_v1 = "{damaged";
+  assert.equal(MC.keep.get("exam"), null);
+  const copy = store.mc_undo_v1;
+  Date.now = () => now() + 8 * 86400000;
+  assert.equal(MC.keep.get("undo"), null, "a cópia vence em 7 dias");
+  Date.now = now;
+  store.mc_undo_v1 = copy;
+  assert(MC.undoCopy());
+  assert.equal(JSON.parse(store.mc_profile_v1).stats.puzzlesSolved, before);
+  assert.equal(MC.keep.set("play", {}), false, "depois de apagar ou desfazer, a página velha não grava mais nada");
+}
 console.log(`ok: ${set.length} puzzles, ${S.list.length} competências`);

@@ -49,12 +49,12 @@
       const bot = MC.coach.bot(C.rival(c)), vs = el("div", "versus"), you = el("div"), it = el("div"), king = el("span", "you");
       king.append(MC.piece("k", C.color(c)));
       you.append(king, el("b", "", nameOf(C.YOU)), el("small", "", C.color(c) === "w" ? "brancas" : "pretas"));
-      it.append(MC.botFace(bot.id), el("b", "", bot.name), el("small", "", "rating " + bot.r));
+      it.append(MC.botFace(bot.id), el("b", "", bot.name), el("small", "", "Elo " + bot.r));
       vs.append(you, el("span", "vs", "VS"), it);
       const quit = el("button", "danger");
       MC.motion.hold(quit, "Abandonar campeonato", () => { save(null); render(); });
       box.replaceChildren(el("h2", "", `${title}: rodada ${c.round + 1} de ${C.ROUNDS}`), vs, el("p", "", bot.bio),
-        Object.assign(el("button", "primary", MC.paceOn() ? "Voltar à partida" : "Jogar a rodada"), { onclick: () => (MC.paceOn() ? MC.goTo("treino") : MC.startPace({ mode: c.mode, mins: c.mins, cup: true })) }), quit);
+        Object.assign(el("button", "primary", MC.paceOn() ? "Voltar à partida" : c.live && held() ? "Continuar a rodada" : "Jogar a rodada"), { onclick: () => (MC.paceOn() ? MC.goTo("treino") : MC.startPace({ mode: c.mode, mins: c.mins, cup: true })) }), quit);
     }
     const head = el("thead"), tr = el("tr"), body = el("tbody");
     for (const t of ["Nº", "Jogador", "Pontos"]) { const th = el("th", "", t); th.scope = "col"; tr.append(th); }
@@ -82,9 +82,12 @@
     return { text, actions: [again] };
   };
 
+  // the round is still kept from an earlier visit: it goes on, with the clock that did not stop
+  const held = () => { const g = MC.savedGame(); return !!(g && g.pace && g.pace.cup); };
+
   MC.initCup = function () {
     const c = get().cup;
-    if (c && c.live && !MC.paceOn()) { // the page was closed, or another game took the board, in the middle of a round
+    if (c && c.live && !MC.paceOn() && !held()) { // the page was closed, or another game took the board, in the middle of a round
       const said = MC.paceEnd({ mode: c.mode, mins: c.mins, cup: true }, 0, { ms: [], left: 0, flagged: false });
       MC.magno.tell("A partida da rodada ficou pela metade e contou como derrota. " + said.text, { mood: "calmo" });
     }

@@ -141,6 +141,7 @@
     },
     level: (xp) => Math.floor(Math.sqrt(xp / 50)) + 1, // level L starts at 50·(L-1)² XP
     wipe() { wiped = true; },
+    wiped: () => wiped,
     // worth a backup: 200 XP not saved anywhere else, and two weeks since the last one
     unsaved(now = Date.now()) { const b = data.backup; return P.xp() - (b ? b.xp : 0) >= 200 && (!b || now - b.at >= 14 * 86400000); },
     // the diary, the name and the preferences are not progress: they survive

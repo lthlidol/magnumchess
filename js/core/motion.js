@@ -7,10 +7,13 @@ MC.motion = (function () {
   const on = () => root.dataset.motion !== "off";
 
   // choice: true/false = the user decided; null/undefined = follow the system
+  let choice0;
   function apply(choice) {
+    choice0 = choice;
     const wanted = choice ?? !matchMedia("(prefers-reduced-motion: reduce)").matches;
     root.dataset.motion = wanted ? "on" : "off";
   }
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => apply(choice0)); // changed with the page open
 
   // 2. hold to confirm. Pointer or Enter/Space must stay down for `ms`.
   // Assistive tech sends a bare click and cannot hold: it gets a two-step confirm.
@@ -172,7 +175,8 @@ MC.motion = (function () {
   }
 
   // 8. search that opens. box holds button, input and .results; find(q) -> [{title, kind, open}]
-  function search(box, find) {
+  // empty: {tips: [words to try], more: {title, open}} for when nothing is found
+  function search(box, find, empty) {
     const [btn, input, list] = box.children;
     const set = (open) => { box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
     const close = () => { input.value = ""; list.replaceChildren(); set(false); };
@@ -184,16 +188,20 @@ MC.motion = (function () {
       list.replaceChildren(...hits.map((h) => {
         const b = document.createElement("button"), kind = document.createElement("small");
         kind.textContent = h.kind;
+        b.className = "hit";
         b.append(h.title, kind);
         b.onclick = () => pick(h);
         return b;
       }));
-      if (q && !hits.length) list.append(Object.assign(document.createElement("p"), { textContent: "Nada encontrado." }));
+      if (!q || hits.length) return;
+      const make = (tag, text, run) => { const x = document.createElement(tag); x.textContent = text; if (run) x.onclick = run; return x; };
+      list.append(make("p", `Nada encontrado para "${q}". Tente:`), ...empty.tips.map((t) => make("button", t, () => { input.value = t; input.oninput(); input.focus(); })), make("button", empty.more.title, () => pick(empty.more)));
+      list.lastChild.className = "more";
     };
     box.onkeydown = (e) => {
       const all = [...list.querySelectorAll("button")], i = all.indexOf(document.activeElement);
       if (e.key === "Escape") { close(); btn.focus(); }
-      else if (e.key === "Enter" && document.activeElement === input && all[0]) { e.preventDefault(); all[0].click(); }
+      else if (e.key === "Enter" && document.activeElement === input && all[0]) { e.preventDefault(); if (all[0].matches(".hit")) all[0].click(); }
       else if (e.key === "ArrowDown" && all[i + 1]) { e.preventDefault(); all[i + 1].focus(); }
       else if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); (all[i - 1] || input).focus(); }
     };

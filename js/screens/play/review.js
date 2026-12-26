@@ -3,11 +3,13 @@
   const $ = MC.$;
   let games = []; // normalized {label, pgn, whiteName, blackName, user}
 
+  const say = (t, bad) => { $("r-status").textContent = t; $("r-status").className = bad ? "err" : ""; };
+
   // e.why = what the player reads. Chess.com hides its 404 from the browser (no CORS), so that one ends in the general message
   const fail = (why) => Object.assign(new Error(why), { why });
   async function get(url, opts) {
     const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(20000) });
-    if (r.status === 404) throw fail("Usuário não encontrado. Confira o nome e o site escolhido.");
+    if (r.status === 404) throw Object.assign(fail("Usuário não encontrado. Confira o nome e o site escolhido."), { user: true });
     if (r.status === 429) throw fail("O site pediu uma pausa por excesso de consultas. Tente daqui a um minuto.");
     if (!r.ok) throw fail(`O site respondeu com um erro (${r.status}). Tente daqui a pouco.`);
     return r;
@@ -28,7 +30,7 @@
   }
   async function fetchChessCom(u) {
     const a = await (await get(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/archives`)).json();
-    if (!a.archives || !a.archives.length) throw fail("Este usuário não tem partidas públicas.");
+    if (!a.archives || !a.archives.length) throw Object.assign(fail("Este usuário não tem partidas públicas."), { user: true });
     const last = await (await get(a.archives[a.archives.length - 1])).json();
     return (last.games || []).slice(-12).reverse().map((g) => ({
       label: `${g.white.username} vs ${g.black.username} (${g.time_class || ""})`,
@@ -40,14 +42,15 @@
 
   async function search() {
     const u = $("r-user").value.trim();
-    if (!u) { $("r-status").textContent = "Digite o nome de usuário."; $("r-user").focus(); return; }
+    if (!u) { MC.fieldError($("r-user"), "Digite o nome de usuário."); return; }
+    MC.fieldError($("r-user"));
     const site = $("r-site").value;
     MC.motion.skeleton($("r-list"), 6);
-    $("r-status").textContent = "Buscando partidas…";
+    say("Buscando partidas…");
     try {
       games = site === "lichess" ? await fetchLichess(u) : await fetchChessCom(u);
       $("r-list").innerHTML = "";
-      if (!games.length) { $("r-status").textContent = "Nenhuma partida encontrada."; return; }
+      if (!games.length) { say("Nenhuma partida encontrada."); return; }
       const ul = $("r-list");
       games.forEach((g, i) => {
         g.user = u.toLowerCase();
@@ -59,34 +62,35 @@
         ul.appendChild(li);
       });
       MC.motion.reveal(ul);
-      $("r-status").textContent = `${games.length} ${games.length === 1 ? "partida" : "partidas"}. Escolha uma para revisar.`;
+      say(`${games.length} ${games.length === 1 ? "partida" : "partidas"}. Escolha uma para revisar.`);
     } catch (e) {
       $("r-list").innerHTML = "";
       games = [];
-      $("r-status").textContent = !navigator.onLine ? "Sem internet. A Revisão precisa de rede para buscar as partidas."
-        : e.why || (e.name === "TimeoutError" ? "O site demorou demais para responder. Tente de novo." : "Não foi possível buscar as partidas. Confira o nome de usuário e a internet, ou tente daqui a pouco.");
+      if (e.user) { MC.fieldError($("r-user"), e.why); say(""); return; }
+      say(!navigator.onLine ? "Sem internet. A Revisão precisa de rede para buscar as partidas."
+        : e.why || (e.name === "TimeoutError" ? "O site demorou demais para responder. Tente de novo." : "Não foi possível buscar as partidas. Confira o nome de usuário e a internet, ou tente daqui a pouco."), true);
     }
   }
 
   async function reviewGame(idx, btn) {
     const g = games[idx];
     const chess = new Chess();
-    if (!chess.load_pgn(g.pgn)) { $("r-status").textContent = "Esta partida não pôde ser lida: pode ser uma variante do xadrez. Escolha outra."; return; }
+    if (!chess.load_pgn(g.pgn)) { say("Esta partida não pôde ser lida: pode ser uma variante do xadrez. Escolha outra.", true); return; }
     const verbose = chess.history({ verbose: true });
     const userColor =
       g.whiteName.toLowerCase() === g.user ? "w" :
       g.blackName.toLowerCase() === g.user ? "b" : null;
-    if (!userColor) { $("r-status").textContent = "Usuário não é um dos jogadores desta partida."; return; }
+    if (!userColor) { say("Usuário não é um dos jogadores desta partida.", true); return; }
 
     const bar = MC.motion.progress(btn), start = new Chess().fen();
     $("r-list").inert = true; // two reviews at once would mix engine answers
-    const seen = await MC.examine(start, verbose, Math.max(80, Math.min(1000, +$("r-movetime").value || 180)), (n, of) => { bar.set(n / of); $("r-status").textContent = `Analisando ${n + 1}/${of}…`; });
+    const seen = await MC.examine(start, verbose, Math.max(80, Math.min(1000, +$("r-movetime").value || 180)), (n, of) => { bar.set(n / of); say(`Analisando ${n + 1}/${of}…`); });
     bar.end(true);
     $("r-list").inert = false;
     const head = chess.header(), res = { "1-0": userColor === "w" ? 1 : 0, "0-1": userColor === "b" ? 1 : 0, "1/2-1/2": .5 }[head.Result] ?? null;
     const at = Date.parse(`${(head.UTCDate || head.Date || "").replace(/\./g, "-")}T${head.UTCTime || "00:00:00"}Z`) || 0;
     MC.profile.bump("gamesReviewed");
-    $("r-status").textContent = "Revisão concluída.";
+    say("Revisão concluída.");
     MC.openReport({ ...seen, start, verbose, human: userColor, names: { w: g.whiteName, b: g.blackName }, at, res, from: "revisao" });
   }
 

@@ -88,7 +88,7 @@
 
   function answerVision(o) {
     const q = V.q, ok = o === q.answer;
-    [...$("vi-options").children].forEach((b) => { b.disabled = true; if (b.textContent === q.answer) b.classList.add("on"); });
+    [...$("vi-options").children].forEach((b) => { b.disabled = true; const right = b.textContent === q.answer; if (right) b.classList.add("on"); if (right || b.textContent === o) b.append(MC.icon(right ? "check" : "close")); });
     V.game.load(q.final);
     const mv = new Chess(q.final).move(q.answer);
     V.board.render();

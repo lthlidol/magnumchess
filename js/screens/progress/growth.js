@@ -112,12 +112,22 @@
     $("pf-motion").checked = MC.motion.on();
     $("pf-motion").onchange = () => MC.setMotion($("pf-motion").checked);
     MC.motion.hold($("pf-reset"), "Zerar progresso", () => {
+      if (!MC.keepCopy()) { $("pf-status").textContent = "Nada mudou: não há espaço para a cópia que permite desfazer. Baixe um backup e use \"Apagar todos os meus dados\"."; return; }
       MC.profile.reset();
       MC.srs.forget("");
+      MC.keep.drop("play");
+      MC.keep.drop("exam");
       MC.motion.apply(MC.profile.get().settings.motion);
       MC.initSettings();
-      $("pf-status").textContent = "Progresso zerado. O diário, o nome e as preferências ficaram.";
+      $("pf-status").textContent = "Progresso zerado. O diário, o nome e as preferências ficaram. Mudou de ideia? Use o botão de desfazer.";
+      $("pf-undo").focus();
     });
+    const copy = MC.keep.get("undo");
+    $("pf-undo").hidden = !copy;
+    if (copy) MC.motion.hold($("pf-undo"), `Desfazer: voltar ao progresso de ${new Date(copy.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`, () => {
+      if (MC.undoCopy()) location.reload(); else $("pf-status").textContent = "O navegador não deixou desfazer. Nada mudou.";
+    });
+    $("pf-save").onclick = () => { MC.saveBackup(); $("pf-status").textContent = "Backup baixado."; };
 
     MC.motion.hold($("pf-wipe"), "Apagar todos os meus dados", () => {
       if (!MC.wipe()) { $("pf-wiped").textContent = "O navegador não deixou apagar. Limpe os dados do site nas opções dele."; return; }
@@ -131,7 +141,7 @@
 
   MC.initPerfil = function () {
     const p = MC.profile.get(), s = p.stats;
-    $("pf-test").textContent = p.test && p.test.end ? `Nível pelo desafio do Magno: perto de ${p.test.r}.` : "Nível: ainda não medido.";
+    $("pf-test").textContent = p.test && p.test.end ? `Desafio do Magno: Elo estimado em ${p.test.r}.` : "Desafio do Magno: ainda não terminado.";
     $("pf-retest").textContent = !p.test ? "Fazer o desafio das 5 partidas" : p.test.end ? "Medir de novo" : "Continuar o desafio";
     $("pf-retest").onclick = MC.startTest;
     const xp = MC.profile.xp(), lv = MC.profile.level(xp), days = MC.profile.streak();
@@ -197,7 +207,7 @@
   MC.initDiary = function () {
     $("dy-save").onclick = () => {
       const text = $("dy-text").value.trim();
-      if (!text) { $("dy-status").textContent = "Escreva algo antes de salvar."; return; }
+      if (!text) { MC.fieldError($("dy-text"), "Escreva algo antes de salvar."); return; }
       const before = MC.profile.get().diary;
       if (!MC.profile.set("diary", [{ at: Date.now(), text }, ...before])) {
         MC.profile.set("diary", before);

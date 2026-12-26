@@ -36,7 +36,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 5 exercícios de regras de nível básico ou acima",
+     "text": "Acertar 5 exercícios de regras de dificuldade básica ou acima",
      "right": 5,
      "level": 2,
      "days": 1
@@ -61,7 +61,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 8 exercícios de visão de nível intermediário",
+     "text": "Acertar 8 exercícios de visão de dificuldade intermediária",
      "right": 8,
      "level": 3,
      "days": 2
@@ -86,7 +86,7 @@
      "days": 2
     },
     {
-     "text": "Resolver 6 linhas de nível intermediário",
+     "text": "Resolver 6 linhas de dificuldade intermediária",
      "right": 6,
      "level": 3,
      "days": 2
@@ -111,7 +111,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 8 padrões de nível intermediário",
+     "text": "Acertar 8 padrões de dificuldade intermediária",
      "right": 8,
      "level": 3,
      "days": 2
@@ -136,7 +136,7 @@
      "days": 2
     },
     {
-     "text": "Resolver 8 exercícios táticos de nível intermediário",
+     "text": "Resolver 8 exercícios táticos de dificuldade intermediária",
      "right": 8,
      "level": 3,
      "days": 2
@@ -161,7 +161,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 5 escolhas de nível intermediário",
+     "text": "Acertar 5 escolhas de dificuldade intermediária",
      "right": 5,
      "level": 3,
      "days": 1
@@ -186,7 +186,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 6 avaliações de nível intermediário",
+     "text": "Acertar 6 avaliações de dificuldade intermediária",
      "right": 6,
      "level": 3,
      "days": 2
@@ -211,7 +211,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 8 exercícios de nível intermediário",
+     "text": "Acertar 8 exercícios de dificuldade intermediária",
      "right": 8,
      "level": 3,
      "days": 2
@@ -236,7 +236,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 6 exercícios de nível intermediário",
+     "text": "Acertar 6 exercícios de dificuldade intermediária",
      "right": 6,
      "level": 3,
      "days": 2
@@ -261,7 +261,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 5 exercícios de nível avançado",
+     "text": "Acertar 5 exercícios de dificuldade avançada",
      "right": 5,
      "level": 4,
      "days": 2
@@ -286,7 +286,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 5 defesas de nível intermediário",
+     "text": "Acertar 5 defesas de dificuldade intermediária",
      "right": 5,
      "level": 3,
      "days": 2
@@ -311,7 +311,7 @@
      "days": 2
     },
     {
-     "text": "Acertar 6 finais de nível avançado",
+     "text": "Acertar 6 finais de dificuldade avançada",
      "right": 6,
      "level": 4,
      "days": 2
@@ -353,7 +353,7 @@
      "days": 2
     },
     {
-     "text": "Reconhecer 5 posições de nível intermediário",
+     "text": "Reconhecer 5 posições de dificuldade intermediária",
      "right": 5,
      "level": 3,
      "days": 2
@@ -420,7 +420,7 @@
      "days": 2
     },
     {
-     "text": "Corrigir 5 lances de nível intermediário",
+     "text": "Corrigir 5 lances de dificuldade intermediária",
      "right": 5,
      "level": 3,
      "days": 2

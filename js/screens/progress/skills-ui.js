@@ -33,7 +33,7 @@
   function goalRow(g, withName) {
     const r = S.goal(g), c = S.byId[g.c], row = el("div", "goal"), text = el("div", "", (withName ? c.name + ": " : "") + r.def.text);
     const need = r.def.days > 1 ? ` e ${Math.min(r.perDay.length, r.def.days)} de ${r.def.days} dias` : "";
-    text.appendChild(el("div", "note", g.done ? `Concluída em ${day(g.done)}.` : `${Math.min(r.right, r.def.right)} de ${r.def.right} acertos${need}, nível ${r.def.level} ou acima, desde ${day(g.at)}.`));
+    text.appendChild(el("div", "note", g.done ? `Concluída em ${day(g.done)}.` : `${Math.min(r.right, r.def.right)} de ${r.def.right} acertos${need}, dificuldade ${r.def.level} ou acima, desde ${day(g.at)}.`));
     if (r.perDay.length) text.appendChild(el("div", "note", "Acertos por dia: " + r.perDay.map((d) => `${d.day.slice(8)}/${d.day.slice(5, 7)}, ${d.n}`).join("; ") + "."));
     const del = button("chip", g.done ? "Arquivar" : "Desistir", () => { S.dropGoal(g); (withName ? renderPanel : renderSkill)(); });
     del.setAttribute("aria-label", `${del.textContent}: ${r.def.text}`);
@@ -105,6 +105,7 @@
 
   MC.initSkills = async function () {
     if (!S.list.length) MC.motion.skeleton($("cs-list"), 5);
+    $("cs-list").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("cs-list").replaceChildren(el("p", "note", FAIL)); return; }
     renderPanel();
   };
@@ -173,13 +174,13 @@
     const maxLevel = Math.max(1, ...c.items.map((x) => x.level));
     $("cp-state").textContent = !can ? "Ainda não há exercícios nem medição desta competência. Eles estão planejados; por isso ela não entra na nota geral."
       : st.score === null ? `Responda a mais ${S.MIN - st.n} ${S.MIN - st.n === 1 ? "exercício" : "exercícios"} para ter uma nota.`
-      : `${st.ok} certos em ${st.n} exercícios. ` + (st.cleared ? `Dificuldade vencida: nível ${st.cleared} de 5.` : "Nenhum nível de dificuldade vencido ainda.") + (maxLevel < 5 ? ` Os exercícios da Biblioteca vão até o nível ${maxLevel}.` : "");
+      : `${st.ok} certos em ${st.n} exercícios. ` + (st.cleared ? `Maior dificuldade vencida: ${st.cleared} de 5.` : "Nenhuma dificuldade vencida ainda.") + (maxLevel < 5 ? ` Os exercícios da Biblioteca vão até a dificuldade ${maxLevel}.` : "");
 
     const k = can && S.nextConcept(c), stages = can ? S.stages(c, st) : [];
     const learning = stages.length && stages[0].id === "aprender" && !stages[0].ok && k && k.level > st.cleared;
     $("cp-train").hidden = !can;
     $("cp-study").hidden = !k;
-    $("cp-train").textContent = `Treinar no nível ${S.target(c)}`;
+    $("cp-train").textContent = `Treinar na dificuldade ${S.target(c)}`;
     $("cp-train").onclick = () => train(c);
     if (k) { $("cp-study").textContent = "Aprender: " + k.name; $("cp-study").onclick = () => MC.openConcept(k.id); }
     $("cp-train").classList.toggle("primary", !learning); // one main action: learn first, then train
@@ -201,7 +202,7 @@
     $("cp-goalbox").hidden = !c.goals.length;
     $("cp-goals").replaceChildren(...goals.map((g) => goalRow(g, false)), ...free.map(({ d, i }) => {
       const b = button("item", "", () => { S.addGoal(c, i); renderSkill(); }), t = el("span", "", d.text);
-      t.appendChild(el("small", "", `Adotar esta meta. Nível ${d.level} ou acima.`));
+      t.appendChild(el("small", "", `Adotar esta meta. Dificuldade ${d.level} ou acima.`));
       b.append(MC.icon("plus"), t);
       return b;
     }));
@@ -222,6 +223,7 @@
 
   MC.initSkill = async function () {
     const id = location.hash.split("/")[1];
+    $("cp-def").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("cp-body").hidden = true; $("cp-def").textContent = FAIL; return; }
     if (location.hash.split("/")[1] !== id) return; // left while loading
     shown = S.byId[id] || null;

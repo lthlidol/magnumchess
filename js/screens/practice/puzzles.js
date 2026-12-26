@@ -21,6 +21,7 @@
     // only the first encounter counts for the rating; repeats would inflate it
     P.rated = !p.rating || !!MC.srs.state(p.id);
     P.logged = false; // evidence: the first result of this attempt
+    cost();
     P.board.sel = null;
     P.board.flip = P.game.turn() === "b";
     P.board.setHint(null);
@@ -30,6 +31,9 @@
     setStatus(`${P.game.turn() === "w" ? "Brancas" : "Pretas"} jogam. Ache a melhor jogada.`, "busy");
   }
 
+  // asking for help costs only until the first result of the puzzle
+  const cost = () => ["pz-hint", "pz-solve"].forEach((id) => $(id).classList.toggle("free", P.logged));
+
   function rate(success) {
     if (!P.logged) {
       MC.profile.evidence({ id: P.id, ok: success, by: "puz", d: MC.ratingLevel(P.puzzle.rating), t: P.puzzle.themes });
@@ -37,6 +41,7 @@
       updateSrInfo();
     }
     P.logged = true;
+    cost();
     if (P.rated) return;
     P.rated = true;
     MC.profile.rate(P.puzzle.themes, P.puzzle.rating, success);
@@ -144,14 +149,14 @@
         // initialPly is the index of the opponent's last move; the solution starts with yours
         g.history({ verbose: true }).slice(0, d.puzzle.initialPly + 1).forEach((m) => pos.move(m));
         p = { id: d.puzzle.id, fen: pos.fen(), solution: d.puzzle.solution, themes: d.puzzle.themes, rating: d.puzzle.rating };
-        meta = `lichess.org, rating ${p.rating}`;
+        meta = `lichess.org, dificuldade ${p.rating}`;
       } catch (e) {
         p = pickOffline(theme) || pickOffline("");
         meta = "O lichess não respondeu. Este puzzle é do próprio site.";
       }
     } else {
       p = pickOffline(theme);
-      meta = p && `Rating ${p.rating}`;
+      meta = p && `Dificuldade ${p.rating}`;
     }
     if (req !== P.req) return;
     MC.motion.unveil(stage);
@@ -210,7 +215,12 @@
   };
 
   // mistakes and spaced repetition have their own order, not a theme
-  function syncTheme() { const s = $("pz-source").value; $("pz-theme").disabled = ["mistakes", "srs", "erros"].includes(s); $("pz-level").disabled = s !== "offline"; }
+  function syncTheme() {
+    const s = $("pz-source").value; $("pz-theme").disabled = ["mistakes", "srs", "erros"].includes(s); $("pz-level").disabled = s !== "offline";
+    const theme = !$("pz-theme").disabled && $("pz-theme").value;
+    $("pz-term").hidden = !theme;
+    if (theme) { $("pz-why").textContent = MC.GLOSSARY[MC.themeTerm(theme)]; $("pz-gloss").onclick = () => MC.openTerm(MC.themeTerm(theme)); }
+  }
 
   MC.initPuzzles = function () {
     if (P.board) { updateSrInfo(); return; }
@@ -222,7 +232,7 @@
     MC.puzzlesReady.then((all) => { $("pz-source").options[0].textContent = `No site (${all.length} puzzles)`; updateSrInfo(); });
     $("pz-new").onclick = newPuzzle;
     $("pz-source").onchange = () => { P.queue = []; syncTheme(); newPuzzle(); };
-    $("pz-theme").onchange = $("pz-level").onchange = newPuzzle;
+    $("pz-theme").onchange = $("pz-level").onchange = () => { syncTheme(); newPuzzle(); };
     $("pz-hint").onclick = hint;
     $("pz-solve").onclick = solve;
     updateSrInfo();

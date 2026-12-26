@@ -7,6 +7,7 @@
     clockOn: false, time: { w: 0, b: 0 }, inc: 0, timer: null, over: false,
     spent: [], turnAt: 0, at: 0, flagged: false, // thinking time by half-move, start of this turn, start of the game, lost on time
     bot: null, goal: null, test: false, coach: false, tower: false, fight: null, pace: null, warned: false, // pace: timed game of the campeonato, {mode, mins, cup}; warned: the last seconds were announced. opponent (null = Stockfish), endgame goal, level test, Magno comments on each move, which Torre and the counters of its fight
+    paused: false, // an unfinished game is on the board, waiting for the player to go on
     wait: false, res: null, hint: null, lesson: null, // waiting for an answer to Magno, result, position of the last hint, position sent by a lesson
   };
   // kept, because the player may be on another screen or come back to it
@@ -57,10 +58,49 @@
     finish(P.flagged ? 0 : 1, P.flagged ? "Seu tempo acabou." : "O tempo do adversário acabou.");
   }
 
+  // ---- unfinished game: written at every half-move, so closing or reloading the page loses nothing ----
+  function keep() {
+    if (P.paused || !P.board) return;
+    const moves = P.game.history();
+    if (P.over || (!moves.length && !P.pace)) return MC.keep.drop("play");
+    MC.keep.set("play", { savedAt: Date.now(), at: P.at, start: P.start, moves, human: P.human, bot: P.bot ? P.bot.id : "stockfish", foe: P.bot ? P.bot.name : "Stockfish", mine: myMoves(), coach: P.coach,
+      test: P.test, goal: P.goal && P.goal.id, lesson: P.lesson, tower: P.tower, floor: P.tower ? MC.towerRun(P.tower).floor : 0, pace: P.pace, fight: P.fight, undo: P.saved, counted: P.counted,
+      clockOn: P.clockOn, time: P.time, inc: P.inc, total: P.total, spent: P.spent, skill: $("p-skill").value, style: $("p-style").value });
+  }
+  MC.gameLength = (s) => (!s.mine ? "logo no começo" : s.mine === 1 ? "1 lance seu" : `${s.mine} lances seus`);
+  MC.savedGame = () => { const s = MC.keep.get("play"); return s && Array.isArray(s.moves) ? s : null; };
+  // puts the kept game on the board. asked = the player pressed a button that leads to this very game; otherwise it waits, and offers
+  function revive(s, next) {
+    if (next && !(next.tower ? next.tower === s.tower : next.test ? s.test : next.pace && next.pace.cup && s.pace && s.pace.cup)) return false;
+    try { begin({ test: s.test, goal: MC.coach.GOALS.find((g) => g.id === s.goal) || null, lesson: s.lesson, tower: s.tower, pace: s.pace }, s); }
+    catch (e) { MC.keep.drop("play"); return false; } // the Torre or the championship it belonged to is gone
+    const go = () => {
+      P.paused = P.thinking = false;
+      $("p-resume").hidden = true;
+      $("p-setup").hidden = !!(P.test || P.tower || P.pace);
+      P.turnAt = Date.now();
+      const my = P.game.turn() === P.human;
+      if (P.pace && my) P.time[P.human] = Math.max(0, s.time[P.human] - (Date.now() - s.savedAt)); // as on any server, its clock did not stop
+      keep();
+      if (my) { startTimer(); setStatus("Seu lance.", "busy"); } else engineMove();
+    };
+    if (next) { go(); return true; }
+    P.paused = P.thinking = true;
+    $("p-setup").hidden = true;
+    $("p-resume").hidden = false;
+    $("p-resumetext").textContent = `Contra ${s.foe}, ${MC.gameLength(s)}.${s.pace ? " O relógio desta partida não parou." : ""}${s.pace && s.pace.cup ? " Começar outra conta a rodada como derrota." : ""}`;
+    setStatus("Partida em pausa.", "busy");
+    $("p-continue").onclick = go;
+    return true;
+  }
+
   // every way a game can end comes here. res: 1 won, 0.5 drew, 0 lost
   function finish(res, text) {
     stopTimer();
     P.over = true;
+    P.paused = false;
+    $("p-resume").hidden = true;
+    keep();
     P.board.pre = null;
     P.thinking = P.wait = false;
     P.res = res;
@@ -116,7 +156,7 @@
       const done = MC.coach.goalResult(P.goal, P.game, P.human, myMoves() - (P.game.turn() === P.human ? 0 : 1));
       if (done !== null) { finish(done ? 1 : 0, done ? "Objetivo cumprido." : "O objetivo não foi cumprido."); return false; }
     }
-    if (!P.game.game_over()) return true;
+    if (!P.game.game_over()) { keep(); return true; }
     if (P.game.in_checkmate()) finish(P.game.turn() === P.human ? 0 : 1, "Xeque-mate.");
     else finish(.5, P.game.in_stalemate() ? "Empate por afogamento." : P.game.insufficient_material() ? "Empate: falta material para o mate." : P.game.in_threefold_repetition() ? "Empate por repetição." : "Empate pela regra dos 50 lances.");
     return false;
@@ -260,12 +300,12 @@
     const t = MC.coach.scoreTest(testNow(), P.bot, res), n = t.games.length;
     MC.profile.set("test", t);
     if (!t.end) {
-      return tellLater(`${res === 1 ? "Venceu. O próximo é mais forte." : res === 0 ? "Essa foi embora. O próximo é mais fraco." : "Empate honesto."} Por enquanto, seu nível fica perto de ${t.r}. ${n === 4 ? "Falta uma partida." : `Faltam ${MC.coach.GAMES - n} partidas.`}`,
+      return tellLater(`${res === 1 ? "Venceu. O próximo é mais forte." : res === 0 ? "Essa foi embora. O próximo é mais fraco." : "Empate honesto."} Por enquanto, seu Elo fica perto de ${t.r}. ${n === 4 ? "Falta uma partida." : `Faltam ${MC.coach.GAMES - n} partidas.`}`,
         { mood: res === 1 ? "feliz" : "calmo", actions: [["Próxima partida", MC.startTest, "primary"], ["Continuar depois", leaveTest]] });
     }
     if (!MC.profile.get().elo.n) MC.profile.set("elo.r", t.r); // exercises start from here
     const stage = MC.course.stages[MC.coach.stageFor(t.r)];
-    tellLater(`Pronto. Seu nível fica perto de ${t.r}. É uma estimativa minha, não um rating oficial. O seu ponto do curso é a ${stage ? stage.title : "1ª etapa"}. O que você já sabe, resolva direto na prova.`,
+    tellLater(`Pronto. Seu Elo fica perto de ${t.r}. É uma estimativa minha, não um número oficial. O seu ponto do curso é a ${stage ? stage.title : "1ª etapa"}. O que você já sabe, resolva direto na prova.`,
       { mood: "feliz", actions: [["Ir para o curso", () => MC.goTo("curso"), "primary"], ["Analisar partida", analyzeGame]] });
   }
   function leaveTest() { P.test = false; start(); }
@@ -281,18 +321,23 @@
   }
   // opens the screen already on a chosen game
   function enter(what) { P.next = what; MC.goTo("treino"); }
-  function begin({ test = false, goal = null, lesson = null, tower = false, pace = null }) {
+  // kept = a game brought back by revive: same setting, its moves, no announcements
+  function begin({ test = false, goal = null, lesson = null, tower = false, pace = null }, kept = null) {
     stopTimer();
-    Object.assign(P, { over: false, counted: false, thinking: false, wait: false, res: null, spent: [], flagged: false, test, goal, lesson, tower, pace, warned: false, saved: null });
+    $("p-resume").hidden = true;
+    Object.assign(P, { over: false, counted: false, thinking: false, wait: false, res: null, spent: [], flagged: false, test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
     const cup = pace && pace.cup && MC.profile.get().cup;
     const run = tower && MC.towerRun(tower), rule = tower && MC.tower.rule(run);
-    if (tower) P.fight = MC.tower.fight(run);
-    P.at = Math.max(Date.now(), P.at + 1); // also names the game: never the same twice
+    if (kept && ((tower && (!run || run.floor !== kept.floor)) || (pace && pace.cup && !cup))) throw new Error("gone");
+    if (tower) P.fight = kept ? kept.fight : MC.tower.fight(run);
+    P.at = kept ? kept.at : Math.max(Date.now(), P.at + 1); // also names the game: never the same twice
     P.turnAt = Date.now();
-    P.game.load(goal ? goal.fen : lesson ? lesson.fen : (rule && rule.fen) || START);
+    P.game.load(kept ? kept.start : goal ? goal.fen : lesson ? lesson.fen : (rule && rule.fen) || START);
     P.start = P.game.fen();
+    if (kept && !kept.moves.every((m) => P.game.move(m))) throw new Error("gone");
     const t = test && testNow();
     P.bot = tower ? MC.tower.bot(run) : cup ? MC.coach.bot(MC.cup.rival(cup)) : pace ? MC.coach.testBot(MC.profile.get().test || { r: 400 }) : test ? MC.coach.testBot(t) : goal || lesson ? null : MC.coach.bot($("p-bot").value) || null;
+    if (kept && (P.bot ? P.bot.id : "stockfish") !== kept.bot) throw new Error("gone");
     P.coach = !test && !goal && !tower && !pace && $("p-coach").checked;
     P.human = tower ? MC.tower.human(run) : cup ? MC.cup.color(cup) : pace ? (Math.random() < .5 ? "w" : "b") : test ? (t.games.length % 2 ? "b" : "w") : goal ? P.game.turn() : lesson ? lesson.color : $("p-color").value;
     P.clockOn = !!pace || (!test && !goal && !tower && $("p-clockon").checked);
@@ -300,10 +345,11 @@
     P.inc = pace ? 0 : Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
     P.total = mins * 60000;
     P.time = { w: P.total, b: P.total };
+    if (kept) Object.assign(P, { human: kept.human, coach: kept.coach, clockOn: kept.clockOn, inc: kept.inc, total: kept.total, time: { ...kept.time }, counted: kept.counted, saved: kept.undo, spent: kept.spent.map((x) => x ?? undefined) });
     if (cup) MC.profile.set("cup.live", true);
     P.board.flip = P.human === "b";
     P.board.sel = P.board.pre = null;
-    P.board.setLastMove(null);
+    P.board.setLastMove(P.game.history({ verbose: true }).slice(-1)[0] || null);
     clearHelp();
     $("p-setup").hidden = !!(test || tower || pace);
     $("p-pacebox").hidden = !pace;
@@ -313,21 +359,24 @@
     $("p-testbox").hidden = !test;
     $("p-hint").disabled = $("p-undo").disabled = $("p-analyze").disabled = !!(test || tower || pace); // analysing is help too
     if (tower) {
-      $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(tower)}, contra ${P.bot.name}, rating ${P.bot.r}.${rule && rule.text ? ` ${rule.name}: ${rule.text}` : ""}`;
-      tell(rule && rule.text ? `Andar ${run.floor + 1}: ${P.bot.name}. ${rule.text}` : `Andar ${run.floor + 1}: ${P.bot.name}. ${P.bot.bio}`, { mood: "alerta" });
-      MC.sound.fx("fight");
-      callout(run.floor === MC.tower.size(tower) - 1 ? "Chefe final" : `Andar ${run.floor + 1}`);
+      $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(tower)}, contra ${P.bot.name}, Elo ${P.bot.r}.${rule && rule.text ? ` ${rule.name}: ${rule.text}` : ""}`;
+      if (!kept) tell(rule && rule.text ? `Andar ${run.floor + 1}: ${P.bot.name}. ${rule.text}` : `Andar ${run.floor + 1}: ${P.bot.name}. ${P.bot.bio}`, { mood: "alerta" });
+      if (!kept) MC.sound.fx("fight");
+      if (!kept) callout(run.floor === MC.tower.size(tower) - 1 ? "Chefe final" : `Andar ${run.floor + 1}`);
     } else if (test) {
       $("p-testinfo").textContent = `Partida ${t.games.length + 1} de ${MC.coach.GAMES}, contra ${P.bot.name}. Sem dica e sem voltar lance. Depois de ${MC.coach.MOVES} lances seus, a posição decide.`;
-      tell(`${P.bot.name}. ${P.bot.bio} Jogue como você joga sempre.`, { mood: "pensa" });
+      if (!kept) tell(`${P.bot.name}. ${P.bot.bio} Jogue como você joga sempre.`, { mood: "pensa" });
     } else if (pace) {
       $("p-pacename").textContent = MC.cup.MODES[pace.mode].name;
-      $("p-paceinfo").textContent = `${cup ? `Rodada ${cup.round + 1} de ${MC.cup.ROUNDS}, contra` : "Treino contra"} ${P.bot.name}, rating ${P.bot.r}. ${mins} ${mins === 1 ? "minuto" : "minutos"} para cada um.`;
-      if (!MC.magno.wide()) MC.magno.close(); else tell(MC.cup.MODES[pace.mode].tips[Math.floor(Math.random() * 4)], { quiet: true });
-    } else if (goal) tell(MC.coach.goalText(goal), { mood: "pensa" });
+      $("p-paceinfo").textContent = `${cup ? `Rodada ${cup.round + 1} de ${MC.cup.ROUNDS}, contra` : "Treino contra"} ${P.bot.name}, Elo ${P.bot.r}. ${mins} ${mins === 1 ? "minuto" : "minutos"} para cada um.`;
+      if (kept || !MC.magno.wide()) MC.magno.close(); else tell(MC.cup.MODES[pace.mode].tips[Math.floor(Math.random() * 4)], { quiet: true });
+    } else if (kept) MC.magno.close();
+    else if (goal) tell(MC.coach.goalText(goal), { mood: "pensa" });
     else tell(P.bot ? `Seu adversário é ${P.bot.name}. ${P.bot.bio}` : "Hoje o adversário é o Stockfish. Procure lances firmes.", { quiet: true });
-    if (!tower) MC.effects.scene("begin", test ? `Partida ${t.games.length + 1} de ${MC.coach.GAMES}` : cup ? `Rodada ${cup.round + 1}` : goal ? "Final" : "Partida", goal ? goal.name : `Contra ${P.bot ? P.bot.name : "Stockfish"}`);
+    if (!tower && !kept) MC.effects.scene("begin", test ? `Partida ${t.games.length + 1} de ${MC.coach.GAMES}` : cup ? `Rodada ${cup.round + 1}` : goal ? "Final" : "Partida", goal ? goal.name : `Contra ${P.bot ? P.bot.name : "Stockfish"}`);
+    if (kept) P.said = null;
     refresh();
+    if (kept) return; // revive decides when it goes on
     if (P.game.turn() !== P.human) engineMove();
     else { startTimer(); setStatus("Seu lance.", "busy"); }
   }
@@ -453,16 +502,29 @@
 
   MC.initPlay = function () {
     $("p-music").checked = MC.profile.get().settings.music;
-    const next = P.next;
+    const next = P.next, old = !P.board && MC.savedGame(); // only what an earlier visit to the page left
     P.next = null;
     if (!P.board) setup();
     else if (!next && !(P.tower && P.over)) { if (P.said) MC.magno.tell(P.said[0], { ...P.said[1], quiet: true }); return; }
+    if (old) {
+      // the form shows the game that is on the board
+      $("p-preset").value = old.goal || (old.lesson ? "aula" : "start");
+      if (old.lesson) P.aula = old.lesson;
+      if (!old.test && !old.tower && !old.pace && !old.goal && !old.lesson) $("p-bot").value = old.bot;
+      $("p-color").value = old.human;
+      $("p-coach").checked = old.coach || $("p-coach").checked;
+      $("p-skill").value = $("p-skillVal").textContent = old.skill;
+      $("p-style").value = old.style;
+      if (!old.pace) { $("p-clockon").checked = old.clockOn; $("p-clockmin").value = old.total / 60000; $("p-clockinc").value = old.inc / 1000; }
+      showSetup();
+      if (revive(old, next)) return;
+    }
     if (next) begin(next); else start();
   };
   function setup() {
     const option = (value, text) => new Option(text, value);
     $("p-goals").append(...MC.coach.GOALS.map((g) => option(g.id, g.name)));
-    $("p-bot").append(...MC.coach.BOTS.map((b) => option(b.id, `${b.name}, rating ${b.r}`)), option("stockfish", "Stockfish, força ajustável"));
+    $("p-bot").append(...MC.coach.BOTS.map((b) => option(b.id, `${b.name}, Elo ${b.r}`)), option("stockfish", "Stockfish, força ajustável"));
     const t = MC.profile.get().test, exp = (MC.profile.get().intro || {}).exp;
     $("p-bot").value = MC.coach.testBot(t || MC.coach.newTest(exp)).id;
     P.board = new MC.Board($("p-board"), $("p-arrowLayer"), {
@@ -478,7 +540,8 @@
     ["p-preset", "p-bot", "p-clockon"].forEach((id) => ($(id).onchange = showSetup));
     $("p-coach").onchange = () => { if (!P.test && !P.goal) P.coach = $("p-coach").checked; };
     $("p-music").onchange = () => { MC.profile.set("settings.music", $("p-music").checked); MC.sound.apply(); };
-    $("p-start").onclick = start;
+    $("p-start").onclick = $("p-other").onclick = start;
+    document.addEventListener("visibilitychange", () => { if (document.hidden) keep(); }); // the clock of this turn
     $("p-hint").onclick = hint;
     $("p-flip").onclick = () => P.board.toggleFlip();
     $("p-undo").onclick = undo;

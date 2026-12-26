@@ -59,7 +59,8 @@ button.progress { background: var(--surface-2); color: transparent; opacity: 1; 
 .results button { display: block; padding: 8px 10px; border: 0; clip-path: none; background: none; color: var(--text); text-align: left; cursor: pointer; }
 .results button:hover, .results button:focus-visible { background: var(--line); }
 .results small { display: block; color: var(--text-2); font-size: 12px; }
-.results p { margin: 6px 10px; color: var(--text-2); }
+.results p { margin: 6px 10px; color: var(--text-2); overflow-wrap: anywhere; }
+.results .more { color: var(--primary); font-weight: 700; }
 
 /* 9. balloon with weight: position and tilt come from a spring in motion.js */
 .balloon { position: fixed; left: 0; top: 0; z-index: 30; max-width: 240px; padding: 7px 11px; background: var(--text); color: var(--bg); font-size: 13px; line-height: 1.35; pointer-events: none; transform-origin: 50% 0; opacity: 0; transition: opacity .12s; }

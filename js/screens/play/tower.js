@@ -59,7 +59,7 @@
     const vs = el("div", "versus"), you = el("div"), it = el("div"), rule = W.rule(run);
     const king = el("span", "you"); king.append(MC.piece("k", W.human(run)));
     you.append(king, el("b", "", MC.profile.get().name || "Você"));
-    it.append(MC.botFace(bot.id), el("b", "", bot.name), el("small", "", "rating " + bot.r));
+    it.append(MC.botFace(bot.id), el("b", "", bot.name), el("small", "", "Elo " + bot.r));
     vs.append(you, el("span", "vs", "VS"), it);
     const facts = el("div", "row fact"); facts.append(coins(run.fichas), el("span", "", `Placar ${run.score}`));
     box.replaceChildren(el("h2", "", `Andar ${run.floor + 1}`), vs, el("p", "", rule && rule.text ? `${bot.bio} ${rule.name}: ${rule.text}` : bot.bio), facts, Object.assign(el("button", "primary", "Lutar"), { onclick: () => MC.startTower() }));

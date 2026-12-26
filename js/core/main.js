@@ -176,7 +176,7 @@
   function initHeader() {
     MC.motion.tabs($("pillars"), "pillar-ind");
     MC.motion.tabs($("subnav"), "subtab-ind");
-    MC.motion.search($("gs"), find);
+    MC.motion.search($("gs"), find, { tips: ["garfo", "cravada", "roque"], more: { title: "Abrir o Glossário", open: () => MC.goTo("glossario") } });
     $("gs").addEventListener("focusin", () => MC.library.load().catch(() => {})); // concepts join the search once loaded
     MC.motion.menu($("menuBtn"), $("menu"), () => [
       ["Resolver puzzles", () => MC.goTo("puzzles")],

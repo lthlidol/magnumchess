@@ -41,6 +41,7 @@
 
   MC.initCourse = async function () {
     if (!L.index) MC.motion.skeleton($("cu-stages"), 4);
+    $("cu-stages").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("cu-stages").replaceChildren(el("p", "note", FAIL)); return; }
     const next = MC.nextStep(), srs = MC.srs.all(), done = K.list.filter(K.passed).length;
     MC.courseTrack($("cu-track"));
@@ -62,6 +63,7 @@
 
   MC.initSubject = async function () {
     const id = location.hash.split("/")[1];
+    $("cd-goal").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("cd-goal").textContent = FAIL; return; }
     if (location.hash.split("/")[1] !== id) return; // left while loading
     const c = K.byId[id];
@@ -92,21 +94,31 @@
     $("pr-meta").textContent = `Questão ${X.ok.length + 1} de ${X.list.length}`;
     X.ex.load(X.list[X.ok.length]);
     $("pr-skip").disabled = false;
+    MC.keep.set("exam", { c: X.course.id, ids: X.list.map((x) => x.id), ok: X.ok }); // closing the page does not lose the exam
   }
   function answered(ok, ms) {
     L.record(X.list[X.ok.length], ok, ms); // a miss comes back in the review
     X.ok.push(ok);
     if (X.ok.length < X.list.length) ask(); else end();
   }
-  function start() {
-    X.list = K.exam(X.course);
-    X.ok = [];
+  function start(kept) {
+    X.list = kept ? kept.list : K.exam(X.course);
+    X.ok = kept ? kept.ok : [];
     $("pr-result").replaceChildren();
     $("pr-skip").hidden = false;
     ask();
-    MC.effects.scene("begin", "Prova", X.course.name);
+    if (!kept) MC.effects.scene("begin", "Prova", X.course.name);
+  }
+  function offer(kept) {
+    X.list = []; X.ok = [];
+    $("pr-meta").textContent = $("pr-status").textContent = "";
+    $("pr-opts").replaceChildren();
+    $("pr-ask").textContent = `Você parou na questão ${kept.ok.length + 1} de ${kept.list.length}.`;
+    $("pr-skip").hidden = true;
+    $("pr-result").replaceChildren(button("primary", "Continuar de onde parou", () => start(kept)), button("", "Começar de novo", () => start()));
   }
   function end() {
+    MC.keep.drop("exam");
     const right = X.ok.filter(Boolean).length, c = X.course, had = K.passed(c), pass = K.finish(c, right, X.list.length), srs = MC.srs.all();
     const stage = K.stages.find((y) => y.courses.includes(c)), closed = pass && !had && stage.courses.every(K.passed), all = closed && K.list.every(K.passed);
     MC.effects.scene(pass ? "done" : "lose", pass ? "Aprovado" : "Ainda não", `${right} de ${X.list.length} certas`);
@@ -122,7 +134,7 @@
     const score = el("p", "bigscore");
     score.append(el("b", "", `${right}/${X.list.length}`), pass ? "Aprovado." : `Ainda não: a aprovação pede ${K.needed(X.list.length)}. Estude os tópicos abaixo e tente de novo.`);
     $("pr-result").replaceChildren(el("h2", "", "Resultado"), score,
-      pass ? button("primary", next.label, next.go) : button("primary", "Tentar de novo", start), button("", "Voltar à disciplina", () => open(c)));
+      pass ? button("primary", next.label, next.go) : button("primary", "Tentar de novo", () => start()), button("", "Voltar à disciplina", () => open(c)));
     if (closed) score.after(el("p", "", `Você concluiu a etapa "${stage.title}".${all ? " O diploma é seu." : ""}`));
     if (missed.length) $("pr-result").append(el("h3", "", "Para rever"), ...missed.map((m) => MC.conceptItem(m, srs)));
   }
@@ -143,6 +155,7 @@
     document.title = `Prova: ${c.name} | MagnumChess`;
     if (X.course === c && X.ok.length < X.list.length) return; // came back in the middle of it
     X.course = c;
-    start();
+    const s = MC.keep.get("exam"), list = s && s.c === id && Array.isArray(s.ids) ? s.ids.map((x) => L.exById[x]) : [];
+    if (list.length && list.every(Boolean) && Array.isArray(s.ok) && s.ok.length && s.ok.length < list.length) offer({ list, ok: s.ok }); else start();
   };
 })(window.MC);

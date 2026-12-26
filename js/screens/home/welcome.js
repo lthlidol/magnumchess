@@ -37,10 +37,10 @@
     step(4);
     // someone who does not know the rules has nothing to measure yet
     if (A.exp === "nunca") {
-      return tell("Então temos sorte: nenhum vício para corrigir. Primeiro as regras. Quando você souber mover todas as peças, eu trago cinco adversários para medir o seu nível.", "feliz",
+      return tell("Então temos sorte: nenhum vício para corrigir. Primeiro as regras. Quando você souber mover todas as peças, eu trago cinco adversários para medir a sua força.", "feliz",
         [["Começar pelas regras", () => MC.goTo("curso"), "primary"], ["Ver o site", () => MC.goTo("inicio")]]);
     }
-    tell(`Tenho um desafio: cinco partidas curtas, e eu digo o seu nível. ${A.exp === "serio" ? "Quem estuda costuma achar que já sabe o resultado. Quase sempre erra." : "A maioria deixa para depois. Curioso: são os mesmos que me perguntam por que não melhoram."} Dá para parar entre uma e outra. Aceita?`, "pensa",
+    tell(`Tenho um desafio: cinco partidas curtas, e eu estimo o seu Elo. ${A.exp === "serio" ? "Quem estuda costuma achar que já sabe o resultado. Quase sempre erra." : "A maioria deixa para depois. Curioso: são os mesmos que me perguntam por que não melhoram."} Dá para parar entre uma e outra. Aceita?`, "pensa",
       [["Aceito o desafio", MC.startTest, "primary"], ["Agora não", later]]);
   }
   function later() {
