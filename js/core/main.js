@@ -117,7 +117,20 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => ($("toast").textContent = ""), 6000);
   }
-  MC.profile.onGain = () => MC.habit.check().forEach((what) => {
+  // something new to wear: scene, sound, and Magno says what it is. After the end of a game, when he has already spoken
+  let telling = 0;
+  MC.unlocks = function () {
+    clearTimeout(telling);
+    telling = setTimeout(() => MC.effects.after(() => {
+      const names = MC.habit.news();
+      if (!names.length) return;
+      const list = names.length > 1 ? names.slice(0, -1).join(", ") + " e " + names[names.length - 1] : names[0];
+      MC.effects.scene("unlock", names.length > 1 ? "Estilos liberados" : "Estilo liberado", list);
+      MC.magno.add(`${names.length > 1 ? "Chegaram coisas novas" : "Chegou coisa nova"}: ${list}. Ficam no Perfil, em Aparência.`, ["Experimentar", () => { MC.goTo("perfil"); $("pf-pieces").scrollIntoView({ block: "center" }); }]);
+    }), 300);
+  };
+  MC.profile.onGain = () => { MC.unlocks(); gains(); };
+  const gains = () => MC.habit.check().forEach((what) => {
     toast(what === "goal" ? "Meta do dia cumprida. Magno anotou." : "As três missões de hoje, feitas: mais 15 XP.");
     MC.effects.scene("win", what === "goal" ? "Meta do dia" : "Missões", what === "goal" ? "Cumprida" : "As três feitas");
   });
@@ -168,6 +181,7 @@
     MC.motion.apply(MC.profile.get().settings.motion);
     MC.look.apply();
     MC.magno.init();
+    MC.habit.news(); // what is already open is not news
     // offline copy; the site works the same without it
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     const nav = $("pillars");

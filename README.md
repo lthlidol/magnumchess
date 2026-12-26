@@ -18,7 +18,7 @@ São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com 
 | 3ª Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
 | 4ª Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
 
-No total: 218 conceitos, 451 exercícios, 4881 puzzles, 18 aulas e 3865 linhas de abertura.
+No total: 218 conceitos, 451 exercícios, 4881 puzzles, 31 aulas e 3865 linhas de abertura.
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |
@@ -36,11 +36,17 @@ Na partida ele joga junto: comenta cada lance, para a partida quando um erro tem
 
 As dicas têm voz gravada; os comentários de lance saem num murmúrio. As músicas e os efeitos são feitos pelo próprio site: captura, ameaça, xeque, mate, vitória, derrota, empate e o começo e o fim de cada aula e etapa têm som e animação. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga no Perfil ou no botão ＋.
 
+## O tabuleiro
+
+Em todas as telas dá para arrastar a peça, clicar na origem e no destino, ou usar o teclado. Enquanto o adversário pensa, faça o seu próximo lance: ele fica marcado e é jogado assim que chegar a sua vez, se ainda for possível. Com o botão direito você desenha setas e círculos para planejar. O tabuleiro tem o mesmo tamanho em todas as telas e, no computador, cabe inteiro ao lado do painel, sem rolar a página.
+
 ## A Torre
+
+Chegar ao topo de cada torre libera peças, tabuleiro e fundo novos. Os adversários são apresentados só com uma piada: descobrir como cada um joga faz parte da luta.
 
 ![A Torre: oito andares, cada um com um adversário e seu rating](docs/img/torre.png)
 
-Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma carta. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos ratings: cada andar treina um golpe, do garfo ao ataque ao rei, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
+Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma carta. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos ratings: cada andar esconde um golpe, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
 
 Os ratings são do próprio site: ordenam os adversários e não equivalem a um rating oficial.
 

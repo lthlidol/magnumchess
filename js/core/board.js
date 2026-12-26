@@ -1,5 +1,5 @@
 "use strict";
-// Reusable click-to-move board. Renders from a chess.js game supplied by the
+// Reusable board: click, drag or keyboard. Renders from a chess.js game supplied by the
 // owner via callbacks. Promotes to queen, or asks when opts.choosePromo is set.
 (function (MC) {
   const NAMES = { p: "peão", n: "cavalo", b: "bispo", r: "torre", q: "dama", k: "rei" };
@@ -38,7 +38,7 @@
   };
 
   class Board {
-    // opts: { getGame():Chess, onMove(from,to,promo)->bool, interactive:bool }
+    // opts: { getGame():Chess, onMove(from,to,promo)->bool, interactive:bool, premove(): colour that may plan a move now, or null }
     constructor(boardEl, arrowEl, opts) {
       this.el = boardEl;
       this.svg = arrowEl;
@@ -51,9 +51,85 @@
       this.hint = null;
       this.marks = []; // squares to point out, with no other meaning
       this.queue = []; // moves made since the last drawing, for world/effects.js
+      this.pre = null; // {from, to}: move planned while the opponent thinks
+      this.plans = []; // arrows and circles drawn by the player: "e2e4", or "e4e4" for a circle
+      this.grab = null; // piece being dragged
       MC.gridNav(boardEl);
+      boardEl.addEventListener("pointerdown", (e) => this.down(e));
+      boardEl.addEventListener("contextmenu", (e) => e.preventDefault()); // the right button draws
+      boardEl.addEventListener("keydown", (e) => { if (e.key === "Escape") { this.drop(null); this.pre = this.sel = null; this.plans = []; this.render(); this.drawArrow(); } });
+      addEventListener("pointermove", (e) => this.drag(e));
+      addEventListener("pointerup", (e) => this.up(e));
+      addEventListener("pointercancel", () => this.drop(null));
     }
-    setLastMove(m) { this.lastMove = m; if (m) this.queue.push(m); else this.queue = []; }
+    // ---- dragging: the piece follows the pointer, and letting go is the second click
+    movable(sq) {
+      if (this.opts.onSquare || this.opts.interactive === false) return false;
+      const game = this.opts.getGame(), p = game.get(sq);
+      return !!p && p.color === (this.planning() || game.turn());
+    }
+    planning() { return this.opts.premove ? this.opts.premove() : null; }
+    squareAt(e) { const d = document.elementFromPoint(e.clientX, e.clientY), s = d && d.closest("[data-sq]"); return s && this.el.contains(s) ? s.dataset.sq : null; }
+    down(e) {
+      const sq = this.squareAt(e);
+      if (!sq) return;
+      if (e.button === 2) { this.line = { sq, id: e.pointerId }; return; }
+      if (e.button || !e.isPrimary) return;
+      if (this.plans.length) { this.plans = []; this.drawArrow(); }
+      if (this.movable(sq)) this.grab = { sq, x: e.clientX, y: e.clientY, id: e.pointerId, ghost: null };
+    }
+    drag(e) {
+      const g = this.grab;
+      if (!g || e.pointerId !== g.id) return;
+      if (!g.ghost) {
+        if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5) return; // still a click
+        const p = this.opts.getGame().get(g.sq), size = this.el.clientWidth / 8;
+        if (!p || !this.movable(g.sq)) { this.grab = null; return; }
+        this.el.setPointerCapture(g.id);
+        g.ghost = document.createElement("div");
+        g.ghost.className = "held";
+        g.ghost.style.width = g.ghost.style.height = size + "px";
+        g.ghost.append(MC.piece(p.type, p.color));
+        document.body.append(g.ghost);
+        if (this.sel === g.sq) this.render(); else { this.sel = null; this.onClick(g.sq); }
+      }
+      g.ghost.style.translate = `calc(${e.clientX}px - 50%) calc(${e.clientY}px - 50%)`;
+      const over = this.squareAt(e);
+      if (over !== g.over) { g.over = over; this.el.querySelectorAll(".over").forEach((d) => d.classList.remove("over")); const d = over && this.el.querySelector(`[data-sq="${over}"]`); if (d) d.classList.add("over"); }
+    }
+    up(e) {
+      if (this.line && e.pointerId === this.line.id && e.button === 2) {
+        const to = this.squareAt(e), plan = this.line.sq + to;
+        this.line = null;
+        if (to) { this.plans = this.plans.includes(plan) ? this.plans.filter((p) => p !== plan) : [...this.plans, plan]; this.drawArrow(); }
+      } else if (this.grab && e.pointerId === this.grab.id) this.drop(this.squareAt(e));
+    }
+    drop(to) {
+      const g = this.grab;
+      this.grab = null;
+      if (!g || !g.ghost) return;
+      g.ghost.remove();
+      if (to && to !== g.sq) {
+        this.dropped = true; // already there: effects.js does not slide it again
+        this.onClick(to);
+        if (!this.queue.length) this.dropped = false;
+      } else this.render();
+      this.skip = true; // some browsers send a click after the drop
+      setTimeout(() => (this.skip = false));
+    }
+    // where a piece may be sent while the other side is to move: its moves as if it were its turn, and squares of its own side it protects
+    planTargets(from) {
+      const f = this.opts.getGame().fen().split(" "), map = MC.pieceMap(f.join(" ")), me = map[from].color, g = new Chess();
+      f[1] = me; f[3] = "-";
+      g.load(f.join(" "));
+      const own = Object.keys(map).filter((s) => map[s].color === me && MC.attackers(map, s.charCodeAt(0) - 97, +s[1] - 1, me).some((a) => MC.FILES[a.f] + (a.r + 1) === from));
+      const pawn = map[from].type === "p" ? [-1, 1].map((d) => (MC.FILES[from.charCodeAt(0) - 97 + d] || "") + (+from[1] + (me === "w" ? 1 : -1))).filter((s) => s.length === 2 && !own.includes(s)) : []; // something may arrive there
+      return new Set([...pawn, ...g.moves({ square: from, verbose: true }).map((m) => m.to), ...own]);
+    }
+    // the planned move, once: the owner plays it if it is still legal
+    takePlan() { const p = this.pre; this.pre = null; return p; }
+
+    setLastMove(m) { this.lastMove = m; if (this.plans.length) { this.plans = []; this.drawArrow(); } if (m) this.queue.push(m); else this.queue = []; }
     setHint(sq) { this.hint = sq || null; this.render(); }
     setHanging(list) {
       const old = this.hanging;
@@ -73,7 +149,8 @@
       if (this.ask) { this.ask.remove(); this.ask = null; }
       const targets = new Set();
       if (this.sel && this.opts.interactive !== false) {
-        game.moves({ square: this.sel, verbose: true }).forEach((m) => targets.add(m.to));
+        if (this.planning()) { if (game.get(this.sel)) this.planTargets(this.sel).forEach((s) => { if (!game.get(s) || game.get(s).color !== this.planning()) targets.add(s); }); }
+        else game.moves({ square: this.sel, verbose: true }).forEach((m) => targets.add(m.to));
       }
       const hang = new Set(this.hanging.map((h) => h.square));
       const inCheck = this.lastMove && /[+#]$/.test(this.lastMove.san) ? game.turn() : ""; // only after a move: an exercise may ask who is in check
@@ -88,7 +165,10 @@
           d.dataset.sq = sq;
           const checked = !!cell && cell.type === "k" && cell.color === inCheck;
           if (checked) d.classList.add("incheck");
-          d.setAttribute("aria-label", MC.squareLabel(sq, cell) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (targets.has(sq) ? ", lance possível" : ""));
+          d.setAttribute("aria-label", MC.squareLabel(sq, cell) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (targets.has(sq) ? ", lance possível" : "") + (this.pre && this.pre.to === sq ? ", lance planejado" : ""));
+          if (this.pre && (this.pre.from === sq || this.pre.to === sq)) d.classList.add("pre");
+          if (cell && this.movable(sq)) d.classList.add("mine");
+          if (this.grab && this.grab.ghost && this.grab.sq === sq) d.classList.add("lifted");
           d.setAttribute("aria-pressed", this.sel === sq);
           if (this.sel === sq) d.classList.add("sel");
           if (this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
@@ -103,7 +183,7 @@
             dot.className = "dot-move" + (cell ? " cap" : "");
             d.appendChild(dot);
           }
-          d.addEventListener("click", () => this.onClick(sq));
+          d.addEventListener("click", () => { if (!this.skip) this.onClick(sq); });
           el.appendChild(d);
         }
       }
@@ -115,7 +195,16 @@
       if (this.opts.onSquare) return this.opts.onSquare(sq);
       if (this.opts.interactive === false) return;
       const game = this.opts.getGame();
-      const piece = game.get(sq);
+      const piece = game.get(sq), mine = this.planning();
+      if (mine) {
+        const from = this.sel !== sq && this.sel, own = !!piece && piece.color === mine;
+        this.pre = null;
+        // by click, one's own piece is another choice; dragged onto it, the move takes back there
+        if (from && game.get(from) && (!own || this.dropped) && this.planTargets(from).has(sq)) { this.pre = { from, to: sq }; this.sel = null; MC.sound.fx("plan"); }
+        else { this.sel = own ? sq : null; if (own) MC.sound.fx("pick"); }
+        this.render();
+        return;
+      }
       if (this.sel && this.sel !== sq) {
         const from = this.sel, to = sq;
         this.sel = null;
@@ -161,19 +250,22 @@
       const svg = this.svg;
       if (!svg) return;
       svg.innerHTML = "";
-      if (!this.arrow) return;
+      if (!this.arrow && !this.plans.length) return;
       const size = this.el.clientWidth / 8;
       svg.setAttribute("width", size * 8);
       svg.setAttribute("height", size * 8);
-      const a = this.squareCenter(this.arrow.slice(0, 2), size);
-      const b = this.squareCenter(this.arrow.slice(2, 4), size);
-      const head = size * 0.33, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
-      const bx = b.x - (dx / len) * head, by = b.y - (dy / len) * head;
       svg.innerHTML =
         '<defs><marker id="ah" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
-        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
-        `<line x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
-        'stroke-linecap="butt" opacity="0.85" marker-end="url(#ah)"/>';
+        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker><marker id="ahp" class="plan" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
+        [...this.plans.map((p) => this.arrowLine(p, size, " class=\"plan\"")), this.arrow ? this.arrowLine(this.arrow, size, "") : ""].join("");
+    }
+    arrowLine(uci, size, more) {
+      const a = this.squareCenter(uci.slice(0, 2), size), b = this.squareCenter(uci.slice(2, 4), size);
+      if (uci.slice(0, 2) === uci.slice(2, 4)) return `<circle${more} cx="${a.x}" cy="${a.y}" r="${size * .42}" fill="none" stroke="currentColor" stroke-width="${size * .08}"/>`;
+      const head = size * 0.33, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      const bx = b.x - (dx / len) * head, by = b.y - (dy / len) * head;
+      return `<line${more} x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
+        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${more ? "ahp" : "ah"})"/>`;
     }
   }
   MC.Board = Board;

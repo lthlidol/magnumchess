@@ -23,7 +23,7 @@
  ]
 },
 {
- "id": "presente-grego",
+ "id": "presente-grego", "lesson": "presente",
  "name": "Presente grego",
  "intl": "Greek gift",
  "aka": ["sacrifício em h7"],
@@ -623,7 +623,7 @@
  "exercises": [
   {"id":"oposicao-1","task":17,"start":"8/3k4/8/4K3/4P3/8/8/8 b - - 0 1","ask":"Pretas jogam. Só um lance empata.","kind":"move","accept":["Ke7"],"then":[],"why":"O rei toma a oposição e barra a passagem."}
  ],
- "lesson": "f-peao"
+ "lesson": "f-oposicao"
 },
 {
  "id": "oposicao-distante",
@@ -861,7 +861,7 @@
  ]
 },
 {
- "id": "torre-atras",
+ "id": "torre-atras", "lesson": "passado",
  "name": "Torre atrás do peão passado",
  "intl": "Rook behind the passed pawn",
  "aka": ["regra de Tarrasch"],
@@ -954,7 +954,7 @@
  ]
 },
 {
- "id": "bispo-errado",
+ "id": "bispo-errado", "lesson": "f-bispo",
  "name": "Bispo da cor errada",
  "intl": "Wrong-colored bishop",
  "aka": ["peão de torre com bispo errado"],

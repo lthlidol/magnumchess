@@ -61,6 +61,15 @@
         text: "Terceiro princípio: rei seguro. Faça o roque (clique no rei e depois em g1).",
         win: "O rei sai do centro e a torre entra no jogo. Evite repetir peças e sair cedo com a dama." },
     ] },
+    { id: "antes", level: "Iniciante", title: "Antes de soltar a peça", steps: [
+      { fen: "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", arrow: "f3e5",
+        text: "O peão de e5 parece de graça. Antes de tomar, faça a pergunta que evita metade das derrotas: se eu jogar isso, qual é a pior resposta? Aqui é a dama em g5, que ataca o cavalo e o peão de g2 ao mesmo tempo." },
+      { fen: "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", ok: ["Nxd4"],
+        text: "Resolva sem cair na isca: tire do tabuleiro a peça que veio atacar.", win: "Trocar o cavalo de d4 acaba com a armadilha. Presente que o rival deixa à vista merece uma segunda olhada." },
+      { fen: "6k1/p4ppp/4pn2/3p4/8/2N5/5PPP/R2R2K1 w - - 0 1", ok: ["Rxa7"],
+        text: "Dois peões ao alcance. Conte: em d5 você ataca com duas peças e as pretas defendem com duas. Em a7, quantas defendem? Tome o certo.",
+        win: "Com ataque igual à defesa, a troca em d5 perderia uma peça por um peão. O de a7 não tinha defensor." },
+    ] },
     { id: "pastor", level: "Iniciante", title: "Defender o mate do pastor", steps: [
       { fen: "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3", arrow: "h5f7",
         text: "Dama em h5 e bispo em c4 miram f7. Se você não reagir, vem Qxf7 mate. É a armadilha mais comum contra iniciantes." },
@@ -100,6 +109,32 @@
         text: "A torre de e1 mira o rei, mas seu cavalo está no meio. Quando ele sai, é xeque, e ele pode ir aonde quiser. Escolha a casa que ataca a dama.",
         win: "As pretas precisam cuidar do xeque e não podem salvar a dama." },
     ] },
+    { id: "atracao", level: "Intermediário", title: "Atração", steps: [
+      { fen: "6k1/1p1q1ppp/8/5N2/8/8/5PPP/2R3K1 w - - 0 1", ok: ["Rc8+"],
+        text: "Se a dama preta estivesse em c8, o cavalo daria garfo em e7. Então faça-a ir para lá.", win: "Entregar a torre para trazer a dama à casa ruim é uma atração." },
+      { fen: "2q3k1/1p3ppp/8/5N2/8/8/5PPP/6K1 w - - 0 2", ok: ["Ne7+"],
+        text: "A dama veio. Cobre a conta.", win: "Garfo no rei e na dama. Quando um golpe quase funciona, pergunte que peça precisaria estar em outra casa." },
+    ] },
+    { id: "desvio", level: "Intermediário", title: "Desvio e sobrecarga", steps: [
+      { fen: "3r2k1/3q1ppp/8/8/Q7/8/5PPP/4R1K1 w - - 0 1", ok: ["Qxd7"],
+        text: "A torre de d8 tem dois empregos: defende a dama e guarda a última fileira. Obrigue-a a escolher.", win: "Se a torre toma em d7, a última fileira fica vazia." },
+      { fen: "6k1/3r1ppp/8/8/8/8/5PPP/4R1K1 w - - 0 2", ok: ["Re8#"], text: "Ela escolheu a dama. Termine.", win: "Peça com duas tarefas é uma fraqueza, mesmo bem colocada." },
+      { fen: "3q2k1/5ppp/8/3b4/8/8/3Q1PPP/4R1K1 w - - 0 1", ok: ["Qxd5"],
+        text: "Outra peça sobrecarregada, agora a dama preta. Aproveite.", win: "Se a dama recaptura, a torre dá mate em e8. O bispo parecia defendido, e não estava." },
+    ] },
+    { id: "intermediario", level: "Intermediário", title: "Lance intermediário", steps: [
+      { fen: "r4rk1/ppp1bppp/8/3N4/3q4/8/PPP2PPP/3R1RK1 w - - 0 1", ok: ["Nxe7+"],
+        text: "A dama preta acabou de tomar a sua em d4, e a torre pode recapturar. A recaptura vai fugir? Procure antes um lance com xeque.",
+        win: "O rei precisa responder, e só então a torre toma a dama: um bispo a mais. Recapturar não é obrigatório na mesma hora." },
+      { fen: "r4r1k/ppp1Nppp/8/8/3q4/8/PPP2PPP/3R1RK1 w - - 1 2", ok: ["Rxd4"], text: "Agora sim.", win: "Regra prática: antes de toda recaptura automática, olhe os xeques." },
+    ] },
+    { id: "legal", level: "Intermediário", title: "Cravada que não segura", steps: [
+      { fen: "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5", ok: ["Nxe5"],
+        text: "O cavalo de f3 está cravado na dama, mas essa cravada é relativa: ele pode sair, se o que vem depois valer mais. O rei preto está no centro e só o bispo de g4 já se desenvolveu. Ouse.",
+        win: "Se as pretas tomam a dama, levam mate. Se tomam o cavalo, a sua dama toma o bispo de g4 e você fica com um peão a mais." },
+      { fen: "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6", ok: ["Bxf7+"], text: "Elas tomaram a dama. Xeque.", win: "O rei só tem e7." },
+      { fen: "rn1q1bnr/ppp1kB1p/3p2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R w KQ - 1 7", ok: ["Nd5#"], text: "Três peças leves contra um rei. Dê mate.", win: "É o mate de Légal. O recado para o outro lado: com o rei no centro, não conte com cravadas relativas." },
+    ] },
     // ---------- Avançado ----------
     { id: "defensor", level: "Avançado", title: "Eliminar o defensor", steps: [
       { fen: "r4rk1/ppq2ppp/5n2/6B1/8/2PQ4/PPB2PPP/4R1K1 w - - 0 1", arrow: "d3h7",
@@ -118,6 +153,43 @@
       { fen: "6k1/2p5/1pp5/P7/8/8/8/6K1 w - - 0 3", ok: ["a6"],
         text: "Finalize: qual peão corre para a promoção?",
         win: "O rei preto está longe demais para alcançá-lo." },
+    ] },
+    { id: "abafado", level: "Avançado", title: "Mate abafado", steps: [
+      { fen: "5r1k/6pp/7N/8/2Q5/8/1q3PPP/6K1 w - - 0 1", ok: ["Qg8+"],
+        text: "O rei preto tem uma casa livre, g8. Tape-a com uma peça dele.", win: "O rei não pode tomar a dama, porque o cavalo a defende. Só a torre pode." },
+      { fen: "6rk/6pp/7N/8/8/8/1q3PPP/6K1 w - - 0 2", ok: ["Nf7#"], text: "O rei ficou cercado pelas próprias peças. Termine.", win: "O cavalo é a única peça que ataca por cima da muralha." },
+    ] },
+    { id: "presente", level: "Avançado", title: "Presente grego", steps: [
+      { fen: "rnbq1rk1/pp3ppp/4p3/2ppP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 8",
+        text: "Confira três sinais antes de sacrificar em h7: seu bispo mira a casa, o cavalo chega a g5 com apoio, e a dama chega a h5. Falta ainda ver quem defende: o cavalo preto não está em f6. Tudo certo aqui." },
+      { fen: "rnbq1rk1/pp3ppp/4p3/2ppP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 8", ok: ["Bxh7+"], text: "Então entregue o bispo.", win: "O rei sai de trás dos peões." },
+      { fen: "rnbq1r2/pp3ppk/4p3/2ppP3/1b1P4/2N2N2/PPP2PPP/R1BQK2R w KQ - 0 9", ok: ["Ng5+"], text: "O rei tomou. Traga a segunda peça com xeque.", win: "Cada lance do ataque deve trazer uma peça nova, sem dar tempo ao rei." },
+      { fen: "rnbq1rk1/pp3pp1/4p3/2ppP1N1/1b1P4/2N5/PPP2PPP/R1BQK2R w KQ - 2 10", ok: ["Qh5"], text: "O rei voltou para g8. Chame a dama.", win: "Ameaça mate em h7. As pretas precisam abrir f8 para o rei fugir, e a dama e o cavalo vão atrás." },
+    ] },
+    // ---------- Estratégia ----------
+    { id: "setima", level: "Estratégia", title: "Coluna aberta e sétima fileira", steps: [
+      { fen: "5rk1/pp3ppp/4p3/8/8/4P3/PP3PPP/2R3K1 w - - 0 1",
+        text: "Coluna aberta não tem peões. A torre que a ocupa primeiro ganha uma estrada, e o destino costuma ser a sétima fileira: ali os peões ainda estão em casa e o rei fica preso atrás deles." },
+      { fen: "5rk1/pp3ppp/4p3/8/8/4P3/PP3PPP/2R3K1 w - - 0 1", ok: ["Rc7"], text: "Siga a estrada até o fim.", win: "A torre ataca b7, e a torre preta vira guarda de peão. Uma peça ativa e outra passiva valem mais do que parece na contagem." },
+      { fen: "5rk1/1R1R2pp/8/8/8/8/r4PPP/6K1 w - - 0 1", ok: ["Rxg7+"], text: "Duas torres na sétima. Cuidado: as pretas ameaçam mate na sua primeira fileira. Ataque com xeques.", win: "O rei vai para h8, a torre toma h7 com xeque e a outra dá mate em g7." },
+    ] },
+    { id: "posto", level: "Estratégia", title: "Casa forte para o cavalo", steps: [
+      { fen: "r2q1rk1/pp2bppp/3p4/4p3/4P3/2N5/PPP2PPP/R2Q1RK1 w - - 0 1",
+        text: "Olhe para d5: nenhum peão preto pode mais atacar essa casa, porque o peão c saiu e o peão e já passou. Um buraco assim é permanente. Peão não anda para trás." },
+      { fen: "r2q1rk1/pp2bppp/3p4/4p3/4P3/2N5/PPP2PPP/R2Q1RK1 w - - 0 1", ok: ["Nd5"], text: "Ocupe o buraco com a peça que mais gosta dele.", win: "No centro, o cavalo alcança oito casas e nenhum peão o expulsa. Antes de avançar um peão seu, veja que casa ele deixa de defender." },
+    ] },
+    { id: "passado", level: "Estratégia", title: "Peão passado", steps: [
+      { fen: "6k1/5pp1/7p/8/P7/4R2P/1r3PP1/6K1 w - - 0 1",
+        text: "Peão passado não tem peão rival à frente nem nas colunas ao lado. Quanto mais ele avança, mais peças o adversário gasta para vigiá-lo. A melhor companhia é a torre atrás dele: cada passo do peão aumenta o alcance dela." },
+      { fen: "6k1/5pp1/7p/8/P7/4R2P/1r3PP1/6K1 w - - 0 1", ok: ["Ra3"], text: "Ponha a torre atrás do peão.", win: "Se a torre preta chegasse antes a a2, a sua teria de ficar na frente do próprio peão." },
+      { fen: "2r3k1/P4ppp/8/8/8/8/1R3PPP/6K1 w - - 0 1", ok: ["Rb8"], text: "O peão chegou à sétima e a torre preta está presa a ele. Ache o lance que decide.", win: "Se a torre toma, o peão toma e promove com mate. Se não toma, o peão promove do mesmo jeito." },
+    ] },
+    { id: "trocar", level: "Estratégia", title: "Trocar quando se está ganhando", steps: [
+      { fen: "6k1/5ppp/8/8/8/3Q1B1P/5PP1/4q1K1 w - - 0 1", ok: ["Qf1"],
+        text: "Você tem um bispo a mais, e a dama é a única peça preta que ainda pode complicar a sua vida. Saia do xeque oferecendo a troca das damas.",
+        win: "Com vantagem de peças, troque peças. Com vantagem menor, guarde os seus peões: são eles que viram dama no fim." },
+      { fen: "8/8/1k6/p7/Pp6/1P2B3/6K1/8 b - - 0 1",
+        text: "O outro lado da regra: quem está atrás troca peões, não peças. Se todos os peões somem, um bispo sozinho não dá mate, e meio ponto foi salvo." },
     ] },
     // ---------- Finais ----------
     { id: "f-dama", level: "Finais", title: "Rei e dama contra rei", play: ["4k3/8/8/8/8/8/8/3QK3 w - - 0 1", "w"], steps: [
@@ -147,6 +219,14 @@
         text: "Você joga primeiro e o rei preto está fora do quadrado.", win: "O quadrado encolheu e o rei continua de fora. O peão promove." },
       { fen: "8/8/8/2k5/7P/8/8/K7 b - - 0 1", ok: ["Kd6", "Kd5", "Kd4"],
         text: "Mesma posição, vez das pretas. Entre no quadrado.", win: "Chegando à coluna d a tempo, o rei alcança o peão." },
+    ] },
+    { id: "f-oposicao", level: "Finais", title: "Oposição", play: ["8/8/3k4/8/2K5/3P4/8/8 b - - 0 1", "b"], steps: [
+      { fen: "8/8/3k4/8/3K4/3P4/8/8 b - - 0 1", text: "Os reis estão frente a frente, com uma casa no meio. Quem precisa jogar tem de abrir passagem. Por isso, em final de peões, ser a sua vez pode ser um problema." },
+      { fen: "8/8/3k4/8/2K5/3P4/8/8 b - - 0 1", ok: ["Kc6"], text: "Você joga de pretas e quer empatar. Fique de frente para o rei branco.", win: "Agora é ele quem precisa ceder. Onde ele for, fique de frente outra vez." },
+    ] },
+    { id: "f-bispo", level: "Finais", title: "Bispo da cor errada", steps: [
+      { fen: "7k/8/6KP/8/8/3B4/8/8 b - - 0 1", text: "Bispo e peão a mais, e mesmo assim é empate. O peão da torre promove em h8, uma casa escura, e o bispo anda pelas claras: ninguém tira o rei do canto." },
+      { fen: "8/5k2/7P/8/8/3B1K2/8/8 b - - 0 1", ok: ["Kg8"], text: "Salve meio ponto: corra para o canto certo.", win: "De g8 o rei chega a h8 e não sai mais. Perdendo, procure este final. Ganhando, evite-o." },
     ] },
     { id: "f-lucena", level: "Finais", title: "Torres: posição de Lucena", play: ["6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1", "w"], steps: [
       { fen: "6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1",

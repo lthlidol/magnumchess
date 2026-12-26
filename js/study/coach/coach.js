@@ -9,14 +9,14 @@
   // `casual` = chance of a move played without thinking; `temp` = how much worse a thought move may be, in centipawns.
   // `r` is the rating inside this site: it orders the opponents and estimates the player. It is not measured against real players.
   const BOTS = [
-    { id: "pingo", name: "Pingo", r: 100, casual: .6, temp: 300, depth: 1, bio: "Acabou de aprender como as peças andam." },
-    { id: "trote", name: "Trote", r: 250, casual: .4, temp: 220, depth: 2, bio: "Ataca com gosto e esquece de defender." },
-    { id: "faisca", name: "Faísca", r: 400, casual: .27, temp: 160, depth: 2, bio: "Vê capturas, mas deixa peças soltas." },
-    { id: "bento", name: "Bento", r: 600, casual: .17, temp: 120, depth: 3, bio: "Joga firme e se distrai de vez em quando." },
-    { id: "iris", name: "Íris", r: 800, casual: .1, temp: 90, depth: 4, bio: "Conhece os golpes básicos. Cuidado com garfos." },
-    { id: "regua", name: "Régua", r: 1000, casual: .05, temp: 60, depth: 5, bio: "Calcula alguns lances e pune descuidos." },
-    { id: "sombra", name: "Sombra", r: 1250, casual: .02, temp: 40, depth: 7, bio: "Erra pouco e espera o seu erro." },
-    { id: "muralha", name: "Muralha", r: 1500, casual: 0, temp: 25, depth: 9, bio: "Quase não dá chances." },
+    { id: "pingo", name: "Pingo", r: 100, casual: .6, temp: 300, depth: 1, bio: "Achou o tabuleiro bonito e sentou." },
+    { id: "trote", name: "Trote", r: 250, casual: .4, temp: 220, depth: 2, bio: "Perdeu a ferradura e o horário. A pose, nunca." },
+    { id: "faisca", name: "Faísca", r: 400, casual: .27, temp: 160, depth: 2, bio: "Toma um café antes do café." },
+    { id: "bento", name: "Bento", r: 600, casual: .17, temp: 120, depth: 3, bio: "Diz que joga há trinta anos. Não diz como." },
+    { id: "iris", name: "Íris", r: 800, casual: .1, temp: 90, depth: 4, bio: "Viu você chegar antes de você decidir vir." },
+    { id: "regua", name: "Régua", r: 1000, casual: .05, temp: 60, depth: 5, bio: "Alinha as peças antes de começar. E durante. E depois." },
+    { id: "sombra", name: "Sombra", r: 1250, casual: .02, temp: 40, depth: 7, bio: "Ninguém se lembra de ter convidado." },
+    { id: "muralha", name: "Muralha", r: 1500, casual: 0, temp: 25, depth: 9, bio: "Tentaram puxar conversa. Ela ganhou a conversa." },
   ];
 
   // ---------- why a move was bad ----------

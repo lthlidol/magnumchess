@@ -40,6 +40,7 @@
         games: arr(p.test.games).filter((g) => g && MC.coach.bot(g.b) && [0, .5, 1].includes(g.s)).slice(0, MC.coach.GAMES).map((g) => ({ b: g.b, s: g.s })) } : null,
       tower: cleanTower(p.tower, "classica"),
       towers: { tatica: cleanTower(obj(p.towers).tatica, "tatica") },
+      freed: Array.isArray(p.freed) ? p.freed.filter((x) => typeof x === "string" && /^[a-z]+:[a-z]+$/.test(x)).slice(0, 50) : null,
       towerAt: p.towerAt === "tatica" ? "tatica" : "classica",
       best: mapObj(p.best, (k, v) => /^[a-z]+$/.test(k) && num(v) > 0, (v) => num(v)),
       stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "goals", "missions"].map((k) => [k, num(stats[k])])),

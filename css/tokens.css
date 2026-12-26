@@ -72,6 +72,7 @@
   --sq-select: #ffd24a;
   --sq-last-light: #f8e39a;
   --sq-last-dark: #dcbc4c;
+  --sq-plan: #f0a48c;        /* move planned for later */
   --mark: #1f2e86;           /* hint, arrow, legal moves, keyboard cursor */
   --hang: #c2185b;
   --pc-white: #ffffff;
@@ -94,6 +95,7 @@
   /* box with one dot missing in each corner */
   --notch: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
   --tap: 44px;
+  --bars: 123px;             /* header and row of screens, on a wide window */
 }
 html[data-theme="light"] {
   color-scheme: light;
@@ -120,4 +122,8 @@ html[data-theme="light"] {
 html[data-board="madeira"] { --sq-light: #f6e6c6; --sq-dark: #cf9d63; }
 html[data-board="jardim"] { --sq-light: #eef3d8; --sq-dark: #8fb377; }
 html[data-board="ameixa"] { --sq-light: #f7e4ef; --sq-dark: #c893bd; }
+html[data-board="obsidiana"] { --sq-light: #d3d7e6; --sq-dark: #8a90ab; }
+html[data-board="feltro"] { --sq-light: #ddf3e6; --sq-dark: #6db596; }
+html[data-pieces="ouro"] { --pc-white: #ffe9a8; --pc-black: #4a1024; }
+html[data-pieces="holo"] { --pc-white: #dcf7ff; --pc-black: #45157a; }
 html[data-pieces="neon"] { --pc-white: #8effe0; --pc-black: #4a0d5e; }

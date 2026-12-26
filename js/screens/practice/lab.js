@@ -52,7 +52,10 @@
         const ch = L.grid[sq];
         d.setAttribute("aria-label", MC.squareLabel(sq, ch && { type: ch.toLowerCase(), color: ch === ch.toUpperCase() ? "w" : "b" }));
         if (ch) d.appendChild(MC.piece(ch.toLowerCase(), ch === ch.toUpperCase() ? "w" : "b"));
+        if (ch) d.classList.add("mine");
+        if (L.board.grab && L.board.grab.sq === sq && L.board.grab.ghost) d.classList.add("lifted");
         d.onclick = () => {
+          if (L.board.skip) return; // it was the end of a drag
           if (L.sel === "x" || !L.sel) delete L.grid[sq];
           else L.grid[sq] = L.sel;
           render();
@@ -87,7 +90,15 @@
     MC._labInit = true;
     L.grid = placementToGrid(START.placement);
     buildPalette();
-    MC.gridNav($("lab-board"));
+    // only the dragging of the board is used here: any piece goes to any square
+    L.board = new MC.Board($("lab-board"), null, { getGame: () => ({ get: (sq) => ({ type: L.grid[sq].toLowerCase(), color: L.grid[sq] < "a" ? "w" : "b" }) }) });
+    Object.assign(L.board, {
+      render, movable: (sq) => !!L.grid[sq],
+      onClick(sq) {
+        if (this.sel) { L.grid[sq] = L.grid[this.sel]; delete L.grid[this.sel]; this.sel = null; } else this.sel = sq;
+        render();
+      },
+    });
     $("lab-side").onclick = () => {
       L.side = L.side === "w" ? "b" : "w";
       $("lab-side").textContent = "Jogam: " + (L.side === "w" ? "brancas" : "pretas");

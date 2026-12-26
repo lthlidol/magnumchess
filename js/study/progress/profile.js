@@ -13,6 +13,7 @@
     test: null, // level test: {r, games: [{b: bot, s: score}], end}
     tower: { run: null, best: 0, score: 0, tops: 0 }, // Torre: the climb going on (MC.tower.newRun), highest floor beaten, best score, times at the top
     towers: { tatica: { run: null, best: 0, score: 0, tops: 0 } }, // the same for the other Torre
+    freed: null, // looks whose opening was already announced: "board:feltro"
     towerAt: "classica", // the one on the screen
     best: {}, // records of Reflexos by mode
     stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0, drills: 0, goals: 0, missions: 0 },

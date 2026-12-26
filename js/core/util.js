@@ -7,7 +7,7 @@ window.MC = window.MC || {};
   const SVG = "http://www.w3.org/2000/svg";
   // draws the piece in the chosen style; MC.restyle does it again for the ones already on screen
   function paint(svg, type) {
-    const set = MC.SPRITES[(MC.profile && MC.profile.get().settings.pieces) || "classico"] || MC.SPRITES.classico; // "neon" is the classic drawing in other colours
+    const set = MC.SPRITES[(MC.profile && MC.profile.get().settings.pieces) || "classico"] || MC.SPRITES.classico; // "neon", "ouro" and "holo" are the classic drawing in other colours
     svg.setAttribute("viewBox", `0 0 ${set.size} ${set.size}`);
     [...svg.children].forEach((path, i) => path.setAttribute("d", set[type][i]));
   }

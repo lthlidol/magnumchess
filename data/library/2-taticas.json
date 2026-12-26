@@ -268,7 +268,7 @@
  "lesson": "defensor"
 },
 {
- "id": "desvio",
+ "id": "desvio", "lesson": "desvio",
  "name": "Desvio",
  "intl": "Deflection",
  "aka": ["sacrifício de desvio","desvio da peça defensora"],
@@ -291,7 +291,7 @@
  ]
 },
 {
- "id": "atracao",
+ "id": "atracao", "lesson": "atracao",
  "name": "Atração",
  "intl": "Decoy",
  "aka": ["sacrifício de atração","engodo"],
@@ -315,7 +315,7 @@
  ]
 },
 {
- "id": "sobrecarga",
+ "id": "sobrecarga", "lesson": "desvio",
  "name": "Sobrecarga",
  "intl": "Overloading",
  "aka": ["peça sobrecarregada"],
@@ -384,7 +384,7 @@
  ]
 },
 {
- "id": "lance-intermediario",
+ "id": "lance-intermediario", "lesson": "intermediario",
  "name": "Lance intermediário",
  "intl": "Zwischenzug",
  "aka": ["ataque intermediário","intermezzo","entrelance"],
@@ -663,7 +663,7 @@
  ]
 },
 {
- "id": "calculo",
+ "id": "calculo", "lesson": "antes",
  "name": "Xeques, capturas e ameaças",
  "intl": "Checks, captures, threats",
  "aka": ["lances candidatos"],
@@ -734,7 +734,7 @@
  ]
 },
 {
- "id": "abafado",
+ "id": "abafado", "lesson": "abafado",
  "name": "Mate abafado",
  "intl": "Smothered mate",
  "aka": ["legado de Philidor"],
@@ -826,7 +826,7 @@
  ]
 },
 {
- "id": "mate-legal",
+ "id": "mate-legal", "lesson": "legal",
  "name": "Mate de Légal",
  "intl": "Légal's mate",
  "aka": [],
@@ -850,7 +850,7 @@
  ]
 },
 {
- "id": "contagem",
+ "id": "contagem", "lesson": "antes",
  "name": "Contar atacantes e defensores",
  "intl": "Counting attackers and defenders",
  "aka": ["contagem"],

@@ -8,29 +8,30 @@
     7: { name: "Chefe final", text: "Muralha joga de brancas, e as cartas de ajuda não funcionam aqui.", human: "b", noHelp: true },
   };
   // Torre da Tática: the same strengths, but each opponent looks for one idea, and the game starts where that idea is in the air.
+  // The theme of a floor is shown only after a defeat: before the fight there is just a joke, so nobody plans the win in advance.
   // likes = bonus in centipawns for a move with the idea (MC.coach.motifs, plus captura, xeque, rei, oferta)
   const strength = (i) => { const { r, casual, temp, depth } = MC.coach.BOTS[i]; return { r, casual, temp, depth }; };
   const TACTIC = [
-    { id: "zuca", name: "Zuca", bio: "Come tudo o que vê, sem contar o troco.", likes: { captura: 120 },
-      rule: { name: "Trocas", text: "O centro já abriu. Antes de tomar, conte quem defende.", concept: "peca-indefesa", fen: "r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4" } },
-    { id: "tridente", name: "Tridente", bio: "Quer atacar duas peças com uma só.", likes: { garfo: 200, xeque: 30 },
-      rule: { name: "Garfos", text: "O cavalo e o bispo dele miram f7. Veja quais casas atacam duas peças suas.", concept: "garfo", fen: "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4" } },
-    { id: "agulha", name: "Agulha", bio: "Prende as peças e depois empurra.", likes: { cravada: 180 },
-      rule: { name: "Cravadas", text: "Seu cavalo de c3 está cravado. Solte-o ou ataque quem crava.", concept: "cravada-absoluta", fen: "rnbqk1nr/ppp2ppp/4p3/3p4/1b1PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 2 4" } },
-    { id: "brasa", name: "Brasa", bio: "Procura duas peças na mesma linha.", likes: { espeto: 170, cravada: 60 },
-      rule: { name: "Espetos", text: "Linhas abertas e damas cedo no jogo. Não deixe duas peças em fila.", concept: "espeto", fen: "r1bqkb1r/pppp1ppp/2n2n2/8/4P3/4Q3/PPP2PPP/RNB1KBNR w KQkq - 3 5" } },
-    { id: "cortina", name: "Cortina", bio: "Move uma peça para a outra atacar.", likes: { descoberto: 150 },
-      rule: { name: "Ataque descoberto", text: "A coluna e está aberta e os reis estão nela. Quem descobre primeiro ganha material.", concept: "ataque-descoberto", fen: "rnbqkb1r/pppp1ppp/8/4N3/4n3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4" } },
-    { id: "tunel", name: "Túnel", bio: "Entra pela coluna aberta e vai até a última fila.", likes: { corredor: 140, xeque: 30 },
-      rule: { name: "Corredor", text: "Reis rocados e coluna e aberta. Dê uma saída ao seu rei.", concept: "corredor", human: "w", fen: "rnbq1rk1/ppp2ppp/3b1n2/3p4/3P4/3B1N2/PPP2PPP/RNBQ1RK1 w - - 6 7" } },
-    { id: "oferta", name: "Oferta", bio: "Dá material para chegar ao seu rei.", likes: { oferta: 90, rei: 30, xeque: 30 },
-      rule: { name: "Sacrifícios", text: "Gambito do Rei: você já tem um peão a mais. Antes de aceitar o resto, calcule os xeques.", concept: "sacrificio", human: "b", fen: "rnbqkbnr/pppp1ppp/8/8/4Pp2/8/PPPP2PP/RNBQKBNR w KQkq - 0 3" } },
-    { id: "tormenta", name: "Tormenta", bio: "Usa todos os golpes, sempre contra o rei.", likes: { rei: 25, xeque: 25, garfo: 30, descoberto: 30, oferta: 40 },
-      rule: { name: "Chefe final", text: "Ataque ao rei no Dragão. Tormenta joga de brancas, e as cartas de ajuda não funcionam aqui.", concept: "ataque-rei", human: "b", noHelp: true, fen: "r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/R3KB1R w KQ - 3 9" } },
+    { id: "zuca", name: "Zuca", bio: "Pediu o cardápio e perguntou se as peças estavam incluídas.", likes: { captura: 120 },
+      rule: { theme: "Trocas", concept: "peca-indefesa", fen: "r1bqkbnr/pppp1ppp/2n5/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4" } },
+    { id: "tridente", name: "Tridente", bio: "Nunca escolhe o almoço. Pede dois.", likes: { garfo: 200, xeque: 30 },
+      rule: { theme: "Garfos", concept: "garfo", fen: "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4" } },
+    { id: "agulha", name: "Agulha", bio: "Costura para fora. Ninguém encomendou.", likes: { cravada: 180 },
+      rule: { theme: "Cravadas", concept: "cravada-absoluta", fen: "rnbqk1nr/ppp2ppp/4p3/3p4/1b1PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 2 4" } },
+    { id: "brasa", name: "Brasa", bio: "Sempre sabe onde é o churrasco.", likes: { espeto: 170, cravada: 60 },
+      rule: { theme: "Espetos", concept: "espeto", fen: "r1bqkb1r/pppp1ppp/2n2n2/8/4P3/4Q3/PPP2PPP/RNB1KBNR w KQkq - 3 5" } },
+    { id: "cortina", name: "Cortina", bio: "Jura que não tem nada ali atrás. Ninguém tinha perguntado.", likes: { descoberto: 150 },
+      rule: { theme: "Ataque descoberto", concept: "ataque-descoberto", fen: "rnbqkb1r/pppp1ppp/8/4N3/4n3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4" } },
+    { id: "tunel", name: "Túnel", bio: "Nunca usou a porta da frente.", likes: { corredor: 140, xeque: 30 },
+      rule: { theme: "Corredor", concept: "corredor", human: "w", fen: "rnbq1rk1/ppp2ppp/3b1n2/3p4/3P4/3B1N2/PPP2PPP/RNBQ1RK1 w - - 6 7" } },
+    { id: "oferta", name: "Oferta", bio: "Trouxe presente. Guarde a nota fiscal.", likes: { oferta: 90, rei: 30, xeque: 30 },
+      rule: { theme: "Sacrifícios", concept: "sacrificio", human: "b", fen: "rnbqkbnr/pppp1ppp/8/8/4Pp2/8/PPPP2PP/RNBQKBNR w KQkq - 0 3" } },
+    { id: "tormenta", name: "Tormenta", bio: "O guarda-chuva não vai ajudar.", likes: { rei: 25, xeque: 25, garfo: 30, descoberto: 30, oferta: 40 },
+      rule: { name: "Chefe final", text: "Tormenta joga de brancas, e as cartas de ajuda não funcionam aqui.", theme: "Ataque ao rei", concept: "ataque-rei", human: "b", noHelp: true, fen: "r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/R3KB1R w KQ - 3 9" } },
   ].map((b, i) => ({ ...b, ...strength(i) }));
   const TOWERS = {
     classica: { name: "Torre Clássica", text: "Partidas completas, do Pingo à Muralha.", bots: MC.coach.BOTS, rules: RULES },
-    tatica: { name: "Torre da Tática", text: "Cada andar treina um golpe. A partida já começa no meio da ação, e golpes valem pontos.", bots: TACTIC, rules: TACTIC.map((b) => b.rule), ideas: true },
+    tatica: { name: "Torre da Tática", text: "Cada andar esconde um golpe: descubra qual jogando. A partida já começa no meio da ação, e golpes valem pontos.", bots: TACTIC, rules: TACTIC.map((b) => b.rule), ideas: true },
   };
   const IDEAS = { garfo: ["garfo", 25], cravada: ["cravada", 20], espeto: ["espeto", 25], descoberto: ["ataque descoberto", 25], corredor: ["corredor", 20] };
   const CARDS = [

@@ -60,9 +60,10 @@
   const shiver = (node, delay) => node && node.animate([{ translate: "0" }, { translate: "-3px" }, { translate: "3px" }, { translate: "-3px" }, { translate: "0" }], { duration: 320, delay, easing: "steps(4)" });
 
   function play(board) {
-    const game = board.opts.getGame(), now = game.fen(), before = board.shownFen, moves = board.queue.splice(0), fresh = board.fresh || [];
+    const game = board.opts.getGame(), now = game.fen(), before = board.shownFen, moves = board.queue.splice(0), fresh = board.fresh || [], dropped = board.dropped;
     board.shownFen = now;
     board.fresh = [];
+    board.dropped = false;
     if (!before || !moves.length || !board.el.offsetParent) return;
     const tokens = plan(before, moves, now);
     if (!tokens) return;
@@ -85,7 +86,8 @@
     stage.append(box);
     setTimeout(() => box.remove(), end + 1300);
     for (const k of tokens) {
-      if (!k.dead) { if (piece(k.sq)) travel(piece(k.sq), k, board.flip, size, end); continue; }
+      if (dropped && k.hops.length && !k.hops[0].t && k.hops[0].to === moves[0].to) k.hops.shift(); // the hand already took it there
+      if (!k.dead) { if (k.hops.length && piece(k.sq)) travel(piece(k.sq), k, board.flip, size, end); continue; }
       const [x, y] = centre(k.sq), ghost = document.createElement("div");
       ghost.className = "ghost";
       ghost.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
@@ -112,6 +114,7 @@
   const KINDS = {
     begin: ["begin"], done: ["done", ["success", "accent"], 14],
     stage: ["stage"], stageEnd: ["stageEnd", ["accent", "success", "primary", "cl-chance"], 30],
+    unlock: ["unlock", ["accent", "cl-chance", "cl-brilhante", "success"], 36],
     win: ["win", ["accent", "success", "primary"], 26], lose: ["lose", ["control", "line"], 12], draw: ["draw", ["primary", "control"], 12],
   };
   const waiting = [];

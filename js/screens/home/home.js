@@ -37,7 +37,7 @@
     H.board.setLastMove(null);
     H.board.render();
     $("hm-ask").textContent = `Posição de hoje: as ${H.game.turn() === "w" ? "brancas" : "pretas"} jogam e ganham em um lance.`;
-    say("Clique na peça e depois na casa de destino.", "busy");
+    say("Arraste a peça, ou clique nela e depois no destino.", "busy");
   }
 
   async function renderTodo(all) {

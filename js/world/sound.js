@@ -22,11 +22,12 @@
     return true;
   }
 
-  // one note: opts {type, vol, attack, dur, low (lowpass), to (bus)}
+  // one note: opts {type, vol, attack, dur, low (lowpass), wob (pitch wobble, in cents, like a worn tape), to (bus)}
   function note(midi, at, o) {
     const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.type = o.type || "sine";
     osc.frequency.value = hz(midi);
+    if (o.wob) { osc.detune.setValueAtTime(-o.wob, at); osc.detune.linearRampToValueAtTime(o.wob, at + o.dur * .4); osc.detune.linearRampToValueAtTime(-o.wob, at + o.dur); }
     g.gain.setValueAtTime(0, at);
     g.gain.linearRampToValueAtTime(o.vol, at + (o.attack || .005));
     g.gain.exponentialRampToValueAtTime(.0001, at + o.dur);
@@ -99,34 +100,47 @@
   }
 
   // ---------- Music: one song for each area ----------
+  // Four grooves of the same family, in D minor: a short hook that comes back, a bass off the beat, and layers that enter and leave every
+  // 4 bars, so that the loop is easy to remember and slow to tire. All composed here.
   // chords: notes over C3 = 48, root first
   const CHORDS = {
     // Partida: only what everyone can see on the board changes it (phase, check, pieces won or lost). The engine's opinion would be a hint
-    calm: [[50, 60, 64, 65, 69], [43, 59, 64, 65, 69], [48, 59, 62, 64, 67], [45, 60, 64, 67, 71]],
-    ahead: [[48, 59, 62, 64, 67], [52, 59, 62, 67, 71], [53, 60, 64, 67, 69], [43, 59, 64, 65, 69]],
-    behind: [[50, 60, 62, 65, 68], [43, 59, 63, 65, 68], [48, 58, 62, 63, 67], [44, 60, 63, 67, 70]],
-    check: [[47, 59, 62, 65, 68]],
-    // Estudar: slow and open, made to be forgotten
-    estudar: [[48, 60, 64, 67, 71], [45, 60, 64, 67, 71], [53, 60, 64, 65, 69], [52, 59, 62, 67, 71]],
-    // Praticar: short and light, bossa pulse
-    praticar: [[53, 60, 64, 67, 69], [50, 60, 65, 67, 69], [55, 59, 62, 65, 69], [48, 59, 62, 64, 67]],
-    // Torre: minor and driving
-    torre: [[45, 57, 60, 64, 69], [41, 57, 60, 65, 69], [43, 55, 59, 62, 67], [40, 56, 59, 64, 68]],
+    calm: [[50, 57, 60, 64, 65], [46, 57, 58, 62, 65], [43, 58, 62, 65, 69], [45, 55, 61, 64, 67]],
+    ahead: [[53, 57, 60, 64, 67], [48, 55, 60, 62, 64], [46, 57, 58, 62, 65], [48, 58, 60, 64, 67]],
+    behind: [[50, 57, 60, 62, 65], [51, 55, 58, 62, 65], [43, 58, 62, 64, 69], [45, 55, 58, 61, 64]],
+    check: [[45, 55, 58, 61, 64]],
+    estudar: [[48, 55, 60, 62, 64], [53, 57, 60, 64, 67], [50, 57, 60, 64, 65], [43, 58, 62, 65, 69]],
+    praticar: [[43, 58, 62, 65, 69], [48, 58, 62, 64, 69], [53, 57, 60, 64, 67], [50, 57, 60, 64, 65]],
+    torre: [[50, 57, 62, 65], [50, 58, 62, 65], [51, 58, 63, 67], [45, 57, 61, 64]],
     torreCheck: [[44, 56, 59, 62, 65]],
+  };
+  // 16 steps a bar. bass: distance from the root; hook: 4 bars of [step, note]
+  const _ = null, SONGS = {
+    // lazy and sly: the bass answers the hook
+    jogar: { bpm: 84, swing: .3, bass: [0, _, _, 0, _, _, 7, _, 10, _, 12, _, _, 7, _, _],
+      hook: [[[0, 69], [3, 72], [6, 69], [10, 67], [12, 65]], [[2, 67], [4, 69], [7, 65], [10, 62]], [[0, 69], [3, 72], [6, 74], [10, 72], [12, 69]], [[2, 67], [4, 65], [7, 67], [11, 64]]] },
+    // half asleep, for reading: no drums and a hook of three notes
+    estudar: { bpm: 66, swing: .2, bass: [0, _, _, _, _, _, 7, _, _, _, _, _, _, _, _, _],
+      hook: [[[4, 72], [7, 69], [10, 67]], [], [[4, 72], [7, 69], [10, 74]], []] },
+    // light feet: stabs off the beat
+    praticar: { bpm: 98, swing: .24, bass: [0, _, 0, _, _, 12, _, _, 7, _, _, 10, _, 12, _, 7],
+      hook: [[[2, 74], [3, 72], [6, 69], [8, 70]], [[2, 74], [3, 72], [6, 69], [8, 67]], [[2, 72], [3, 69], [6, 67], [8, 69], [11, 72]], [[4, 65], [6, 67], [8, 69]]] },
+    // the climb: the same steps over and over, and a half tone of menace in the third bar
+    torre: { bpm: 108, swing: 0, bass: [0, _, 0, 12, _, 0, _, 0, 0, _, 0, 12, _, 10, 7, _],
+      hook: [[[0, 74], [3, 77], [6, 74], [8, 81], [11, 79], [14, 77]], [[0, 74], [3, 77], [6, 74], [8, 70], [11, 72]], [[0, 75], [3, 79], [6, 75], [8, 82], [11, 79], [14, 75]], [[0, 73], [4, 76], [8, 81], [12, 79]]] },
   };
   // mood {song, phase, check, lead: pieces ahead or behind, hurry, floor 0-7} + bar number -> what to play
   MC.jazz = function (mood, bar) {
-    const song = mood.song || "jogar", tower = song === "torre";
-    const kind = song === "jogar" ? (mood.check ? "check" : mood.lead >= 3 ? "ahead" : mood.lead <= -3 ? "behind" : "calm") : tower && mood.check ? "torreCheck" : song, list = CHORDS[kind];
-    const [root, ...chord] = list[bar % list.length], next = list[(bar + 1) % list.length][0], end = mood.phase === "final";
-    const p = { song, kind, chord, root };
-    if (tower) return { ...p, bpm: 116 + 5 * (mood.floor || 0) + (mood.hurry ? 14 : 0), bass: [root, root, root + 12, root, root, root + 7, root + 12, root + 7], drums: true };
-    if (song === "estudar") return { ...p, bpm: 58, bass: [root, null, null, null], drums: false };
-    if (song === "praticar") return { ...p, bpm: 88, bass: [root, null, root + 7, root + 7], drums: true };
+    const song = mood.song || "jogar", s = SONGS[song], end = song === "jogar" && mood.phase === "final", early = song === "jogar" && mood.phase === "abertura";
+    const kind = song === "jogar" ? (mood.check ? "check" : mood.lead >= 3 ? "ahead" : mood.lead <= -3 ? "behind" : "calm") : song === "torre" && mood.check ? "torreCheck" : song, list = CHORDS[kind];
+    const [root, ...chord] = list[bar % list.length], part = (bar >> 2) % 4; // 0 groove, 1 hook, 2 hook and answer, 3 almost nothing: the ear rests
+    const checked = kind === "check" || kind === "torreCheck";
     return {
-      ...p, bpm: (end ? 70 : mood.phase === "abertura" ? 84 : 96) + (mood.hurry ? 14 : 0),
-      bass: end ? [root, null, root + 7, null] : [root, root + 7, root + 12, next + (next > root ? -1 : 1)], // walks to the next chord
-      drums: !end && mood.phase !== "abertura",
+      song, kind, chord, root, part, swing: s.swing,
+      bpm: s.bpm + (end ? -14 : 0) + (song === "torre" ? 4 * (mood.floor || 0) : 0) + (mood.hurry ? 14 : 0),
+      bass: s.bass.map((d, i) => (d === null || (end && i % 8) ? null : root + d)),
+      hook: checked || part === 0 || part === 3 ? [] : s.hook[bar % 4], // in check the tune stops: only the pulse stays
+      drums: song !== "estudar" && !end && !(part === 3 && song !== "torre") && !(early && part === 0),
     };
   };
   let timer = null, moodOf = null, playing = "", bar = 0, when = 0;
@@ -140,42 +154,37 @@
     o.start(at);
     o.stop(at + .18);
   }
-  const maybe = (p) => Math.random() < p, any = (a) => a[(Math.random() * a.length) | 0];
+  // One bar, in steps of a sixteenth. Every song has the same instruments; what changes is how each one plays
   const PLAY = {
-    jogar(p, beat, n) {
-      const swing = beat * .66;
-      p.chord.forEach((m) => { // soft electric piano
-        n(m, 0, { vol: .05, dur: beat * 3, attack: .02 });
-        n(m + 12, 0, { vol: .012, dur: beat * 1.2 });
-        if (p.drums) n(m, beat * 2 + swing, { vol: .03, dur: beat });
-      });
-      p.bass.forEach((m, i) => m && n(m - 12, i * beat, { type: "triangle", vol: .2, dur: beat * .95, attack: .01, low: 420 }));
-      if (p.drums) for (let i = 0; i < 4; i++) { brush(when + i * beat, i % 2 ? .05 : .02, i % 2 ? .18 : .08, band); if (i % 2) brush(when + i * beat + swing, .02, .06, band); }
-      // a short phrase now and then, always from the notes of the chord
-      if (maybe(.55)) for (let i = 0; i < 3; i++) if (maybe(.7)) n(any(p.chord) + 12, beat * (1 + i) + (i % 2 ? swing : 0), { type: "triangle", vol: .035, dur: beat * .9, attack: .01, low: 1800 });
+    jogar(p, t, n) {
+      p.chord.forEach((m, i) => { n(m, 0, { vol: .042, dur: t(13), attack: .03 + i * .015, wob: 9 }); if (p.drums) n(m, t(10), { vol: .022, dur: t(3) }); });
+      if (p.drums) { [0, 7, 10].forEach((i) => kick(when + t(i))); [4, 12].forEach((i) => brush(when + t(i), .1, .16, band)); for (let i = 0; i < 16; i += 2) brush(when + t(i), i % 4 ? .035 : .018, .045, band); brush(when + t(15), .02, .03, band); }
+      p.hook.forEach(([i, m]) => n(m, t(i), { type: "triangle", vol: .075, dur: t(3.4), attack: .012, low: 1900, wob: 14 }));
+      if (p.part === 2) p.hook.forEach(([i, m]) => n(m + 12, t(i + 2), { vol: .014, dur: t(4) })); // an echo
     },
-    estudar(p, beat, n) {
-      p.chord.forEach((m, i) => n(m, i * .09, { vol: .04, dur: beat * 4.2, attack: .5 })); // rolled, like a slow hand
-      n(p.root - 12, 0, { type: "triangle", vol: .12, dur: beat * 3.6, attack: .08, low: 300 });
-      if (maybe(.45)) n(any(p.chord) + 12, beat * any([1, 2, 2.5, 3]), { vol: .03, dur: beat * 2, attack: .04 });
+    estudar(p, t, n) {
+      [0, 3, 6, 8, 11, 14].forEach((i, k) => n(p.chord[[0, 2, 1, 3, 2, 1][k]] + (p.part === 2 && k === 3 ? 12 : 0), t(i), { vol: .036, dur: t(7), attack: .03, wob: 7 }));
+      p.hook.forEach(([i, m]) => n(m, t(i), { type: "triangle", vol: .035, dur: t(6), attack: .05, low: 1300, wob: 10 }));
     },
-    praticar(p, beat, n) {
-      [0, 1.5, 2.5, 3].forEach((b, k) => p.chord.forEach((m, i) => i !== k && n(m, b * beat, { vol: .035, dur: beat * .5 })));
-      p.bass.forEach((m, i) => m && n(m - 12, i * beat, { type: "triangle", vol: .16, dur: beat * .9, attack: .01, low: 420 }));
-      for (let i = 0; i < 8; i++) brush(when + i * beat / 2, i % 2 ? .012 : .022, .04, band);
-      if (maybe(.4)) [0, .5, 1].forEach((b) => n(any(p.chord) + 12, beat * (1 + b), { type: "triangle", vol: .03, dur: beat * .45, low: 2200 }));
+    praticar(p, t, n) {
+      [2, 5, 10, 13].forEach((i, k) => p.chord.forEach((m) => n(m, t(i), { type: "triangle", vol: k % 2 ? .022 : .032, dur: t(1.5), low: 1500 })));
+      if (p.drums) { [0, 6, 8].forEach((i) => kick(when + t(i))); [4, 12].forEach((i) => brush(when + t(i), .09, .11, band)); for (let i = 0; i < 16; i++) brush(when + t(i), i % 4 === 2 ? .035 : .012, .03, band); }
+      p.hook.forEach(([i, m]) => n(m, t(i), { type: "square", vol: .026, dur: t(1.8), low: 1700, wob: 8 }));
     },
-    torre(p, beat, n) {
-      p.bass.forEach((m, i) => n(m - 12, i * beat / 2, { type: "sawtooth", vol: .08, dur: beat * .42, low: 480 }));
-      for (let i = 0; i < 16; i++) n(p.chord[[0, 1, 2, 3, 2, 1, 3, 2][i % 8]] + (i > 11 ? 12 : 0), i * beat / 4, { type: "square", vol: .022, dur: beat * .22, low: 2600 });
-      for (let i = 0; i < 4; i++) { kick(when + i * beat); brush(when + (i + .5) * beat, .03, .05, band); if (i % 2) brush(when + i * beat, .11, .14, band); }
-      if (maybe(.5)) [0, .75, 1.5, 2, 3].forEach((b) => maybe(.75) && n(any(p.chord) + 12, b * beat, { type: "square", vol: .03, dur: beat * .5, low: 1900 }));
+    torre(p, t, n) {
+      p.chord.forEach((m) => n(m, 0, { type: "sawtooth", vol: .012, dur: t(16), attack: .08, low: 700, wob: 12 }));
+      if (p.part) for (let i = 0; i < 16; i += 2) n(p.chord[[0, 1, 2, 3, 2, 1, 3, 2][i / 2] % p.chord.length] + 12, t(i), { type: "square", vol: .013, dur: t(1.2), low: 2200 });
+      for (let i = 0; i < 16; i += 4) { kick(when + t(i)); if (p.part !== 3) brush(when + t(i + 2), .035, .05, band); }
+      if (p.part !== 3) [4, 12].forEach((i) => brush(when + t(i), .11, .13, band));
+      p.hook.forEach(([i, m]) => n(m, t(i), { type: "square", vol: .03, dur: t(2.6), low: 2100, wob: 10 }));
     },
   };
   function playBar() {
-    const p = MC.jazz(moodOf(), bar), beat = 60 / p.bpm;
-    PLAY[p.song](p, beat, (m, at, o) => note(m, when + at, { ...o, to: band }));
-    when += beat * 4;
+    const p = MC.jazz(moodOf(), bar), step = 15 / p.bpm, n = (m, at, o) => note(m, when + at, { ...o, to: band });
+    const t = (i) => (i + (i % 2 === 1 ? p.swing : 0)) * step; // steps to seconds; the odd ones come late
+    p.bass.forEach((m, i) => m && n(m - 12, t(i), { type: "triangle", vol: p.song === "estudar" ? .13 : .21, dur: step * (p.song === "torre" ? 1.6 : 2.6), attack: .008, low: 520 }));
+    PLAY[p.song](p, t, n);
+    when += step * 16;
     bar++;
   }
   function tick() {
@@ -199,6 +208,8 @@
   // short melodies: [notes, seconds between them, voice]; the effects made of noise are in fx()
   const TUNES = {
     pick: [[69], 0, { type: "triangle", vol: .07, dur: .05 }],
+    plan: [[57, 64], .05, { type: "triangle", vol: .09, dur: .08 }],
+    unlock: [[57, 64, 69, 73, 76, 81, 85, 88], .07, { type: "square", vol: .055, dur: .45, low: 3200 }],
     step: [[64, 71], .06, { type: "triangle", vol: .1, dur: .12 }],
     promo: [[67, 72, 76, 79, 84], .06, { type: "square", vol: .05, dur: .16, low: 2800 }],
     threat: [[63, 62], .09, { type: "triangle", vol: .15, dur: .14, low: 1400 }],

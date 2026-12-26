@@ -9,12 +9,16 @@
       { id: "silhueta", name: "Silhueta" },
       { id: "fichas", name: "Fichas com letras" },
       { id: "criaturas", name: "Criaturas", need: level(3) },
+      { id: "ouro", name: "Ouro e vinho", need: ["Chegue ao topo da Torre Clássica", () => MC.profile.get().tower.tops >= 1] },
+      { id: "holo", name: "Holográficas", need: ["Chegue ao topo da Torre da Tática", () => MC.profile.get().towers.tatica.tops >= 1] },
       { id: "neon", name: "Neon", need: ["Seja aprovado em uma prova do Curso", () => Object.values(MC.profile.get().exams).some((e) => e.pass)] },
     ],
     board: [
       { id: "azul", name: "Planilha" },
       { id: "madeira", name: "Madeira" },
       { id: "jardim", name: "Jardim" },
+      { id: "obsidiana", name: "Obsidiana", need: ["Chegue ao topo da Torre Clássica", () => MC.profile.get().tower.tops >= 1] },
+      { id: "feltro", name: "Mesa de feltro", need: ["Chegue ao topo da Torre da Tática", () => MC.profile.get().towers.tatica.tops >= 1] },
       { id: "ameixa", name: "Ameixa", need: ["Estude 7 dias seguidos", () => MC.profile.streak() >= 7] },
     ],
     backdrop: [
@@ -22,6 +26,8 @@
       { id: "mare", name: "Maré" },
       { id: "casas", name: "Casas" },
       { id: "arcada", name: "Arcada", need: ["Vença o 4º andar da Torre", () => MC.profile.get().tower.best >= 4] },
+      { id: "brasas", name: "Brasas", need: ["Chegue ao topo da Torre Clássica", () => MC.profile.get().tower.tops >= 1] },
+      { id: "naipes", name: "Losangos", need: ["Chegue ao topo da Torre da Tática", () => MC.profile.get().towers.tatica.tops >= 1] },
       { id: "liso", name: "Liso, sem desenho" },
     ],
   };
@@ -38,6 +44,14 @@
     open: (look) => !look.need || look.need[1](),
     // a look once in use stays, even if a streak ends
     free: (kind, look) => H.open(look) || saved(kind) === look.id,
+
+    // looks opened since the last time, already marked as announced. The first time only takes note of what is open
+    news() {
+      const P = MC.profile, all = Object.entries(MC.LOOKS).flatMap(([kind, list]) => list.filter((x) => x.need && x.need[1]()).map((x) => ({ key: kind + ":" + x.id, name: x.name })));
+      const old = P.get().freed, fresh = old ? all.filter((x) => !old.includes(x.key)) : [];
+      if (!old || fresh.length) P.set("freed", [...(old || []), ...(old ? fresh : all).map((x) => x.key)]);
+      return fresh.map((x) => x.name);
+    },
 
     // three a day: the course always, two others that change with the date
     missions(date = new Date()) {

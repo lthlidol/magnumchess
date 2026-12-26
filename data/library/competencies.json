@@ -52,7 +52,7 @@
    "concepts": ["contagem", "coordenadas", "cavalo", "bispo", "torre", "dama", "valor", "peca-indefesa", "peca-presa", "raio-x", "bateria", "ataque-descoberto", "diagonais", "cavalo-dominado", "casas-cor", "achar-ameaca"],
    "tasks": [3, 16],
    "themes": ["hangingPiece", "visao"],
-   "lessons": ["valor", "pendurada"],
+   "lessons": ["valor", "pendurada", "antes"],
    "goals": [
     {
      "text": "Achar 8 peças indefesas ou ameaças em 2 dias",
@@ -77,7 +77,7 @@
    "concepts": ["contagem", "calculo", "combinacao", "lance-intermediario", "lance-silencioso", "moinho", "sacrificio", "quadrado", "corrida-promocao", "xeque-duplo", "impulsividade", "ruptura-promocao"],
    "tasks": [11, 20],
    "themes": ["mateIn2", "mateIn3", "calculo", "visao"],
-   "lessons": ["f-quadrado"],
+   "lessons": ["f-quadrado", "intermediario", "presente"],
    "goals": [
     {
      "text": "Resolver 8 linhas de cálculo em 2 dias",
@@ -102,7 +102,7 @@
    "concepts": ["cravada-absoluta", "cravada-relativa", "espeto", "raio-x", "bateria", "ataque-descoberto", "xeque-duplo", "moinho", "corredor", "escada", "abafado", "dama-apoiada", "mate-arabe", "mate-boden", "mate-legal", "ataque-duplo", "garfo", "armadilha", "presente-grego", "mate-pastor", "armadilhas-abertura", "lucena", "philidor", "casas-chave", "oposicao"],
    "tasks": [1, 4, 5, 19],
    "themes": ["mateIn1", "fork", "pin", "skewer", "discoveredAttack"],
-   "lessons": ["mates", "garfo", "cravada", "espeto", "descoberto"],
+   "lessons": ["mates", "garfo", "cravada", "espeto", "descoberto", "abafado", "legal", "presente"],
    "goals": [
     {
      "text": "Acertar 10 padrões em 2 dias",
@@ -127,7 +127,7 @@
    "concepts": ["contagem", "peca-indefesa", "ataque-duplo", "garfo", "cravada-absoluta", "cravada-relativa", "espeto", "raio-x", "bateria", "ataque-descoberto", "xeque-duplo", "remocao-defensor", "desvio", "atracao", "sobrecarga", "interferencia", "bloqueio-tatico", "lance-intermediario", "lance-silencioso", "peca-presa", "peca-envenenada", "sacrificio", "sacrificio-qualidade", "destruicao-roque", "armadilha", "combinacao", "desperado", "moinho", "limpeza", "calculo", "corredor", "escada", "abafado", "dama-apoiada", "mate-arabe", "mate-boden", "mate-legal", "sinais-tatica", "coluna-diagonal", "ruptura-promocao"],
    "tasks": [8],
    "themes": ["hangingPiece", "fork", "pin", "skewer", "discoveredAttack", "mateIn2", "mateIn3"],
-   "lessons": ["garfo", "cravada", "espeto", "descoberto", "defensor"],
+   "lessons": ["garfo", "cravada", "espeto", "descoberto", "defensor", "atracao", "desvio", "intermediario", "legal"],
    "goals": [
     {
      "text": "Resolver 10 exercícios táticos em 2 dias",
@@ -152,7 +152,7 @@
    "concepts": ["escolher-plano", "trocas-desiguais", "calculo", "peca-envenenada", "desperado", "simplificacao", "vantagem", "pior-peca", "troca-estrategica", "comparar-candidatos", "momento-critico", "avaliar-posicao", "espaco-trocas", "trocar-defensor", "sinais-tatica"],
    "tasks": [2, 13, 15],
    "themes": [],
-   "lessons": [],
+   "lessons": ["antes"],
    "goals": [
     {
      "text": "Acertar 6 escolhas de lance em 2 dias",
@@ -177,7 +177,7 @@
    "concepts": ["equilibrio", "pendentes", "trocas-desiguais", "tempo", "valor", "vantagem", "compensacao", "espaco", "iniciativa", "bispo-bom-mau", "par-bispos", "isolado", "dobrado", "atrasado", "peao-fraco", "ilhas", "atividade", "seguranca-rei", "centro", "desenvolvimento", "casa-fraca", "bispo-vs-cavalo", "transicao-final", "avaliar-posicao", "estrutura-boleslavski", "estrutura-stonewall", "restringir-rei"],
    "tasks": [],
    "themes": [],
-   "lessons": ["valor"],
+   "lessons": ["valor", "posto", "trocar"],
    "goals": [
     {
      "text": "Acertar 6 avaliações em 2 dias",
@@ -202,7 +202,7 @@
    "concepts": ["flanco-centro", "superprotecao", "elevacao-torre", "escolher-plano", "pequeno-centro", "pendentes", "isolado", "dobrado", "passado", "passado-protegido", "passado-distante", "atrasado", "bloqueio-peao", "cadeia", "maioria", "ilhas", "conectados", "peao-fraco", "ruptura", "sacrificio-peao", "centro", "centro-aberto", "centro-fechado", "centro-dinamico", "espaco", "desenvolvimento", "coordenacao", "atividade", "coluna-aberta", "setima", "diagonais", "casa-fraca", "posto-avancado", "bispo-bom-mau", "par-bispos", "cavalo-dominado", "torre-ativa", "seguranca-rei", "iniciativa", "vantagem", "compensacao", "profilaxia", "simplificacao", "manobra", "pior-peca", "casas-cor", "ataque-minoria", "sacrificio-posicional", "mudar-estrutura", "estrutura-caro", "estrutura-maroczy", "estrutura-scheveningen", "estrutura-boleslavski", "estrutura-carlsbad", "estrutura-india-rei", "estrutura-stonewall", "duas-fraquezas", "espaco-trocas", "trocar-defensor", "peao-torre"],
    "tasks": [18],
    "themes": [],
-   "lessons": [],
+   "lessons": ["setima", "posto", "passado", "trocar"],
    "goals": [
     {
      "text": "Acertar 8 exercícios de estratégia em 2 dias",
@@ -252,7 +252,7 @@
    "concepts": ["rei-migra", "pecas-maiores", "flanco-centro", "cunha-e5", "elevacao-torre", "ataque-rei", "presente-grego", "ataque-dama", "ruptura-central", "tempestade", "ruptura", "ataque-minoria", "manobra", "roques-opostos", "troca-estrategica", "transicao-final", "sacrificio-posicional", "fraquezas", "setima", "coluna-aberta", "coluna-diagonal", "peao-torre", "restringir-rei", "duas-fraquezas"],
    "tasks": [],
    "themes": [],
-   "lessons": [],
+   "lessons": ["presente", "setima"],
    "goals": [
     {
      "text": "Acertar 6 exercícios de meio-jogo em 2 dias",
@@ -277,7 +277,7 @@
    "concepts": ["lado-longo", "rei-migra", "devolver-material", "superprotecao", "defesa", "contra-ataque", "restricao", "profilaxia", "fortaleza", "xeque-perpetuo", "sacrificio-empate", "bispo-errado", "philidor", "vancura", "afogamento", "seguranca-rei", "mate-pastor", "achar-ameaca", "unico-lance", "posicao-dificil", "peoes-roque", "quatro-tres"],
    "tasks": [6, 7, 9, 14, 16, 17],
    "themes": [],
-   "lessons": ["pastor", "xeque", "f-philidor"],
+   "lessons": ["pastor", "xeque", "f-philidor", "f-bispo"],
    "goals": [
     {
      "text": "Acertar 6 defesas em 2 dias",
@@ -302,7 +302,7 @@
    "concepts": ["lado-longo", "rei-peoes", "finais-torre", "finais-dama", "bispos-mesma-cor", "bispos-opostos", "finais-cavalo", "bispo-vs-cavalo", "mate-dama", "mate-torre", "mate-dois-bispos", "mate-bispo-cavalo", "dama-vs-torre", "torre-vs-peao", "dama-vs-peao", "torre-vs-menor", "oposicao", "oposicao-distante", "triangulacao", "zugzwang", "quadrado", "casas-chave", "rei-ativo", "corte-rei", "lucena", "philidor", "vancura", "torre-atras", "corrida-promocao", "subpromocao", "fortaleza", "bispo-errado", "sacrificio-empate", "passado", "passado-distante", "conectados", "cor-dos-peoes", "cavalo-tempo", "passado-dama", "quatro-tres", "duas-fraquezas"],
    "tasks": [10],
    "themes": ["finais"],
-   "lessons": ["f-dama", "f-torre", "f-peao", "f-quadrado", "f-lucena", "f-philidor", "ruptura"],
+   "lessons": ["f-dama", "f-torre", "f-peao", "f-quadrado", "f-lucena", "f-philidor", "ruptura", "f-oposicao", "f-bispo", "passado"],
    "goals": [
     {
      "text": "Acertar 8 exercícios de finais em 2 dias",

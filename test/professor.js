@@ -103,7 +103,15 @@ require("../js/world/sprites.js");
 assert(!MC.habit.free("board", MC.LOOKS.board.find((x) => x.id === "ameixa")));
 P.set("settings.pieces", "<script>");
 assert.equal(MC.parseBackup(MC.makeBackup()).profile.settings.pieces, "classico");
-for (const x of MC.LOOKS.pieces) if (x.id !== "neon") assert("kqrbnp".split("").every((t) => MC.SPRITES[x.id][t].length === 3), x.id);
+for (const x of MC.LOOKS.pieces) if (!["neon", "ouro", "holo"].includes(x.id)) assert("kqrbnp".split("").every((t) => MC.SPRITES[x.id][t].length === 3), x.id);
+
+// a new look is announced once, and what was already open is never announced
+assert.deepEqual(MC.habit.news(), []);
+P.set("tower.tops", 1);
+assert.deepEqual(MC.habit.news(), ["Ouro e vinho", "Obsidiana", "Brasas"]);
+assert.deepEqual(MC.habit.news(), []);
+assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.freed, P.get().freed);
+P.set("tower.tops", 0);
 
 // jazz: the board decides the mood
 const mood = (m) => MC.jazz({ phase: "meio-jogo", check: false, lead: 0, hurry: false, ...m }, 0);
@@ -114,6 +122,13 @@ const songs = ["estudar", "praticar", "torre", "jogar"].map((song) => MC.jazz({ 
 assert.equal(new Set(songs.map((s) => s.chord.join())).size, 4);
 assert.equal(new Set(songs.map((s) => s.bpm)).size, 4);
 assert(MC.jazz({ song: "torre", floor: 7 }, 0).bpm > songs[2].bpm);
+// the hook comes and goes, stops in check, and every bar fits its 16 steps
+for (const song of ["estudar", "praticar", "torre", "jogar"]) {
+  const bars = Array.from({ length: 16 }, (_, i) => MC.jazz({ song, phase: "meio-jogo", lead: 0 }, i));
+  assert(!bars[0].hook.length && bars[4].hook.length && !bars[12].hook.length, song);
+  for (const b of bars) assert(b.bass.length === 16 && b.hook.every(([i, m]) => i >= 0 && i < 16 && m > 60 && m < 85), song);
+}
+assert(!MC.jazz({ song: "torre", check: true }, 4).hook.length);
 
 // badges of the report
 const lab = (fen, san, x) => { const y = new Chess(fen), mv = y.move(san); assert(mv, san); return T.label({ fen, mv, k: "best", before: .6, after: .6, second: .58, ...x }); };
@@ -174,7 +189,7 @@ assert.deepEqual(idea("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1", "O-O"), []);
   assert.equal(W.move(W.newRun(), f, fen, mv).gain, 5, "na Clássica o golpe não vale pontos");
   const bots = W.TOWERS.tatica.bots;
   assert.deepEqual(bots.map((b) => b.r), T.BOTS.map((b) => b.r));
-  for (const b of bots) { assert(new Chess().load(b.rule.fen)); assert(concepts.has(b.rule.concept), b.rule.concept); assert(!T.bot(b.id)); }
+  for (const b of bots) { assert(new Chess().load(b.rule.fen)); assert(!b.bio.toLowerCase().includes(b.rule.theme.toLowerCase().replace(/s$/, "")), b.id + ": a piada entrega o jogo"); assert(concepts.has(b.rule.concept), b.rule.concept); assert(!T.bot(b.id)); }
   const both = [...bots, ...T.BOTS]; assert.equal(new Set(both.map((b) => b.id)).size, 16); assert(both.every((b) => MC.FACES[b.id]));
   // the taste shows: with two equal moves, Tridente prefers the fork
   let n = 0; for (let i = 0; i < 500; i++) if (T.botMove(fen, [{ move: "d5f4", cp: 0 }, { move: "d5c7", cp: 0 }], { ...bots[1], casual: 0 }, rnd) === "d5c7") n++;

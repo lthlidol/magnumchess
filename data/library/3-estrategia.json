@@ -46,7 +46,7 @@
  ]
 },
 {
- "id": "passado",
+ "id": "passado", "lesson": "passado",
  "name": "Peão passado",
  "intl": "Passed pawn",
  "aka": [],
@@ -509,7 +509,7 @@
  ]
 },
 {
- "id": "coluna-aberta",
+ "id": "coluna-aberta", "lesson": "setima",
  "name": "Coluna aberta e semiaberta",
  "intl": "Open and half-open file",
  "aka": ["domínio de colunas"],
@@ -532,7 +532,7 @@
  ]
 },
 {
- "id": "setima",
+ "id": "setima", "lesson": "setima",
  "name": "Sétima fileira",
  "intl": "Seventh rank",
  "aka": ["torre na sétima"],
@@ -578,7 +578,7 @@
  ]
 },
 {
- "id": "casa-fraca",
+ "id": "casa-fraca", "lesson": "posto",
  "name": "Casas fortes e fracas",
  "intl": "Weak and strong squares",
  "aka": ["buraco","controle de casas por peões"],
@@ -601,7 +601,7 @@
  ]
 },
 {
- "id": "posto-avancado",
+ "id": "posto-avancado", "lesson": "posto",
  "name": "Posto avançado",
  "intl": "Outpost",
  "aka": ["casa forte"],
@@ -831,7 +831,7 @@
  ]
 },
 {
- "id": "simplificacao",
+ "id": "simplificacao", "lesson": "trocar",
  "name": "Simplificação",
  "intl": "Simplification",
  "aka": ["troca com vantagem"],

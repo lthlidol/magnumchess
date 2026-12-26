@@ -19,6 +19,13 @@
     mare: (i, x, y, t) => 2 + 1.2 * Math.sin(y * .16 + Math.sin(x * .06 + t * .4) * 1.8 + t * .3) + .8 * Math.sin(x * .05 - y * .07 + t * .25),
     // rows of blocks falling, like an old arcade
     arcada: (i, x, y, t) => ((x >> 3) + (Math.floor(y - t * 3) >> 3)) % 3 ? .7 : 1.6 + ((Math.floor(y - t * 3) & 7) > 5 || (x & 7) > 5 ? 0 : 1.6),
+    // sparks going up over a glow
+    brasas: (i, x, y, t) => (y / H) * 2.2 + .7 * Math.sin(x * .09 + t * .5 + Math.sin(y * .1 + t)) + ((x * 7 + Math.floor((y + t * 5) / 3) * 13) % 41 ? 0 : 2.4),
+    // diamonds of a card back, breathing
+    naipes(i, x, y, t) {
+      const d = Math.abs(((x + t * 1.5) % 16) - 8) + Math.abs(((y + t * .8) % 16) - 8);
+      return d < 4 + Math.sin(t * .6 + x * .04) ? 2.7 : d < 6.5 ? 1.5 : .8;
+    },
     casas(i, x, y, t) {
       const u = x + 7 * Math.sin(y * .07 + t * .35), v = y + 7 * Math.sin(x * .06 + t * .3);
       return (Math.floor(u / 12) + Math.floor(v / 12)) & 1 ? 2.6 + Math.sin(x * .05 + t * .3) : .8;
@@ -156,6 +163,11 @@
       M.seen.add(screen);
       M.nth[screen] = 0;
       tell(list[0], { quiet: true });
+    },
+    // news on top of what he is already saying, so its buttons are not lost
+    add(text, action) {
+      const l = !$("mg-bubble").hidden && M.last && M.last.opts.actions ? M.last : null;
+      tell(l ? l.text + " " + text : text, { mood: "feliz", actions: [...(l ? l.opts.actions : []), action] });
     },
     // a look, without words
     react(ok) { if (!M.face) return; M.face.mood(ok ? "feliz" : "pensa"); clearTimeout(M.back); M.back = setTimeout(() => M.face.mood("calmo"), 1800); },

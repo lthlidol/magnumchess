@@ -57,6 +57,7 @@
   function finish(res, text) {
     stopTimer();
     P.over = true;
+    P.board.pre = null;
     P.thinking = P.wait = false;
     P.res = res;
     renderClocks();
@@ -216,6 +217,10 @@
     if (P.test && myMoves() >= MC.coach.MOVES) return decide();
     startTimer();
     setStatus(`${name} jogou ${mv.san}. Seu lance.`, "busy");
+    const plan = P.board.takePlan();
+    if (!plan) return;
+    if (P.game.moves({ square: plan.from, verbose: true }).some((m) => m.to === plan.to)) onUserMove(plan.from, plan.to, "q");
+    else { setStatus(`${name} jogou ${mv.san}. O lance que você planejou não é mais possível.`, "busy"); P.board.render(); }
   }
 
   // ---- level test ----
@@ -273,7 +278,7 @@
     P.inc = Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
     P.time = { w: mins * 60000, b: mins * 60000 };
     P.board.flip = P.human === "b";
-    P.board.sel = null;
+    P.board.sel = P.board.pre = null;
     P.board.setLastMove(null);
     clearHelp();
     $("p-setup").hidden = test || tower;
@@ -283,8 +288,8 @@
     $("p-testbox").hidden = !test;
     $("p-hint").disabled = $("p-undo").disabled = $("p-analyze").disabled = test || tower; // analysing is help too
     if (tower) {
-      $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(tower)}, contra ${P.bot.name}, rating ${P.bot.r}.${rule ? ` ${rule.name}: ${rule.text}` : ""}`;
-      tell(rule ? `Andar ${run.floor + 1}: ${P.bot.name}. ${rule.text}` : `Andar ${run.floor + 1}: ${P.bot.name}. ${P.bot.bio}`, { mood: "alerta" });
+      $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(tower)}, contra ${P.bot.name}, rating ${P.bot.r}.${rule && rule.text ? ` ${rule.name}: ${rule.text}` : ""}`;
+      tell(rule && rule.text ? `Andar ${run.floor + 1}: ${P.bot.name}. ${rule.text}` : `Andar ${run.floor + 1}: ${P.bot.name}. ${P.bot.bio}`, { mood: "alerta" });
       MC.sound.fx("fight");
       callout(run.floor === MC.tower.size(tower) - 1 ? "Chefe final" : `Andar ${run.floor + 1}`);
     } else if (test) {
@@ -312,6 +317,7 @@
     P.game.undo();
     if (P.game.turn() !== P.human) P.game.undo();
     P.over = P.flagged = P.thinking = P.wait = false;
+    P.board.pre = null;
     P.turnAt = Date.now();
     clearHelp();
     P.board.setLastMove(P.game.history({ verbose: true }).slice(-1)[0] || null);
@@ -431,6 +437,7 @@
       onMove: (f, to, pr) => onUserMove(f, to, pr),
       choosePromo: true,
       me: () => P.human,
+      premove: () => (!P.over && P.game.turn() !== P.human ? P.human : null),
       heavy: () => P.tower,
     });
     $("p-skillVal").textContent = $("p-skill").value;

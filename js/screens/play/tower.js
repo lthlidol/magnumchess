@@ -25,7 +25,7 @@
     return W.TOWERS[at()].bots.map((b, i) => {
       const li = el("li", "floor" + (i === now ? " now" : i < now ? " done" : "")), t = el("div"), rule = W.TOWERS[at()].rules[i];
       if (i === now) li.setAttribute("aria-current", "step");
-      t.append(el("b", "", b.name), el("small", "", rule ? rule.name : b.bio));
+      t.append(el("b", "", b.name), el("small", "", rule && rule.name ? rule.name : b.bio));
       li.append(el("span", "nth", i + 1), MC.botFace(b.id), t, el("span", "rate", b.r), el("span", "state", i < now ? "Vencido" : i === now ? "Agora" : ""));
       return li;
     }).reverse(); // the top is on top
@@ -62,15 +62,16 @@
     it.append(MC.botFace(bot.id), el("b", "", bot.name), el("small", "", "rating " + bot.r));
     vs.append(you, el("span", "vs", "VS"), it);
     const facts = el("div", "row fact"); facts.append(coins(run.fichas), el("span", "", `Placar ${run.score}`));
-    box.replaceChildren(el("h2", "", `Andar ${run.floor + 1}`), vs, el("p", "", rule ? `${rule.name}. ${rule.text}` : bot.bio), facts, Object.assign(el("button", "primary", "Lutar"), { onclick: () => MC.startTower() }));
+    box.replaceChildren(el("h2", "", `Andar ${run.floor + 1}`), vs, el("p", "", rule && rule.text ? `${bot.bio} ${rule.name}: ${rule.text}` : bot.bio), facts, Object.assign(el("button", "primary", "Lutar"), { onclick: () => MC.startTower() }));
   }
 
   // called when a fight ends; returns what Magno says about it
   MC.towerEnd = function (res, f, moves, id) {
     const t = saved(id), run = t.run, bot = W.bot(run), rule = W.rule(run), out = W.end(run, f, res, moves);
     save({ run: out.run, best: Math.max(t.best, run.floor + (res === 1 ? 1 : 0)), score: Math.max(t.score, out.score), tops: t.tops + (out.top ? 1 : 0) }, id);
+    MC.unlocks();
     const back = [out.top ? "Ver a torre" : "Voltar à torre", () => MC.goTo("torre"), "primary"], again = ["Tentar de novo", MC.startTower, "primary"];
-    const study = rule && rule.concept ? [["Estudar: " + rule.name.toLowerCase(), () => MC.openConcept(rule.concept)]] : [];
+    const study = rule && rule.concept ? [["Estudar: " + rule.theme.toLowerCase(), () => MC.openConcept(rule.concept)]] : [];
     if (out.top) return { text: `O topo. Você passou pelos oito, com ${out.score} pontos. Eu guardo esta torre há muito tempo, e poucos chegam aqui.`, actions: [back] };
     if (res === 1) return { text: `${bot.name} caiu. ${f.points} de jogadas, ${bot.r} do andar${out.speed ? ` e ${out.speed} de rapidez` : ""}: mais ${out.prize} pontos. Suba e escolha uma carta.`, actions: [back] };
     if (res === .5) return { text: "Empate. Ninguém desce, ninguém sobe. Outra vez?", actions: [again, ["Voltar à torre", back[1]]] };
