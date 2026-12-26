@@ -34,7 +34,7 @@ js/
     sprites.js         desenho das peças e do Magno (gerado)
   study/               regras de estudo, sem tela
     content/           o que se estuda
-      course.js        curso: disciplinas, próximo passo e provas
+      course.js        curso: disciplinas, paradas da trilha, próximo passo e provas
       library.js       Biblioteca: dados, progresso, revisão e busca
       lessons.js       texto das aulas, ideias de abertura e glossário
       drills.js        perguntas de Reflexos

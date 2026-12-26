@@ -188,12 +188,30 @@ for (const x of K.list) {
   const qs = K.exam(x);
   assert(qs.length >= 5 && qs.length <= K.questions && new Set(qs).size === qs.length && qs.every((q) => q.concept.course === x), x.id + ": prova");
 }
+// the trail: every topic in one stop, in the order of the course; small stops; every lesson reached from one of them
+for (const x of K.list) {
+  const topics = x.stops.filter((s) => s.kind === "topicos");
+  assert.deepEqual(topics.flatMap((s) => s.concepts), x.concepts, x.id + ": paradas");
+  assert(topics.every((s) => s.concepts.length >= 2 && s.concepts.length <= 3 && s.concepts.every((y) => y.stop === s)), x.id + ": tamanho das paradas");
+  assert.deepEqual(x.stops.slice(-2).map((s) => s.kind), ["revisao", "prova"]);
+}
+assert.deepEqual(MC.LESSONS.filter((l) => !K.list.some((x) => x.stops.some((s) => (s.lessons || []).includes(l.id)))).map((l) => l.id), [], "aula fora da trilha");
+{
+  const [a, b] = K.list[0].stops, states = () => K.list.flatMap((x) => x.stops).filter((s) => K.stopState(s) === "atual"), was = store.mc_srs_v1;
+  assert.deepEqual(states(), [a]);
+  a.concepts.forEach((x) => x.exercises.forEach((y) => MC.srs.record("lib:" + y.id, false)));
+  assert.equal(K.stopState(a), "feita");
+  assert.deepEqual(states(), [b]);
+  assert(K.due(K.list[0]).length && !K.due(K.list[1]).length, "erros voltam na disciplina deles");
+  if (was === undefined) delete store.mc_srs_v1; else store.mc_srs_v1 = was;
+}
 assert.deepEqual([K.next().course.id, K.next().c], ["regras", K.list[0].concepts[0]]);
 assert.equal(K.finish(K.list[0], 6, 10), false);
 assert.equal(K.next().course.id, "regras");
 assert.equal(K.finish(K.list[0], 7, 10), true);
 K.finish(K.list[0], 0, 10);
 assert(K.passed(K.list[0]), "aprovação não se perde");
+assert(K.list[0].stops.every((s) => K.stopState(s) === "feita"), "a prova fecha as paradas");
 assert.equal(K.next().course.id, "rei-e-mate");
 assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.exams, P.get().exams);
 P.set("exams", {});

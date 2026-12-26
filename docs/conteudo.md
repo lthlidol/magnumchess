@@ -10,7 +10,7 @@ O conteúdo fica fora do código. Para um conceito novo, acrescente um objeto ao
 - `pratica.json` guarda exercícios extras: o mesmo formato, mais `concept` (o conceito treinado) e `level` (1 a 5). Eles aparecem em Desafios, no Diagnóstico e nas notas, mas não são exigidos para dominar o conceito. As posições vêm dos puzzles do lichess (CC0) e de finais gerados, com respostas calculadas pelo Stockfish. Os de id `pr-liv-` são perguntas escritas para o projeto.
 - `integrados.json` guarda as posições em etapas: `start`, `level` e `steps`, cada etapa com `comp` (a competência que ela mede).
 
-Todo conceito precisa estar em uma disciplina. Em `curso.json`, `topics` aceita uma subcategoria inteira (`"taticas/linhas"`) ou um conceito (`"centro"`), que então sai da subcategoria dele. `pass` é a parte de acertos para aprovar e `questions`, o tamanho da prova. `node test/progresso.js` avisa se um conceito ficou fora do curso ou antes do que ele exige.
+Todo conceito precisa estar em uma disciplina. Em `curso.json`, `topics` aceita uma subcategoria inteira (`"taticas/linhas"`) ou um conceito (`"centro"`), que então sai da subcategoria dele. `pass` é a parte de acertos para aprovar e `questions`, o tamanho da prova. `node test/progresso.js` avisa se um conceito ficou fora do curso ou antes do que ele exige. As paradas da trilha saem sozinhas dessa ordem, de dois ou três tópicos cada (`split` em `course.js`).
 
 ## Livros estudados
 

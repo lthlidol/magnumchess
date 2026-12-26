@@ -39,12 +39,86 @@
     return b;
   }
 
+  // ---------- The trail: every stop of the course, in order ----------
+  const T = { came: null }; // the stop just closed: the trail opens where it is
+  const NAMES = { revisao: "Revisão", prova: "Prova" }, ICONS = { topicos: "book", revisao: "repeat", prova: "cap" };
+  const stopName = (s) => NAMES[s.kind] || new Intl.ListFormat("pt-BR").format(s.concepts.map((c) => c.name));
+
+  function card(s, state, srs) {
+    const box = el("div", "stop-card"), c = s.course, n = K.next(), now = c.stops.find((x) => K.stopState(x, srs, n) === "atual");
+    if (state === "adiante" && s.kind !== "revisao" && n) box.append(el("p", "note", now ? `Antes desta vem: ${stopName(now)}. Pode entrar assim mesmo.` : `Você está em ${n.course.name}. Pode entrar assim mesmo.`));
+    if (s.kind === "topicos") {
+      const todo = s.concepts.find((x) => L.state(x, srs) === "novo"), list = el("div", "library");
+      list.append(...s.concepts.map((x) => MC.conceptItem(x, srs)));
+      box.append(list);
+      if (s.lessons.length) {
+        const chips = el("div", "chips");
+        chips.append(...s.lessons.map((id) => { const l = MC.LESSONS.find((x) => x.id === id); return button("chip", "Aula no tabuleiro: " + l.title, () => MC.openLesson(id)); }));
+        box.append(chips);
+      }
+      const fresh = s.concepts.every((x) => L.state(x, srs) === "novo");
+      box.append(button("primary", !todo ? "Rever a parada" : fresh ? "Começar a parada" : "Continuar a parada", () => MC.openConcept((todo || s.concepts[0]).id)));
+    } else if (s.kind === "revisao") {
+      const n = K.due(c).length;
+      box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever, com os que você errou.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));
+      if (n) box.append(button("primary", "Rever agora", () => MC.openChallenges("d:" + c.id)));
+    } else {
+      const size = K.exam(c).length;
+      box.append(el("p", "", `${size} questões, uma tentativa em cada. Aprovação com ${K.needed(size)} certas. Quem já sabe a matéria pode vir direto para cá.`),
+        button("primary", K.passed(c) ? "Refazer a prova" : "Fazer a prova", () => exam(c)));
+    }
+    return box;
+  }
+
+  function stopRow(s, n, srs, now) {
+    const state = K.stopState(s, srs, now), li = el("li", "stop " + state), b = button("stop-go", "", () => toggle(s, li, b, srs)), sq = el("span", "step " + (n % 2 ? "d" : "l")), t = el("span", "", stopName(s));
+    const due = s.kind === "revisao" ? K.due(s.course).length : 0;
+    if (state === "atual") { sq.append(MC.piece("p", "w")); b.setAttribute("aria-current", "step"); }
+    else sq.append(MC.icon(state === "feita" && s.kind !== "revisao" ? "check" : ICONS[s.kind]));
+    const what = state === "atual" ? "Você está aqui" : due ? `${due} para rever` : state === "feita" && s.kind !== "revisao" ? "Feita" : "";
+    if (what) t.append(el("small", "", what));
+    b.setAttribute("aria-expanded", false);
+    b.append(sq, t);
+    li.append(b);
+    li.stop = s;
+    return li;
+  }
+  function toggle(s, li, b, srs) {
+    const was = b.getAttribute("aria-expanded") === "true";
+    $("cu-trail").querySelectorAll(".stop-card").forEach((x) => { x.previousSibling.setAttribute("aria-expanded", false); x.remove(); });
+    if (was) return;
+    b.setAttribute("aria-expanded", true);
+    li.append(card(s, K.stopState(s, srs), srs));
+    li.lastChild.scrollIntoView({ block: "nearest", behavior: MC.motion.on() ? "smooth" : "auto" });
+  }
+
+  function trail(next, srs) {
+    const now = K.next(); // once: each call reads the whole progress
+    let n = 0;
+    $("cu-trail").replaceChildren(...K.stages.map((y) => {
+      const d = el("details"), s = el("summary", "", y.title), box = el("div");
+      s.append(el("span", "note", `${y.courses.filter(K.passed).length} de ${y.courses.length}`));
+      for (const c of y.courses) {
+        const head = el("div", "trail-head"), path = el("ol", "path");
+        head.append(el("h2", "", c.name), el("p", "note", c.goal));
+        path.append(...c.stops.map((x) => stopRow(x, n++, srs, now)));
+        box.append(head, path);
+      }
+      d.open = y.courses.includes(T.came ? T.came.course : next.course);
+      d.append(s, box);
+      return d;
+    }));
+  }
+
+  // the last topic of a stop leads back to the trail, to the place where the pawn stands now
+  MC.closeStop = function (s) { T.came = s; MC.goTo("curso"); };
+
   MC.initCourse = async function () {
-    if (!L.index) MC.motion.skeleton($("cu-stages"), 4);
-    $("cu-stages").textContent = "Carregando…";
-    try { await L.load(); } catch (e) { $("cu-stages").replaceChildren(el("p", "note", FAIL)); return; }
+    if (!L.index) MC.motion.skeleton($("cu-trail"), 4);
+    $("cu-trail").textContent = "Carregando…";
+    try { await L.load(); } catch (e) { $("cu-trail").replaceChildren(el("p", "note", FAIL)); return; }
     const next = MC.nextStep(), srs = MC.srs.all(), done = K.list.filter(K.passed).length;
-    MC.courseTrack($("cu-track"));
+    trail(next, srs);
     $("cu-next").textContent = next.text;
     $("cu-go").textContent = next.label;
     $("cu-go").onclick = next.go;
@@ -52,13 +126,19 @@
       const d = el("details"), s = el("summary", "", y.title), box = el("div");
       s.append(el("span", "note", `${y.courses.filter(K.passed).length} de ${y.courses.length}`));
       box.append(...y.courses.map((c) => courseItem(c, srs)));
-      d.open = next.course ? y.courses.includes(next.course) : false;
       d.append(s, box);
       return d;
     }));
+    if (T.came) {
+      const row = $("cu-trail").querySelector("[aria-current]") || [...$("cu-trail").querySelectorAll(".stop")].find((x) => x.stop === T.came).firstChild;
+      T.came = null;
+      row.closest("details").open = true;
+      row.scrollIntoView({ block: "center" });
+      row.focus({ preventScroll: true });
+    }
     $("cu-end").textContent = done === K.list.length
       ? `Diploma conquistado em ${new Date(Math.max(...K.list.map((c) => K.result(c).at))).toLocaleDateString("pt-BR")}: as ${done} disciplinas aprovadas.`
-      : `Diploma: ${done} de ${K.list.length} disciplinas aprovadas. Já sabe a matéria? Abra a disciplina e vá direto à prova.`;
+      : `Diploma: ${done} de ${K.list.length} disciplinas aprovadas. Já sabe a matéria? Vá direto à prova da disciplina.`;
   };
 
   MC.initSubject = async function () {

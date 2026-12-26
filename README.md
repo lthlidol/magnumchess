@@ -11,6 +11,8 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
 
+O Curso é uma trilha: cada disciplina vira paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, uma revisão do que você errou e a prova no fim. O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante ou ir direto à prova. "Ver tudo em lista" mostra as disciplinas como antes.
+
 | Etapa | Disciplinas |
 | --- | --- |
 | 1ª Fundamentos | Regras e peças · Xeque, mate e empate · Princípios da partida · Tática I |
@@ -22,7 +24,7 @@ No total: 218 conceitos, 451 exercícios, 4881 puzzles, 31 aulas e 3865 linhas d
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |
-| ![Lista das disciplinas por etapa](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
+| ![A trilha do curso, com as paradas de uma disciplina](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
 
 ## O professor
 

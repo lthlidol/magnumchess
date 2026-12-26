@@ -1,6 +1,19 @@
 "use strict";
 // Curso: four stages of courses built from the Biblioteca, each closed by an exam. No screen code here.
 (function (MC) {
+  const STOP = 3; // topics in one stop of the trail, at most
+  // one course as a trail: stops of two or three topics, a review of the whole course, and the exam
+  function split(course) {
+    const all = course.concepts, n = Math.ceil(all.length / STOP), stops = [];
+    for (let i = 0; i < n; i++) {
+      const concepts = all.slice(Math.round((i * all.length) / n), Math.round(((i + 1) * all.length) / n));
+      const s = { course, kind: "topicos", concepts, lessons: [...new Set(concepts.map((c) => c.lesson).filter(Boolean))] };
+      concepts.forEach((c) => (c.stop = s));
+      stops.push(s);
+    }
+    return [...stops, { course, kind: "revisao" }, { course, kind: "prova" }];
+  }
+
   const K = {
     stages: [], list: [], byId: {}, books: [], pass: 0, questions: 0,
 
@@ -16,6 +29,7 @@
         all.forEach(add); // what a topic needs comes before it
         course.concepts = [...out];
         course.concepts.forEach((c) => (c.course = course));
+        course.stops = split(course);
       });
     },
 
@@ -29,6 +43,15 @@
       if (!course) return null;
       const srs = MC.srs.all();
       return { course, c: course.concepts.find((c) => MC.library.state(c, srs) === "novo") || null };
+    },
+    // the answers of one course whose review is due, missed ones included
+    due: (course) => MC.library.due().filter((x) => x.concept.course === course),
+    // "feita", "atual" (the one next step) or "adiante". A passed exam closes every stop before it; a review is only an offer, never the next step
+    stopState(s, srs = MC.srs.all(), n = K.next()) {
+      const novo = (c) => MC.library.state(c, srs) === "novo";
+      if (n && n.course === s.course && (n.c ? n.c.stop === s : s.kind === "prova")) return "atual";
+      if (K.passed(s.course)) return "feita";
+      return s.kind === "topicos" && !s.concepts.some(novo) ? "feita" : "adiante";
     },
     after: (c) => c.course.concepts[c.course.concepts.indexOf(c) + 1] || null,
 

@@ -307,7 +307,7 @@
       return b;
     }));
     $("co-help").hidden = !exercise;
-    $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : MC.course.after(C.c) ? "Próximo tópico" : "Fechar a disciplina";
+    $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : C.c.stop.concepts.at(-1) !== C.c ? "Próximo tópico" : "Fechar a parada";
     $("co-go").classList.toggle("primary", !exercise);
     if (exercise) { C.ex.load(s); navState(); return; }
     Object.assign(C.board.opts, { getGame: () => C.game, onMove: tryMove, onSquare: null, interactive: true });
@@ -351,8 +351,8 @@
       $("co-go").onclick = () => {
         if (!C.steps[C.i].kind) markSeen();
         if (C.i < C.steps.length - 1) { openStep(C.i + 1); return; }
-        const n = MC.course.after(C.c);
-        if (n) MC.openConcept(n.id); else MC.goTo("curso/" + C.c.course.id);
+        const s = C.c.stop;
+        if (s.concepts.at(-1) === C.c) MC.closeStop(s); else MC.openConcept(MC.course.after(C.c).id);
       };
       C.board.render();
     }
@@ -464,7 +464,7 @@
   }
   function pickChallenge() {
     const task = $("de-task").value, skill = task.startsWith("c:") && MC.skills.byId[task.slice(2)];
-    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : task === "erros" ? L.errors() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
+    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : task.startsWith("d:") ? MC.course.due(MC.course.byId[task.slice(2)]) : task === "erros" ? L.errors() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
     const fresh = pool.filter((x) => !same(x) && (x.puzzle ? !MC.srs.state(x.id) : L.counts(x)));
     const from = fresh.length ? fresh : pool.filter((x) => pool.length === 1 || !same(x));
     const empty = !from.length;
@@ -476,7 +476,7 @@
       D.board.opts.onSquare = null;
       $("de-opts").replaceChildren();
       $("de-study").hidden = true;
-      $("de-ask").textContent = task === "rever" ? "Nada para rever agora. Escolha um tipo de desafio." : task === "erros" ? "Nenhum erro para rever agora. O que você acertou hoje volta em outro dia, para confirmar." : "Nenhum exercício com este filtro. Aumente a dificuldade.";
+      $("de-ask").textContent = task === "rever" || task.startsWith("d:") ? "Nada para rever agora. Escolha um tipo de desafio." : task === "erros" ? "Nenhum erro para rever agora. O que você acertou hoje volta em outro dia, para confirmar." : "Nenhum exercício com este filtro. Aumente a dificuldade.";
       $("de-status").textContent = "";
       $("de-dot").className = "dot";
       return;
@@ -488,7 +488,13 @@
     $("de-study").hidden = true; // the concept name would give the answer away
   }
 
-  MC.openChallenges = async function (task) { MC.goTo("desafios"); await MC.initChallenges(); if (L.index) { $("de-task").value = task; nextChallenge(); } };
+  // the review of one course, opened from the trail: an entry of its own while it is in use
+  function reviewOf(task) {
+    const old = $("de-task").querySelector('[value^="d:"]');
+    if (old) old.remove();
+    $("de-task").add(new Option("Rever: " + MC.course.byId[task.slice(2)].name, task), 1);
+  }
+  MC.openChallenges = async function (task) { MC.goTo("desafios"); await MC.initChallenges(); if (L.index) { if (task.startsWith("d:")) reviewOf(task); $("de-task").value = task; nextChallenge(); } };
 
   let starting = null;
   MC.initChallenges = function () { return (starting = starting || startChallenges()); };
