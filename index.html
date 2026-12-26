@@ -39,6 +39,7 @@
   <script src="js/study/coach/tower.js" defer></script>
   <script src="js/study/coach/cup.js" defer></script>
   <script src="js/study/coach/habit.js" defer></script>
+  <script src="js/study/coach/notebook.js" defer></script>
   <script src="js/study/content/drills.js" defer></script>
   <script src="js/world/sound.js" defer></script>
   <script src="js/world/world.js" defer></script>
@@ -56,17 +57,21 @@
   <script src="js/study/content/lessons.js" defer></script>
   <script src="js/screens/learn/academy.js" defer></script>
   <script src="js/screens/practice/think.js" defer></script>
+  <script src="js/screens/practice/mind.js" defer></script>
   <script src="js/screens/progress/growth.js" defer></script>
+  <script src="js/screens/progress/notebook-ui.js" defer></script>
   <script src="js/study/progress/backup.js" defer></script>
   <script src="js/study/content/narrate.js" defer></script>
   <script src="js/study/content/library.js" defer></script>
   <script src="js/study/progress/skills.js" defer></script>
   <script src="js/study/content/course.js" defer></script>
+  <script src="js/study/content/compose.js" defer></script>
   <script src="js/screens/learn/listen.js" defer></script>
   <script src="js/screens/learn/library-ui.js" defer></script>
   <script src="js/screens/progress/skills-ui.js" defer></script>
   <script src="js/screens/learn/map.js" defer></script>
   <script src="js/screens/learn/course-ui.js" defer></script>
+  <script src="js/screens/learn/college.js" defer></script>
   <script src="js/screens/home/home.js" defer></script>
   <script src="js/core/main.js" defer></script>
 </head>
@@ -144,9 +149,11 @@
   <!-- ============ INÍCIO ============ -->
   <section class="section study" id="tab-inicio">
     <header class="intro">
-      <h1>Seu curso de xadrez</h1>
-      <p>Um passo por dia. O próximo está no botão.</p>
-      <button class="primary" id="hm-go" disabled>Continuar</button>
+      <h1>Hoje é jogo ou estudo?</h1>
+      <div class="doors">
+        <button class="primary" id="hm-play"><svg class="icon" aria-hidden="true"><use href="#i-pawn"/></svg><span>Jogar<small id="hm-playnote">Uma partida, sem interrupções</small></span></button>
+        <button class="primary" id="hm-go" disabled><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Estudar<small id="hm-gonote">Carregando…</small></span></button>
+      </div>
     </header>
     <div class="board-col">
       <h2 class="ask" id="hm-ask"></h2>
@@ -161,10 +168,13 @@
       </div>
       <div class="block">
         <h2>Hoje</h2>
+        <div class="chips" id="hm-times"></div>
+        <div class="library" id="hm-session"></div>
         <div class="streak" id="hm-streak"></div>
         <div class="meter proven"><i id="hm-meter"></i></div>
         <p class="note" id="hm-xp"></p>
         <div class="library" id="hm-missions"></div>
+        <p class="note" id="hm-tomorrow"></p>
       </div>
       <div class="block">
         <h2>Também hoje</h2>
@@ -182,7 +192,7 @@
       <div class="board-stage"><div class="board" id="a-board"></div><svg class="arrow-layer" id="a-arrowLayer"></svg></div>
       <div class="ctrl">
         <button id="a-prev" aria-label="Lance anterior"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="a-next" aria-label="Próximo lance"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
-        <button id="a-start">Recomeçar</button><button id="a-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button>
+        <button id="a-start">Recomeçar</button><button id="a-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button><button id="a-keep">Guardar</button>
       </div>
       <div class="feedback" id="a-feedback" role="status"></div>
     </div>
@@ -233,6 +243,20 @@
         <details><summary>Ajustes</summary><div><div class="field"><label for="r-movetime">Tempo por posição (ms). Menor é mais rápido e menos preciso.</label><input id="r-movetime" type="number" min="80" max="1000" step="20" value="180"></div></div></details>
         <div class="status" role="status"><span id="r-status">Digite seu usuário e busque as últimas partidas.</span></div>
         <ul class="gamelist" id="r-list"></ul>
+      </div>
+      <div class="block">
+        <h2>Raio-X do jogador</h2>
+        <p>Analiso as suas últimas 20 partidas encerradas e mostro o que se repete. Leva alguns minutos. Pode parar e continuar depois.</p>
+        <button class="primary" id="r-xray">Fazer o Raio-X</button>
+        <span class="meter proven" id="r-xbar" aria-hidden="true" hidden><i></i></span>
+        <p class="note" id="r-xstatus" role="status"></p>
+        <div class="library" id="r-xout"></div>
+      </div>
+      <div class="block">
+        <h2>Preparação para um rival</h2>
+        <p class="note">As aberturas dele nas últimas 50 partidas públicas, no site escolhido acima. Nada é analisado além disso.</p>
+        <div class="row"><div class="field"><label for="r-rival">Usuário do rival</label><input id="r-rival" autocomplete="off" autocapitalize="none" spellcheck="false"></div><button id="r-prepare">Ver aberturas</button></div>
+        <div class="library" id="r-lines" role="status"></div>
       </div>
       <div class="block"><h2>O que se repete</h2><div class="library" id="r-habits"></div></div>
     </div>
@@ -385,6 +409,25 @@
     </div>
   </section>
 
+  <!-- ============ PENSAR ============ -->
+  <section class="section study" id="tab-pensar">
+    <header class="intro"><h1>Pensar</h1><p id="pe-about">Treinos do jeito de pensar, e não só da resposta.</p></header>
+    <div class="board-col">
+      <h2 class="ask" id="pe-ask"></h2>
+      <div class="board-stage"><div class="board" id="pe-board"></div><svg class="arrow-layer" id="pe-arrowLayer"></svg></div>
+      <div class="status" role="status"><span class="dot" id="pe-dot"></span><span id="pe-status"></span></div>
+    </div>
+    <div class="panel">
+      <div class="block">
+        <div class="library" id="pe-opts"></div>
+        <div class="told" id="pe-text"></div>
+        <button class="primary" id="pe-next" hidden>Continuar</button>
+        <p class="note" id="pe-score"></p>
+      </div>
+      <div class="block"><h2>Treino</h2><div class="chips" id="pe-modes"></div></div>
+    </div>
+  </section>
+
   <!-- ============ LABORATÓRIO ============ -->
   <section class="section study" id="tab-lab">
     <header class="intro"><h1>Laboratório</h1><p>Monte uma posição: escolha uma peça e clique nas casas.</p></header>
@@ -404,7 +447,20 @@
       </div>
       <div class="block">
         <div class="field"><label for="lab-fen">FEN</label><textarea id="lab-fen" rows="2" readonly></textarea></div>
-        <button class="primary" id="lab-open">Abrir na Análise</button>
+        <div class="ctrl"><button class="primary" id="lab-open">Abrir na Análise</button><button id="lab-keep">Guardar</button></div>
+      </div>
+      <div class="block">
+        <h2>Experimento</h2>
+        <p id="lab-about">Marque uma posição como ponto de partida. Depois mude um detalhe e preveja o efeito.</p>
+        <button id="lab-mark">Marcar ponto de partida</button>
+        <div class="ctrl" id="lab-guess" hidden><button data-g="1">Melhora para as brancas</button><button data-g="0">Quase nada muda</button><button data-g="-1">Melhora para as pretas</button></div>
+        <p id="lab-result" role="status"></p>
+      </div>
+      <div class="block">
+        <h2>Compor um problema</h2>
+        <p>Monte uma posição em que as brancas dão mate em um ou dois lances, com uma só solução.</p>
+        <button id="lab-test">Testar problema</button>
+        <p id="lab-verdict" role="status"></p>
       </div>
     </div>
   </section>
@@ -471,6 +527,39 @@
   </section>
 
   <!-- ============ ABERTURAS ============ -->
+  <!-- ============ FACULDADE ============ -->
+  <section class="section doc" id="tab-faculdade">
+    <header class="intro"><h1>Faculdade</h1><p>O que existe em volta do tabuleiro: gente, história, ideias e perguntas.</p></header>
+    <div class="panel">
+      <div class="block"><h2>Aula magna da semana</h2><h3 id="fa-week"></h3><p id="fa-lead">Carregando…</p><button class="primary" id="fa-go">Assistir</button></div>
+      <div class="block" id="fa-areas"></div>
+      <div class="block"><h2>Composição</h2><p>Problemas são posições inventadas, com uma só solução. Resolva alguns e crie o seu no Laboratório.</p><p class="note" id="fa-compose"></p><div class="ctrl"><button id="fa-solve">Resolver</button><button id="fa-create">Criar</button></div></div>
+      <div class="block"><h2>Mapa do conhecimento</h2><p class="note" id="fa-lit"></p><svg class="sky" id="fa-sky" role="img"></svg></div>
+      <div class="block"><h2>Caderno de estudos</h2><div class="album" id="fa-studies"></div></div>
+      <div class="block"><h2>Reciclagem</h2><div class="library" id="fa-recycle"></div></div>
+      <div class="block"><details><summary>Especialização: finais de torre</summary><div class="library" id="fa-special"></div></details></div>
+      <div class="block"><h2>Mestrado</h2><p id="fa-thesis"></p><button id="fa-defend">Começar o trabalho</button></div>
+    </div>
+  </section>
+  <section class="section study" id="tab-leitura">
+    <header class="intro"><button class="chip" id="le-back">Faculdade</button><h1 id="le-name">Faculdade</h1><p id="le-lead"></p></header>
+    <div class="board-col" id="le-col">
+      <div class="board-stage"><div class="board" id="le-board"></div><svg class="arrow-layer" id="le-arrowLayer"></svg></div>
+      <p class="note" id="le-caption"></p>
+      <div class="ctrl" id="le-line"><button id="le-prev">Anterior</button><button id="le-next">Próximo</button></div>
+    </div>
+    <div class="panel">
+      <div class="block told" id="le-text"></div>
+      <div class="block">
+        <h2 class="ask" id="le-ask"></h2>
+        <div class="library" id="le-opts"></div>
+        <div class="field" id="le-field" hidden><label for="le-write">Sua explicação</label><textarea id="le-write" rows="6" maxlength="2000"></textarea></div>
+        <div class="status" role="status"><span class="dot" id="le-dot"></span><span id="le-status"></span></div>
+        <button class="primary" id="le-go" hidden>Continuar</button>
+      </div>
+    </div>
+  </section>
+
   <section class="section doc" id="tab-biblioteca">
     <header class="intro"><h1>Biblioteca</h1><p>Conceitos do xadrez com exemplo no tabuleiro, exercícios e ligações entre eles.</p></header>
     <div class="panel">
@@ -525,6 +614,7 @@
         <button class="primary" id="co-go">Continuar</button>
         <div class="meta" id="co-state"></div>
       </div>
+      <div class="block" id="co-own" hidden></div>
       <div class="block"><h2>Como funciona</h2><p id="co-how"></p><h3>Passo a passo</h3><ol class="steps" id="co-pass"></ol><h3>Erro comum</h3><p id="co-mistakes"></p></div>
       <div class="block"><details><summary>Resumo e importância</summary><div><ul id="co-summary"></ul><p id="co-why"></p></div></details></div>
       <div class="block"><details><summary>Ligações e mais exercícios</summary><div>
@@ -809,6 +899,23 @@
   </section>
 
   <!-- ============ DIÁRIO ============ -->
+  <section class="section doc two" id="tab-caderno">
+    <header class="intro"><h1>Caderno do Magno</h1><p>O que se repete nas suas partidas, o que fazer com isso e o que já ficou para trás.</p></header>
+    <div class="panel">
+      <div class="block"><h2>O que se repete</h2><div class="library" id="cm-defects"></div></div>
+      <div class="block"><h2>Aula particular</h2><p>Dez minutos a partir de um erro seu. Ou uma posição que você errou há um mês.</p><div class="ctrl"><button id="cm-lesson">Começar a aula</button><button id="cm-past">Você de antes</button></div></div>
+      <div class="block"><h2>O que você queria e o que o lance fez</h2><dl class="figures" id="cm-intents"></dl></div>
+      <div class="block"><h2>Quanta certeza você tem</h2><dl class="figures" id="cm-sure"></dl><p class="note" id="cm-surenote"></p></div>
+      <div class="block"><h2>Suas melhores jogadas</h2><div class="album" id="cm-album"></div></div>
+    </div>
+    <div class="panel">
+      <div class="block"><h2>Plano da semana</h2><div class="library" id="cm-week"></div><p class="note" id="cm-weeknote"></p></div>
+      <div class="block"><h2>Tarefa de casa</h2><div class="library" id="cm-task"></div></div>
+      <div class="block"><h2>Erros aposentados</h2><dl class="figures" id="cm-retired"></dl></div>
+      <div class="block"><h2>Boletim do mês</h2><div class="library" id="cm-month"></div></div>
+      <div class="block"><h2>Cartão para compartilhar</h2><canvas id="cm-canvas" width="900" height="560" role="img"></canvas><p class="note">A imagem é feita aqui e só sai do aparelho se você enviar.</p><button id="cm-save">Baixar imagem</button></div>
+    </div>
+  </section>
   <section class="section doc" id="tab-diario">
     <header class="intro"><h1>Diário</h1><p>Anote o que aprendeu e os erros que se repetem.</p></header>
     <div class="panel">
@@ -858,6 +965,13 @@
     </div>
     <div class="panel" id="rp-panel">
       <div class="block">
+        <div class="tell" id="rp-tell" hidden>
+          <h2>Conte sua versão primeiro</h2>
+          <p>Antes de ver o motor: em que lance a partida virou?</p>
+          <div class="field"><label for="rp-when">O momento decisivo</label><select id="rp-when"></select></div>
+          <div class="ctrl"><button class="primary" id="rp-compare">Comparar</button><button id="rp-skip">Pular</button></div>
+          <p id="rp-telltext" role="status"></p>
+        </div>
         <div class="verdict" id="rp-verdict" role="status"></div>
         <p id="rp-text"></p>
         <div class="duo" id="rp-duo"></div>
@@ -871,6 +985,7 @@
         <dl class="figures" id="rp-facts"></dl>
         <button class="primary" id="rp-redo" hidden></button>
         <div class="ctrl"><button id="rp-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button><button id="rp-open">Abrir na Análise</button></div>
+        <div class="ctrl"><button id="rp-again">Revanche daqui</button><button id="rp-keep">Guardar posição</button></div>
         <button id="rp-back">Voltar</button>
       </div>
     </div>
@@ -884,12 +999,12 @@
     <header class="intro"><h1>Privacidade</h1><p>O MagnumChess não tem conta, anúncio, cookie nem contador de visitas. O que você faz aqui fica no seu navegador.</p></header>
     <div class="panel">
       <div class="block"><h2>O que fica guardado, e onde</h2>
-        <p>Progresso, partidas, erros para revisar, diário, nome e preferências ficam no armazenamento local (<i>localStorage</i>) deste navegador. Nada disso é enviado, nem para quem fez o site. Uma cópia dos arquivos do site também fica guardada, para funcionar sem internet; ela não contém dados seus.</p>
+        <p>Progresso, partidas (com o nome dos adversários), erros para revisar, estudos, diário, nome e preferências ficam no armazenamento local (<i>localStorage</i>) deste navegador. Nada disso é enviado, nem para quem fez o site. Uma cópia dos arquivos do site também fica guardada, para funcionar sem internet; ela não contém dados seus.</p>
         <p>Quem usa este mesmo navegador consegue ver esses dados. O arquivo de backup contém tudo, inclusive o diário: guarde-o como algo pessoal.</p>
       </div>
       <div class="block"><h2>Quando o site fala com outros serviços</h2>
         <ul class="tips">
-          <li><b>Revisão:</b> o nome de usuário que você digita vai para o Lichess ou para o Chess.com, que devolvem as partidas públicas. O site nunca pede senha.</li>
+          <li><b>Revisão:</b> o nome de usuário que você digita, o seu ou o de um rival, vai para o Lichess ou para o Chess.com, que devolvem as partidas públicas. O site nunca pede senha.</li>
           <li><b>Puzzles Online:</b> só quando você escolhe essa fonte, o puzzle é pedido ao Lichess.</li>
           <li><b>Hospedagem:</b> as páginas são servidas pelo GitHub Pages.</li>
         </ul>

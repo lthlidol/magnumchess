@@ -111,6 +111,8 @@
     if (P.tower) MC.effects.after(() => { if (P.at !== at) return; MC.sound.fx({ win: "ko", lose: "fall", draw: "draw" }[kind]); MC.effects.party(kind); callout({ win: "K.O.", lose: "Fim da luta", draw: "Empate" }[kind]); });
     else MC.effects.scene(kind, P.goal ? (res ? "Objetivo cumprido" : "Ainda não foi") : { win: "Vitória", lose: "Derrota", draw: "Empate" }[kind], P.goal ? P.goal.name : text);
     $("p-analyze").disabled = false;
+    if (P.bot && !P.goal && myMoves() >= 3) MC.notes.met(P.bot.id, res);
+    if (!P.goal && myMoves() >= 5) MC.effects.after(() => { if (P.at === at && P.over) notice(); });
     if (P.tower) {
       count();
       P.run = MC.towerRun(P.tower);
@@ -215,6 +217,7 @@
     };
     const explain = (reason) => {
       if (P.at !== at || P.game.fen() !== after) return;
+      if (reason !== "nada") MC.notes.want(reason, MC.coach.didIt(reason, { before, mv, after }));
       setStatus("Volte o lance ou siga a partida.", "busy");
       tell(MC.coach.lesson(reason, { before, mv, after, best: a.bestmove, reply: b.bestmove }), { mood: "calmo", actions: [["Voltar o lance", back, "primary"], ["Seguir assim", go]] });
     };
@@ -322,7 +325,14 @@
   // opens the screen already on a chosen game
   function enter(what) { P.next = what; MC.goTo("treino"); }
   // kept = a game brought back by revive: same setting, its moves, no announcements
-  function begin({ test = false, goal = null, lesson = null, tower = false, pace = null }, kept = null) {
+  function begin({ test = false, goal = null, lesson = null, tower = false, pace = null, quick = false }, kept = null) {
+    if (quick) {
+      $("p-preset").value = "start";
+      $("p-bot").value = MC.coach.testBot(MC.profile.get().test || MC.coach.newTest((MC.profile.get().intro || {}).exp)).id;
+      $("p-color").value = MC.profile.get().stats.gamesPlayed % 2 ? "b" : "w";
+      $("p-coach").checked = $("p-clockon").checked = false;
+      showSetup();
+    }
     stopTimer();
     $("p-resume").hidden = true;
     Object.assign(P, { over: false, counted: false, thinking: false, wait: false, res: null, spent: [], flagged: false, test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
@@ -372,7 +382,7 @@
       if (kept || !MC.magno.wide()) MC.magno.close(); else tell(MC.cup.MODES[pace.mode].tips[Math.floor(Math.random() * 4)], { quiet: true });
     } else if (kept) MC.magno.close();
     else if (goal) tell(MC.coach.goalText(goal), { mood: "pensa" });
-    else tell(P.bot ? `Seu adversário é ${P.bot.name}. ${P.bot.bio}` : "Hoje o adversário é o Stockfish. Procure lances firmes.", { quiet: true });
+    else tell(P.bot ? `Seu adversário é ${P.bot.name}. ${MC.notes.rivalry(P.bot) || P.bot.bio}` : "Hoje o adversário é o Stockfish. Procure lances firmes.", { quiet: true });
     if (!tower && !kept) MC.effects.scene("begin", test ? `Partida ${t.games.length + 1} de ${MC.coach.GAMES}` : cup ? `Rodada ${cup.round + 1}` : goal ? "Final" : "Partida", goal ? goal.name : `Contra ${P.bot ? P.bot.name : "Stockfish"}`);
     if (kept) P.said = null;
     refresh();
@@ -406,7 +416,7 @@
     setStatus("Lance desfeito. Seu lance.", "busy");
   }
 
-  // first the piece, then the move
+  // first a question, then the piece, then the move
   async function hint() {
     if (P.game.turn() !== P.human || P.thinking || P.over || P.test || P.pace) return;
     if (P.tower && !(P.hint && P.hint.fen === P.game.fen())) {
@@ -416,12 +426,17 @@
     }
     const fen = P.game.fen(), res = await ask(fen, { movetime: 400, multipv: 1 });
     if (P.game.fen() !== fen || !res.bestmove) return;
-    const from = res.bestmove.slice(0, 2), again = P.hint && P.hint.fen === fen;
-    if (again) { P.board.setArrow(P.hint.uci); tell(MC.coach.suggest(fen, P.hint.uci)); return; }
-    P.hint = { fen, uci: res.bestmove };
+    const again = P.hint && P.hint.fen === fen;
+    if (again && P.hint.n > 1) { P.board.setArrow(P.hint.uci); tell(MC.coach.suggest(fen, P.hint.uci)); return; }
+    if (again) {
+      P.hint.n++;
+      P.board.setHint(from);
+      tell(`Olhe para ${MC.coach.NAME[P.game.get(from).type]} em ${from}. O que essa peça pode fazer? Peça outra dica para ver o lance.`, { mood: "pensa" });
+      return;
+    }
+    P.hint = { fen, uci: res.bestmove, n: 1 };
     hud();
-    P.board.setHint(from);
-    tell(`Olhe para ${MC.coach.NAME[P.game.get(from).type]} em ${from}. O que essa peça pode fazer? Peça outra dica para ver o lance.`, { mood: "pensa" });
+    tell(`${MC.coach.question(fen, res.bestmove)} Se quiser, peça outra dica.`, { mood: "pensa" });
   }
 
   // what anyone can see on the board: the music follows it
@@ -430,17 +445,34 @@
     return { song: P.tower ? "torre" : "jogar", floor: P.tower ? MC.tower.TOWERS[P.tower].bots.indexOf(P.bot) : 0, phase: MC.phaseOf(P.game.fen(), P.game.history().length), check: P.game.in_check(), lead, hurry: P.clockOn && P.time[P.human] < Math.min(30000, P.total * .3) };
   };
 
-  // ---- post-game analysis: the report screen shows it ----
+  // ---- post-game analysis: Magno looks at every finished game by himself, says one thing and offers one training ----
+  // one analysis for each game on the board: the button and the end of the game share it. null when a new game began before the end
+  function study() {
+    const verbose = P.game.history({ verbose: true }), { at, spent, flagged, human, res, start: from, bot, pace } = P, key = [at, P.game.fen(), res].join();
+    if (P.study && P.study.key === key) return P.study;
+    const s = (P.study = { key, tick: null }), foe = bot ? bot.name : "Stockfish", me = MC.profile.get().name || "Você";
+    s.run = MC.examine(from, verbose, 150, (n, of) => { if (P.at !== at && !s.tick) return false; if (s.tick) s.tick(n, of); })
+      .then((seen) => seen && { ...seen, start: from, verbose, human, spent, at, res, flag: flagged, mode: pace ? pace.mode : "", names: { [human]: me, [human === "w" ? "b" : "w"]: foe }, from: "treino" });
+    return s;
+  }
+  async function notice() {
+    const { at } = P, d = await study().run;
+    if (!d || P.at !== at) return;
+    const sum = d.sum || MC.notes.file(d), o = MC.notes.observe(sum), won = MC.notes.retire();
+    if (!$("tab-treino").classList.contains("on")) return;
+    if (won.length) return MC.celebrate(won[0]);
+    MC.magno.add(o.text, o.tag ? ["Treinar isso em 10 minutos", () => MC.goTo("pensar/aula")] : ["Pedir revanche", start]);
+  }
   async function analyzeGame() {
-    const verbose = P.game.history({ verbose: true });
-    const { at, spent, flagged, human, res, start: from, bot } = P; // a new game may start meanwhile
-    if (!verbose.length) { setStatus("Jogue pelo menos um lance antes de analisar.", "err"); return; }
+    if (!P.game.history().length) { setStatus("Jogue pelo menos um lance antes de analisar.", "err"); return; }
     stopTimer();
-    const bar = MC.motion.progress($("p-analyze")), foe = bot ? bot.name : "Stockfish", me = MC.profile.get().name || "Você";
-    const seen = await MC.examine(from, verbose, 150, (n, of) => { bar.set(n / of); setStatus(`Analisando partida ${n + 1}/${of}…`, "busy"); });
+    const bar = MC.motion.progress($("p-analyze")), s = study();
+    s.tick = (n, of) => { bar.set(n / of); setStatus(`Analisando partida ${n + 1}/${of}…`, "busy"); };
+    const d = await s.run;
     bar.end(true);
+    if (!d) return; // a new game began
     setStatus("Análise da partida pronta.", "ok");
-    MC.openReport({ ...seen, start: from, verbose, human, spent, at, res, flag: flagged, names: { [human]: me, [human === "w" ? "b" : "w"]: foe }, from: "treino" });
+    MC.openReport(d);
   }
 
   // ---- Torre: a fight of the climb, with score and life bars ----
@@ -480,6 +512,9 @@
     $("p-source").textContent = r.text || (r.broke ? "Peça solta: o multiplicador voltou a ×1." : "");
     if (r.up) { MC.sound.fx("combo"); callout(`Combo ×${MC.tower.mult(MC.towerRun(P.tower), P.fight)}`); }
   }
+
+  // one touch: a free game against someone of the same strength, without interruptions. An unfinished game comes first
+  MC.quickPlay = () => (MC.savedGame() ? MC.goTo("treino") : enter({ quick: true }));
 
   // timed games: {mode, mins, cup}. On = one is being played now
   MC.startPace = (pace) => enter({ pace });

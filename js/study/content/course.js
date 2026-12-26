@@ -21,7 +21,8 @@
   }
 
   const K = {
-    stages: [], list: [], byId: {}, books: [], pass: 0, questions: 0,
+    ROOK: ["finais-torre", "corte-rei", "torre-atras", "lucena", "philidor", "vancura", "lado-longo", "torre-vs-peao", "quatro-tres"],
+    stages: [], free: [], list: [], byId: {}, books: [], pass: 0, questions: 0,
 
     // a topic entry is a whole subcategory ("taticas/linhas") or one concept ("centro"), which then leaves its subcategory
     fill(data) {
@@ -39,9 +40,14 @@
       });
       // one exam for a whole stage, for those who already know it
       K.stages.forEach((y, i) => (y.exam = { id: `etapa-${i + 1}`, name: y.title, stage: y, size: 20, pass: .8, concepts: y.courses.flatMap((c) => c.concepts) }));
+      K.free = [{ id: "especial-torre", name: "Finais de torre", free: true, size: 12, pass: .8, concepts: K.ROOK.map((id) => L.byId[id]) },
+        ...K.list.map((c) => ({ id: "rever-" + c.id, name: c.name + ", de novo", free: true, of: c, size: 6, pass: .8, concepts: c.concepts }))];
     },
 
-    find: (id) => K.byId[id] || K.stages.map((y) => y.exam).find((e) => e.id === id),
+    // free = an exam that belongs to no stage: the specialisation, and the short one that checks an old subject again
+    find: (id) => K.byId[id] || [...K.stages.map((y) => y.exam), ...K.free].find((e) => e.id === id),
+    // subjects passed two months ago or more, and not checked since; oldest first
+    recycle: (now = Date.now()) => K.free.filter((e) => e.of && K.passed(e.of)).map((e) => ({ e, at: Math.max(K.result(e.of).at, (K.result(e) || { at: 0 }).at) })).filter((x) => now - x.at >= 60 * 86400000).sort((a, b) => a.at - b.at),
     result: (course) => MC.profile.get().exams[course.id],
     passed: (course) => (course.stage ? course.stage.courses.every(K.passed) : !!(K.result(course) || {}).pass),
     // 1 = every topic begun, 2 = more than half of the exercises, 3 = all of them, with nothing missed left open
@@ -87,7 +93,8 @@
     // a passed exam stays passed
     finish(course, ok, n) {
       const pass = ok >= K.needed(n, course);
-      if (course.stage) { if (pass) course.stage.courses.filter((c) => !K.passed(c)).forEach((c) => MC.profile.set("exams." + c.id, { ok, n, pass, at: Date.now() })); }
+      if (course.of) MC.profile.set("exams." + course.id, { ok, n, pass, at: Date.now() }); // every check counts from its own day
+      else if (course.stage) { if (pass) course.stage.courses.filter((c) => !K.passed(c)).forEach((c) => MC.profile.set("exams." + c.id, { ok, n, pass, at: Date.now() })); }
       else if (pass || !K.passed(course)) MC.profile.set("exams." + course.id, { ok, n, pass, at: Date.now() });
       return pass;
     },

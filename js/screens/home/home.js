@@ -47,7 +47,7 @@
       next = MC.skills.recommend()[0];
       const step = MC.nextStep();
       greet(step.text);
-      $("hm-go").textContent = step.label;
+      $("hm-gonote").textContent = step.label;
       $("hm-go").onclick = step.go;
       $("hm-go").disabled = false;
       MC.courseTrack($("hm-track"));
@@ -55,6 +55,7 @@
     const box = $("hm-todo"), p = MC.profile.get();
     const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
     const todo = [], g = MC.savedGame(), ex = MC.keep.get("exam"), of = ex && MC.course.byId[ex.c];
+    if (MC.notes.past().list.length) todo.push(["repeat", "Você de antes", "Uma posição que venceu você há um mês", () => MC.goTo("pensar/antes")]);
     if (g) todo.push(["pawn", g.tower ? "Continuar a luta da Torre" : "Continuar a partida", `Contra ${g.foe}, ${MC.gameLength(g)}`, () => MC.goTo("treino")]);
     if (of && ex.ok.length) todo.push(["book", "Continuar a prova", `${of.name}, questão ${ex.ok.length + 1} de ${ex.ids.length}`, () => MC.goTo(`curso/${ex.c}/prova`)]);
     if (MC.profile.unsaved()) todo.push(["star", "Baixar um backup", "Limpar o navegador apaga o progresso. O arquivo guarda tudo", () => { MC.goTo("configuracoes"); $("bk-export").focus(); $("bk-export").scrollIntoView({ block: "center" }); }]);
@@ -77,6 +78,40 @@
       return b;
     }));
     renderDay();
+    renderSession(due + lib);
+  }
+
+  // ---- a session with a beginning and an end, made of what is pending
+  const STEPS = {
+    rever: ["Rever o que está na hora", "O que você aprendeu e ia esquecer", () => (Object.entries(MC.srs.all()).some(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()) ? MC.openChallenges("rever") : MC.openPuzzles("", "srs"))],
+    puzzles: ["Cinco puzzles", "Aquecimento, na sua força", () => MC.openPuzzles("")],
+    curso: ["Próxima parada do Curso", "Uma ideia nova, com exercícios", () => MC.nextStep().go()],
+    pensar: ["Uma posição em voz alta", "Ameaça, candidatos e resposta", () => MC.goTo("pensar/voz")],
+    partida: ["Uma partida", "Para usar o que você treinou", () => MC.quickPlay()],
+  };
+  function renderSession(due) {
+    const today = new Date().toLocaleDateString("en-CA"), kept = MC.keep.get("session"), s = kept && kept.d === today && Array.isArray(kept.steps) && kept.steps.every((x) => Object.hasOwn(STEPS, x)) && Array.isArray(kept.seen) ? kept : null;
+    $("hm-times").replaceChildren(...[5, 15, 30].map((min) => {
+      const b = document.createElement("button"), on = !!s && s.min === min;
+      b.className = "chip" + (on ? " on" : "");
+      b.setAttribute("aria-pressed", on);
+      b.textContent = `Tenho ${min} minutos`;
+      b.onclick = () => { MC.keep.set("session", { d: today, min, steps: MC.notes.session(min, due), seen: [] }); renderSession(due); };
+      return b;
+    }));
+    const left = s ? s.steps.filter((x) => !s.seen.includes(x)) : [];
+    $("hm-session").replaceChildren(...(s ? s.steps.map((x) => {
+      const [title, why, go] = STEPS[x], b = document.createElement("button"), t = document.createElement("span"), w = document.createElement("small"), seen = s.seen.includes(x);
+      b.className = "item" + (seen ? " got" : x === left[0] ? " on" : "");
+      w.textContent = why;
+      t.append(title, w);
+      b.append(t);
+      if (seen) b.append(MC.icon("check"));
+      b.onclick = () => { MC.keep.set("session", { ...s, seen: [...new Set([...s.seen, x])] }); go(); };
+      return b;
+    }) : []));
+    const n = MC.notes.tomorrow();
+    $("hm-tomorrow").textContent = s && !left.length ? `Sessão completa. ${n ? `Amanhã voltam ${n} ${n === 1 ? "posição" : "posições"} para rever.` : "Até amanhã."}` : n ? `Para amanhã: ${n} ${n === 1 ? "posição volta" : "posições voltam"} para rever.` : "";
   }
 
   function renderDay() {
@@ -100,6 +135,9 @@
     if (!$("tab-inicio").classList.contains("on")) return; // left while it loaded
     const p = MC.profile.get(), hour = new Date().getHours(), hi = hour < 5 || hour >= 18 ? "Boa noite" : hour < 12 ? "Bom dia" : "Boa tarde";
     if (!p.intro) return MC.magno.tell("Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
+    const away = MC.notes.away(), task = MC.notes.homework(), name = p.name ? ", " + p.name : "";
+    if (away >= 7) return MC.magno.tell(`${hi}${name}. Que bom ver você. Seu lugar está como você deixou. Começamos leve?`, { mood: "feliz", actions: [["Cinco minutos", () => { $("hm-times").firstElementChild.click(); $("hm-session").scrollIntoView({ block: "center" }); }], ["Só jogar", MC.quickPlay]] });
+    if (task && !task.done && task.games.length) next = `Foco da semana: ${MC.notes.KIND[task.tag].focus} ${next}`;
     MC.magno.tell(`${hi}${p.name ? ", " + p.name : ""}. ${next}`, { quiet: true });
   }
 
@@ -109,6 +147,9 @@
       H.board.render();
       say("Carregando a posição de hoje…", "busy");
     }
+    const g = MC.savedGame();
+    $("hm-play").onclick = MC.quickPlay;
+    $("hm-playnote").textContent = g ? `Continuar contra ${g.foe}` : "Uma partida, sem interrupções";
     const all = await MC.puzzlesReady;
     loadDaily(all);
     await renderTodo(all);

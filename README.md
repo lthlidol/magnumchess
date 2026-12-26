@@ -5,7 +5,7 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 <p align="center"><a href="https://lthlidol.github.io/magnumchess/"><b>Abrir o MagnumChess</b></a></p>
 
-![Tela inicial: próximo passo do curso, posição do dia e o caminho das disciplinas](docs/img/inicio.png)
+![Tela inicial: Jogar ou Estudar, posição do dia, o caminho das disciplinas e a sessão de 15 minutos](docs/img/inicio.png)
 
 ## O curso
 
@@ -46,6 +46,20 @@ A sequência conta dias de estudo e perdoa: a cada cinco dias você ganha uma fo
 
 As dicas têm voz gravada; os comentários de lance saem num murmúrio. As músicas e os efeitos são feitos pelo próprio site: captura, ameaça, xeque, mate, vitória, derrota, empate e o começo e o fim de cada aula e etapa têm som e animação. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga em Configurações ou no botão ＋.
 
+## O Caderno do Magno
+
+Depois de cada partida, Magno diz uma coisa que notou e convida para uma só atividade. No Caderno ele anota o que se repete: um erro só vira defeito quando aparece em 3 das últimas 10 partidas, e se aposenta depois de 5 partidas limpas. Dali saem o plano da semana, a tarefa de casa, a aula particular de dez minutos, o boletim do mês e um cartão com os seus resultados.
+
+O **Raio-X**, em Revisão, analisa até 20 partidas públicas suas do Lichess ou do Chess.com e aponta por onde começar o curso.
+
+## Pensar
+
+Nove treinos do jeito de pensar: dizer a ameaça e os candidatos antes de jogar, decidir se há golpe, escolher o plano, explicar um erro do Magno, adivinhar o lance do mestre, manter um repertório curto e voltar às posições que você errou há um mês.
+
+## A Faculdade
+
+O que existe em volta do tabuleiro: uma aula magna por semana, história, 14 grandes jogadores, computadores, vida de torneio, experimentos, perguntas em que Magno defende o lado contrário ao seu, problemas para resolver e criar, um mapa com os 218 conceitos, caderno de estudos, especialização em finais de torre e um trabalho final.
+
 ## O tabuleiro
 
 Em todas as telas dá para arrastar a peça, clicar na origem e no destino, ou usar o teclado. Enquanto o adversário pensa, faça o seu próximo lance: ele fica marcado e é jogado assim que chegar a sua vez, se ainda for possível. Com o botão direito você desenha setas e círculos para planejar. O tabuleiro tem o mesmo tamanho em todas as telas e, no computador, cabe inteiro ao lado do painel, sem rolar a página.
@@ -80,10 +94,10 @@ Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lance
 
 ## As quatro áreas
 
-- **Estudar:** Curso, Aulas, Biblioteca, Aberturas e Glossário.
-- **Praticar:** Puzzles, Desafios, Reflexos, Visualização, Cálculo e Laboratório.
+- **Estudar:** Curso, Aulas, Biblioteca, Aberturas, Glossário e Faculdade.
+- **Praticar:** Puzzles, Desafios, Pensar, Reflexos, Visualização, Cálculo e Laboratório.
 - **Jogar:** Partida contra oito adversários, o Stockfish ou sete finais com objetivo; duas Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
-- **Progresso:** 15 competências com nota, Diagnóstico, Meu progresso, Diário e Configurações. Meta do dia, três missões e sequência de dias ficam no Início.
+- **Progresso:** Caderno do Magno, 15 competências com nota, Diagnóstico, Meu progresso, Diário e Configurações. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.
 
@@ -106,7 +120,7 @@ Abra `http://localhost:8000`.
 | [`js/world`](js/world) | Magno, desenhos, fundo e som |
 | [`js/core`](js/core) | Navegação, tabuleiro e motor |
 | [`css`](css) | Cores, componentes e animações |
-| [`data`](data) | Biblioteca, aberturas, puzzles e falas |
+| [`data`](data) | Biblioteca, Faculdade, aberturas, puzzles e falas |
 | [`assets`](assets) | Áudio, letra e ícones |
 | [`vendor`](vendor) | Stockfish e chess.js |
 | [`test`](test), [`tools`](tools) | Testes e geradores |

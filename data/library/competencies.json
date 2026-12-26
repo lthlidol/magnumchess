@@ -151,7 +151,7 @@
    "topics": ["Lances candidatos e comparação", "Riscos e prioridade das ameaças", "Quando atacar, defender ou simplificar"],
    "concepts": ["escolher-plano", "trocas-desiguais", "calculo", "peca-envenenada", "desperado", "simplificacao", "vantagem", "pior-peca", "troca-estrategica", "comparar-candidatos", "momento-critico", "avaliar-posicao", "espaco-trocas", "trocar-defensor", "sinais-tatica"],
    "tasks": [2, 13, 15],
-   "themes": [],
+   "themes": ["pensar"],
    "lessons": ["antes"],
    "goals": [
     {
@@ -176,7 +176,7 @@
    "topics": ["Material e compensação", "Atividade das peças e espaço", "Segurança dos reis", "Estrutura de peões e fraquezas", "Iniciativa e desenvolvimento"],
    "concepts": ["equilibrio", "pendentes", "trocas-desiguais", "tempo", "valor", "vantagem", "compensacao", "espaco", "iniciativa", "bispo-bom-mau", "par-bispos", "isolado", "dobrado", "atrasado", "peao-fraco", "ilhas", "atividade", "seguranca-rei", "centro", "desenvolvimento", "casa-fraca", "bispo-vs-cavalo", "transicao-final", "avaliar-posicao", "estrutura-boleslavski", "estrutura-stonewall", "restringir-rei"],
    "tasks": [],
-   "themes": [],
+   "themes": ["avaliacao"],
    "lessons": ["valor", "posto", "trocar"],
    "goals": [
     {
@@ -201,7 +201,7 @@
    "topics": ["Centro, espaço e colunas abertas", "Casas fortes e fraquezas", "Coordenação e melhoria da pior peça", "Restringir o adversário"],
    "concepts": ["flanco-centro", "superprotecao", "elevacao-torre", "escolher-plano", "pequeno-centro", "pendentes", "isolado", "dobrado", "passado", "passado-protegido", "passado-distante", "atrasado", "bloqueio-peao", "cadeia", "maioria", "ilhas", "conectados", "peao-fraco", "ruptura", "sacrificio-peao", "centro", "centro-aberto", "centro-fechado", "centro-dinamico", "espaco", "desenvolvimento", "coordenacao", "atividade", "coluna-aberta", "setima", "diagonais", "casa-fraca", "posto-avancado", "bispo-bom-mau", "par-bispos", "cavalo-dominado", "torre-ativa", "seguranca-rei", "iniciativa", "vantagem", "compensacao", "profilaxia", "simplificacao", "manobra", "pior-peca", "casas-cor", "ataque-minoria", "sacrificio-posicional", "mudar-estrutura", "estrutura-caro", "estrutura-maroczy", "estrutura-scheveningen", "estrutura-boleslavski", "estrutura-carlsbad", "estrutura-india-rei", "estrutura-stonewall", "duas-fraquezas", "espaco-trocas", "trocar-defensor", "peao-torre"],
    "tasks": [18],
-   "themes": [],
+   "themes": ["planejamento"],
    "lessons": ["setima", "posto", "passado", "trocar"],
    "goals": [
     {
@@ -226,7 +226,7 @@
    "topics": ["Centro, desenvolvimento e roque", "Ideias das aberturas principais", "Estruturas e planos", "Armadilhas comuns"],
    "concepts": ["devolver-material", "cunha-e5", "tempo", "abertas", "semiabertas", "fechadas", "semifechadas", "irregulares", "italiana", "ruy", "escocesa", "siciliana", "francesa", "caro-kann", "gambito-dama", "londres", "india-rei", "inglesa", "fianqueto", "roques-opostos", "rei-centro", "dama-cedo", "armadilhas-abertura", "mate-pastor", "transposicao", "gambito", "principios", "centro", "desenvolvimento", "roque", "estrutura-caro", "estrutura-maroczy", "estrutura-scheveningen", "estrutura-boleslavski", "estrutura-carlsbad", "estrutura-india-rei", "estrutura-stonewall"],
    "tasks": [],
-   "themes": [],
+   "themes": ["aberturas"],
    "lessons": ["abertura", "pastor"],
    "goals": [
     {

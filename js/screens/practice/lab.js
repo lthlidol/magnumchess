@@ -116,6 +116,33 @@
         $("lab-status").textContent = "Posição impossível. Confira: um rei de cada cor e nenhum peão na primeira ou na última fileira.";
       }
     };
+    $("lab-keep").onclick = () => { const f = fen(); if (new Chess().load(f)) MC.keepPosition(f); else $("lab-status").textContent = "Só dá para guardar uma posição possível."; };
+
+    // experiment: the marked position, one change, a guess, and the engine's word on both
+    const about = $("lab-about"), out = $("lab-result");
+    $("lab-mark").onclick = () => {
+      const bad = MC.compose.legal(fen());
+      out.textContent = bad;
+      if (bad) return;
+      L.from = fen();
+      $("lab-guess").hidden = false;
+      about.textContent = "Ponto de partida marcado. Mude um detalhe no tabuleiro e escolha o que você acha que acontece.";
+    };
+    $("lab-guess").querySelectorAll("button").forEach((b) => (b.onclick = async () => {
+      const now = fen(), bad = now === L.from ? "Mude alguma coisa no tabuleiro primeiro." : MC.compose.legal(now);
+      if (bad) { out.textContent = bad; return; }
+      out.textContent = "Medindo as duas posições…";
+      const from = L.from, val = async (f) => { const r = await MC.engine.analyze(f, { movetime: 700 }); return r.superseded || !r.top ? null : MC.toWhiteCp(r.top, f.split(" ")[1]); };
+      const a = await val(from), z = a === null ? null : await val(now);
+      if (z === null) { out.textContent = "O motor foi usado por outra tela. Tente de novo."; return; }
+      const d = MC.winProb(z) - MC.winProb(a), real = Math.abs(d) < .08 ? 0 : Math.sign(d), pct = (x) => Math.round(100 * MC.winProb(x));
+      out.textContent = `${real === +b.dataset.g ? "Você previu." : "Surpresa."} A chance das brancas foi de ${pct(a)}% para ${pct(z)}%. ${real ? `A mudança ajudou as ${real > 0 ? "brancas" : "pretas"}.` : "A mudança pesou pouco."}`;
+    }));
+    $("lab-test").onclick = () => {
+      const f = fen(), v = $("lab-verdict"), bad = f.split(" ")[1] === "b" ? "Em um problema, as brancas jogam primeiro." : MC.compose.legal(f);
+      v.textContent = bad || "Procurando soluções…";
+      if (!bad) setTimeout(() => { const r = MC.compose.solve(f); v.textContent = MC.compose.verdict(r); if (r.keys.length === 1) v.append(" ", Object.assign(document.createElement("button"), { className: "chip", textContent: "Guardar no caderno", onclick: () => MC.keepPosition(f) })); }, 60); // lets the message appear before the search
+    };
     render();
   };
 })(window.MC);

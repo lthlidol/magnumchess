@@ -62,7 +62,24 @@
       say(x.idea ? "Pergunta sobre a ideia. O tabuleiro só ilustra." : { move: "Faça o lance no tabuleiro.", square: "Clique na casa.", choice: "Escolha uma resposta.", line: `Jogue os ${x.line && x.line.length} lances, um lado e depois o outro.`, order: "Clique nos lances, na ordem em que acontecem." }[x.kind], "busy");
       bar();
       buttons();
+      certainty();
     };
+    // now and then, before the answer: is it knowledge or a guess? Answering is optional and changes no score
+    function certainty() {
+      const old = $(p + "-opts").parentNode.querySelector(".sure");
+      if (old) old.remove();
+      E.sure = "";
+      if (test || Math.random() > 1 / 3) return;
+      const box = el("div", "sure chips"), chips = [["certeza", "Tenho certeza"], ["acho", "Acho que sei"], ["chute", "Vou chutar"]].map(([k, t]) => { const b = button("chip", t, () => { E.sure = k; chips.forEach((c) => { c.classList.toggle("on", c === b); c.setAttribute("aria-pressed", c === b); }); }); b.setAttribute("aria-pressed", "false"); return b; });
+      box.append(el("span", "note", "Quanta certeza você tem?"), ...chips);
+      $(p + "-opts").before(box);
+    }
+    function weigh(ok) {
+      if (!E.sure) return;
+      const all = MC.profile.get().sure, s = all[E.sure] || { ok: 0, n: 0 };
+      MC.profile.set("sure", { ...all, [E.sure]: { ok: s.ok + ok, n: s.n + 1 } });
+      E.sure = "";
+    }
 
     function endTest(ok, given = "") {
       E.done = true;
@@ -84,6 +101,7 @@
       board.hint = null;
       board.setArrow(null);
       board.render();
+      weigh(ok);
       const r = L.record(E.x, ok, time());
       const again = E.x.puzzle || E.x.step ? "" : !r.counted ? " Já contou: a próxima revisão vale de novo." : r.days ? ` Volta em ${plural(r.days, "dia", "dias")}.` : " Fica marcado para rever.";
       say(`${ok ? "Certo!" : late ? "O tempo acabou." : "Resposta mostrada ou com ajuda."} ${E.x.why}${again}`, ok ? "ok" : "");
@@ -365,6 +383,8 @@
     $("co-bar").hidden = true;
     renderState();
     if (exercise) { C.ex.load(s); navState(); return; }
+    const sure = $("co-opts").parentNode.querySelector(".sure"); // left by the exercise before
+    if (sure) sure.remove();
     Object.assign(C.board.opts, { getGame: () => C.game, onMove: tryMove, onSquare: null, interactive: true });
     const g = s.game && L.index.games[s.game];
     C.base = g ? "" : s.start;
@@ -429,6 +449,10 @@
     $("co-how").textContent = c.how;
     $("co-pass").replaceChildren(...c.steps.map((t) => el("li", "", t)));
     $("co-mistakes").textContent = c.mistakes;
+    // theory with an example of the student's own
+    const mine = MC.srs.mistakes().find((m) => m.concept === c.id && m.played), own = $("co-own");
+    own.hidden = !mine;
+    if (mine) own.replaceChildren(el("h2", "", "Um exemplo seu"), MC.miniBoard(mine.fen, null, mine.fen.split(" ")[1] === "b"), el("p", "", `Em ${new Date(mine.at).toLocaleDateString("pt-BR")}, nesta posição, você jogou ${MC.sanOf(mine.fen, mine.played)}. ${MC.coach.why(mine.fen, mine.solution[0], MC.fenAfter(mine.fen, mine.played), mine.reply || null).text}`), button("", "Resolver agora", () => MC.redoMistakes([mine])));
     MC.listen.show($("co-listen"), ["def", "how", "mistakes", "why"].map((k) => [`${c.id}-${k}`, $("co-" + k)]));
     $("co-summary").replaceChildren(...c.summary.map((t) => el("li", "", t)));
     $("co-requires").replaceChildren(...(c.requires.length ? links(c.requires) : [el("p", "note", "Nenhum. Pode começar por aqui.")]));

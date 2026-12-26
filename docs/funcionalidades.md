@@ -1,6 +1,6 @@
 # Funcionalidades
 
-- **Início:** o próximo passo do curso em um botão, uma posição de mate em 1 por dia, o caminho das disciplinas e o que rever.
+- **Início:** duas entradas, Jogar (uma partida em um toque) e Estudar (o próximo passo do curso); uma sessão pronta de 5, 15 ou 30 minutos; o que volta para rever amanhã; uma posição de mate em 1 por dia, o caminho das disciplinas e o que rever.
 - **Curso:** 4 etapas, 16 disciplinas e todos os conceitos da Biblioteca em ordem: o que um tópico exige vem sempre antes dele. Cada disciplina termina em uma prova de até 10 questões, com uma tentativa em cada e aprovação com 70%. Nada fica trancado: quem já sabe a matéria pode ir direto à prova. O que for errado volta na revisão. Com as 16 aprovações, o diploma.
 - **Estudo de caso:** uma posição em 5 etapas, da visão ao plano (posições integradas de Desafios).
 - **Aulas:** 31 aulas interativas em trilha (Iniciante, Intermediário, Avançado, Estratégia e Finais). Os exercícios são resolvidos no tabuleiro, com dica em duas etapas; a maioria dos finais pode ser praticada contra o motor. O progresso fica em Configurações.
@@ -10,6 +10,18 @@
 - **Contra o relógio:** opção em Desafios com 30 segundos a 2 minutos por exercício, conforme a dificuldade. Tempo esgotado conta como erro, e o resultado entra na nota de "Gestão de tempo".
 - **Domínio de um conceito:** abrir a página não conta. É preciso acertar todos os exercícios dele de primeira em dois dias diferentes, e ele volta para revisão depois.
 - **Lance bom fora da resposta:** nos exercícios da Biblioteca o Stockfish confere o lance antes de marcar erro. Se ficar a até meio peão do melhor, você tenta de novo sem perder o acerto. Em "Meus erros", um lance assim resolve a posição.
+- **Caderno do Magno** (Progresso): o que se repete nas partidas analisadas (3 das últimas 10), plano da semana com três treinos, tarefa de casa conferida nas cinco partidas seguintes, erros aposentados (5 partidas sem o erro), boletim do mês contra o anterior, intenção e resultado dos lances, certeza e acerto, melhores jogadas e um cartão em imagem, feito no próprio aparelho.
+- **Fim de partida:** o motor analisa sozinho e o Magno diz uma observação e faz um convite. Sem erro grave, o convite é a revanche.
+- **Pensar** (Praticar): Pense em voz alta (ameaça, dois candidatos, resposta esperada), Tem golpe ou não?, Qual é o plano?, Agora você ensina, Aula particular, Você de antes (erros de um mês ou mais), Converter e resistir, Lance do mestre e Meu repertório (até 5 linhas de cada cor, com revisão espaçada).
+- **Quanta certeza você tem?:** aparece em cerca de um terço dos exercícios, é opcional e não muda a nota.
+- **Dica em três passos:** na Partida e nos Puzzles, primeiro uma pergunta, depois a peça, depois o lance.
+- **Raio-X** (Revisão): até 20 partidas públicas encerradas de xadrez comum, uma por vez. Dá para parar e continuar; as prontas não se repetem. Cada partida deixa no máximo dois exercícios. No fim, a etapa sugerida do Curso.
+- **Preparação para um rival** (Revisão): só as aberturas das últimas 50 partidas públicas de alguém.
+- **Relatório:** nas partidas da Revisão, você aponta onde acha que o jogo virou antes de ver o motor. Mostra o lance que saiu das aberturas conhecidas, permite jogar de novo dali e guardar a posição.
+- **Exemplo seu:** um conceito da Biblioteca mostra uma posição sua em que ele faltou.
+- **Adversários:** cada um lembra o retrospecto contra você.
+- **Faculdade** (Estudar): 43 textos com pergunta (aulas magnas, jogadores, história, experimentos, perguntas abertas, computador e torneio), 16 problemas de mate em 2, mapa do conhecimento, caderno de estudos, reciclagem (seis questões dois meses depois da aprovação), especialização em finais de torre e mestrado. No mestrado o motor confere os lances; o texto, quem confere é o aluno.
+- **Laboratório:** além de montar posições, experimentos (mude um detalhe, preveja o efeito, o motor mede) e teste de problemas de mate em 1 ou 2, com aviso quando há mais de uma solução.
 - **Aberturas:** árvore navegável com 3865 linhas nomeadas e a ideia das 10 principais.
 - **Glossário:** termos de xadrez em português, com busca.
 - **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Excelente/Bom/Imprecisão/Erro/Capivarada), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.

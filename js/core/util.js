@@ -78,6 +78,7 @@ window.MC = window.MC || {};
   };
 
   // ---- SAN from UCI for a position ----
+  MC.fenAfter = (fen, uci) => { const g = new Chess(fen); g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" }); return g.fen(); };
   MC.sanOf = function (fen, uci) {
     try {
       const g = new Chess(fen);

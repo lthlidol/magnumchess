@@ -243,16 +243,16 @@
 
   // moves: SAN path in data/openings/openings-tree.json
   MC.OPENING_IDEAS = [
-    { name: "Italiana", moves: "e4 e5 Nf3 Nc6 Bc4", idea: "Desenvolvimento rápido, bispo mirando f7 e roque cedo. A melhor porta de entrada para iniciantes." },
-    { name: "Ruy Lopez (Espanhola)", moves: "e4 e5 Nf3 Nc6 Bb5", idea: "Pressiona o cavalo que defende e5. Leva a jogos longos de manobra no centro." },
-    { name: "Escocesa", moves: "e4 e5 Nf3 Nc6 d4", idea: "Abre o centro logo. Posições claras, com peças ativas para os dois lados." },
-    { name: "Siciliana", moves: "e4 c5", idea: "As pretas disputam d4 com um peão lateral e buscam jogo assimétrico. Rica e cheia de teoria." },
-    { name: "Francesa", moves: "e4 e6", idea: "As pretas preparam d5 com estrutura sólida. O preço é o bispo de c8, preso atrás dos peões." },
-    { name: "Caro-Kann", moves: "e4 c6", idea: "Prepara d5 sem prender o bispo de c8. Sólida e com pouca teoria no começo." },
-    { name: "Gambito da Dama", moves: "d4 d5 c4", idea: "Oferece o peão c para desviar o peão central preto. Raramente é um sacrifício real: ele costuma ser recuperado." },
-    { name: "Sistema Londres", moves: "d4 d5 Bf4", idea: "Mesmo esquema contra quase tudo: Bf4, e3, Nf3, c3. Poucas linhas para decorar." },
-    { name: "Índia do Rei", moves: "d4 Nf6 c4 g6 Nc3 Bg7", idea: "As pretas cedem o centro, fazem roque rápido e depois o atacam com e5 ou c5." },
-    { name: "Inglesa", moves: "c4", idea: "Controla d5 pelo flanco. Flexível, muitas vezes transpõe para linhas de d4." },
+    { name: "Italiana", moves: "e4 e5 Nf3 Nc6 Bc4", line: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6", idea: "Desenvolvimento rápido, bispo mirando f7 e roque cedo. A melhor porta de entrada para iniciantes." },
+    { name: "Ruy Lopez (Espanhola)", moves: "e4 e5 Nf3 Nc6 Bb5", line: "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7", idea: "Pressiona o cavalo que defende e5. Leva a jogos longos de manobra no centro." },
+    { name: "Escocesa", moves: "e4 e5 Nf3 Nc6 d4", line: "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6", idea: "Abre o centro logo. Posições claras, com peças ativas para os dois lados." },
+    { name: "Siciliana", moves: "e4 c5", line: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", idea: "As pretas disputam d4 com um peão lateral e buscam jogo assimétrico. Rica e cheia de teoria." },
+    { name: "Francesa", moves: "e4 e6", line: "e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7", idea: "As pretas preparam d5 com estrutura sólida. O preço é o bispo de c8, preso atrás dos peões." },
+    { name: "Caro-Kann", moves: "e4 c6", line: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5", idea: "Prepara d5 sem prender o bispo de c8. Sólida e com pouca teoria no começo." },
+    { name: "Gambito da Dama", moves: "d4 d5 c4", line: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7", idea: "Oferece o peão c para desviar o peão central preto. Raramente é um sacrifício real: ele costuma ser recuperado." },
+    { name: "Sistema Londres", moves: "d4 d5 Bf4", line: "d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6", idea: "Mesmo esquema contra quase tudo: Bf4, e3, Nf3, c3. Poucas linhas para decorar." },
+    { name: "Índia do Rei", moves: "d4 Nf6 c4 g6 Nc3 Bg7", line: "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O", idea: "As pretas cedem o centro, fazem roque rápido e depois o atacam com e5 ou c5." },
+    { name: "Inglesa", moves: "c4", line: "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5", idea: "Controla d5 pelo flanco. Flexível, muitas vezes transpõe para linhas de d4." },
   ];
 
   // offline puzzle themes

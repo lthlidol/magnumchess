@@ -176,8 +176,9 @@
     if (!want) return;
     rate(false);
     P.hintLevel++;
-    if (P.hintLevel === 1) { P.board.setHint(want.slice(0, 2)); setStatus("Dica: mova esta peça.", "busy"); }
-    else if (P.hintLevel === 2) { P.board.setArrow(want.slice(0, 4)); setStatus("Dica: este é o lance.", "busy"); }
+    if (P.hintLevel === 1) setStatus(MC.coach.question(P.game.fen(), want), "busy");
+    else if (P.hintLevel === 2) { P.board.setHint(want.slice(0, 2)); setStatus("Dica: mova esta peça.", "busy"); }
+    else if (P.hintLevel === 3) { P.board.setArrow(want.slice(0, 4)); setStatus("Dica: este é o lance.", "busy"); }
     else solve();
   }
 

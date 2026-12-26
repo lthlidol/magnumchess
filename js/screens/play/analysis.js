@@ -136,6 +136,7 @@
     A.board.render();
     showOpening();
     $("a-flip").onclick = () => A.board.toggleFlip();
+    $("a-keep").onclick = () => MC.keepPosition(A.game.fen());
     $("a-start").onclick = () => loadGame(new Chess().fen(), []);
     $("a-prev").onclick = () => { if (A.ply > 0) goPly(A.ply - 1); };
     $("a-next").onclick = () => { if (A.ply < A.moves.length) goPly(A.ply + 1); };

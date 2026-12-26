@@ -16,7 +16,7 @@
     const first = st.first ?? (st.box === st.seen + 1 ? true : st.box === 1 && st.seen === 1 ? false : undefined);
     return { first, miss: st.miss || (st.box === 1 ? 1 : 0), won: st.won };
   }
-  const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : "puzzle");
+  const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : id.startsWith("rep:") ? "rep" : "puzzle");
 
   const S = {
     intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(5, box)) - 1],
@@ -75,6 +75,9 @@
       return pool.filter((p) => facts(st(p)).miss && st(p).due <= now).sort((a, b) => st(a).due - st(b).due);
     },
 
+    // a position of long ago that was solved now: it is not offered again
+    past(id) { const all = read(SRS_KEY, {}); all[id].past = true; write(SRS_KEY, all); },
+
     // mistakes
     mistakes() { return read(MIS_KEY, []); },
     addMistake(p) {
@@ -84,8 +87,9 @@
       write(MIS_KEY, arr.slice(0, 200));
     },
     // a mistake or blunder becomes a "find the best move" puzzle
-    addGameMistake(fen, best, ply) {
-      const p = { id: "mis_" + fen.split(" ")[0].replace(/\//g, "").slice(0, 16) + "_" + ply, fen, solution: [best], themes: ["meusErros"], theme: "meusErros", rating: null };
+    // more = {at, tag, played, reply, concept}: when it happened, what was played and why it was bad
+    addGameMistake(fen, best, ply, more) {
+      const p = { id: "mis_" + fen.split(" ")[0].replace(/\//g, "").slice(0, 16) + "_" + ply, fen, solution: [best], themes: ["meusErros"], theme: "meusErros", rating: null, ...more };
       S.addMistake(p);
       return p;
     },

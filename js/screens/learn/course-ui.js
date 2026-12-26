@@ -178,6 +178,7 @@
     layout();
   }
 
+  MC.openStage = async function (i) { MC.goTo("curso"); await MC.initCourse(); M.stage = i; trail(MC.srs.all()); $("cu-tabs").scrollIntoView({ block: "start" }); };
   // the last topic of a stop leads back to the trail, to the place where the pawn stands now
   MC.closeStop = function (s) { T.came = s; MC.goTo("curso"); };
 
@@ -306,7 +307,7 @@
   function end() {
     MC.keep.drop("exam");
     const right = X.ok.filter(Boolean).length, c = X.course, had = K.passed(c), pass = K.finish(c, right, X.list.length), srs = MC.srs.all();
-    const stage = c.stage || K.stages.find((y) => y.courses.includes(c)), closed = pass && !had && stage.courses.every(K.passed), all = closed && K.list.every(K.passed);
+    const stage = c.stage || K.stages.find((y) => y.courses.includes(c)), closed = pass && !had && !!stage && stage.courses.every(K.passed), all = closed && K.list.every(K.passed);
     MC.effects.scene(pass ? "done" : "lose", pass ? "Aprovado" : "Ainda não", `${right} de ${X.list.length} certas`);
     if (closed) MC.effects.scene("stageEnd", "Etapa concluída", stage.title);
     if (all) MC.effects.scene("win", "Diploma", "As 16 disciplinas");
@@ -320,7 +321,7 @@
     const score = el("p", "bigscore");
     score.append(el("b", "", `${right}/${X.list.length}`), pass ? "Aprovado." : `Ainda não: a aprovação pede ${K.needed(X.list.length, c)}. Estude os tópicos abaixo e tente de novo.`);
     $("pr-result").replaceChildren(el("h2", "", "Resultado"), score,
-      pass ? button("primary", next.label, next.go) : button("primary", "Tentar de novo", () => start()), button("", c.stage ? "Voltar ao curso" : "Voltar à disciplina", () => (c.stage ? MC.goTo("curso") : open(c))));
+      pass ? button("primary", next.label, next.go) : button("primary", "Tentar de novo", () => start()), button("", c.stage ? "Voltar ao curso" : c.free ? "Voltar à Faculdade" : "Voltar à disciplina", () => (c.stage ? MC.goTo("curso") : c.free ? MC.goTo("faculdade") : open(c))));
     if (closed) score.after(el("p", "", `Você concluiu a etapa "${stage.title}".${all ? " O diploma é seu." : ""}`));
     $("pr-result").append(review());
     if (missed.length) $("pr-result").append(el("h3", "", "Para rever"), ...missed.map((m) => MC.conceptItem(m, srs)));

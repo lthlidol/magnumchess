@@ -137,6 +137,13 @@
     { id: "nada", label: "Não sei dizer", did: () => true, yes: "Tudo bem, e é bom saber disso. Antes de soltar a peça, olhe os xeques, as capturas e as ameaças do adversário." },
   ];
 
+  // what the reasons look at
+  function sight({ before, mv, after }) {
+    const map = MC.pieceMap(after), king = at(Object.keys(map).find((s) => map[s].type === "k" && map[s].color !== mv.color)), [f, r] = at(mv.to);
+    const near = new Chess(after).in_check() || (mv.piece !== "k" && Math.max(Math.abs(king[0] - f), Math.abs(king[1] - r)) <= 2);
+    return { before, mv, after, near, hit: worth(map, targets(map, mv.to, mv.color), mv.piece) };
+  }
+
   // ---------- positions with a goal ----------
   const GOALS = [
     { id: "g-dama", name: "Dar mate com a dama", fen: "4k3/8/8/8/8/8/8/3QK3 w - - 0 1", type: "mate", n: 15, concept: "mate-dama" },
@@ -149,12 +156,27 @@
   ];
 
   const T = {
-    BOTS, GOALS, NAME, targets, motifs, idea, suggest, REASONS,
+    BOTS, GOALS, NAME, targets, motifs, gain, idea, suggest, REASONS,
+    // did the move do what the player said it was for?
+    didIt(reason, x) { return REASONS.find((q) => q.id === reason).did(sight(x)); },
+    // a question that leads to the move without telling it
+    question(fen, uci) {
+      const g = new Chess(fen), hung = MC.hangingSquares(fen), mv = g.move(parts(uci)), me = mv.color, won = gain(fen, uci), seen = motifs(fen, mv);
+      if (won && won.tag === "mate") return "O rei dele tem para onde fugir? Procure o xeque que não deixa resposta.";
+      if (won && won.tag === "promocao") return "Falta quanto para algum peão seu virar dama?";
+      if (won && won.tag === "indefesa") return "Qual peça dele está com menos defesa do que ataque?";
+      if (won && won.tag === "garfo") return "Existe uma casa de onde uma peça sua ataca duas ao mesmo tempo?";
+      if (won || seen.includes("descoberto")) return "O que aparece na linha quando uma peça sua sai da frente?";
+      if (seen.includes("cravada") || seen.includes("espeto")) return "Há duas peças dele na mesma linha, coluna ou diagonal?";
+      if (hung.some((h) => h.color === me)) return "O que ele quer capturar no próximo lance?";
+      if (g.in_check()) return "Que xeque obriga uma resposta que ajuda você?";
+      if (/^O/.test(mv.san)) return "O seu rei está seguro onde está?";
+      if (mv.captured) return "Alguma troca deixa você com as melhores peças?";
+      return mv.piece === "p" ? "Que peão abre caminho para as suas peças?" : "Qual é a sua peça que trabalha menos? Onde ela faria mais?";
+    },
     // Magno's lesson on a bad move, after hearing the reason: was it there, what goes wrong, what he would play and why
     lesson(reason, { before, mv, after, best, reply }) {
-      const map = MC.pieceMap(after), king = at(Object.keys(map).find((s) => map[s].type === "k" && map[s].color !== mv.color)), [f, r] = at(mv.to);
-      const near = new Chess(after).in_check() || (mv.piece !== "k" && Math.max(Math.abs(king[0] - f), Math.abs(king[1] - r)) <= 2);
-      const x = { before, mv, after, near, hit: worth(map, targets(map, mv.to, mv.color), mv.piece) }, z = REASONS.find((q) => q.id === reason);
+      const x = sight({ before, mv, after }), z = REASONS.find((q) => q.id === reason);
       const why = T.why(before, best, after, reply), then = reply && idea(after, reply);
       const wrong = why.tag === "chance" ? `${mv.san} deixa passar uma chance.` : why.tag === "plano" ? (then ? `Depois de ${mv.san}, o adversário tem ${MC.sanOf(after, reply)}, que ${then}.` : `Depois de ${mv.san}, a sua posição piora aos poucos.`) : `O problema: ${why.text[0].toLowerCase()}${why.text.slice(1)}`;
       return `${z.did(x) ? z.yes : z.no} ${wrong} ${suggest(before, best)}`;

@@ -24,7 +24,19 @@
     libLog: [], // {at, ex, ok}, newest first, up to 200
     evid: [], // answers behind the competency scores, oldest first: {at, id, ok, by, d: level, t: themes}; Biblioteca answers need only the id
     seen: {}, // concept id -> true when its example was followed
-    games: [], // last 50 analysed games, newest first: {at, flag, n, ms, bad, fast, again, phases} and the rest of MC.coach.record
+    wants: [], // {at, r: reason given to Magno, did: the move did it}, newest first, up to 200
+    retired: {}, // kind of mistake -> when five games in a row were free of it
+    week: null, // {d: Monday, tags: three kinds of mistake to train}
+    task: null, // homework: {tag, at}
+    foes: {}, // opponent -> {w, d, l, last: results for the player, newest first}
+    album: [], // best moves in own games: {at, fen, uci, label, foe}, up to 60
+    spots: [], // positions of own games to play again: {at, fen, color, kind: revanche | ganha | dificil, foe}, up to 40
+    sure: {}, // "certeza" | "acho" | "chute" -> {ok, n}: what was said before the answer
+    rep: { w: [], b: [] }, // own repertoire: lines in SAN
+    studies: [], // positions kept with notes: {at, fen, text}
+    thesis: [], // {at, items: [{fen, text, best}]}
+    texts: {}, // text of the Faculdade -> {ok, n, at}
+    games: [], // last 200 analysed games, newest first: {at, flag, n, ms, bad, fast, again, phases} and the rest of MC.coach.record
     exams: {}, // course id -> {ok, n, pass, at}: last exam, or the one that passed
     goals: [], // {c: competency, i: goal number, at, done}
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it
@@ -108,7 +120,8 @@
       P.save();
     },
     // analysing the same game again replaces its summary
-    game(g) { data.games = [g, ...data.games.filter((x) => x.at !== g.at)].slice(0, 50); P.save(); },
+    // newest first by the day it was played: a game brought from another site may be old
+    game(g) { data.games = [g, ...data.games.filter((x) => x.at !== g.at)].sort((a, b) => b.at - a.at).slice(0, 200); P.save(); },
     // one first-try result against an item of known rating
     rate(themes, rating, success) {
       const e = data.elo;
@@ -154,7 +167,7 @@
     // worth a backup: 200 XP not saved anywhere else, and two weeks since the last one
     unsaved(now = Date.now()) { const b = data.backup; return P.xp() - (b ? b.xp : 0) >= 200 && (!b || now - b.at >= 14 * 86400000); },
     // the diary, the name and the preferences are not progress: they survive
-    reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary, intro: data.intro, name: data.name, settings: data.settings, goal: data.goal }); P.save(); applyTheme(); },
+    reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary, studies: data.studies, thesis: data.thesis, rep: data.rep, intro: data.intro, name: data.name, settings: data.settings, goal: data.goal }); P.save(); applyTheme(); },
   };
 
   function applyTheme() {

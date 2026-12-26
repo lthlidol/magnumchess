@@ -11,12 +11,15 @@
     aulas: { label: "Aulas", init: () => MC.initLessons() },
     biblioteca: { label: "Biblioteca", init: () => MC.initLibrary() },
     conceito: { label: "Conceito", under: "biblioteca", init: () => MC.initConcept() }, // #biblioteca/<id>
+    faculdade: { label: "Faculdade", init: () => MC.initCollege() },
+    leitura: { label: "Leitura", under: "faculdade", init: () => MC.initReader() }, // #faculdade/<id>
     aberturas: { label: "Aberturas", init: () => MC.initOpenings() },
     glossario: { label: "Glossário", init: () => MC.initGlossary() },
     analise: { label: "Análise", init: () => MC.initAnalysis() },
     revisao: { label: "Revisão", init: () => MC.initReview() },
     puzzles: { label: "Puzzles", init: () => MC.initPuzzles() },
     desafios: { label: "Desafios", init: () => MC.initChallenges() },
+    pensar: { label: "Pensar", init: () => MC.initMind() }, // #pensar/<mode>
     reflexos: { label: "Reflexos", init: () => MC.initReflex() },
     treino: { label: "Partida", init: () => MC.initPlay() },
     torre: { label: "Torre", init: () => MC.initTower() },
@@ -30,15 +33,16 @@
     configuracoes: { label: "Configurações", init: () => MC.initSettings() },
     competencias: { label: "Competências", init: () => MC.initSkills() },
     competencia: { label: "Competência", under: "competencias", init: () => MC.initSkill() }, // #competencias/<id>
+    caderno: { label: "Caderno", init: () => MC.initNotebook() },
     diario: { label: "Diário", init: () => MC.initDiary() },
     privacidade: { label: "Privacidade", init() {} },
     perdida: { label: "Página não encontrada", under: "perdida", init() {} }, // any address that is not a screen
   };
   const PILLARS = [
-    { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario"] },
-    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "reflexos", "visao", "calculo", "lab"] },
+    { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario", "faculdade"] },
+    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "pensar", "reflexos", "visao", "calculo", "lab"] },
     { id: "jogar", icon: "pawn", label: "Jogar", sections: ["treino", "torre", "campeonato", "analise", "revisao"] },
-    { id: "progresso", icon: "chart", label: "Progresso", sections: ["competencias", "diagnostico", "perfil", "diario", "configuracoes"] },
+    { id: "progresso", icon: "chart", label: "Progresso", sections: ["caderno", "competencias", "diagnostico", "perfil", "diario", "configuracoes"] },
   ];
 
   // a real link: opens in a new tab, and its address can be copied
@@ -91,6 +95,8 @@
     if (id === "curso" && concept) return part === "prova" ? "prova" : "disciplina";
     if (id === "biblioteca" && concept) return "conceito";
     if (id === "competencias" && concept) return "competencia";
+    if (id === "faculdade" && concept) return "leitura";
+    if (id === "pensar") return id;
     if (id === "relatorio") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
     return Object.hasOwn(SECTIONS, id) && !SECTIONS[id].under && !concept ? id : null;
@@ -131,6 +137,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => ($("toast").textContent = ""), 6000);
   }
+  MC.toast = toast;
   // something new to wear: scene, sound, and Magno says what it is. After the end of a game, when he has already spoken
   let telling = 0;
   MC.unlocks = function () {

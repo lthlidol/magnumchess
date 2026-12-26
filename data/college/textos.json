@@ -1,0 +1,1324 @@
+{
+ "games": {
+  "steinitz": {
+   "title": "Batalha de Hastings",
+   "players": "Wilhelm Steinitz contra Curt von Bardeleben, Hastings, 1895",
+   "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 d5 exd5 Nxd5 O-O Be6 Bg5 Be7 Bxd5 Bxd5 Nxd5 Qxd5 Bxe7 Nxe7 Re1 f6 Qe2 Qd7 Rac1 c6 d5 cxd5 Nd4 Kf7 Ne6 Rhc8 Qg4 g6 Ng5+ Ke8 Rxe7+ Kf8 Rf7+ Kg8 Rg7+ Kh8 Rxh7+"
+  },
+  "lasker": {
+   "title": "Os dois bispos",
+   "players": "Emanuel Lasker contra Johann Bauer, Amsterdã, 1889",
+   "moves": "f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nf3 Bb7 Nc3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5 Bxe5 Qc6 Qe2 a6 Nh5 Nxh5 Bxh7+ Kxh7 Qxh5+ Kg8 Bxg7 Kxg7 Qg4+ Kh7 Rf3 e5 Rh3+ Qh6 Rxh6+ Kxh6 Qd7 Bf6 Qxb7 Kg7 Rf1 Rab8 Qd7 Rfd8 Qg4+ Kf8 fxe5 Bg7 e6 Rb7 Qg6 f6 Rxf6+ Bxf6 Qxf6+ Ke8 Qh8+ Ke7 Qg7+ Kxe6 Qxb7 Rd6 Qxa6 d4 exd4 cxd4 h4 d3 Qxd3"
+  },
+  "seculo": {
+   "title": "Partida do Século",
+   "players": "Donald Byrne contra Bobby Fischer, Nova York, 1956",
+   "moves": "Nf3 Nf6 c4 g6 Nc3 Bg7 d4 O-O Bf4 d5 Qb3 dxc4 Qxc4 c6 e4 Nbd7 Rd1 Nb6 Qc5 Bg4 Bg5 Na4 Qa3 Nxc3 bxc3 Nxe4 Bxe7 Qb6 Bc4 Nxc3 Bc5 Rfe8+ Kf1 Be6 Bxb6 Bxc4+ Kg1 Ne2+ Kf1 Nxd4+ Kg1 Ne2+ Kf1 Nc3+ Kg1 axb6 Qb4 Ra4 Qxb6 Nxd1 h3 Rxa2 Kh2 Nxf2 Re1 Rxe1 Qd8+ Bf8 Nxe1 Bd5 Nf3 Ne4 Qb8 b5 h4 h5 Ne5 Kg7 Kg1 Bc5+ Kf1 Ng3+ Ke1 Bb4+ Kd1 Bb3+ Kc1 Ne2+ Kb1 Nc3+ Kc1 Rc2#"
+  },
+  "botvinnik": {
+   "title": "O peão que valia a partida",
+   "players": "Mikhail Botvinnik contra José Raúl Capablanca, Holanda, 1938",
+   "moves": "d4 Nf6 c4 e6 Nc3 Bb4 e3 d5 a3 Bxc3+ bxc3 c5 cxd5 exd5 Bd3 O-O Ne2 b6 O-O Ba6 Bxa6 Nxa6 Bb2 Qd7 a4 Rfe8 Qd3 c4 Qc2 Nb8 Rae1 Nc6 Ng3 Na5 f3 Nb3 e4 Qxa4 e5 Nd7 Qf2 g6 f4 f5 exf6 Nxf6 f5 Rxe1 Rxe1 Re8 Re6 Rxe6 fxe6 Kg7 Qf4 Qe8 Qe5 Qe7 Ba3 Qxa3 Nh5+ gxh5 Qg5+ Kf8 Qxf6+ Kg8 e7 Qc1+ Kf2 Qc2+ Kg3 Qd3+ Kh4 Qe4+ Kxh5 Qe2+ Kh4 Qe4+ g4 Qe1+ Kh5"
+  },
+  "kasparov": {
+   "title": "O rei que atravessou o tabuleiro",
+   "players": "Garry Kasparov contra Veselin Topalov, Wijk aan Zee, 1999",
+   "moves": "e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7 Qd2 c6 f3 b5 Nge2 Nbd7 Bh6 Bxh6 Qxh6 Bb7 a3 e5 O-O-O Qe7 Kb1 a6 Nc1 O-O-O Nb3 exd4 Rxd4 c5 Rd1 Nb6 g3 Kb8 Na5 Ba8 Bh3 d5 Qf4+ Ka7 Rhe1 d4 Nd5 Nbxd5 exd5 Qd6 Rxd4 cxd4 Re7+ Kb6 Qxd4+ Kxa5 b4+ Ka4 Qc3 Qxd5 Ra7 Bb7 Rxb7 Qc4 Qxf6 Kxa3 Qxa6+ Kxb4 c3+ Kxc3 Qa1+ Kd2 Qb2+ Kd1 Bf1 Rd2 Rd7 Rxd7 Bxc4 bxc4 Qxh8 Rd3 Qa8 c3 Qa4+ Ke1 f4 f5 Kc1 Rd2 Qa7"
+  }
+ },
+ "items": [
+  {
+   "id": "magna-opera",
+   "area": "magna",
+   "title": "Desenvolver ganha da pressa",
+   "lead": "Morphy vence dois adversários juntos com uma ideia simples: todas as peças jogam.",
+   "parts": [
+    {
+     "h": "O tema",
+     "p": "Cada lance de abertura coloca uma peça em jogo ou perde tempo. Morphy coloca peças. Os adversários movem peões e recuam."
+    },
+    {
+     "h": "O que observar",
+     "p": "Conte as peças em jogo de cada lado antes do sacrifício no lance 10. De um lado estão a dama, dois bispos e um cavalo. Do outro, um cavalo e uma dama que tranca o próprio bispo."
+    },
+    {
+     "h": "Para levar",
+     "p": "Vantagem de desenvolvimento some com o tempo. Quem tem mais peças em jogo deve abrir a posição logo."
+    }
+   ],
+   "ask": [
+    {
+     "ply": 18,
+     "q": "As pretas acabam de jogar b5 e atacam o bispo. O que Morphy faz?",
+     "options": [
+      "Nxb5, para abrir linhas contra o rei",
+      "Bd3, para guardar o bispo",
+      "a4, para atacar o peão com calma"
+     ],
+     "why": "O rei preto está no centro e quase nada o defende. Um cavalo por dois peões e linhas abertas é um ótimo negócio aqui."
+    }
+   ],
+   "game": "opera"
+  },
+  {
+   "id": "magna-hastings",
+   "area": "magna",
+   "title": "O rei que não rocou",
+   "lead": "Steinitz sacrifica um peão só para dar uma casa ao cavalo.",
+   "parts": [
+    {
+     "h": "O tema",
+     "p": "As pretas estão bem, com um detalhe: o rei ficou no centro e as torres não se falam. Steinitz tem um ou dois lances antes que isso se resolva."
+    },
+    {
+     "h": "O que observar",
+     "p": "O peão de d4 ocupa a casa que o cavalo quer. Ele avança, é capturado, e a casa fica livre."
+    },
+    {
+     "h": "Para levar",
+     "p": "Um peão seu pode atrapalhar mais do que um peão do adversário. Pergunte que casa a sua melhor peça gostaria de ter."
+    }
+   ],
+   "ask": [
+    {
+     "ply": 32,
+     "q": "Qual é o lance que libera o cavalo?",
+     "options": [
+      "d5, entregando o peão",
+      "h3, para dar uma casa ao rei",
+      "a3, para segurar a ala da dama"
+     ],
+     "why": "Depois de d5 cxd5, o cavalo vai a d4 e a e6, bem no meio do território preto."
+    },
+    {
+     "ply": 42,
+     "q": "O rei preto está em e8. Como o ataque continua?",
+     "options": [
+      "Rxe7+, com a torre que ninguém pode capturar bem",
+      "Nxh7, ganhando um peão",
+      "Qxd7+, trocando as damas"
+     ],
+     "why": "Se o rei captura, as brancas ganham a dama com xeques. Se a dama captura, a torre de c8 cai com xeque."
+    }
+   ],
+   "game": "steinitz"
+  },
+  {
+   "id": "magna-bispos",
+   "area": "magna",
+   "title": "Dois bispos, dois sacrifícios",
+   "lead": "Lasker, aos 20 anos, entrega os dois bispos para abrir a casa do rei.",
+   "parts": [
+    {
+     "h": "O tema",
+     "p": "Os bispos de b2 e d3 olham para o rei preto desde a abertura. A dama e uma torre chegam rápido. Sacrifício assim não é inspiração: é conta."
+    },
+    {
+     "h": "O que observar",
+     "p": "O primeiro bispo tira o peão de h7. O segundo tira o de g7. Só então a torre sobe para a terceira fileira e o rei não tem para onde ir."
+    },
+    {
+     "h": "Para levar",
+     "p": "Antes de sacrificar, conte atacantes e defensores perto do rei. Aqui eram dama, torre e dois bispos contra quase nada."
+    }
+   ],
+   "ask": [
+    {
+     "ply": 28,
+     "q": "As pretas acabam de capturar em h5. Lasker recaptura o cavalo?",
+     "options": [
+      "Ainda não: primeiro Bxh7+",
+      "Sim, com Qxh5",
+      "Não, ele troca damas com Qg4"
+     ],
+     "why": "Com Qxh5 as pretas ganham tempo para f5. O xeque vem antes, e a dama chega com xeque."
+    }
+   ],
+   "game": "lasker"
+  },
+  {
+   "id": "magna-seculo",
+   "area": "magna",
+   "title": "Entregar a dama e ficar melhor",
+   "lead": "Bobby Fischer, com 13 anos, deixa a dama atacada e joga outra coisa.",
+   "parts": [
+    {
+     "h": "O tema",
+     "p": "O rei branco ficou preso no centro. Fischer não olha para a dama: olha para o rei."
+    },
+    {
+     "h": "O que observar",
+     "p": "Depois que a dama é capturada, o bispo e o cavalo dão xeques descobertos em série. Cada um leva mais alguma coisa."
+    },
+    {
+     "h": "Para levar",
+     "p": "Valor de peça é uma média. Quando as suas peças menores trabalham juntas e o rei dele não respira, a conta muda."
+    }
+   ],
+   "ask": [
+    {
+     "ply": 33,
+     "q": "O bispo branco ataca a dama em b6. Qual foi a resposta de Fischer?",
+     "options": [
+      "Be6, deixando a dama",
+      "Qa6+, salvando a dama com xeque",
+      "Qc7, recuando"
+     ],
+     "why": "Pela dama, as pretas recebem torre, dois bispos e peão, com o rei branco preso no canto."
+    }
+   ],
+   "game": "seculo"
+  },
+  {
+   "id": "magna-peao",
+   "area": "magna",
+   "title": "O peão que valia a partida",
+   "lead": "Botvinnik entrega duas peças para levar um peão até o fim.",
+   "parts": [
+    {
+     "h": "O tema",
+     "p": "O peão de e6 está a dois passos da promoção. A dama preta é o único bloqueio sério."
+    },
+    {
+     "h": "O que observar",
+     "p": "O bispo vai a a3 e pede que a dama escolha: guardar o peão ou o rei. Depois um cavalo se entrega para a dama branca entrar com xeque."
+    },
+    {
+     "h": "Para levar",
+     "p": "Contra um peão passado avançado, a peça que bloqueia é a mais importante do tabuleiro. Desvie essa peça, custe o que custar, depois de conferir a conta."
+    }
+   ],
+   "ask": [
+    {
+     "ply": 58,
+     "q": "A dama preta bloqueia o peão. Como tirá-la dali?",
+     "options": [
+      "Ba3, oferecendo o bispo",
+      "h4, melhorando o rei",
+      "h3, sem pressa"
+     ],
+     "why": "Se a dama captura o bispo, ela larga e7. Se não captura, o bispo a ataca e o peão anda."
+    }
+   ],
+   "game": "botvinnik"
+  },
+  {
+   "id": "magna-kasparov",
+   "area": "magna",
+   "title": "O rei puxado para a rua",
+   "lead": "Kasparov sacrifica uma torre e leva o rei preto de um lado ao outro do tabuleiro.",
+   "parts": [
+    {
+     "h": "O tema",
+     "p": "O rei preto está em a7, com poucos defensores por perto. Kasparov oferece uma torre em d4 e, se ela for aceita, a outra entra em e7."
+    },
+    {
+     "h": "O que observar",
+     "p": "Depois da torre em e7, quase todo lance branco é xeque ou ameaça de mate. É isso que torna um sacrifício calculável: o adversário tem poucas respostas."
+    },
+    {
+     "h": "Para levar",
+     "p": "Calcule primeiro os lances forçados: xeques, capturas e ameaças. As linhas longas ficam curtas quando só há uma resposta."
+    }
+   ],
+   "ask": [
+    {
+     "ply": 46,
+     "q": "Dois peões se encaram no centro. O que Kasparov joga?",
+     "options": [
+      "Rxd4, com uma torre pelo peão",
+      "Qxd6, trocando damas",
+      "Bf1, recuando o bispo"
+     ],
+     "why": "Topalov podia recusar com o rei em b6 e estaria bem. Ao aceitar, abriu a coluna e para a outra torre, e o rei saiu de casa."
+    }
+   ],
+   "game": "kasparov"
+  },
+  {
+   "id": "hist-origem",
+   "area": "historia",
+   "title": "De onde veio o xadrez",
+   "lead": "Um jogo de guerra indiano que atravessou a Pérsia, o mundo árabe e chegou à Europa.",
+   "parts": [
+    {
+     "h": "Índia e Pérsia",
+     "p": "O parente mais antigo conhecido é o chaturanga, jogado na Índia por volta do século 6. O nome fala das quatro partes do exército: infantaria, cavalaria, elefantes e carros. Na Pérsia ele virou chatrang."
+    },
+    {
+     "h": "O xadrez árabe",
+     "p": "Depois da conquista da Pérsia, o jogo se espalhou como shatranj. Foi nesse tempo que surgiram os primeiros livros com problemas e análises."
+    },
+    {
+     "h": "A palavra mate",
+     "p": "Xeque-mate vem do persa: shah é o rei. A expressão costuma ser traduzida como o rei está vencido, sem saída. O rei nunca é capturado, até hoje."
+    },
+    {
+     "h": "Europa",
+     "p": "O jogo entrou na Europa principalmente pela Espanha e pela Itália, por volta do século 10, e as peças ganharam rosto de corte medieval."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que a palavra shah quer dizer?",
+     "options": [
+      "Rei",
+      "Batalha",
+      "Elefante"
+     ],
+     "why": "Do persa shah vêm xeque e também o nome do jogo em várias línguas."
+    }
+   ]
+  },
+  {
+   "id": "hist-dama",
+   "area": "historia",
+   "title": "A dama ganha o tabuleiro",
+   "lead": "No fim do século 15, duas peças mudaram e o jogo ficou rápido.",
+   "parts": [
+    {
+     "h": "Antes",
+     "p": "A peça ao lado do rei andava uma casa por vez, na diagonal. O antecessor do bispo pulava duas casas. As partidas demoravam a começar."
+    },
+    {
+     "h": "A mudança",
+     "p": "No fim do século 15, na Espanha e na Itália, a dama e o bispo ganharam o alcance que têm hoje. O xeque-mate podia vir em poucos lances, e a abertura passou a importar."
+    },
+    {
+     "h": "Os primeiros livros",
+     "p": "Em 1497, Luis Ramírez de Lucena publicou um dos primeiros livros impressos do xadrez moderno. O nome dele ficou na posição mais famosa dos finais de torre, embora ela não esteja no livro. Injustiça histórica com sinal trocado."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que a mudança da dama trouxe para o jogo?",
+     "options": [
+      "Ataques rápidos e mais atenção à abertura",
+      "Partidas mais longas",
+      "O fim dos peões passados"
+     ],
+     "why": "Com peças de longo alcance, desenvolver e proteger o rei virou urgência."
+    }
+   ]
+  },
+  {
+   "id": "hist-escola",
+   "area": "historia",
+   "title": "Do ataque à ciência",
+   "lead": "Como se passou do sacrifício por gosto à vantagem pequena bem guardada.",
+   "parts": [
+    {
+     "h": "Os românticos",
+     "p": "Em meados do século 19, recusar um sacrifício parecia falta de educação. As partidas de Anderssen dessa época são lindas e, vistas por um motor, cheias de buracos."
+    },
+    {
+     "h": "Steinitz",
+     "p": "Wilhelm Steinitz defendeu que o ataque só funciona quando já existe vantagem. Antes dele se junta: peões sãos, casas fortes, par de bispos. Muita gente achou feio. Ele foi campeão do mundo."
+    },
+    {
+     "h": "Os hipermodernos",
+     "p": "Nos anos 1920, Réti e Nimzowitsch mostraram que dá para controlar o centro de longe, com peças, sem ocupar com peões. Fianchetos e pressão no lugar de muralhas."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Para Steinitz, quando se deve atacar?",
+     "options": [
+      "Quando já existe alguma vantagem",
+      "Sempre que houver um sacrifício bonito",
+      "Só no final"
+     ],
+     "why": "Sem vantagem anterior, um bom defensor aguenta. É a base do jogo posicional."
+    }
+   ]
+  },
+  {
+   "id": "hist-titulo",
+   "area": "historia",
+   "title": "O título mundial",
+   "lead": "De um desafio entre dois homens a uma disputa organizada.",
+   "parts": [
+    {
+     "h": "O começo",
+     "p": "O primeiro grande torneio internacional foi em Londres, em 1851, vencido por Adolf Anderssen. O primeiro match reconhecido como título mundial foi em 1886: Steinitz venceu Zukertort."
+    },
+    {
+     "h": "A federação",
+     "p": "A FIDE nasceu em Paris, em 1924. Quando Alekhine morreu campeão, em 1946, não havia de quem herdar o título. A FIDE organizou um torneio em 1948 e Botvinnik venceu."
+    },
+    {
+     "h": "1972",
+     "p": "Fischer e Spassky jogaram em Reykjavik, no meio da Guerra Fria. Por algumas semanas, o xadrez foi notícia de primeira página."
+    },
+    {
+     "h": "Divisão e volta",
+     "p": "De 1993 a 2006 houve dois títulos ao mesmo tempo. Kramnik venceu Topalov em 2006 e juntou tudo de novo."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Por que a FIDE organizou um torneio em 1948?",
+     "options": [
+      "O campeão tinha morrido com o título",
+      "O campeão tinha desistido do xadrez",
+      "Para estrear o relógio"
+     ],
+     "why": "Alekhine é o único campeão que morreu no trono. Sem ele, foi preciso criar uma regra de sucessão."
+    }
+   ]
+  },
+  {
+   "id": "hist-brasil",
+   "area": "historia",
+   "title": "O xadrez no Brasil",
+   "lead": "Um país que teve um dos melhores do mundo antes dos 30 anos.",
+   "parts": [
+    {
+     "h": "Mequinho",
+     "p": "Henrique Mecking nasceu em Santa Cruz do Sul em 1952. Foi campeão brasileiro ainda menino e se tornou o primeiro grande mestre do país, em 1972."
+    },
+    {
+     "h": "No topo",
+     "p": "Venceu os interzonais de Petrópolis, em 1973, e de Manila, em 1976. Chegou a ser o terceiro do mundo. Uma doença grave, a miastenia, interrompeu a carreira. Ele voltou a jogar anos depois."
+    },
+    {
+     "h": "Hoje",
+     "p": "O xadrez brasileiro tem outros grandes mestres, clubes, circuitos escolares e muita gente jogando pelo celular. Procure o clube da sua cidade: ninguém lá nasceu sabendo."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Quem foi o primeiro grande mestre brasileiro?",
+     "options": [
+      "Henrique Mecking, o Mequinho",
+      "José Raúl Capablanca",
+      "Miguel Najdorf"
+     ],
+     "why": "Capablanca era cubano. Najdorf nasceu na Polônia e viveu na Argentina."
+    }
+   ]
+  },
+  {
+   "id": "jog-morphy",
+   "area": "jogadores",
+   "title": "Paul Morphy",
+   "lead": "O homem que tinha pressa de desenvolver.",
+   "parts": [
+    {
+     "h": "1837 a 1884, Estados Unidos",
+     "p": "De Nova Orleans, viajou à Europa em 1858 e venceu quase todos os mestres que aceitaram jogar, Anderssen entre eles. Pouco depois largou o xadrez."
+    },
+    {
+     "h": "A ideia",
+     "p": "Cada peça entra em jogo uma vez, com ameaça se possível. Depois as linhas se abrem."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Nos dez primeiros lances, só mova a mesma peça duas vezes se ganhar alguma coisa com isso."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que marca as vitórias de Morphy?",
+     "options": [
+      "Mais peças em jogo que o adversário",
+      "Finais longos de torre",
+      "Aberturas fechadas"
+     ],
+     "why": "Ele atacava porque tinha mais peças trabalhando, e não o contrário."
+    }
+   ],
+   "game": "opera"
+  },
+  {
+   "id": "jog-steinitz",
+   "area": "jogadores",
+   "title": "Wilhelm Steinitz",
+   "lead": "O primeiro campeão mundial.",
+   "parts": [
+    {
+     "h": "1836 a 1900, Áustria e Estados Unidos",
+     "p": "Nascido em Praga, venceu Zukertort em 1886 e ficou com o título até 1894. Começou como atacante romântico e mudou de ideia em público, o que exige coragem."
+    },
+    {
+     "h": "A ideia",
+     "p": "Vantagens pequenas se somam: um peão fraco aqui, uma casa boa ali."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Quando não houver golpe, procure um defeito pequeno na posição dele e trabalhe nele."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que Steinitz somava?",
+     "options": [
+      "Vantagens pequenas e duradouras",
+      "Xeques",
+      "Peças trocadas"
+     ],
+     "why": "É a acumulação de vantagens, base do jogo posicional."
+    }
+   ],
+   "game": "steinitz"
+  },
+  {
+   "id": "jog-lasker",
+   "area": "jogadores",
+   "title": "Emanuel Lasker",
+   "lead": "Campeão por 27 anos.",
+   "parts": [
+    {
+     "h": "1868 a 1941, Alemanha",
+     "p": "Teve o título de 1894 a 1921, mais tempo que qualquer outro. Era também matemático, com teorema que leva o nome dele."
+    },
+    {
+     "h": "A ideia",
+     "p": "Jogar contra a pessoa, não só contra as peças. Ele levava o adversário para posições desconfortáveis, mesmo que o lance não fosse o mais puro."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Em posição ruim, escolha a defesa que dá mais trabalho ao adversário."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que Lasker fazia em posições difíceis?",
+     "options": [
+      "Complicava a vida do adversário",
+      "Abandonava cedo",
+      "Trocava todas as peças"
+     ],
+     "why": "Defesa ativa: cada lance coloca um novo problema."
+    }
+   ],
+   "game": "lasker"
+  },
+  {
+   "id": "jog-capablanca",
+   "area": "jogadores",
+   "title": "José Raúl Capablanca",
+   "lead": "A simplicidade que parece fácil.",
+   "parts": [
+    {
+     "h": "1888 a 1942, Cuba",
+     "p": "Campeão de 1921 a 1927. Passou oito anos, de 1916 a 1924, sem perder uma partida séria."
+    },
+    {
+     "h": "A ideia",
+     "p": "Trocar as peças certas e ganhar o final. Ele dizia que o estudo deve começar pelos finais."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Antes de trocar, imagine o final que sobra e pergunte quem gosta dele."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Por onde Capablanca recomendava começar o estudo?",
+     "options": [
+      "Pelos finais",
+      "Pelas aberturas",
+      "Pelos gambitos"
+     ],
+     "why": "No final se aprende o que cada peça vale sozinha. O resto do jogo fica mais claro."
+    }
+   ]
+  },
+  {
+   "id": "jog-alekhine",
+   "area": "jogadores",
+   "title": "Alexander Alekhine",
+   "lead": "Ataque preparado de longe.",
+   "parts": [
+    {
+     "h": "1892 a 1946, Rússia e França",
+     "p": "Tirou o título de Capablanca em 1927, perdeu para Euwe em 1935 e recuperou em 1937. Morreu campeão."
+    },
+    {
+     "h": "A ideia",
+     "p": "A combinação nasce de uma posição bem montada. Quando ela aparece, metade do trabalho já foi feita antes."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Depois de cada tática sua que der certo, volte cinco lances e veja o que a tornou possível."
+    }
+   ],
+   "ask": [
+    {
+     "q": "De onde vinham as combinações de Alekhine?",
+     "options": [
+      "De posições preparadas com cuidado",
+      "De sorte na abertura",
+      "De finais simples"
+     ],
+     "why": "Tática e estratégia trabalham juntas: a segunda monta o palco."
+    }
+   ]
+  },
+  {
+   "id": "jog-botvinnik",
+   "area": "jogadores",
+   "title": "Mikhail Botvinnik",
+   "lead": "O xadrez com método.",
+   "parts": [
+    {
+     "h": "1911 a 1995, União Soviética",
+     "p": "Engenheiro, campeão em três períodos entre 1948 e 1963. Na escola dele passaram Karpov, Kasparov e Kramnik."
+    },
+    {
+     "h": "A ideia",
+     "p": "Preparo, análise das próprias partidas e publicação das conclusões, para que outros achassem os erros."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Analise a sua partida sem motor primeiro. Escreva o que achou e só depois confira."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Qual hábito Botvinnik defendia?",
+     "options": [
+      "Analisar as próprias partidas a fundo",
+      "Jogar sem se preparar",
+      "Decorar partidas dos outros"
+     ],
+     "why": "O caderno deste site existe por causa dessa ideia."
+    }
+   ],
+   "game": "botvinnik"
+  },
+  {
+   "id": "jog-tal",
+   "area": "jogadores",
+   "title": "Mikhail Tal",
+   "lead": "O mago de Riga.",
+   "parts": [
+    {
+     "h": "1936 a 1992, Letônia",
+     "p": "Campeão em 1960, aos 23 anos. Venceu Botvinnik e perdeu a revanche no ano seguinte."
+    },
+    {
+     "h": "A ideia",
+     "p": "Levar o jogo para posições onde calcular tudo é impossível, e confiar que o relógio também joga."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Em um treino, escolha o lance mais ativo e veja até onde ele vai. Em torneio, confira duas vezes."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Por que os sacrifícios de Tal funcionavam tanto?",
+     "options": [
+      "A defesa certa era difícil de achar com o relógio andando",
+      "Todos eram perfeitos",
+      "Os adversários não conheciam as regras"
+     ],
+     "why": "Muitos tinham refutação, encontrada dias depois. Na mesa havia minutos."
+    }
+   ]
+  },
+  {
+   "id": "jog-petrosian",
+   "area": "jogadores",
+   "title": "Tigran Petrosian",
+   "lead": "A arte de não deixar.",
+   "parts": [
+    {
+     "h": "1929 a 1984, Armênia",
+     "p": "Campeão de 1963 a 1969, famoso por perder muito pouco."
+    },
+    {
+     "h": "A ideia",
+     "p": "Profilaxia: ver o plano do adversário antes dele e desmontar. Também entregava uma torre por peça menor quando a casa valia a pena."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "A cada lance pergunte: o que ele quer fazer? Se for bom, impeça."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que é profilaxia no xadrez?",
+     "options": [
+      "Impedir o plano do adversário antes que comece",
+      "Atacar o rei com peões",
+      "Trocar damas cedo"
+     ],
+     "why": "É pensar no que o outro deseja, antes de pensar no seu próximo passo."
+    }
+   ]
+  },
+  {
+   "id": "jog-fischer",
+   "area": "jogadores",
+   "title": "Bobby Fischer",
+   "lead": "Precisão e vontade.",
+   "parts": [
+    {
+     "h": "1943 a 2008, Estados Unidos",
+     "p": "Em 1971 venceu Taimanov e Larsen, cada um por 6 a 0. Em 1972 tirou o título de Spassky. Em 1975 não defendeu a coroa e ela passou a Karpov."
+    },
+    {
+     "h": "A ideia",
+     "p": "Lances claros, aberturas conhecidas a fundo e nenhuma partida empatada por preguiça."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Escolha poucas aberturas e conheça de verdade. O seu repertório aceita cinco linhas de cada cor, e isso basta."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Como era o repertório de Fischer?",
+     "options": [
+      "Pequeno e estudado a fundo",
+      "Diferente em cada partida",
+      "Só de gambitos"
+     ],
+     "why": "Ele jogou e4 na maior parte da vida e sabia por quê."
+    }
+   ],
+   "game": "seculo"
+  },
+  {
+   "id": "jog-karpov",
+   "area": "jogadores",
+   "title": "Anatoly Karpov",
+   "lead": "Apertar devagar.",
+   "parts": [
+    {
+     "h": "nascido em 1951, Rússia",
+     "p": "Campeão de 1975 a 1985. Os cinco matches contra Kasparov são uma das maiores rivalidades do esporte."
+    },
+    {
+     "h": "A ideia",
+     "p": "Tirar uma casa por vez do adversário, até que todo lance dele piore a posição."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Quando estiver melhor, não corra. Pergunte qual é a peça mais ativa dele e tire o ar dela."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Como Karpov costumava vencer?",
+     "options": [
+      "Restringindo as peças do adversário",
+      "Com ataques a qualquer custo",
+      "No tempo"
+     ],
+     "why": "Domínio das casas: o adversário fica sem lance bom."
+    }
+   ]
+  },
+  {
+   "id": "jog-kasparov",
+   "area": "jogadores",
+   "title": "Garry Kasparov",
+   "lead": "Energia com preparo.",
+   "parts": [
+    {
+     "h": "nascido em 1963, Azerbaijão e Rússia",
+     "p": "Campeão em 1985, aos 22 anos, e número um do mundo por cerca de vinte anos. Perdeu para o computador Deep Blue em 1997."
+    },
+    {
+     "h": "A ideia",
+     "p": "Iniciativa: fazer o adversário responder o tempo todo, mesmo ao preço de um peão."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Compare lances que ameaçam com lances que só arrumam. Se os dois forem bons, ameace."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que é ter a iniciativa?",
+     "options": [
+      "Fazer ameaças que o outro precisa responder",
+      "Ter uma peça a mais",
+      "Jogar de brancas"
+     ],
+     "why": "Quem responde não consegue seguir o próprio plano."
+    }
+   ],
+   "game": "kasparov"
+  },
+  {
+   "id": "jog-polgar",
+   "area": "jogadores",
+   "title": "Judit Polgár",
+   "lead": "Entre os dez melhores do mundo.",
+   "parts": [
+    {
+     "h": "nascida em 1976, Hungria",
+     "p": "Virou grande mestre aos 15 anos, em 1991, mais nova do que Fischer tinha sido. Preferiu os torneios abertos aos femininos e venceu, ao longo da carreira, vários campeões mundiais."
+    },
+    {
+     "h": "A ideia",
+     "p": "Ataque direto, com cálculo afiado e gosto por posições vivas."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Treine tática todos os dias, um pouco. É a parte do jogo que mais responde a treino."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Que recorde Judit Polgár bateu em 1991?",
+     "options": [
+      "O de grande mestre mais jovem até então",
+      "O de partida mais longa",
+      "O de mais empates"
+     ],
+     "why": "Ela superou a marca de Fischer por poucos meses."
+    }
+   ]
+  },
+  {
+   "id": "jog-carlsen",
+   "area": "jogadores",
+   "title": "Magnus Carlsen",
+   "lead": "Vencer posição igual.",
+   "parts": [
+    {
+     "h": "nascido em 1990, Noruega",
+     "p": "Grande mestre aos 13, campeão de 2013 a 2023. Abriu mão do título por falta de vontade de jogar outro match. Tem o maior rating já registrado, 2882."
+    },
+    {
+     "h": "A ideia",
+     "p": "Continuar jogando em posições que outros empatariam. Um lance bom depois do outro cansa qualquer um."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Não ofereça empate só porque a posição está igual. Faça mais dez lances bons e veja."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Por que Carlsen vence tantos finais iguais?",
+     "options": [
+      "Continua criando pequenos problemas",
+      "Conhece golpes secretos",
+      "Joga só aberturas raras"
+     ],
+     "why": "A posição está igual, mas errar continua sendo possível. Ele espera por isso."
+    }
+   ],
+   "fen": "2R5/4bppk/1p1p4/5R1P/4PQ2/5P2/r4q1P/7K w - - 5 50",
+   "caption": "Carlsen contra Karjakin, Nova York, 2016: a última partida rápida do match. Aqui veio Qh6+, com mate em qualquer resposta."
+  },
+  {
+   "id": "jog-mequinho",
+   "area": "jogadores",
+   "title": "Henrique Mecking",
+   "lead": "O brasileiro que chegou a terceiro do mundo.",
+   "parts": [
+    {
+     "h": "nascido em 1952, Brasil",
+     "p": "Primeiro grande mestre do Brasil, vencedor dos interzonais de 1973 e 1976. Parou por causa de uma doença grave e voltou anos depois."
+    },
+    {
+     "h": "A ideia",
+     "p": "Preparo sério e luta até o fim, em um país que não tinha tradição nem treinadores no mesmo nível."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Falta de professor não é desculpa: livro, partidas analisadas e um bom clube fazem muito."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que Mequinho venceu em 1973 e 1976?",
+     "options": [
+      "Dois interzonais",
+      "Dois campeonatos mundiais",
+      "Duas olimpíadas"
+     ],
+     "why": "Os interzonais classificavam para a disputa do título mundial."
+    }
+   ]
+  },
+  {
+   "id": "comp-turco",
+   "area": "computador",
+   "title": "A máquina com um homem dentro",
+   "lead": "O primeiro computador de xadrez era uma fraude muito bem feita.",
+   "parts": [
+    {
+     "h": "O Turco",
+     "p": "Em 1770, Wolfgang von Kempelen apresentou em Viena um boneco que jogava xadrez. Ele venceu plateias por décadas. Dentro da caixa havia um bom jogador, encolhido e com pouco ar."
+    },
+    {
+     "h": "A ideia séria",
+     "p": "Em 1950, Claude Shannon publicou um artigo que explica como uma máquina poderia jogar: dar nota às posições e procurar o melhor lance para os dois lados. É, em resumo, o que os motores fazem até hoje."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Quais são as duas partes da ideia de Shannon?",
+     "options": [
+      "Dar nota às posições e procurar lances",
+      "Decorar partidas e jogar rápido",
+      "Imitar gestos e falar"
+     ],
+     "why": "Avaliação e busca. Todo motor combina as duas."
+    }
+   ]
+  },
+  {
+   "id": "comp-deepblue",
+   "area": "computador",
+   "title": "Deep Blue e depois",
+   "lead": "O dia em que o campeão perdeu, e o que mudou.",
+   "parts": [
+    {
+     "h": "1996 e 1997",
+     "p": "Kasparov venceu o Deep Blue, da IBM, em 1996. Em 1997 a máquina, melhorada, venceu o match. Era força bruta: cerca de 200 milhões de posições por segundo."
+    },
+    {
+     "h": "Aprender sozinho",
+     "p": "Em 2017, a DeepMind mostrou o AlphaZero, que recebeu só as regras e aprendeu jogando contra si mesmo. Ele sacrificava peões por atividade, como um romântico que fez a conta."
+    },
+    {
+     "h": "Hoje",
+     "p": "O Stockfish, motor livre que também roda aqui, dentro do seu navegador, vence qualquer pessoa. O xadrez não acabou: nunca se jogou tanto."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que o AlphaZero recebeu antes de aprender?",
+     "options": [
+      "Só as regras do jogo",
+      "Todas as partidas dos mestres",
+      "Um livro de aberturas"
+     ],
+     "why": "O resto veio de jogar contra si mesmo."
+    }
+   ]
+  },
+  {
+   "id": "comp-ler",
+   "area": "computador",
+   "title": "Como ler a avaliação",
+   "lead": "Um número não é um conselho.",
+   "parts": [
+    {
+     "h": "O número",
+     "p": "+1,0 quer dizer que as brancas estão melhores mais ou menos no valor de um peão. Mate em 5 é o caminho mais curto que o motor viu. O número muda quando ele olha mais fundo."
+    },
+    {
+     "h": "O que ele não diz",
+     "p": "+0,3 pode ser fácil para as brancas e difícil para as pretas, ou o contrário. O motor supõe respostas perfeitas. O seu adversário não é perfeito, e nem você."
+    },
+    {
+     "h": "Diferença que importa",
+     "p": "Entre +0,3 e +0,1 não há lição nenhuma. Entre +0,3 e -2,0 há. Procure as quedas, e deixe os centésimos em paz."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O motor mostra +0,4 para o seu lance e +0,5 para outro. O que fazer?",
+     "options": [
+      "Nada: os dois são bons",
+      "Decorar o segundo",
+      "Considerar o seu lance um erro"
+     ],
+     "why": "Diferença tão pequena não muda o resultado na sua mão."
+    }
+   ]
+  },
+  {
+   "id": "comp-usar",
+   "area": "computador",
+   "title": "Usar o motor sem virar passageiro",
+   "lead": "Ele responde o que você ainda não perguntou, e esse é o problema.",
+   "parts": [
+    {
+     "h": "Primeiro você",
+     "p": "Analise sem motor. Escreva onde achou que a partida virou. Só depois ligue e compare. O relatório das partidas revisadas aqui começa assim."
+    },
+    {
+     "h": "Pergunte por quê",
+     "p": "Quando ele discordar, jogue o seu lance na análise e procure a resposta que o castiga. A resposta ensina. A nota, não."
+    },
+    {
+     "h": "Uma linha que não se cruza",
+     "p": "Motor durante a partida é trapaça, em qualquer ritmo e em qualquer site. Este site só analisa partidas encerradas."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Qual é o melhor momento para ligar o motor?",
+     "options": [
+      "Depois de analisar sozinho",
+      "Durante a partida",
+      "Antes de olhar a posição"
+     ],
+     "why": "Você só descobre o que não sabia se antes disser o que pensava."
+    }
+   ]
+  },
+  {
+   "id": "tor-primeiro",
+   "area": "torneio",
+   "title": "O primeiro torneio",
+   "lead": "O que levar, o que esperar e por que ninguém está olhando para você.",
+   "parts": [
+    {
+     "h": "Antes",
+     "p": "Confirme inscrição, ritmo e horário. Leve água, um lanche e uma caneta. Peças e relógio costumam ser do evento, mas pergunte."
+    },
+    {
+     "h": "O sistema suíço",
+     "p": "Na maioria dos torneios ninguém é eliminado. A cada rodada você enfrenta alguém com pontuação parecida. Perdeu a primeira? A segunda tende a ser mais equilibrada."
+    },
+    {
+     "h": "Durante",
+     "p": "Aperte a mão, desligue o celular e deixe-o fora do alcance. Aparelho que toca pode custar a partida."
+    },
+    {
+     "h": "Objetivo",
+     "p": "Para o primeiro, escolha um: usar todo o tempo, anotar todos os lances ou não deixar peça solta. Resultado é consequência."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Você perdeu a primeira rodada de um suíço. O que acontece?",
+     "options": [
+      "Continua, contra alguém de pontuação parecida",
+      "Está eliminado",
+      "Joga de novo contra o mesmo"
+     ],
+     "why": "No suíço todos jogam todas as rodadas."
+    }
+   ]
+  },
+  {
+   "id": "tor-regras",
+   "area": "torneio",
+   "title": "Regras que só aparecem na mesa",
+   "lead": "No computador elas não existem. No tabuleiro, custam peças.",
+   "parts": [
+    {
+     "h": "Peça tocada",
+     "p": "Tocou em uma peça sua, precisa jogar com ela, se houver lance possível. Tocou em uma dele, precisa capturar. Para só arrumar, diga antes: arrumo."
+    },
+    {
+     "h": "Roque com uma mão",
+     "p": "O rei vai primeiro. Se você pegar a torre antes, o árbitro pode exigir um lance de torre."
+    },
+    {
+     "h": "Relógio e anotação",
+     "p": "Aperte o relógio com a mesma mão que moveu. Em partidas longas, anotar os lances é obrigatório."
+    },
+    {
+     "h": "Empate",
+     "p": "Proponha depois de mover e antes de apertar o relógio. Tripla repetição se reclama com o árbitro, antes de fazer o lance que repete."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Você quer rocar. Que peça toca primeiro?",
+     "options": [
+      "O rei",
+      "A torre",
+      "Tanto faz"
+     ],
+     "why": "O roque é um lance de rei. Tocar na torre primeiro pode obrigar a jogar com ela."
+    }
+   ]
+  },
+  {
+   "id": "tor-relogio",
+   "area": "torneio",
+   "title": "O relógio também joga",
+   "lead": "Tempo é uma peça que não aparece no tabuleiro.",
+   "parts": [
+    {
+     "h": "Divida antes",
+     "p": "Divida o tempo por 40 lances e guarde uma reserva. Em 60 minutos dá pouco mais de um minuto por lance, com sobra para três ou quatro decisões grandes."
+    },
+    {
+     "h": "Onde gastar",
+     "p": "Gaste quando a posição muda: uma troca, um peão que avança, um sacrifício no ar. Economize em recapturas óbvias e na abertura que você conhece."
+    },
+    {
+     "h": "Apuro",
+     "p": "Com pouco tempo, prefira lances que não deixam nada solto. Segurança primeiro, beleza depois."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Onde vale gastar mais tempo?",
+     "options": [
+      "Quando a estrutura da posição vai mudar",
+      "Em toda recaptura óbvia",
+      "Nos dois primeiros lances"
+     ],
+     "why": "Mudanças de estrutura não voltam atrás."
+    }
+   ]
+  },
+  {
+   "id": "tor-derrota",
+   "area": "torneio",
+   "title": "Depois de perder",
+   "lead": "Vai acontecer. O que se faz na hora seguinte é que separa os jogadores.",
+   "parts": [
+    {
+     "h": "Na mesa",
+     "p": "Cumprimente, assine a planilha e, se os dois quiserem, conversem sobre a partida. Quem venceu viu coisas que você não viu."
+    },
+    {
+     "h": "Entre rodadas",
+     "p": "Coma, ande, não abra o motor. A próxima partida não sabe da anterior, a menos que você conte."
+    },
+    {
+     "h": "Em casa",
+     "p": "Analise com calma e escolha uma lição. Uma. O Caderno do Magno só chama de defeito o que se repete, e você pode fazer o mesmo."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que evitar entre uma rodada e outra?",
+     "options": [
+      "Analisar a derrota com o motor",
+      "Comer",
+      "Caminhar"
+     ],
+     "why": "Isso cansa e leva a derrota para a mesa seguinte. À noite ela ainda estará lá."
+    }
+   ]
+  },
+  {
+   "id": "perg-bispo",
+   "area": "pergunta",
+   "title": "Bispo ou cavalo?",
+   "lead": "Escolha um lado. Eu fico com o outro, e não vou facilitar.",
+   "parts": [],
+   "ask": [],
+   "sides": [
+    {
+     "name": "Bispo",
+     "say": "O bispo atravessa o tabuleiro em um lance e segura os dois lados ao mesmo tempo. Com peões nas duas alas, ele chega antes.",
+     "against": "Metade do tabuleiro é invisível para ele. Ponho os meus peões na outra cor e o seu bispo vira espectador com boa vista."
+    },
+    {
+     "name": "Cavalo",
+     "say": "O cavalo pisa em todas as casas e pula por cima de tudo. Em posição fechada, com uma casa forte no centro, vale mais que torre distraída.",
+     "against": "Ele leva quatro lances para cruzar o tabuleiro. Abra a posição, corra com um peão em cada ala, e quero ver o seu cavalo chegar."
+    }
+   ],
+   "end": "Os dois lados têm razão, em posições diferentes. A pergunta útil é outra: a posição está aberta ou fechada, e onde estão os peões?"
+  },
+  {
+   "id": "perg-abertura",
+   "area": "pergunta",
+   "title": "Decorar aberturas ou estudar finais?",
+   "lead": "Você tem duas horas por semana. Onde elas rendem mais?",
+   "parts": [],
+   "ask": [],
+   "sides": [
+    {
+     "name": "Aberturas",
+     "say": "Toda partida tem abertura, e nem toda chega ao final. Começar bem dá confiança e economiza relógio.",
+     "against": "E no lance 9, quando o adversário sair do livro porque nunca leu um? Você decorou respostas para perguntas que ele não vai fazer."
+    },
+    {
+     "name": "Finais",
+     "say": "No final se vê o que cada peça faz de verdade. O que se aprende não sai de moda: a posição de Lucena vale há séculos.",
+     "against": "De que serve saber Lucena se você perde uma peça no lance 12? Primeiro é preciso chegar vivo ao final."
+    }
+   ],
+   "end": "Para quem está começando, nenhum dos dois ganha de não deixar peça solta. Depois disso, um pouco de cada: ideias de abertura, e não listas, e os finais que mais aparecem."
+  },
+  {
+   "id": "perg-rapido",
+   "area": "pergunta",
+   "title": "Jogar partida rápida ajuda ou atrapalha?",
+   "lead": "Assunto que já separou amizades em clube.",
+   "parts": [],
+   "ask": [],
+   "sides": [
+    {
+     "name": "Ajuda",
+     "say": "Você vê muitas posições, testa a abertura dez vezes em uma noite e treina reconhecer padrões sem pensar.",
+     "against": "Você repete o mesmo erro dez vezes em uma noite, e bem depressa. Hábito ruim também se treina."
+    },
+    {
+     "name": "Atrapalha",
+     "say": "Sem tempo, joga-se o primeiro lance que vem à cabeça. Pensar é um músculo, e ele não aparece em três minutos.",
+     "against": "Os melhores do mundo jogam milhares de rápidas. E quem só joga lento vê tão poucas partidas que demora anos para reconhecer um padrão."
+    }
+   ],
+   "end": "Depende do que você faz depois. Rápida com uma olhada nos erros vira treino. Rápida atrás de rápida é passatempo, e passatempo também é bom, desde que se chame pelo nome."
+  },
+  {
+   "id": "perg-empate",
+   "area": "pergunta",
+   "title": "Está melhor, e ele oferece empate. Aceita?",
+   "lead": "O adversário é mais forte. A posição é um pouco sua. O relógio anda.",
+   "parts": [],
+   "ask": [],
+   "sides": [
+    {
+     "name": "Aceito",
+     "say": "Meio ponto contra alguém mais forte é um bom resultado. A posição pode virar, e eu conheço o meu final.",
+     "against": "Ele é mais forte e ofereceu empate. Já se perguntou por quê? Ele leu a posição antes de você e não gostou."
+    },
+    {
+     "name": "Continuo",
+     "say": "Só se aprende a ganhar posição melhor jogando posição melhor. Se eu perder, levo a aula.",
+     "against": "Bonito discurso. No torneio, meio ponto podia ser a sua classificação. Coragem também se paga."
+    }
+   ],
+   "end": "Em treino, jogue. Em torneio, olhe a tabela, o relógio e o seu cansaço, e decida sem vergonha. Só não aceite por medo: medo não é avaliação de posição."
+  },
+  {
+   "id": "exp-vez",
+   "area": "experimentos",
+   "title": "De quem é a vez?",
+   "lead": "Brancas jogam: é empate. Agora mude só isto: as pretas jogam.",
+   "parts": [],
+   "fen": "8/4k3/8/4K3/4P3/8/8/8 w - - 0 1",
+   "after": "8/4k3/8/4K3/4P3/8/8/8 b - - 0 1",
+   "ask": [
+    {
+     "q": "Com as pretas na vez, o que acontece?",
+     "options": [
+      "As brancas ganham",
+      "Continua empate",
+      "As pretas ganham"
+     ],
+     "why": "Os reis estão frente a frente. Quem tem de mover cede a passagem: é a oposição."
+    }
+   ],
+   "check": [
+    "empata",
+    "ganha"
+   ]
+  },
+  {
+   "id": "exp-bispo-cor",
+   "area": "experimentos",
+   "title": "A cor do bispo",
+   "lead": "Com o bispo em d1, é empate. Agora o bispo está em c1.",
+   "parts": [],
+   "fen": "7k/8/8/7P/8/8/5K2/3B4 w - - 0 1",
+   "after": "7k/8/8/7P/8/8/5K2/2B5 w - - 0 1",
+   "ask": [
+    {
+     "q": "O que muda?",
+     "options": [
+      "As brancas ganham",
+      "Continua empate",
+      "Nada, sem o rei perto"
+     ],
+     "why": "O peão promove em h8, casa escura. Só o bispo de casas escuras tira o rei de lá."
+    }
+   ],
+   "check": [
+    "empata",
+    "ganha"
+   ]
+  },
+  {
+   "id": "exp-janela",
+   "area": "experimentos",
+   "title": "Uma janela para o rei",
+   "lead": "A torre dá mate em d8. Agora o peão de h7 está em h6.",
+   "parts": [],
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "after": "6k1/5pp1/7p/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "ask": [
+    {
+     "q": "E Rd8+ agora?",
+     "options": [
+      "É só xeque: o rei sai por h7",
+      "Continua sendo mate",
+      "O lance é impossível"
+     ],
+     "why": "Um lance de peão feito na hora calma salva partidas. Chama-se dar ar ao rei."
+    }
+   ],
+   "check": [
+    "mate",
+    ""
+   ]
+  },
+  {
+   "id": "exp-peao-a-mais",
+   "area": "experimentos",
+   "title": "O peão que faz perder",
+   "lead": "As pretas jogam, sem lance possível: afogado, empate. Agora elas têm um peão em h3.",
+   "parts": [],
+   "fen": "k7/2Q5/8/8/8/8/8/7K b - - 0 1",
+   "after": "k7/2Q5/8/8/8/7p/8/7K b - - 0 1",
+   "ask": [
+    {
+     "q": "O peão a mais ajuda as pretas?",
+     "options": [
+      "Não: agora há lance, e elas perdem",
+      "Sim: elas continuam empatando",
+      "Sim: elas ganham"
+     ],
+     "why": "Sem o peão era afogado. Com ele, as pretas têm de mover, e a dama resolve."
+    }
+   ],
+   "check": [
+    "empata",
+    "ganha"
+   ]
+  },
+  {
+   "id": "exp-coluna",
+   "area": "experimentos",
+   "title": "A dama contra o peão",
+   "lead": "Com o peão em c2, as pretas empatam. Agora o peão está em d2.",
+   "parts": [],
+   "fen": "6K1/8/8/8/6Q1/8/1kp5/8 w - - 0 1",
+   "after": "6K1/8/8/8/6Q1/8/1k1p4/8 w - - 0 1",
+   "ask": [
+    {
+     "q": "E com o peão em d2?",
+     "options": [
+      "As brancas ganham",
+      "Continua empate",
+      "As pretas ganham"
+     ],
+     "why": "Com peão de bispo o rei foge para o canto e a captura afoga. Com peão central esse truque não existe."
+    }
+   ],
+   "check": [
+    "empata",
+    "ganha"
+   ]
+  },
+  {
+   "id": "exp-longe",
+   "area": "experimentos",
+   "title": "O peão distante",
+   "lead": "Dois peões contra dois, tudo igual. Agora as brancas têm mais um, em a4, longe de todos.",
+   "parts": [],
+   "fen": "8/5pk1/6p1/8/8/6P1/5PK1/8 w - - 0 1",
+   "after": "8/5pk1/6p1/8/P7/6P1/5PK1/8 w - - 0 1",
+   "ask": [
+    {
+     "q": "Quanto vale esse peão?",
+     "options": [
+      "A partida: ele leva o rei preto para longe",
+      "Quase nada: está longe demais",
+      "Só garante o empate"
+     ],
+     "why": "O rei preto corre até a coluna a. Enquanto isso, o rei branco come os peões do outro lado."
+    }
+   ],
+   "check": [
+    "empata",
+    "ganha"
+   ]
+  }
+ ]
+}

@@ -35,12 +35,14 @@ js/
   study/               regras de estudo, sem tela
     content/           o que se estuda
       course.js        curso: disciplinas, paradas da trilha, próximo passo e provas
+      compose.js       problemas de mate em 1 ou 2: posição possível, solução única
       library.js       Biblioteca: dados, progresso, revisão e busca
       narrate.js       o que cada lance faz, em português
       lessons.js       texto das aulas, ideias de abertura e glossário
       drills.js        perguntas de Reflexos
     coach/             o professor
       coach.js         adversários, selos e motivo dos erros, desafio de nível, finais com objetivo
+      notebook.js      Caderno do Magno: defeitos, semana, tarefa, boletim, sessões e Raio-X
       tower.js         as duas Torres: adversários, pontos, cartas, fichas e regras dos andares
       cup.js           Campeonato: ritmos, preparação, rodadas, classificação e uso do relógio
       habit.js         meta do dia, missões e o que se ganha
@@ -51,12 +53,13 @@ js/
       backup.js        exportar e restaurar
   screens/             telas, nas mesmas áreas do menu
     home/              Início e primeira visita
-    learn/             Estudar: aulas, curso (map.js desenha o mapa), Biblioteca, aberturas e glossário
-    practice/          Praticar: puzzles, desafios, reflexos, visualização, cálculo e laboratório
+    learn/             Estudar: aulas, curso (map.js desenha o mapa), Biblioteca, aberturas, glossário e Faculdade (college.js)
+    practice/          Praticar: puzzles, desafios, Pensar (mind.js), reflexos, visualização, cálculo e laboratório
     play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
-    progress/          Progresso: competências, diagnóstico, perfil e diário
+    progress/          Progresso: Caderno (notebook-ui.js), competências, diagnóstico, perfil e diário
 data/
-  library/             conceitos por módulo, exercícios, competências e curso.json
+  library/             conceitos por módulo, exercícios, competências, curso.json e posicoes.json (geradas por tools/posicoes.js)
+  college/             textos.json (textos e partidas da Faculdade) e problemas.json (gerado por tools/faculdade.js)
   openings/            cerca de 3865 aberturas (base lichess), por EPD, e a árvore de lances
   puzzles/             4831 puzzles do lichess (CC0) + 50 mates em 1 gerados; os novos são de uma amostra
                        da base pública com popularidade de 85 ou mais e 300 partidas ou mais, equilibrada por tema e rating
@@ -90,11 +93,14 @@ Cada teste também roda sozinho. `academia.js` confere as aulas (posições, lan
 node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
 node test/design.js
+node test/caderno.js
 node test/biblioteca.js
 node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam entre si
 ```
 
 `progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, se todos os arquivos do site estão na lista offline de `sw.js` e se cada dica do Magno tem a sua gravação.
+
+`caderno.js` confere as regras do Caderno, o backup dos dados novos, as posições de Pensar, as partidas e perguntas da Faculdade e a solução única de cada problema.
 
 `design.js` confere o contraste das cores nos dois temas (WCAG AA), se há cor fora de `tokens.css`, campo sem rótulo ou ícone inexistente.
 

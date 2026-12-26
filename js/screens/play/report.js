@@ -6,12 +6,13 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const secs = (ms) => (ms < 10000 ? (ms / 1000).toFixed(1).replace(".", ",") : Math.round(ms / 1000)) + " s";
 
+  // progress returning false gives up, and the answer is null
   // every position of a game: [{white: centipawns for White, best, alt: second line, line, turn}]
   MC.examine = async function (start, verbose, movetime, progress) {
     const g = new Chess(start), fens = [g.fen()], seen = [];
     for (const m of verbose) { g.move(m); fens.push(g.fen()); }
     for (let i = 0; i < fens.length; i++) {
-      progress(i, fens.length);
+      if (progress(i, fens.length) === false) return null;
       const turn = fens[i].split(" ")[1];
       let r;
       do { r = await MC.engine.analyze(fens[i], { movetime, multipv: 2 }); if (r.superseded) await new Promise((ok) => setTimeout(ok, 500)); } while (r.superseded); // another screen took the engine
@@ -58,17 +59,20 @@
     const rows = Object.entries(r.phases).map(([k, v]) => [cap(k), `${v.bad} ${v.bad === 1 ? "erro" : "erros"} em ${v.n} ${v.n === 1 ? "lance" : "lances"}`]);
     if (r.ms) rows.push(["Tempo médio por lance", secs(r.ms)]);
     if (r.ms && r.bad) rows.push([`Erros jogados em menos de ${MC.FAST / 1000} s`, `${r.fast} de ${r.bad}`]);
+    const { left, verbose, human } = R.d;
+    if (left && left.i !== null) {
+      const m = verbose[left.i];
+      rows.push([`${m.color === human ? "Você" : "O adversário"} saiu das aberturas conhecidas`, `lance ${Math.floor(left.i / 2) + 1}, com ${m.san}`]);
+      if (left.known.length) rows.push(["Continuações conhecidas ali", left.known.join(", ")]);
+    }
     $("rp-facts").replaceChildren(...rows.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
   }
 
   // the move that was played and the best one, side by side. Only to look at: a grid of 64 squares
   function mini(m, uci, cls, title) {
-    const g = new Chess(m.fen), mv = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }), box = el("figure", "mini " + cls), grid = el("div", "mini-board"), cap = el("figcaption");
-    const order = [...MC.FILES].flatMap((f, x) => [1, 2, 3, 4, 5, 6, 7, 8].map((r) => ({ sq: f + r, x, r }))).sort((a, b) => (m.color === "b" ? a.r - b.r || b.x - a.x : b.r - a.r || a.x - b.x));
-    grid.append(...order.map(({ sq, x, r }) => { const s = el("span", ((x + r) % 2 ? "d" : "l") + (sq === mv.from ? " from" : sq === mv.to ? " to" : "")), p = g.get(sq); if (p) s.append(MC.piece(p.type, p.color)); return s; }));
-    grid.setAttribute("aria-hidden", "true");
-    cap.append(el("b", "", `${title}: ${mv.san}.`), " " + MC.tellMove(new Chess(m.fen), mv.san));
-    box.append(grid, cap);
+    const box = el("figure", "mini " + cls), cap = el("figcaption"), san = MC.sanOf(m.fen, uci);
+    cap.append(el("b", "", `${title}: ${san}.`), " " + MC.tellMove(new Chess(m.fen), san));
+    box.append(MC.miniBoard(m.fen, { from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }, m.color === "b"), cap);
     return box;
   }
   function duo(m) { $("rp-duo").replaceChildren(...(m ? [mini(m, m.uci, "err", m.color === R.d.human ? "Seu lance" : "Jogado"), mini(m, m.best, "ok", "O melhor")] : [])); }
@@ -128,6 +132,27 @@
   const keys = () => R.d.sum.all.map((m, i) => [m, i + 1]).filter(([m]) => ["brilhante", "otimo", "erro", "capivarada", "chance"].includes(m.label)).map((x) => x[1]);
   function nextKey() { const k = keys(); go(k.find((p) => p > R.ply) || k[0]); }
 
+  // before the engine speaks: where does the player think the game turned?
+  function story() {
+    const sel = $("rp-when"), own = R.d.sum.all;
+    $("rp-panel").classList.add("telling");
+    $("rp-tell").hidden = false;
+    $("rp-telltext").textContent = "";
+    sel.replaceChildren(new Option("Escolha o lance", ""), ...own.map((m, i) => new Option(`${Math.floor(i / 2) + 1}${i % 2 ? "…" : "."} ${m.san}`, i)));
+    const done = () => { $("rp-panel").classList.remove("telling"); go(R.ply); };
+    $("rp-skip").onclick = () => { $("rp-tell").hidden = true; done(); };
+    $("rp-compare").onclick = () => {
+      if (sel.value === "") return MC.fieldError(sel, "Escolha um lance ou pule esta parte.");
+      MC.fieldError(sel);
+      const i = +sel.value, worst = own.reduce((a, b) => (b.drop > a.drop ? b : a)), near = Math.abs(worst.i - i) <= 2;
+      R.ply = worst.i + 1;
+      $("rp-telltext").textContent = worst.drop < .1 ? "Para o motor não houve um momento único: a partida foi equilibrada, lance a lance." : `${near ? "Você sentiu a partida bem." : `Você apontou ${own[i].san}.`} Para o motor, virou em ${worst.san}, no lance ${Math.floor(worst.i / 2) + 1}: a chance de quem jogou caiu ${Math.round(100 * worst.drop)} pontos.`;
+      $("rp-compare").hidden = $("rp-skip").hidden = true;
+      done();
+    };
+    $("rp-compare").hidden = $("rp-skip").hidden = false;
+  }
+
   function show() {
     const m = R.d.sum.all[R.ply - 1];
     go(R.ply - 1);
@@ -171,10 +196,7 @@
 
   // d: {names {w, b}, human, start, verbose, spent, at, res, flag, from: screen to go back to} and what MC.examine returned
   MC.openReport = async function (d) {
-    const sum = (d.sum = MC.coach.game(d));
-    const bad = sum.moves.filter((m) => m.bad && m.best);
-    d.redo = bad.map((m) => MC.srs.addGameMistake(m.fen, m.best, m.i));
-    if (sum.moves.length >= 5 && d.at) MC.profile.game({ at: d.at, flag: !!d.flag, ...MC.coach.record(sum, d.res) }); // fewer moves say nothing; the same game again replaces itself
+    if (!d.sum) MC.notes.file(d); // already done when Magno looked at the game by himself
     await MC.library.load().catch(() => {}); // names of the concepts
     R.d = d;
     R.fresh = true;
@@ -193,12 +215,16 @@
       $("rp-try").onclick = retry;
       $("rp-flip").onclick = () => { R.board.toggleFlip(); };
       $("rp-open").onclick = () => MC.openFenInAnalysis(R.game.fen());
+      $("rp-again").onclick = () => MC.playFen(R.game.fen(), R.d.human);
+      $("rp-keep").onclick = () => MC.keepPosition(R.game.fen());
       $("rp-back").onclick = () => MC.goTo(R.d.from);
     }
     if (!R.fresh) return go(R.ply);
     R.fresh = false;
     const { sum, redo, human } = R.d;
     R.board.flip = human === "b";
+    $("rp-tell").hidden = true;
+    $("rp-panel").classList.remove("telling");
     $("rp-redo").hidden = !redo.length;
     $("rp-redo").textContent = redo.length === 1 ? "Refazer o erro" : `Refazer os ${redo.length} erros`;
     $("rp-redo").onclick = () => MC.redoMistakes(redo);
@@ -207,6 +233,7 @@
     facts();
     go(0);
     MC.motion.reveal($("rp-panel"));
+    if (sum.all.length >= 20 && R.d.from === "revisao") { story(); MC.magno.close(); return; }
     const worst = Object.entries(sum.tags).sort((a, b) => b[1] - a[1])[0], shine = sum.both[human].count;
     const praise = shine.brilhante ? " Houve lance brilhante." : shine.otimo ? " Houve lance que só um atento acha." : "";
     MC.magno.tell(redo.length ? `Precisão de ${sum.acc}%.${praise} O que mais pesou: ${MC.coach.TAGS[worst[0]].toLowerCase()}. Vamos lance a lance?` : `Precisão de ${sum.acc}% e nenhum erro grave.${praise} Suba o adversário na próxima.`,

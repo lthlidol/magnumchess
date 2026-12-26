@@ -11,11 +11,16 @@
   const mapObj = (o, keep, conv) => Object.fromEntries(Object.entries(obj(o)).filter(([k, v]) => keep(k, v)).map(([k, v]) => [k, conv(v)]));
   const score = (v) => ({ ok: num(obj(v).ok), n: num(obj(v).n) });
 
-  const cleanAnswers = (list) => list.filter((e) => e && typeof e.id === "string" && Number.isFinite(e.at) && ["lib", "puz", "vis", "calc", "diag"].includes(e.by))
+  const cleanAnswers = (list) => list.filter((e) => e && typeof e.id === "string" && Number.isFinite(e.at) && ["lib", "puz", "vis", "calc", "diag", "pen"].includes(e.by))
     .map((e) => ({ at: e.at, id: e.id, ok: e.ok === true, by: e.by, ...(e.by === "lib" ? {} : { d: Math.min(5, Math.max(1, Math.round(num(e.d, 1)))), t: arr(e.t).filter((t) => typeof t === "string") }) }));
 
   // the summary for the report of several games; older games do not have it
   const cleanGame = (g) => (!Number.isFinite(g.acc) ? {} : { res: [0, .5, 1].includes(g.res) ? g.res : null, acc: Math.min(100, num(g.acc)), had: g.had === true, low: g.low === true, punish: score(g.punish), tags: mapObj(g.tags, (k, v) => k in MC.coach.TAGS && num(v) > 0, (v) => num(v)) });
+
+  const isUci = (u) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u), isFen = (f) => typeof f === "string" && new Chess().load(f), str = (v, n = 60) => (typeof v === "string" ? v.slice(0, n) : "");
+  const lines = (l) => arr(l).filter((x) => { const g = new Chess(); return typeof x === "string" && x && x.split(" ").every((m) => g.move(m)); }).slice(0, 5);
+  // where an analysed game came from; games from before the notebook do not say
+  const cleanWhere = (g) => (!["site", "lichess", "chesscom"].includes(g.src) ? {} : { color: g.color === "b" ? "b" : "w", foe: str(g.foe), src: g.src, mode: str(g.mode, 20), open: str(g.open, 120), out: Number.isInteger(g.out) ? g.out : null });
 
   function cleanRun(r, t) {
     if (!r || !Number.isInteger(r.floor) || r.floor < 0 || r.floor >= MC.tower.size(t)) return null;
@@ -59,8 +64,20 @@
       // absent in backups older than the competencies: then the profile rebuilds it from libLog
       ...(Array.isArray(p.evid) ? { evid: cleanAnswers(p.evid).slice(-2000) } : {}),
       seen: mapObj(p.seen, (k, v) => v === true && /^[a-z-]+$/.test(k), () => true),
-      games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 50).map((g) => ({ at: g.at, flag: g.flag === true, ...cleanGame(g), ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),
+      games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 200).map((g) => ({ ...cleanWhere(g), at: g.at, flag: g.flag === true, ...cleanGame(g), ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),
         phases: mapObj(g.phases, (k) => ["abertura", "meio-jogo", "final"].includes(k), (v) => ({ n: num(obj(v).n), bad: num(obj(v).bad) })) })),
+      wants: arr(p.wants).filter((w) => w && Number.isFinite(w.at) && MC.coach.REASONS.some((r) => r.id === w.r)).slice(0, 200).map((w) => ({ at: w.at, r: w.r, did: w.did === true })),
+      retired: mapObj(p.retired, (k, v) => Object.hasOwn(MC.notes.KIND, k) && num(v) > 0, (v) => v),
+      week: p.week && /^\d{4}-\d\d-\d\d$/.test(p.week.d) ? { d: p.week.d, tags: arr(p.week.tags).filter((t) => Object.hasOwn(MC.notes.KIND, t)).slice(0, 3) } : null,
+      task: p.task && Object.hasOwn(MC.notes.KIND, p.task.tag) && Number.isFinite(p.task.at) ? { tag: p.task.tag, at: p.task.at } : null,
+      foes: mapObj(p.foes, (k) => /^[a-z]+$/.test(k), (v) => ({ w: num(obj(v).w), d: num(obj(v).d), l: num(obj(v).l), last: arr(obj(v).last).filter((r) => [0, .5, 1].includes(r)).slice(0, 5) })),
+      album: arr(p.album).filter((a) => a && Number.isFinite(a.at) && isFen(a.fen) && isUci(a.uci) && Object.hasOwn(MC.coach.LABELS, a.label)).slice(0, 60).map((a) => ({ at: a.at, fen: a.fen, uci: a.uci, label: a.label, foe: str(a.foe) })),
+      spots: arr(p.spots).filter((a) => a && Number.isFinite(a.at) && isFen(a.fen) && ["revanche", "ganha", "dificil"].includes(a.kind)).slice(0, 40).map((a) => ({ at: a.at, fen: a.fen, color: a.color === "b" ? "b" : "w", kind: a.kind, foe: str(a.foe) })),
+      sure: mapObj(p.sure, (k, v) => ["certeza", "acho", "chute"].includes(k) && num(obj(v).n) > 0, score),
+      rep: { w: lines(obj(p.rep).w), b: lines(obj(p.rep).b) },
+      studies: arr(p.studies).filter((a) => a && Number.isFinite(a.at) && isFen(a.fen)).slice(0, 200).map((a) => ({ at: a.at, fen: a.fen, text: str(a.text, 2000) })),
+      thesis: arr(p.thesis).filter((a) => a && Number.isFinite(a.at)).slice(0, 20).map((a) => ({ at: a.at, items: arr(a.items).filter((x) => x && isFen(x.fen)).slice(0, 3).map((x) => ({ fen: x.fen, text: str(x.text, 2000), best: isUci(x.best) ? x.best : "" })) })),
+      texts: mapObj(p.texts, (k, v) => /^[a-z0-9-]+$/.test(k) && num(obj(v).at) > 0, (v) => ({ ...score(v), at: v.at })),
       exams: mapObj(p.exams, (k, v) => /^[a-z-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), pass: v.pass === true, at: num(v.at) })),
       goals: arr(p.goals).filter((g) => g && typeof g.c === "string" && Number.isInteger(g.i) && Number.isFinite(g.at)).map((g) => ({ c: g.c, i: g.i, at: g.at, done: num(g.done) })),
       elo: { r: num(elo.r, 800), n: num(elo.n) },
@@ -75,12 +92,13 @@
     };
   }
   const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(5, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen),
-    ...(typeof v.first === "boolean" ? { first: v.first } : {}), ...(num(v.miss) > 0 ? { miss: v.miss } : {}), ...(v.won === true ? { won: true } : {}) }));
+    ...(typeof v.first === "boolean" ? { first: v.first } : {}), ...(num(v.miss) > 0 ? { miss: v.miss } : {}), ...(v.won === true ? { won: true } : {}), ...(v.past === true ? { past: true } : {}) }));
   const cleanMistakes = (list) => arr(list)
     .filter((m) => m && typeof m.id === "string" && typeof m.fen === "string" && new Chess().load(m.fen) &&
       arr(m.solution).length && m.solution.every((u) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)))
     .slice(0, 200)
-    .map((m) => ({ id: m.id, fen: m.fen, solution: m.solution, themes: ["meusErros"], theme: "meusErros", rating: null }));
+    .map((m) => ({ id: m.id, fen: m.fen, solution: m.solution, themes: ["meusErros"], theme: "meusErros", rating: null,
+      ...(Number.isFinite(m.at) && isUci(m.played) ? { at: m.at, tag: Object.hasOwn(MC.notes.KIND, m.tag) ? m.tag : "plano", played: m.played, reply: isUci(m.reply) ? m.reply : "", concept: str(m.concept) } : {}) }));
 
   // text -> {profile, srs, mistakes}; throws if it is not a MagnumChess backup
   MC.parseBackup = function (text) {
@@ -108,8 +126,8 @@
     }
   };
 
-  // Kept only to go back: the unfinished game (play), the unfinished exam (exam) and the copy made before replacing the progress (undo)
-  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
+  // Kept only to go back: the unfinished game (play), the unfinished exam (exam), the session of the day (session) and the copy made before replacing the progress (undo)
+  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", session: "mc_session_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
   MC.keep = {
     get(k) {
       try {
