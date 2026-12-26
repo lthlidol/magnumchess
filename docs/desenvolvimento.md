@@ -41,6 +41,7 @@ js/
     coach/             o professor
       coach.js         adversários, selos e motivo dos erros, desafio de nível, finais com objetivo
       tower.js         as duas Torres: adversários, pontos, cartas, fichas e regras dos andares
+      cup.js           Campeonato: ritmos, preparação, rodadas, classificação e uso do relógio
       habit.js         meta do dia, missões e o que se ganha
     progress/          o que o jogador já fez
       profile.js       perfil e estatísticas (localStorage)
@@ -51,7 +52,7 @@ js/
     home/              Início e primeira visita
     learn/             Estudar: aulas, curso, Biblioteca, aberturas e glossário
     practice/          Praticar: puzzles, desafios, reflexos, visualização, cálculo e laboratório
-    play/              Jogar: partida, Torre, análise, relatório e revisão
+    play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
     progress/          Progresso: competências, diagnóstico, perfil e diário
 data/
   library/             conceitos por módulo, exercícios, competências e curso.json
@@ -128,5 +129,5 @@ A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta a
 - Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. O lado do tabuleiro sai de uma conta só (`--board`, em `style.css`), igual para todas; acima de 960 px, o que não cabe rola dentro do painel, nunca a página. Só a luta e a partida com relógio têm `--chrome` maior. Cada uma abre com `.intro` (título e propósito).
 - A letra de pontos (Magnum Pixel) fica em títulos e números, sempre em múltiplos de 10 px, senão borra. Botões e rótulos usam a letra monoespaçada do sistema; texto de leitura, a letra comum do sistema.
 - Letra, peças (16x16), Magno (24x24), adversários e ícones (16x16 e 12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Só o ícone do aplicativo precisa do Pillow.
-- Ícones se usam pelos `<symbol>` no começo do `index.html`; peças, por `MC.piece`.
+- Ícones se usam pelos `<symbol>` no começo do `index.html`, só onde ajudam a achar a ação: áreas do banner, controles do tabuleiro e ritmos. Abas e textos ficam sem; peças, por `MC.piece`.
 - Até 860 px a navegação desce para o rodapé; a partir de 960 px o painel fica ao lado do tabuleiro.

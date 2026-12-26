@@ -4,7 +4,7 @@ const assert = require("assert");
 const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sprites", "world/sound", "world/effects"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/cup", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sprites", "world/sound", "world/effects"]) require(`../js/${f}.js`);
 const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles/puzzles-offline.json");
 MC.library = MC.library || { exById: {} };
 let seed = 7;
@@ -112,6 +112,44 @@ assert.deepEqual(MC.habit.news(), ["Ouro e vinho", "Obsidiana", "Brasas"]);
 assert.deepEqual(MC.habit.news(), []);
 assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.freed, P.get().freed);
 P.set("tower.tops", 0);
+
+// Magno explains: what a move is good for, and his answer to each reason
+assert.equal(T.idea("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "g1f3"), "põe o cavalo em jogo");
+assert(T.idea("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "g1f3").includes("ataca o peão em e5"));
+assert(T.idea("r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1", "d5c7").includes("ao mesmo tempo"));
+assert(T.idea("4k3/8/8/8/3r4/2N5/8/4K3 w - - 0 1", "c3b5").includes("ataca a torre em d4"));
+{
+  const before = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", g = new Chess(before), mv = g.move("Qh5"), x = { before, mv, after: g.fen(), best: "g1f3", reply: "g8f6" };
+  const said = T.REASONS.map((r) => T.lesson(r.id, x));
+  assert.equal(new Set(said).size, 5);
+  for (const t of said) assert(t.includes("Eu jogaria Nf3, porque") && t.includes("Nf6") && !/undefined|null/.test(t), t);
+}
+
+// campeonato: 5 rounds, no rival twice, points add up, the table is ordered, and a backup keeps it
+{
+  const C = MC.cup;
+  for (let k = 0; k < 60; k++) {
+    let c = C.start("blitz", 3, 300);
+    const rivals = [], colors = [];
+    while (!C.over(c)) { rivals.push(C.rival(c)); colors.push(C.color(c)); c = C.close(c, [0, .5, 1][k % 3]); }
+    assert.equal(new Set(rivals).size, 5);
+    assert.equal(c.players.reduce((t, p) => t + p.pts, 0), 20);
+    assert(Math.abs(colors.filter((x) => x === "w").length - 2.5) < 1);
+    const t = C.table(c);
+    assert(t.every((p, i) => !i || t[i - 1].pts >= p.pts) && (k % 3 !== 2 || C.place(c) === 1));
+    P.set("cup", c);
+    assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.cup, c);
+  }
+  P.set("cup", { ...P.get().cup, mode: "constructor" });
+  assert.equal(MC.parseBackup(MC.makeBackup()).profile.cup, null);
+  P.set("cup", null);
+  assert(C.noMate("4k3/8/8/8/8/8/4Q3/4K3 w - - 0 1", "b") && !C.noMate("4k3/8/8/8/8/8/4Q3/4K3 w - - 0 1", "w") && C.noMate("4k1n1/8/8/8/8/8/4Q3/4K3 w - - 0 1", "b"));
+  // a whole game fits in the clock, and an opponent in trouble hurries
+  for (const min of [1, 3, 10]) { let left = min * 60000; for (let i = 0; i < 60; i++) left -= C.think(left); assert(left > 0); }
+  assert(C.think(2000, () => 1) <= 500);
+  const talk = (o) => C.clockTalk({ ms: [2000, 30000, 4000], mins: 1, left: 0, flagged: false, res: 1, ...o });
+  assert(talk({ flagged: true, res: 0 }).includes("acabou no lance 4") && talk({}).includes("aperto") && talk({ left: 50000, res: 0 }).includes("Sobrou"));
+}
 
 // jazz: the board decides the mood
 const mood = (m) => MC.jazz({ phase: "meio-jogo", check: false, lead: 0, hurry: false, ...m }, 0);

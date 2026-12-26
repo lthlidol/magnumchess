@@ -23,6 +23,7 @@
   <script src="js/study/progress/srs.js" defer></script>
   <script src="js/study/coach/coach.js" defer></script>
   <script src="js/study/coach/tower.js" defer></script>
+  <script src="js/study/coach/cup.js" defer></script>
   <script src="js/study/coach/habit.js" defer></script>
   <script src="js/study/content/drills.js" defer></script>
   <script src="js/world/sound.js" defer></script>
@@ -35,6 +36,7 @@
   <script src="js/screens/practice/puzzles.js" defer></script>
   <script src="js/screens/play/play.js" defer></script>
   <script src="js/screens/play/tower.js" defer></script>
+  <script src="js/screens/play/cup.js" defer></script>
   <script src="js/screens/play/report.js" defer></script>
   <script src="js/screens/practice/lab.js" defer></script>
   <script src="js/study/content/lessons.js" defer></script>
@@ -73,6 +75,12 @@
     <symbol id="i-flame" viewBox="0 0 12 12"><path d="M5 0h1v1h-1zM5 1h2v1h-2zM4 2h3v1h-3zM9 2h1v1h-1zM3 3h4v1h-4zM9 3h2v1h-2zM2 4h5v1h-5zM8 4h3v1h-3zM2 5h9v1h-9zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h3v1h-3zM8 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM2 10h3v1h-3zM7 10h3v1h-3zM3 11h6v1h-6z"/></symbol>
     <symbol id="i-lock" viewBox="0 0 12 12"><path d="M4 1h4v1h-4zM3 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM1 5h10v1h-10zM1 6h10v1h-10zM1 7h4v1h-4zM7 7h4v1h-4zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h10v1h-10zM1 10h10v1h-10z"/></symbol>
     <symbol id="i-coin" viewBox="0 0 12 12"><path d="M4 0h4v1h-4zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM5 2h2v1h-2zM10 2h1v1h-1zM1 3h1v1h-1zM4 3h4v1h-4zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM4 8h4v1h-4zM10 8h1v1h-1zM1 9h1v1h-1zM5 9h2v1h-2zM10 9h1v1h-1zM2 10h2v1h-2zM8 10h2v1h-2zM4 11h4v1h-4z"/></symbol>
+    <symbol id="i-pawn" viewBox="0 0 12 12"><path d="M4 1h4v1h-4zM3 2h6v1h-6zM3 3h6v1h-6zM4 4h4v1h-4zM3 5h6v1h-6zM4 6h4v1h-4zM4 7h4v1h-4zM3 8h6v1h-6zM2 9h8v1h-8zM2 10h8v1h-8z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 12 12"><path d="M2 1h8v1h-8zM1 2h10v1h-10zM0 3h1v1h-1zM2 3h8v1h-8zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h8v1h-8zM11 4h1v1h-1zM1 5h10v1h-10zM3 6h6v1h-6zM4 7h4v1h-4zM4 8h4v1h-4zM3 9h6v1h-6zM2 10h8v1h-8z"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 12 12"><path d="M3 1h6v1h-6zM2 2h8v1h-8zM2 3h8v1h-8zM2 4h8v1h-8zM2 5h8v1h-8zM3 6h6v1h-6zM3 8h6v1h-6zM4 10h4v1h-4z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 12 12"><path d="M3 1h1v1h-1zM2 2h2v1h-2zM1 3h8v1h-8zM1 4h9v1h-9zM2 5h2v1h-2zM9 5h2v1h-2zM3 6h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM9 8h2v1h-2zM2 9h8v1h-8zM2 10h7v1h-7z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 12 12"><path d="M1 1h2v1h-2zM1 2h8v1h-8zM1 3h9v1h-9zM1 4h10v1h-10zM1 5h9v1h-9zM1 6h8v1h-8zM1 7h2v1h-2zM1 8h2v1h-2zM1 9h2v1h-2zM1 10h2v1h-2z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 12 12"><path d="M6 1h3v1h-3zM5 2h3v1h-3zM4 3h3v1h-3zM3 4h3v1h-3zM2 5h7v1h-7zM5 6h3v1h-3zM4 7h3v1h-3zM3 8h3v1h-3zM2 9h2v1h-2zM2 10h1v1h-1z"/></symbol>
     <symbol id="i-close" viewBox="0 0 12 12"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></symbol>
     <symbol id="i-repeat" viewBox="0 0 12 12"><path d="M2 0h6v1h-6zM10 0h1v1h-1zM1 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM9 2h2v1h-2zM7 3h4v1h-4zM1 8h4v1h-4zM1 9h2v1h-2zM11 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM4 11h6v1h-6z"/></symbol>
   </svg>
@@ -211,7 +219,7 @@
     <header class="intro"><h1>Puzzles</h1><p>Ache o melhor lance. Quem joga fica na parte de baixo do tabuleiro.</p></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="pz-board"></div><svg class="arrow-layer" id="pz-arrowLayer"></svg></div>
-      <div class="ctrl"><button id="pz-hint">Dica</button><button id="pz-solve">Ver solução</button><button class="primary" id="pz-new">Novo puzzle</button></div>
+      <div class="ctrl"><button id="pz-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button id="pz-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver solução</button><button class="primary" id="pz-new">Novo puzzle</button></div>
       <div class="status" role="status"><span class="dot" id="pz-dot"></span><span id="pz-status">—</span></div>
     </div>
     <div class="panel">
@@ -253,7 +261,7 @@
         <p class="lesson-text" id="de-ask"></p>
         <div class="library" id="de-opts"></div>
         <div class="status" role="status"><span class="dot" id="de-dot"></span><span id="de-status"></span></div>
-        <div class="ctrl" id="de-help"><button id="de-hint">Dica</button><button id="de-solve">Ver resposta</button></div>
+        <div class="ctrl" id="de-help"><button id="de-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button id="de-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver resposta</button></div>
         <button class="primary" id="de-new">Novo desafio</button>
         <button id="de-study" hidden></button>
         <div class="library" id="de-result"></div>
@@ -277,7 +285,7 @@
       </div>
       <div class="clocks" id="p-clocks" hidden><span class="clock" id="p-clock-b">Pretas <b></b></span><span class="clock" id="p-clock-w">Brancas <b></b></span></div>
       <div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg><div class="callout" id="p-callout" aria-hidden="true"></div></div>
-      <div class="ctrl"><button id="p-hint">Dica</button><button id="p-undo">Desfazer</button><button id="p-flip">Girar</button><button id="p-resign">Desistir</button></div>
+      <div class="ctrl"><button id="p-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button id="p-undo"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Desfazer</button><button id="p-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button><button id="p-resign"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Desistir</button></div>
       <div class="status" role="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
     </div>
     <div class="panel">
@@ -287,6 +295,12 @@
         <p class="gain" id="p-source" role="status"></p>
         <button id="p-towerout">Ver a torre</button>
         <p class="note">Pontos = (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador. Na Torre da Tática, garfo, cravada, espeto, ataque descoberto e corredor também valem. Sair não perde a luta; desistir perde.</p>
+      </div>
+      <div class="block" id="p-pacebox" hidden>
+        <h2 id="p-pacename"></h2>
+        <p id="p-paceinfo"></p>
+        <button id="p-paceout">Ver o campeonato</button>
+        <p class="note">Sem dica, sem voltar lance e sem comentário do Magno, como numa partida de verdade. O relógio não para se você sair da tela.</p>
       </div>
       <div class="block" id="p-testbox" hidden>
         <h2>Desafio do Magno</h2>
@@ -313,7 +327,7 @@
             <div class="field"><label for="p-skill">Força (0 a 20)</label><div class="row"><input id="p-skill" type="range" min="0" max="20" value="3"><output id="p-skillVal" for="p-skill">3</output></div></div>
           </div>
           <div class="field"><label for="p-color">Você joga de</label><select id="p-color"><option value="w">Brancas</option><option value="b">Pretas</option></select></div>
-          <label class="chk"><input type="checkbox" id="p-coach" checked> Magno comenta cada lance</label>
+          <label class="chk"><input type="checkbox" id="p-coach" checked> Magno ensina durante a partida</label>
           <label class="chk"><input type="checkbox" id="p-clockon"> Jogar com relógio</label>
           <div class="row" id="p-clockset" hidden><div class="field"><label for="p-clockmin">Minutos</label><input id="p-clockmin" type="number" min="1" max="60" value="5" data-tip="Minutos por jogador"></div><div class="field"><label for="p-clockinc">Bônus (s)</label><input id="p-clockinc" type="number" min="0" max="60" value="0" data-tip="Segundos ganhos por lance"></div></div>
         </div>
@@ -410,7 +424,7 @@
     <header class="intro"><h1>Aulas</h1><p>Leia, faça o lance no tabuleiro e avance.</p></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="ac-board"></div><svg class="arrow-layer" id="ac-arrowLayer"></svg></div>
-      <div class="ctrl"><button id="ac-prev">Anterior</button><button id="ac-hint">Dica</button><button class="primary" id="ac-next">Próximo</button></div>
+      <div class="ctrl"><button id="ac-prev">Anterior</button><button id="ac-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button class="primary" id="ac-next">Próximo</button></div>
     </div>
     <div class="panel">
       <div class="block">
@@ -465,7 +479,7 @@
     <div class="board-col">
       <div class="board-stage"><div class="board" id="co-board"></div><svg class="arrow-layer" id="co-arrowLayer"></svg></div>
       <div class="ctrl"><button id="co-first">Início</button><button id="co-prev">Anterior</button><button id="co-next">Próximo</button><button id="co-last">Fim</button></div>
-      <div class="ctrl"><button id="co-flip">Virar</button><button id="co-analyse">Abrir na Análise</button></div>
+      <div class="ctrl"><button id="co-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Virar</button><button id="co-analyse">Abrir na Análise</button></div>
     </div>
     <div class="panel" id="co-body">
       <div class="block">
@@ -473,7 +487,7 @@
         <p class="lesson-text" id="co-ask"></p>
         <div class="library" id="co-opts"></div>
         <div class="status" role="status"><span class="dot" id="co-dot"></span><span id="co-status"></span></div>
-        <div class="ctrl" id="co-help"><button id="co-hint">Dica</button><button id="co-solve">Ver resposta</button></div>
+        <div class="ctrl" id="co-help"><button id="co-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button id="co-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver resposta</button></div>
         <button class="primary" id="co-go">Continuar</button>
         <div class="meta" id="co-state"></div>
       </div>
@@ -493,7 +507,7 @@
     <header class="intro"><h1>Aberturas</h1><p>Navegue pelo livro de aberturas, lance por lance.</p></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="op-board"></div></div>
-      <div class="ctrl"><button id="op-back">Voltar</button><button id="op-reset">Início</button><button id="op-flip">Girar</button></div>
+      <div class="ctrl"><button id="op-back">Voltar</button><button id="op-reset">Início</button><button id="op-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button></div>
       <div class="status" role="status"><span id="op-status"></span></div>
     </div>
     <div class="panel">
@@ -569,7 +583,7 @@
     <header class="intro"><h1>Cálculo</h1><p>O tabuleiro fica parado. Clique na origem e no destino de cada lance seu; o adversário responde na lista. Do segundo lance em diante, clique onde a peça estaria.</p></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="ca-board"></div></div>
-      <div class="ctrl"><button class="primary" id="ca-new">Novo exercício</button><button id="ca-solve">Ver solução</button></div>
+      <div class="ctrl"><button class="primary" id="ca-new">Novo exercício</button><button id="ca-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver solução</button></div>
       <div class="status" role="status"><span class="dot" id="ca-dot"></span><span id="ca-status"></span></div>
     </div>
     <div class="panel">
@@ -760,6 +774,20 @@
   </section>
 
   <!-- ============ RELATÓRIO ============ -->
+  <section class="section doc two" id="tab-campeonato">
+    <header class="intro"><h1>Campeonato</h1><p>Treine o ritmo e depois dispute cinco rodadas contra o relógio.</p></header>
+    <div class="panel">
+      <div class="block">
+        <div class="chips" id="ch-modes" role="group" aria-label="Ritmo"></div>
+        <p id="ch-about"></p>
+        <div class="chips" id="ch-mins" role="group" aria-label="Minutos por jogador"></div>
+      </div>
+      <div class="block"><h2>Como jogar neste ritmo</h2><ul class="tips" id="ch-tips"></ul></div>
+      <div class="block"><h2 id="ch-ready"></h2><div class="library" id="ch-steps"></div></div>
+      <div class="block"><h2>Seu histórico</h2><dl class="figures" id="ch-record"></dl></div>
+    </div>
+    <div class="panel"><div class="block" id="ch-now"></div><div class="block" id="ch-tablebox"><h2>Classificação</h2><table class="standings" id="ch-table"></table></div></div>
+  </section>
   <section class="section study" id="tab-relatorio">
     <header class="intro"><h1>Relatório da partida</h1><p>Lance a lance, com o que cada um valeu.</p></header>
     <div class="board-col">
@@ -772,7 +800,7 @@
       <div class="block">
         <div class="verdict" id="rp-verdict" role="status"></div>
         <p id="rp-text"></p>
-        <div class="ctrl"><button id="rp-show">Ver o melhor</button><button id="rp-try">Tentar de novo</button></div>
+        <div class="ctrl"><button id="rp-show"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver o melhor</button><button id="rp-try">Tentar de novo</button></div>
         <button id="rp-study" hidden></button>
       </div>
       <div class="block"><div id="rp-graph"></div><div class="sheet-box" id="rp-sheet"></div></div>
@@ -781,7 +809,7 @@
         <h2>Os seus lances</h2>
         <dl class="figures" id="rp-facts"></dl>
         <button class="primary" id="rp-redo" hidden></button>
-        <div class="ctrl"><button id="rp-flip">Girar</button><button id="rp-open">Abrir na Análise</button></div>
+        <div class="ctrl"><button id="rp-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button><button id="rp-open">Abrir na Análise</button></div>
         <button id="rp-back">Voltar</button>
       </div>
     </div>

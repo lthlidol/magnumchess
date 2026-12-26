@@ -25,6 +25,13 @@
 
   const cleanTower = (v, t) => ({ run: cleanRun(obj(v).run, t), best: Math.min(MC.tower.size(t), Math.round(num(obj(v).best))), score: num(obj(v).score), tops: num(obj(v).tops) });
 
+  function cleanCup(c) {
+    const C = MC.cup, mode = c && Object.hasOwn(C.MODES, c.mode) && C.MODES[c.mode], ids = arr(obj(c).players).map((x) => obj(x).id);
+    if (!mode || !mode.mins.includes(c.mins) || !Number.isInteger(c.round) || c.round < 0 || c.round > C.ROUNDS || ids.length !== 8 || new Set(ids).size !== 8 || !ids.includes(C.YOU) || !ids.every((id) => id === C.YOU || MC.coach.bot(id))) return null;
+    return { mode: c.mode, mins: c.mins, round: c.round, live: c.live === true, first: c.first === "b" ? "b" : "w", met: arr(c.met).filter((m) => typeof m === "string" && m.split("-").length === 2 && m.split("-").every((id) => ids.includes(id))).slice(0, 40),
+      players: c.players.map((x) => ({ id: x.id, r: num(x.r), pts: Math.min(C.ROUNDS, num(x.pts)) })) };
+  }
+
   function cleanProfile(p) {
     const stats = obj(p.stats), elo = obj(p.elo), themes = new Set(Object.keys(MC.THEMES));
     return {
@@ -41,6 +48,8 @@
       tower: cleanTower(p.tower, "classica"),
       towers: { tatica: cleanTower(obj(p.towers).tatica, "tatica") },
       freed: Array.isArray(p.freed) ? p.freed.filter((x) => typeof x === "string" && /^[a-z]+:[a-z]+$/.test(x)).slice(0, 50) : null,
+      cup: cleanCup(p.cup),
+      pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, Object.fromEntries(["n", "w", "d", "l", "flag", "cups", "best"].map((k) => [k, Math.round(num(obj(obj(p.pace)[m])[k]))]))])),
       towerAt: p.towerAt === "tatica" ? "tatica" : "classica",
       best: mapObj(p.best, (k, v) => /^[a-z]+$/.test(k) && num(v) > 0, (v) => num(v)),
       stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "goals", "missions"].map((k) => [k, num(stats[k])])),

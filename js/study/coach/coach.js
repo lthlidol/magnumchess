@@ -98,6 +98,45 @@
     return null;
   }
 
+  const CENTRE = ["d4", "e4", "d5", "e5"];
+  // What a move is good for, in words that follow "porque": up to two reasons, or "" when nothing on the board shows it
+  function idea(fen, uci) {
+    const g = new Chess(fen), hung = MC.hangingSquares(fen), mv = g.move(parts(uci));
+    if (!mv) return "";
+    const me = mv.color, now = g.fen(), map = MC.pieceMap(now), still = MC.hangingSquares(now), ply = (+fen.split(" ")[5] - 1) * 2, out = [];
+    const won = gain(fen, uci), loose = (list, sq) => list.some((h) => h.square === sq && h.color === me), real = safe(map, mv.to, me);
+    if (won) out.push(won.text.replace(mv.san + " ", ""));
+    if (loose(hung, mv.from) && !loose(still, mv.to)) out.push(`tira ${NAME[mv.piece]} do perigo`);
+    const saved = hung.find((h) => h.color === me && h.square !== mv.from && map[h.square] && map[h.square].color === me && !loose(still, h.square));
+    if (saved) out.push(`protege ${NAME[map[saved.square].type]} em ${saved.square}`);
+    if (/^O/.test(mv.san)) out.push("põe o rei em segurança e traz a torre para o jogo");
+    const seen = motifs(fen, mv);
+    for (const [k, t] of [["cravada", "crava uma peça do adversário"], ["espeto", "ataca duas peças na mesma linha"], ["descoberto", "abre o ataque de outra peça"]]) if (seen.includes(k) && !won) out.push(t);
+    if (!won && real) { const hit = worth(map, targets(map, mv.to, me), mv.piece).find((s) => map[s].type !== "k" && (map[s].type !== "p" || !out.length)); if (hit) out.push(`ataca ${NAME[map[hit].type]} em ${hit}`); }
+    if (!won && mv.captured) out.push(`troca ${NAME[mv.piece]} pel${mv.captured === mv.piece ? NAME[mv.piece][0] + " do adversário" : NAME[mv.captured]}`);
+    if (!won && g.in_check()) out.push("dá xeque e obriga uma resposta");
+    const home = me === "w" ? "1" : "8";
+    if ("nb".includes(mv.piece) && mv.from[1] === home && mv.to[1] !== home) out.push(`põe ${NAME[mv.piece]} em jogo`);
+    if (mv.piece === "p" && CENTRE.includes(mv.to) && ply < 24) out.push("disputa o centro");
+    if (mv.piece === "r" && mv.from[0] !== mv.to[0] && !Object.keys(map).some((s) => s[0] === mv.to[0] && map[s].type === "p" && map[s].color === me)) out.push("dá uma coluna aberta à torre");
+    if (mv.piece === "p" && !Object.keys(map).some((s) => map[s].type === "p" && map[s].color !== me && Math.abs(at(s)[0] - at(mv.to)[0]) < 2 && (me === "w" ? s[1] > mv.to[1] : s[1] < mv.to[1]))) out.push("empurra um peão que ninguém mais barra com peões");
+    if (mv.piece === "k" && !/^O/.test(mv.san) && MC.phaseOf(fen, ply) === "final") out.push("traz o rei para ajudar");
+    return out.slice(0, 2).join(" e ");
+  }
+  // the move Magno would play, and why
+  function suggest(fen, uci) {
+    const san = MC.sanOf(fen, uci), why = idea(fen, uci);
+    return why ? `Eu jogaria ${san}, porque ${why}.` : `Eu jogaria ${san}. Não ganha nada na hora: compare onde as suas peças ficam depois de cada lance.`;
+  }
+  // What the player says they wanted, and whether the move did it: x = {before, mv, after}
+  const REASONS = [
+    { id: "material", label: "Ganhar uma peça", did: (x) => !!x.mv.captured || x.hit.length > 0, yes: "A ideia existe mesmo na posição. O que faltou foi olhar a resposta.", no: "Só que esse lance não captura nem ameaça peça alguma sem defesa. A intenção não chegou ao tabuleiro." },
+    { id: "ataque", label: "Atacar o rei", did: (x) => x.near, yes: "A direção está certa. Mas ataque só funciona se o resto da posição aguenta.", no: "Só que esse lance não chega perto do rei. Conte quantas peças suas miram nele antes de atacar." },
+    { id: "defesa", label: "Me defender", did: (x) => MC.hangingSquares(x.before).some((h) => h.color === x.mv.color), yes: "Havia mesmo algo em perigo, bom olho. Faltou escolher a defesa certa.", no: "Não havia peça sua em perigo. Dava para usar esse lance em outra coisa." },
+    { id: "plano", label: "Melhorar uma peça", did: () => true, yes: "É um bom plano para posição calma. Aqui havia algo mais urgente." },
+    { id: "nada", label: "Não sei dizer", did: () => true, yes: "Tudo bem, e é bom saber disso. Antes de soltar a peça, olhe os xeques, as capturas e as ameaças do adversário." },
+  ];
+
   // ---------- positions with a goal ----------
   const GOALS = [
     { id: "g-dama", name: "Dar mate com a dama", fen: "4k3/8/8/8/8/8/8/3QK3 w - - 0 1", type: "mate", n: 15, concept: "mate-dama" },
@@ -110,7 +149,16 @@
   ];
 
   const T = {
-    BOTS, GOALS, NAME, targets, motifs,
+    BOTS, GOALS, NAME, targets, motifs, idea, suggest, REASONS,
+    // Magno's lesson on a bad move, after hearing the reason: was it there, what goes wrong, what he would play and why
+    lesson(reason, { before, mv, after, best, reply }) {
+      const map = MC.pieceMap(after), king = at(Object.keys(map).find((s) => map[s].type === "k" && map[s].color !== mv.color)), [f, r] = at(mv.to);
+      const near = new Chess(after).in_check() || (mv.piece !== "k" && Math.max(Math.abs(king[0] - f), Math.abs(king[1] - r)) <= 2);
+      const x = { before, mv, after, near, hit: worth(map, targets(map, mv.to, mv.color), mv.piece) }, z = REASONS.find((q) => q.id === reason);
+      const why = T.why(before, best, after, reply), then = reply && idea(after, reply);
+      const wrong = why.tag === "chance" ? `${mv.san} deixa passar uma chance.` : why.tag === "plano" ? (then ? `Depois de ${mv.san}, o adversário tem ${MC.sanOf(after, reply)}, que ${then}.` : `Depois de ${mv.san}, a sua posição piora aos poucos.`) : `O problema: ${why.text[0].toLowerCase()}${why.text.slice(1)}`;
+      return `${z.did(x) ? z.yes : z.no} ${wrong} ${suggest(before, best)}`;
+    },
     bot: (id) => BOTS.find((b) => b.id === id),
 
     // the opponent's move from the engine lines (best first). Weak bots err like people: a loose move now and then, the rest close to good

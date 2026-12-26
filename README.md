@@ -32,7 +32,7 @@ Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira 
 
 Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você está. No Perfil dá para deixá-lo aparecer só quando tem algo a dizer.
 
-Na partida ele joga junto: comenta cada lance, para a partida quando um erro tem explicação e deixa voltar. A dica vem em duas partes, primeiro a peça, depois o lance. No fim, um relatório lance a lance mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
+Na partida ele ensina: diz para que serve o seu lance e o que jogaria no lugar, com o motivo. Num erro sério, primeiro pergunta o que você queria. Depois diz se o lance fazia isso, o que dá errado e qual é a sugestão dele, e você escolhe entre voltar e seguir. A dica vem em duas partes, primeiro a peça, depois o lance. No fim, um relatório lance a lance mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
 
 As dicas têm voz gravada; os comentários de lance saem num murmúrio. As músicas e os efeitos são feitos pelo próprio site: captura, ameaça, xeque, mate, vitória, derrota, empate e o começo e o fim de cada aula e etapa têm som e animação. Estudar, Praticar, Jogar e a Torre têm cada um a sua; Início e Progresso ficam em silêncio. Na partida, a música acompanha só o que se vê no tabuleiro (fase, xeque, material), nunca a avaliação do motor. Tudo se desliga no Perfil ou no botão ＋.
 
@@ -50,6 +50,14 @@ Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer s
 
 Os ratings são do próprio site: ordenam os adversários e não equivalem a um rating oficial.
 
+## O Campeonato
+
+![Campeonato: escolha do ritmo, preparação, rodada e classificação](docs/img/campeonato.png)
+
+Prepara para jogar com relógio em três ritmos: **Normal** (10 ou 5 minutos), **Blitz** (3) e **Bullet** (1). Cada um tem conselhos, uma lista de preparação com os treinos do site e partidas avulsas. O campeonato tem oito jogadores e cinco rodadas, sem dica nem volta de lance. No fim de cada partida, o Magno comenta como você usou o tempo.
+
+"Normal" é o nome usado aqui: nas regras da FIDE, 10 minutos já é blitz, e nos sites costuma ser rápida. Para quem está começando, os ritmos longos ensinam mais.
+
 ## O relatório da partida
 
 ![Relatório: cada lance com um selo, a comparação dos dois lados e o comentário do Magno](docs/img/relatorio.png)
@@ -60,7 +68,7 @@ Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lance
 
 - **Estudar:** Curso, Aulas, Biblioteca, Aberturas e Glossário.
 - **Praticar:** Puzzles, Desafios, Reflexos, Visualização, Cálculo e Laboratório.
-- **Jogar:** Partida contra oito adversários, o Stockfish ou sete finais com objetivo; duas Torres; Análise e Revisão das suas partidas públicas.
+- **Jogar:** Partida contra oito adversários, o Stockfish ou sete finais com objetivo; duas Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
 - **Progresso:** 15 competências com nota, Diagnóstico, Perfil e Diário. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.

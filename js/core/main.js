@@ -20,6 +20,7 @@
     reflexos: { label: "Reflexos", init: () => MC.initReflex() },
     treino: { label: "Partida", init: () => MC.initPlay() },
     torre: { label: "Torre", init: () => MC.initTower() },
+    campeonato: { label: "Campeonato", init: () => MC.initCup() },
     relatorio: { label: "Relatório", under: "treino", init: () => MC.initReport() },
     lab: { label: "Laboratório", init: () => MC.initLab() },
     visao: { label: "Visualização", init: () => MC.initVision() },
@@ -33,7 +34,7 @@
   const PILLARS = [
     { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario"] },
     { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "reflexos", "visao", "calculo", "lab"] },
-    { id: "jogar", icon: "clock", label: "Jogar", sections: ["treino", "torre", "analise", "revisao"] },
+    { id: "jogar", icon: "pawn", label: "Jogar", sections: ["treino", "torre", "campeonato", "analise", "revisao"] },
     { id: "progresso", icon: "chart", label: "Progresso", sections: ["competencias", "diagnostico", "perfil", "diario"] },
   ];
 

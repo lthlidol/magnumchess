@@ -114,19 +114,19 @@
     torre: [[50, 57, 62, 65], [50, 58, 62, 65], [51, 58, 63, 67], [45, 57, 61, 64]],
     torreCheck: [[44, 56, 59, 62, 65]],
   };
-  // 16 steps a bar. bass: distance from the root; hook: 4 bars of [step, note]
+  // gain: measured so that every song is heard as loud as Praticar (BS.1770). 16 steps a bar. bass: distance from the root; hook: 4 bars of [step, note]
   const _ = null, SONGS = {
     // lazy and sly: the bass answers the hook
-    jogar: { bpm: 84, swing: .3, bass: [0, _, _, 0, _, _, 7, _, 10, _, 12, _, _, 7, _, _],
+    jogar: { bpm: 84, gain: .95, swing: .3, bass: [0, _, _, 0, _, _, 7, _, 10, _, 12, _, _, 7, _, _],
       hook: [[[0, 69], [3, 72], [6, 69], [10, 67], [12, 65]], [[2, 67], [4, 69], [7, 65], [10, 62]], [[0, 69], [3, 72], [6, 74], [10, 72], [12, 69]], [[2, 67], [4, 65], [7, 67], [11, 64]]] },
     // half asleep, for reading: no drums and a hook of three notes
-    estudar: { bpm: 66, swing: .2, bass: [0, _, _, _, _, _, 7, _, _, _, _, _, _, _, _, _],
+    estudar: { bpm: 66, gain: 2.1, swing: .2, bass: [0, _, _, _, _, _, 7, _, _, _, _, _, _, _, _, _],
       hook: [[[4, 72], [7, 69], [10, 67]], [], [[4, 72], [7, 69], [10, 74]], []] },
     // light feet: stabs off the beat
-    praticar: { bpm: 98, swing: .24, bass: [0, _, 0, _, _, 12, _, _, 7, _, _, 10, _, 12, _, 7],
+    praticar: { bpm: 98, gain: 1, swing: .24, bass: [0, _, 0, _, _, 12, _, _, 7, _, _, 10, _, 12, _, 7],
       hook: [[[2, 74], [3, 72], [6, 69], [8, 70]], [[2, 74], [3, 72], [6, 69], [8, 67]], [[2, 72], [3, 69], [6, 67], [8, 69], [11, 72]], [[4, 65], [6, 67], [8, 69]]] },
     // the climb: the same steps over and over, and a half tone of menace in the third bar
-    torre: { bpm: 108, swing: 0, bass: [0, _, 0, 12, _, 0, _, 0, 0, _, 0, 12, _, 10, 7, _],
+    torre: { bpm: 108, gain: 1, swing: 0, bass: [0, _, 0, 12, _, 0, _, 0, 0, _, 0, 12, _, 10, 7, _],
       hook: [[[0, 74], [3, 77], [6, 74], [8, 81], [11, 79], [14, 77]], [[0, 74], [3, 77], [6, 74], [8, 70], [11, 72]], [[0, 75], [3, 79], [6, 75], [8, 82], [11, 79], [14, 75]], [[0, 73], [4, 76], [8, 81], [12, 79]]] },
   };
   // mood {song, phase, check, lead: pieces ahead or behind, hurry, floor 0-7} + bar number -> what to play
@@ -136,21 +136,21 @@
     const [root, ...chord] = list[bar % list.length], part = (bar >> 2) % 4; // 0 groove, 1 hook, 2 hook and answer, 3 almost nothing: the ear rests
     const checked = kind === "check" || kind === "torreCheck";
     return {
-      song, kind, chord, root, part, swing: s.swing,
+      song, kind, chord, root, part, swing: s.swing, gain: s.gain * (end ? 1.45 : 1),
       bpm: s.bpm + (end ? -14 : 0) + (song === "torre" ? 4 * (mood.floor || 0) : 0) + (mood.hurry ? 14 : 0),
       bass: s.bass.map((d, i) => (d === null || (end && i % 8) ? null : root + d)),
       hook: checked || part === 0 || part === 3 ? [] : s.hook[bar % 4], // in check the tune stops: only the pulse stays
       drums: song !== "estudar" && !end && !(part === 3 && song !== "torre") && !(early && part === 0),
     };
   };
-  let timer = null, moodOf = null, playing = "", bar = 0, when = 0;
+  let timer = null, moodOf = null, playing = "", bar = 0, when = 0, bus = null; // bus: the bar being written, at the volume of its song
   function kick(at) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(130, at);
     o.frequency.exponentialRampToValueAtTime(42, at + .11);
     g.gain.setValueAtTime(.24, at);
     g.gain.exponentialRampToValueAtTime(.0001, at + .16);
-    o.connect(g).connect(band);
+    o.connect(g).connect(bus);
     o.start(at);
     o.stop(at + .18);
   }
@@ -158,7 +158,7 @@
   const PLAY = {
     jogar(p, t, n) {
       p.chord.forEach((m, i) => { n(m, 0, { vol: .042, dur: t(13), attack: .03 + i * .015, wob: 9 }); if (p.drums) n(m, t(10), { vol: .022, dur: t(3) }); });
-      if (p.drums) { [0, 7, 10].forEach((i) => kick(when + t(i))); [4, 12].forEach((i) => brush(when + t(i), .1, .16, band)); for (let i = 0; i < 16; i += 2) brush(when + t(i), i % 4 ? .035 : .018, .045, band); brush(when + t(15), .02, .03, band); }
+      if (p.drums) { [0, 7, 10].forEach((i) => kick(when + t(i))); [4, 12].forEach((i) => brush(when + t(i), .1, .16, bus)); for (let i = 0; i < 16; i += 2) brush(when + t(i), i % 4 ? .035 : .018, .045, bus); brush(when + t(15), .02, .03, bus); }
       p.hook.forEach(([i, m]) => n(m, t(i), { type: "triangle", vol: .075, dur: t(3.4), attack: .012, low: 1900, wob: 14 }));
       if (p.part === 2) p.hook.forEach(([i, m]) => n(m + 12, t(i + 2), { vol: .014, dur: t(4) })); // an echo
     },
@@ -168,19 +168,23 @@
     },
     praticar(p, t, n) {
       [2, 5, 10, 13].forEach((i, k) => p.chord.forEach((m) => n(m, t(i), { type: "triangle", vol: k % 2 ? .022 : .032, dur: t(1.5), low: 1500 })));
-      if (p.drums) { [0, 6, 8].forEach((i) => kick(when + t(i))); [4, 12].forEach((i) => brush(when + t(i), .09, .11, band)); for (let i = 0; i < 16; i++) brush(when + t(i), i % 4 === 2 ? .035 : .012, .03, band); }
+      if (p.drums) { [0, 6, 8].forEach((i) => kick(when + t(i))); [4, 12].forEach((i) => brush(when + t(i), .09, .11, bus)); for (let i = 0; i < 16; i++) brush(when + t(i), i % 4 === 2 ? .035 : .012, .03, bus); }
       p.hook.forEach(([i, m]) => n(m, t(i), { type: "square", vol: .026, dur: t(1.8), low: 1700, wob: 8 }));
     },
     torre(p, t, n) {
       p.chord.forEach((m) => n(m, 0, { type: "sawtooth", vol: .012, dur: t(16), attack: .08, low: 700, wob: 12 }));
       if (p.part) for (let i = 0; i < 16; i += 2) n(p.chord[[0, 1, 2, 3, 2, 1, 3, 2][i / 2] % p.chord.length] + 12, t(i), { type: "square", vol: .013, dur: t(1.2), low: 2200 });
-      for (let i = 0; i < 16; i += 4) { kick(when + t(i)); if (p.part !== 3) brush(when + t(i + 2), .035, .05, band); }
-      if (p.part !== 3) [4, 12].forEach((i) => brush(when + t(i), .11, .13, band));
+      for (let i = 0; i < 16; i += 4) { kick(when + t(i)); if (p.part !== 3) brush(when + t(i + 2), .035, .05, bus); }
+      if (p.part !== 3) [4, 12].forEach((i) => brush(when + t(i), .11, .13, bus));
       p.hook.forEach(([i, m]) => n(m, t(i), { type: "square", vol: .03, dur: t(2.6), low: 2100, wob: 10 }));
     },
   };
   function playBar() {
-    const p = MC.jazz(moodOf(), bar), step = 15 / p.bpm, n = (m, at, o) => note(m, when + at, { ...o, to: band });
+    const p = MC.jazz(moodOf(), bar);
+    bus = ctx.createGain();
+    bus.gain.value = p.gain;
+    bus.connect(band);
+    const step = 15 / p.bpm, n = (m, at, o) => note(m, when + at, { ...o, to: bus });
     const t = (i) => (i + (i % 2 === 1 ? p.swing : 0)) * step; // steps to seconds; the odd ones come late
     p.bass.forEach((m, i) => m && n(m - 12, t(i), { type: "triangle", vol: p.song === "estudar" ? .13 : .21, dur: step * (p.song === "torre" ? 1.6 : 2.6), attack: .008, low: 520 }));
     PLAY[p.song](p, t, n);
@@ -210,6 +214,7 @@
     pick: [[69], 0, { type: "triangle", vol: .07, dur: .05 }],
     plan: [[57, 64], .05, { type: "triangle", vol: .09, dur: .08 }],
     unlock: [[57, 64, 69, 73, 76, 81, 85, 88], .07, { type: "square", vol: .055, dur: .45, low: 3200 }],
+    low: [[88, 88], .16, { type: "square", vol: .05, dur: .08, low: 3000 }],
     step: [[64, 71], .06, { type: "triangle", vol: .1, dur: .12 }],
     promo: [[67, 72, 76, 79, 84], .06, { type: "square", vol: .05, dur: .16, low: 2800 }],
     threat: [[63, 62], .09, { type: "triangle", vol: .15, dur: .14, low: 1400 }],

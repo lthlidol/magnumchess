@@ -16,7 +16,7 @@ MC.motion = (function () {
   // Assistive tech sends a bare click and cannot hold: it gets a two-step confirm.
   function hold(btn, label, action, ms = 900) {
     let timer = null, back = null, armed = false;
-    const text = (t) => { btn.textContent = t; };
+    const icon = btn.querySelector(".icon"), text = (t) => { btn.replaceChildren(...(icon ? [icon] : []), t); };
     const restore = () => { armed = false; text(label); };
     const run = () => { clearTimeout(back); restore(); action(); };
     const start = () => {

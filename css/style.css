@@ -76,7 +76,15 @@ main { container-type: inline-size; outline: none; }
 .block + .block { border-top: var(--px) dotted var(--line); }
 .block:empty { display: none; }
 .ctrl { display: flex; gap: var(--s2); }
-.ctrl button { flex: 1; padding: 0 var(--s2); }
+.ctrl button { flex: 1; padding: 0 var(--s1); font-size: 14px; }
+.ctrl button:has(.icon) { gap: var(--s1); }
+.clock.low:not(.active) b { color: var(--error); }
+.clock.low.active { background: var(--hang); border-color: var(--hang); color: var(--pc-white); }
+.standings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.standings :is(th, td) { padding: var(--s1) var(--s2); border-top: 1px solid var(--line); text-align: right; }
+.standings :is(th, td):nth-child(2) { text-align: left; width: 60%; }
+.standings thead th { border-top: 0; font-size: var(--fs-small); color: var(--text-2); }
+.standings .me { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 summary { min-height: var(--tap); display: flex; align-items: center; gap: var(--s2); font: 700 15px/1.3 var(--font-mono); cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 /* the menu cursor: a triangle in dots, down when open */
@@ -401,19 +409,21 @@ html[data-theme="light"] .coins { color: var(--warning); }
   .tools { gap: var(--s1); }
   .subnav { padding: var(--s1) var(--s4) 0; }
   .subtab { padding: 0 var(--s2); font: 600 15px/1.2 var(--font-ui); }
-  .ctrl button { padding: 0 var(--s1); font-size: 14px; }
+  .ctrl button { padding: var(--s1); font-size: 13px; }
+  .ctrl button:has(.icon) { flex-direction: column; gap: 2px; }
   .pillars { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; gap: 0; padding: var(--s1) var(--s1) calc(var(--s1) + env(safe-area-inset-bottom)); background: var(--surface); border-top: var(--px) solid var(--control); }
   .pillar { flex: 1 1 auto; min-width: 0; min-height: 56px; padding: 0; flex-direction: column; gap: 2px; font: 600 12px/1.2 var(--font-ui); letter-spacing: -.01em; }
   .mentor { right: var(--s2); bottom: calc(76px + env(safe-area-inset-bottom)); gap: var(--s2); }
   .mentor .face { width: 64px; height: 64px; }
   .mentor .bubble { width: min(420px, 100vw - 88px); min-height: 64px; padding: var(--s2) var(--s3); font-size: var(--fs-small); }
+  .mentor .bubble .row button { flex-basis: calc(50% - var(--s2)); padding: var(--s1); font-size: 13px; white-space: normal; } /* pairs: the board stays in sight */
   main { padding-bottom: 80px; }
   .search.open { position: absolute; left: var(--s4); right: var(--s4); width: auto; z-index: 26; }
 }
-@media (min-width: 861px) { .pillar .icon { display: none; } }
 @media (min-width: 861px) and (max-width: 1100px) {
   .top { gap: var(--s3); }
   .pillar { padding: 0 var(--s3); }
+  .pillar .icon { display: none; } /* no room for both */
   .logo { font-size: 0; }
 }
 .study .skill { grid-template-columns: minmax(0, 1fr) auto; }
