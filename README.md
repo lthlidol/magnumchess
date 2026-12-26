@@ -74,6 +74,8 @@ Prepara para jogar com relógio em três ritmos: **Normal** (10 ou 5 minutos), *
 
 ![Relatório: cada lance com um selo, a comparação dos dois lados e o comentário do Magno](docs/img/relatorio.png)
 
+Um lance fraco aparece ao lado do melhor, em dois tabuleiros pequenos, com o que cada um faz.
+
 Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lances, ir direto aos decisivos, ver o melhor e tentar de novo no próprio tabuleiro.
 
 ## As quatro áreas
@@ -120,7 +122,7 @@ Abra `http://localhost:8000`.
 
 ## Privacidade
 
-"Meu progresso" mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Configurações para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha. De tempos em tempos, o Início lembra de baixar um backup. "Apagar todos os meus dados", em Configurações, remove tudo. Detalhes na [página de privacidade](https://lthlidol.github.io/magnumchess/privacidade/). Partida e prova interrompidas continuam de onde pararam, mesmo depois de fechar a página; "Zerar progresso" pode ser desfeito por 7 dias.
+"Meu progresso" traz um calendário com os dias de estudo e as folgas, e mostra quantos puzzles e desafios você fez, a porcentagem de acertos de primeira e os erros a recuperar, com um botão para revê-los. O progresso fica só no seu navegador, no `localStorage`: não sincroniza entre aparelhos e some se os dados do site forem apagados. Use o backup em Configurações para guardar ou levar para outro aparelho. A Revisão lê apenas partidas públicas, pelo nome de usuário que você digita, e nunca pede senha. De tempos em tempos, o Início lembra de baixar um backup. "Apagar todos os meus dados", em Configurações, remove tudo. Detalhes na [página de privacidade](https://lthlidol.github.io/magnumchess/privacidade/). Partida e prova interrompidas continuam de onde pararam, mesmo depois de fechar a página; "Zerar progresso" pode ser desfeito por 7 dias.
 
 ## Licenças
 

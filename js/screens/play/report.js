@@ -61,6 +61,18 @@
     $("rp-facts").replaceChildren(...rows.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
   }
 
+  // the move that was played and the best one, side by side. Only to look at: a grid of 64 squares
+  function mini(m, uci, cls, title) {
+    const g = new Chess(m.fen), mv = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }), box = el("figure", "mini " + cls), grid = el("div", "mini-board"), cap = el("figcaption");
+    const order = [...MC.FILES].flatMap((f, x) => [1, 2, 3, 4, 5, 6, 7, 8].map((r) => ({ sq: f + r, x, r }))).sort((a, b) => (m.color === "b" ? a.r - b.r || b.x - a.x : b.r - a.r || a.x - b.x));
+    grid.append(...order.map(({ sq, x, r }) => { const s = el("span", ((x + r) % 2 ? "d" : "l") + (sq === mv.from ? " from" : sq === mv.to ? " to" : "")), p = g.get(sq); if (p) s.append(MC.piece(p.type, p.color)); return s; }));
+    grid.setAttribute("aria-hidden", "true");
+    cap.append(el("b", "", `${title}: ${mv.san}.`), " " + MC.tellMove(new Chess(m.fen), mv.san));
+    box.append(grid, cap);
+    return box;
+  }
+  function duo(m) { $("rp-duo").replaceChildren(...(m ? [mini(m, m.uci, "err", m.color === R.d.human ? "Seu lance" : "Jogado"), mini(m, m.best, "ok", "O melhor")] : [])); }
+
   // what Magno says about one move
   function comment(m) {
     const mine = m.color === R.d.human, who = mine ? "" : "O adversário jogou ", better = m.best && m.uci !== m.best ? MC.sanOf(m.fen, m.best) : "", t = `${who}${m.san}`;
@@ -98,6 +110,7 @@
     $("rp-verdict").replaceChildren(...(m ? [badge(m.label), el("b", "", `${m.san}: ${L[m.label].name.toLowerCase()}`)] : [el("b", "", "Posição inicial")]));
     const hasBetter = !!m && !!m.best && m.uci !== m.best, weak = !!m && ["imprecisao", "erro", "capivarada", "chance"].includes(m.label);
     $("rp-show").disabled = !hasBetter;
+    duo(hasBetter && weak ? m : null);
     $("rp-try").disabled = !(weak && hasBetter && m.color === R.d.human);
     const c = m && m.why && MC.library.byId[m.why.concept];
     $("rp-study").hidden = !c;
@@ -124,6 +137,7 @@
   function retry() {
     const m = R.d.sum.all[R.ply - 1], ply = R.ply;
     go(ply - 1);
+    duo(null); // the answer is not on the screen while it is being looked for
     R.retry = { m, ply };
     R.board.opts.interactive = true;
     R.board.flip = m.color === "b";

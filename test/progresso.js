@@ -75,11 +75,12 @@ assert.equal(P.streak(now), 0);
 // days off: one for every 5 study days, two at most, spent by themselves on a missed day
 {
   const run = (list, d) => { P.set("days", Object.fromEntries(list.map((n) => [`2026-03-${String(n).padStart(2, "0")}`, true]))); return P.chain(new Date(2026, 2, d, 10).getTime()); }, to = (n) => Array.from({ length: n }, (_, i) => i + 1);
-  assert.deepEqual(run(to(4), 6), { n: 0, off: 0, rested: false }, "sem folga, um dia sem estudo zera");
-  assert.deepEqual(run(to(5), 6), { n: 5, off: 1, rested: false }, "hoje pendente não gasta a folga");
-  assert.deepEqual(run(to(5), 7), { n: 5, off: 0, rested: true });
-  assert.deepEqual(run(to(5), 8), { n: 0, off: 0, rested: false }, "dois dias, uma folga");
-  assert.deepEqual(run([...to(5), 7], 7), { n: 6, off: 0, rested: true });
+  assert.deepEqual({ ...run(to(4), 6), offs: 0 }, { offs: 0, n: 0, off: 0, rested: false }, "sem folga, um dia sem estudo zera");
+  assert.deepEqual({ ...run(to(5), 6), offs: 0 }, { offs: 0, n: 5, off: 1, rested: false }, "hoje pendente não gasta a folga");
+  assert.deepEqual({ ...run(to(5), 7), offs: 0 }, { offs: 0, n: 5, off: 0, rested: true });
+  assert.deepEqual({ ...run(to(5), 8), offs: 0 }, { offs: 0, n: 0, off: 0, rested: false }, "dois dias, uma folga");
+  assert.deepEqual({ ...run([...to(5), 7], 7), offs: 0 }, { offs: 0, n: 6, off: 0, rested: true });
+  assert.deepEqual(run([...to(5), 7], 7).offs, ["2026-03-06"], "o calendário mostra o dia de folga");
   assert.equal(run(to(20), 20).off, 2, "no máximo duas");
   assert.equal(run([], 5).n, 0);
 }

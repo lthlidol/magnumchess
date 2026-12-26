@@ -648,6 +648,13 @@
         <button id="pf-retest"></button>
       </div>
       <div class="block">
+        <h2>Calendário de estudo</h2>
+        <div class="month"><button id="pf-before" aria-label="Mês anterior"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><b id="pf-month" role="status"></b><button id="pf-after" aria-label="Mês seguinte"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+        <table class="days" id="pf-days" aria-labelledby="pf-month"></table>
+        <div class="legend"><span><i class="swatch day"></i>estudo</span><span><i class="swatch rest"></i>folga usada</span></div>
+        <p class="note" id="pf-run"></p>
+      </div>
+      <div class="block">
         <h2>Números</h2>
         <dl class="figures" id="pf-stats"></dl>
         <div class="library" id="pf-first"></div>
@@ -853,6 +860,7 @@
       <div class="block">
         <div class="verdict" id="rp-verdict" role="status"></div>
         <p id="rp-text"></p>
+        <div class="duo" id="rp-duo"></div>
         <div class="ctrl"><button id="rp-show"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver o melhor</button><button id="rp-try">Tentar de novo</button></div>
         <button id="rp-study" hidden></button>
       </div>

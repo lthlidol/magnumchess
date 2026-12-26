@@ -139,6 +139,37 @@
   // a row of zeros tells a beginner nothing: until there is something to count, an invitation
   const invite = (text, go) => Object.assign(el("button", "", text), { onclick: go });
 
+  // ---- one month at a time: days of study and days off
+  let month = 0; // 0 = this one, -1 = the one before
+  function calendar() {
+    const days = MC.profile.get().days, offs = MC.profile.chain().offs, now = new Date(), first = new Date(now.getFullYear(), now.getMonth() + month, 1), key = (d) => d.toLocaleDateString("en-CA");
+    const t = $("pf-days"), week = el("tr"), rows = [], last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    for (let i = 0; i < 7; i++) { const d = new Date(2023, 0, 1 + i), th = el("th", "", d.toLocaleDateString("pt-BR", { weekday: "narrow" })); th.scope = "col"; th.setAttribute("aria-label", d.toLocaleDateString("pt-BR", { weekday: "long" })); week.append(th); }
+    let n = 0;
+    for (let i = 1 - first.getDay(); i <= last; i += 7) {
+      const tr = el("tr");
+      for (let k = i; k < i + 7; k++) {
+        const td = el("td"), id = key(new Date(first.getFullYear(), first.getMonth(), k));
+        if (k >= 1 && k <= last) {
+          const what = days[id] ? "estudo" : offs.includes(id) ? "folga" : "";
+          td.append(el("span", what + (id === key(now) ? " today" : ""), k));
+          if (what || id === key(now)) td.setAttribute("aria-label", [k, what, id === key(now) ? "hoje" : ""].filter(Boolean).join(", "));
+          if (what === "estudo") n++;
+        }
+        tr.append(td);
+      }
+      rows.push(tr);
+    }
+    t.replaceChildren(week, ...rows);
+    const name = first.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    $("pf-month").textContent = name[0].toUpperCase() + name.slice(1);
+    $("pf-run").textContent = `${n} ${n === 1 ? "dia" : "dias"} de estudo neste mês.`;
+    $("pf-after").disabled = month === 0;
+    $("pf-before").disabled = !Object.keys(days).some((d) => d < key(first));
+    $("pf-before").onclick = () => { month--; calendar(); };
+    $("pf-after").onclick = () => { month++; calendar(); };
+  }
+
   MC.initPerfil = function () {
     const p = MC.profile.get(), s = p.stats;
     $("pf-test").textContent = p.test && p.test.end ? `Desafio do Magno: Elo estimado em ${p.test.r}.` : "Desafio do Magno: ainda não terminado.";
@@ -149,6 +180,8 @@
     $("pf-orb").firstElementChild.textContent = lv;
     $("pf-orb").style.setProperty("--fill", (xp - 50 * (lv - 1) ** 2) / (50 * (2 * lv - 1)));
     $("pf-xp").textContent = `${xp} XP. Faltam ${50 * lv * lv - xp} para o nível ${lv + 1}.`;
+    month = 0;
+    calendar();
     $("pf-streak").textContent = MC.profile.streakText() + ".";
     $("pf-elo").textContent = p.elo.n ? `Elo de treino: ${p.elo.r} (${p.elo.n} resultado${p.elo.n > 1 ? "s" : ""})` : "Elo de treino: faça o Diagnóstico para estimar.";
 
