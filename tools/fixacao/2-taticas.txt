@@ -1,0 +1,195 @@
+@peca-indefesa
+- Olhe cada peça rival e pergunte quem a defende | Faça o mesmo com as suas | Procure um lance que ataque a solta com ganho de tempo
+? O adversário acabou de mover um cavalo. O que essa peça pode ter deixado solto? = O que ela defendia antes ; Nada, só o cavalo mudou ; Apenas o rei # Todo lance também abandona alguma coisa.
+? Uma peça rival está solta, mas você não a ataca agora. Ela interessa? = Sim, serve de alvo para um ataque duplo ; Não, só conta se puder tomar já ; Só no final # Peça solta mais xeque costuma ser peça ganha.
+? Antes de soltar a sua peça na casa nova, o que conferir? = Se ela tem defesa ali ; Se a casa é clara ; Se ela já se moveu antes # É a pergunta que mais evita derrotas.
+@ataque-duplo
+- Liste os alvos: rei e peças soltas | Ache uma casa que mire dois deles | Confira se um só lance dele não resolve os dois
+? Sua dama ameaça mate e também uma torre solta. O rival cobre o mate. E agora? = Você toma a torre ; Você repete a ameaça ; Você perdeu a chance # Ele só tinha um lance para dois problemas.
+? Quando um ataque duplo falha? = Quando uma resposta defende os dois alvos ; Quando os alvos são de cores de casa diferentes ; Quando não há xeque # Por exemplo, se uma peça sai e protege a outra.
+? Por que a dama é tão boa em ataques duplos? = Ataca em oito direções ; Vale 9 pontos ; Pula peças # Mais direções, mais chances de alcançar dois alvos.
+@garfo
+- Procure duas peças que a mesma casa alcança | Veja se essa casa é segura | Prefira garfo que dá xeque
+? O rei e a dama rivais estão em casas de cores diferentes. Um cavalo pode atacar os dois de uma vez? = Não ; Sim ; Só no centro # De uma casa, o cavalo só ataca casas da mesma cor.
+? Seu garfo ataca torre e dama, mas o cavalo pode ser tomado por um peão. Vale? = Não, o peão captura o cavalo ; Sim, você ganha uma delas ; Sim, o peão está cravado por regra # A casa do garfo precisa ser segura.
+? Por que o garfo com xeque é o melhor? = O rival é obrigado a cuidar do rei ; Vale mais pontos ; Impede o roque para sempre # Sem tempo para salvar a outra peça.
+@cravada-absoluta
+- Veja uma peça na linha do próprio rei | Ataque-a com algo mais barato, como um peão | Capture só quando ela não puder mais ser defendida
+? Um cavalo preto está cravado contra o rei. Ele defende alguma coisa? = Não de verdade: não pode sair ; Sim, normalmente ; Só casas claras # Peça em cravada absoluta não pode recapturar fora da linha.
+? Seu bispo crava um cavalo defendido por um peão. Qual é o plano? = Trazer mais um atacante ; Tomar o cavalo já ; Recuar o bispo # Ela não foge. Some pressão antes de capturar.
+? Sua torre crava uma torre preta contra o rei, na mesma coluna. A torre preta pode se mover? = Sim, ao longo da coluna ; Não, nunca ; Só para capturar o rei # Na linha da cravada ela anda, inclusive para tomar quem crava.
+@cravada-relativa
+- Veja o que está atrás da peça | Pergunte: e se ela sair com xeque ou mate? | Só confie na cravada depois disso
+? O cavalo cravado contra a dama sai e dá mate. O que houve? = Lance legal: a cravada era relativa ; Lance ilegal ; Empate # Só o rei torna a cravada obrigatória.
+? O que é preciso para quebrar uma cravada relativa com lucro? = Uma ameaça maior que a dama ; Mais peões ; Um roque longo # Xeque ou mate paga a dama perdida.
+? Você crava um cavalo contra a dama. Qual o risco de esquecer? = Ele sair com uma ameaça mais forte ; Ele virar dama ; Ele não poder ser tomado # É a ideia do mate de Légal.
+@espeto
+- Procure duas peças na mesma linha | A mais valiosa está na frente? | Ataque de uma casa segura e tome a de trás
+? Qual a diferença entre espeto e cravada? = No espeto a mais valiosa está na frente ; No espeto há sempre um cavalo ; Não há diferença # Na cravada a de menor valor está na frente e fica presa.
+? O rei e a dama rivais estão na mesma diagonal, o rei na frente. Que peça sua serve? = Bispo ; Cavalo ; Torre # Na diagonal, bispo ou dama.
+? O seu xeque de espeto pode ser capturado. O que fazer? = Procurar outra casa na mesma linha ; Jogar mesmo assim ; Trocar o rei de lugar # De longe costuma ser mais seguro.
+@raio-x
+- Siga a linha além da primeira peça | Veja quem age por trás | Inclua essa peça na conta da troca
+? Suas torres estão em d1 e d2. Quantas atacam d7, com a coluna livre? = Duas ; Uma ; Nenhuma # A de trás entra assim que a da frente captura.
+? Dama atrás da torre, na mesma coluna. O que ela faz? = Apoia a torre ; Atrapalha a torre ; Nada até a torre sair do tabuleiro # Isso é defesa por raio-x.
+? Que peça NÃO faz raio-x? = Cavalo ; Bispo ; Torre # Só peças de linha agem através de outras.
+@bateria
+- Alinhe duas peças de linha | Escolha quem vai na frente conforme o alvo | Aponte para o rei ou para uma coluna de entrada
+? Contra o ponto h7, qual ordem dá mate? = Dama na frente, bispo atrás ; Bispo na frente, dama atrás ; Tanto faz # A dama entra apoiada e o rei não pode tomá-la.
+? Você tem duas torres e uma coluna aberta. O que é dobrar? = Pôr uma atrás da outra na coluna ; Pôr uma em cada coluna ; Trocar as duas # É a bateria mais comum.
+? O rival montou dama e bispo contra h2. Qual defesa corta a ideia? = Um peão ou peça fechando a diagonal ; Avançar o peão de a ; Dar um xeque qualquer # Sem diagonal, não há bateria.
+@ataque-descoberto
+- Veja que peça sua tapa outra | Ache um lance da peça da frente que ameace algo | O ataque de trás vem de graça
+? A peça da frente sai e descobre um xeque. Quanta liberdade ela tem? = Muita: pode até tomar uma peça defendida ; Nenhuma ; Só pode recuar # O rival precisa cuidar do rei primeiro.
+? Como evitar levar um descoberto? = Não deixar o rei ou a dama na linha tapada ; Trocar todos os peões ; Deixar tudo na mesma coluna # Saia da linha antes que ela abra.
+? A peça da frente sai sem ameaçar nada. O que falta? = A segunda ameaça ; Um peão a mais ; O roque # Só com o ataque de trás, ele responde em um lance.
+@xeque-duplo
+- A peça da frente dá xeque ao sair | A de trás também | O rei é obrigado a andar
+? No xeque duplo, o rival pode capturar uma das peças com outra que não o rei? = Não, sobraria o outro xeque ; Sim ; Só com a dama # Uma captura não apaga dois xeques.
+? Por que o xeque duplo permite sacrifícios enormes? = Só o rei pode responder ; Dá dois lances seguidos ; Conta pontos em dobro # As outras peças dele ficam paradas assistindo.
+? O que conferir antes de dar xeque duplo? = Para que casas o rei pode ir ; Quantos peões você tem ; Se o rival já rocou # Tudo depende das casas de fuga.
+@remocao-defensor
+- Ache o que você quer tomar | Pergunte quem o segura | Capture, expulse ou troque esse defensor
+? Um cavalo em f6 é o único que defende h7. O que fazer com ele? = Trocar ou capturar ; Ignorar ; Atacar o peão de h7 de novo # Sem o guarda, o alvo cai.
+? Você tira o defensor com uma troca igual. Por que isso é bom? = O alvo fica sem proteção ; Você ganha pontos na troca ; Você ganha um lance de relógio # O lucro vem no lance seguinte.
+? Como se proteger dessa ideia? = Dar dois defensores aos pontos importantes ; Atacar com mais peças ; Trocar os peões # Um defensor só é um elo fraco.
+@desvio
+- Ache a peça que segura tudo | Ofereça algo que ela tenha de tomar | Aproveite a casa que ela largou
+? O que importa num desvio? = O lugar que a peça deixa ; O lugar aonde ela vai ; O valor dela # Se importa aonde ela vai, é atração.
+? Você entrega uma torre para tirar a dama da última fileira. O que precisa ser verdade? = Ela não ter alternativa boa ; Ela ser a única peça dele ; Você ter outra torre em casa # Se ela pode recusar, o sacrifício falha.
+? Qual tipo de lance desvia melhor? = Xeque ou captura ; Lance de espera ; Avanço de peão distante # Quanto mais forçado, menos opções.
+@atracao
+- Imagine onde o rei rival ficaria mal | Procure um xeque que o leve até lá | Calcule o golpe que vem depois
+? Você sacrifica em h8 para o rei tomar e cair num garfo. Que nome tem? = Atração ; Desvio ; Interferência # A casa de chegada é que é ruim.
+? Antes do sacrifício de atração, até onde calcular? = Até recuperar o material ou dar mate ; Só o primeiro lance ; Até o rei se mover # Entregar sem ver o fim é aposta.
+? O rei pode recusar a isca andando para o lado. E agora? = Calcule também essa resposta ; O sacrifício vale do mesmo jeito ; O lance é ilegal # Todas as respostas legais entram na conta.
+@sobrecarga
+- Escolha um defensor rival | Conte quantas tarefas ele tem | Se são duas, force uma delas
+? A torre dele defende a última fileira e um bispo. O que fazer? = Tomar o bispo ; Atacar a torre com o rei ; Esperar # Se ela recaptura, larga a última fileira.
+? Como corrigir uma peça sua sobrecarregada? = Dar uma das tarefas a outra peça ; Avançá-la ; Trocá-la por um peão # Dividir o trabalho acaba com o alvo.
+? Que peça costuma ficar sobrecarregada com mais prejuízo? = A dama ; O peão ; Nenhuma # Por alcançar muito, ela acaba defendendo coisas demais.
+@interferencia
+- Veja a linha entre defensor e alvo | Ponha algo no meio | De preferência com xeque
+? Uma torre em a8 defende h8 pela fileira. Como cortar? = Pôr uma peça protegida entre as duas ; Atacar h8 de novo ; Mover o seu rei # A linha fechada deixa o alvo sozinho.
+? Contra que defensor a interferência não funciona? = Cavalo ; Bispo ; Dama # Cavalo não depende de linha.
+? A peça que você pôs no meio pode ser tomada de graça. Resultado? = A ideia falha ; A ideia funciona igual ; É empate # Por isso ela vem com xeque ou proteção.
+@bloqueio-tatico
+- Conte as casas de fuga do rei | Falta só uma? | Force uma peça dele a ocupá-la
+? O rei preto só pode fugir para g8. O que o bloqueio tático busca? = Fazer uma peça preta parar em g8 ; Atacar g8 com um peão ; Tirar o rei de lá # A própria peça dele vira parede.
+? Em que mate famoso essa ideia aparece? = Mate abafado ; Mate do pastor ; Mate da escada # A torre é obrigada a ficar ao lado do rei.
+? O que NÃO é bloqueio tático? = Parar um peão com um cavalo ; Forçar a torre a f8 ; Entregar a dama em g8 # Isso é bloqueio de peão, uma ideia estratégica.
+@lance-intermediario
+- Não recapture ainda | Procure xeque ou ameaça maior | Depois recapture, se ainda valer
+? O rival tomou seu bispo e você pode retomar. O que olhar antes? = Se há um xeque melhor primeiro ; Quantos peões sobraram ; Nada, retome # A peça a retomar costuma continuar ali.
+? O lance intermediário tem de ameaçar quanto? = Mais que a peça que você deixa em aberto ; Qualquer coisa ; Exatamente um peão # Senão ele salva a peça e você fica sem.
+? Ao calcular uma troca, qual erro essa ideia ensina a evitar? = Supor que o rival vai recapturar logo ; Contar peões ; Rocar cedo # Ele também pode ter um lance no meio.
+@lance-silencioso
+- Os xeques não resolvem? | Veja que casa de fuga falta fechar | Feche-a e veja se ele tem defesa
+? Você tem ataque, mas cada xeque solta o rei. O que tentar? = Um lance quieto que tira a fuga ; Mais um xeque ; Trocar as damas # Sem xeque, mas com ameaça imparável.
+? O que conferir antes do lance silencioso? = Se o rival tem xeque ou ameaça própria ; Se a peça é branca ; Se há peão passado # Ele ganha um lance livre: veja o que faria com ele.
+? Por que lances assim são difíceis de achar? = A atenção vai toda para xeques e capturas ; São ilegais em ataques ; Só peões os fazem # Por isso vale procurá-los de propósito.
+@peca-presa
+- Veja as saídas da peça rival | Feche cada uma com peão ou peça | Só então ataque
+? O bispo rival tomou o peão de a7. Que lance costuma prendê-lo? = b6, fechando a diagonal ; h6 ; Um xeque # O peão fecha a única estrada de volta.
+? Você quer entrar com a dama no campo rival. O que contar? = As casas por onde ela sai ; Os peões dele ; Os lances da partida # Entrar é fácil. Voltar é que custa.
+? A peça dele está presa, mas ninguém a ataca. Precisa correr? = Não: prepare o ataque sem abrir saída ; Sim, tome qualquer coisa ; Sim, dê xeque # Peça presa espera. Só não solte a gaiola.
+@peca-envenenada
+- Parece de graça? Desconfie | Veja que linha ou casa sua peça larga | Calcule a melhor resposta dele
+? O peão de b2 está livre para a sua dama. Qual o perigo clássico? = A dama ficar presa ; O peão virar dama ; Perder o roque # Tomar em b2 é o exemplo mais famoso.
+? O rival experiente deixou uma peça solta. Primeira pergunta? = O que acontece se eu tomar? ; Quanto ela vale? ; Ele está com pressa? # Se não há castigo, tome. Se há, você o viu a tempo.
+? Depois de calcular, a captura não tem castigo. O que fazer? = Tomar ; Recusar por medo ; Oferecer empate # Desconfiar não é recusar tudo.
+@sacrificio
+- Defina o que você ganha: mate, material ou ataque | Calcule as respostas forçadas | Veja também a recusa
+? O sacrifício dá mate em três, qualquer que seja a resposta. É de que tipo? = Correto, calculado até o fim ; Posicional ; Especulativo # O retorno está provado.
+? Você sacrifica e ele pode simplesmente não aceitar. O que faltou? = Calcular a recusa ; Contar os peões ; Rocar antes # Recusar é um lance como outro qualquer.
+? Qual sinal mostra que um sacrifício perto do rei pode funcionar? = Mais peças suas do que defensores ali ; Um peão passado longe ; Material igual # Sem peças para continuar, o ataque morre.
+@sacrificio-qualidade
+- Veja que peça menor segura a posição dele | Dê a torre por ela | Use as casas ou os peões que ficaram fracos
+? O que é a qualidade? = A diferença entre torre e peça menor ; Um peão passado ; O par de bispos # Cerca de dois pontos.
+? Quando a peça menor vale tanto quanto a torre? = Quando tem um posto fixo e as torres não têm colunas ; Quando está na borda ; Nunca # Torre sem linha é só uma peça grande parada.
+? Qual motivo justifica a entrega? = Destruir os peões da frente do rei ; Ter menos peças para pensar ; Evitar o empate por 50 lances # É preciso receber algo que dure.
+@destruicao-roque
+- Conte seus atacantes e os defensores dele | Ache o peão que segura o abrigo | Sacrifique só se houver quem entre depois
+? Você tem só dama e bispo no ataque, e três defensores estão perto. O que fazer? = Trazer mais peças antes ; Sacrificar já ; Trocar a dama # Três atacantes é um bom mínimo.
+? Depois do sacrifício em h7, que peças costumam entrar? = Cavalo em g5 e dama em h5 ; Torre em a1 e rei em g2 ; Peões de a e b # É a sequência do presente grego.
+? Qual defesa do roque mais atrapalha o sacrifício em h7? = Um cavalo em f6 ; Um peão em a6 ; Uma torre em a8 # Ele guarda h7 e h5.
+@armadilha
+- Jogue um lance bom por si | Veja o erro natural que ele convida | Tenha a punição calculada
+? Sua armadilha não funcionou, e o seu lance era ruim. Qual a lição? = Só arme com lances que já são bons ; Arme mais armadilhas ; Jogue mais rápido # Se ele não cair, você não pode ter piorado.
+? Ele oferece um peão que parece grátis na abertura. O que fazer? = Procurar o castigo antes de tomar ; Tomar sempre ; Recusar sempre # Talvez seja erro, talvez isca. A conta decide.
+? O que torna uma isca convincente? = A captura parecer natural ; O peão ser de torre ; Haver xeque # Cai quem joga no automático.
+@combinacao
+- Veja o quadro final: mate, garfo ou promoção | Ligue-o por lances forçados | Confira cada resposta
+? Por onde começar a montar uma combinação? = Pelo padrão final ; Pelo sacrifício mais bonito ; Pelo relógio # Saber aonde quer chegar encurta a procura.
+? Um dos lances da sequência não é forçado. O que muda? = Você precisa calcular as outras respostas ; Nada ; A combinação fica ilegal # Cada escolha dele abre um ramo.
+? O que mais aparece dentro de combinações? = Vários temas juntos, como desvio e garfo ; Só xeques ; Só trocas iguais # Por isso treinar cada tema ajuda em todos.
+@desperado
+- A sua peça está perdida mesmo? | Liste o que ela ainda captura | Tome o mais caro
+? Seu cavalo vai cair e pode tomar um peão ou um bispo antes. O que escolher? = O bispo ; O peão ; Recuar # Venda caro o que já está perdido.
+? Duas peças, uma de cada lado, estão atacadas. O que costuma decidir? = Quem captura primeiro e com que ganho ; A cor das casas ; O número de peões # Conte a troca inteira de desperados.
+? A peça perdida pode sair com xeque para casa segura. Ainda é desperado? = Não, salve a peça ; Sim, tome um peão ; Sim, entregue-a # Só venda o que não dá para salvar.
+@moinho
+- Torre e bispo juntos contra o rei no canto | A torre toma e o bispo dá xeque | Volte com xeque e repita
+? No moinho, por que o rei não escapa? = Só pode ir e voltar entre duas casas ; Está cravado ; Não é a vez dele # Cada volta recomeça a máquina.
+? A cada volta, o que escolher? = A captura mais valiosa que ainda ajude ; Sempre o peão mais próximo ; Recuar o bispo # Não precisa seguir a ordem das casas.
+? Que tática simples move o moinho? = Xeque descoberto ; Garfo de peão ; Espeto # A torre sai e o bispo dá o xeque.
+@limpeza
+- Ache o lance que ganharia se a casa estivesse livre | Tire a sua peça de lá | Faça isso com xeque ou captura
+? Seu cavalo está na casa em que a dama daria mate. O que fazer? = Tirá-lo com xeque ou ameaça ; Trazer outra dama ; Trocar as torres # Sair devagar dá tempo de defesa.
+? O que diferencia limpeza de descoberto? = Na limpeza outra peça vai usar a casa ou a linha ; Na limpeza há sempre um peão ; Nada # No descoberto o ataque já nasce quando a peça sai.
+? Vale até sacrificar a peça que atrapalha? = Sim, se o golpe seguinte paga ; Não, nunca ; Só peões # A peça estava no caminho: entregá-la pode ser barato.
+@calculo
+- Xeques | Capturas | Ameaças, primeiro suas e depois as dele
+? Por que começar pelos xeques? = Têm menos respostas possíveis ; Valem mais pontos ; São sempre bons # Menos ramos, conta mais curta.
+? Você calculou três lances e parou numa captura dele. O que falta? = Ver se você ainda tem resposta ; Nada ; Recomeçar por outro lance # Pare só numa posição calma.
+? Qual pergunta separa bom cálculo de esperança? = Qual é a melhor resposta dele? ; E se ele errar? ; Quanto falta para acabar? # Conte sempre com a defesa mais forte.
+@corredor
+- O rei rival tem saída na segunda fileira dele? | A última fileira está guardada? | Entre com torre ou dama
+? Seu rei está preso atrás dos três peões. Que lance simples evita o corredor? = Avançar um peão do roque uma casa ; Trocar os cavalos ; Levar a torre para a3 # Uma janela basta.
+? A última torre dele saiu da fileira de trás. O que olhar? = Se há entrada para um xeque ali ; Quantos peões ele tem ; Se dá para rocar # É o momento clássico do golpe.
+? Vale abrir a janela cedo demais? = Depende: pode virar alvo ou gastar tempo ; Sim, no segundo lance ; Nunca # Faça quando as torres entram em jogo.
+@escada
+- Uma peça corta uma fileira | A outra dá xeque na seguinte | Repita até a borda
+? O rei encostou na sua torre. O que fazer? = Levá-la para o outro lado, na mesma fileira ; Dar xeque com ela ; Defendê-la com o rei # Ela continua cortando, agora de longe.
+? Quantas peças pesadas a escada exige? = Duas ; Uma ; Três # Uma segura, a outra empurra.
+? Você precisa do seu rei na escada com duas torres? = Não ; Sim, sempre ; Só no centro # As duas bastam sozinhas.
+@abafado
+- O rei rival está cercado pelas peças dele | Traga o cavalo com xeque | Entregue a dama se faltar fechar uma casa
+? Por que só o cavalo faz esse mate? = Ele pula as peças que cercam o rei ; Ele vale 3 ; Ele anda na diagonal # As outras peças seriam bloqueadas.
+? Na forma clássica, por que a torre toma a dama em g8? = O rei não pode, pois o cavalo a protege ; Porque quer ; Por regra # A torre fica parada tapando a saída do próprio rei.
+? Seu rei está em h8 com torre em g8 e peões na frente. O que vigiar? = Um cavalo chegando a f7 ; Um peão em a4 ; A coluna a # É a casa do mate.
+@dama-apoiada
+- Escolha uma casa colada ao rei | Veja se outra peça sua a protege | Confira as fugas e jogue
+? A dama encosta no rei sem apoio. O que ele faz? = Captura a dama ; Perde ; Pede empate # Sem proteção, você perde a dama.
+? Um peão seu em h6 apoia a dama em qual casa ao lado do rei em g8? = g7 ; h8 ; f8 # Peão em h6 defende g7.
+? O rei está na borda e o seu rei, duas casas à frente. Onde a dama dá mate? = Entre os dois reis ; Do outro lado do tabuleiro ; Atrás do seu rei # O seu rei faz o papel de apoio.
+@mate-arabe
+- Rei rival no canto | Cavalo em f6 ou c6 | Torre na sétima, ao lado do rei
+? No mate com torre em h7, o que o cavalo de f6 faz? = Protege a torre e tira g8 ; Só dá xeque ; Fecha a coluna h # Dois serviços ao mesmo tempo.
+? A sua torre está na oitava e dá xeque. Por que pode falhar? = O rei sai pela sétima ; A torre fica cravada ; O cavalo é tomado # O padrão pede a torre na sétima.
+? Para o rei no canto a8, onde fica o cavalo? = Em c6 ; Em f6 ; Em d4 # É o mesmo desenho, do outro lado.
+@mate-boden
+- O rival fez o roque longo | Seus bispos miram c7 ou b8 e a6 | Abra c6 com um sacrifício
+? O que os dois bispos precisam cobrir? = Diagonais que se cruzam no rei ; A mesma diagonal ; As duas colunas centrais # Um dá o xeque e o outro tira as fugas.
+? Contra que roque esse mate costuma aparecer? = Longo ; Curto ; Contra rei no centro apenas # O rei em c8 fica entre as próprias peças.
+? Você rocou longo e o rival tem os dois bispos abertos. O que evitar? = Deixar c6 ser aberta ; Mover o rei para b8 ; Trocar um bispo # O golpe em c6 é a chave do padrão.
+@mate-legal
+- Confira cavalo em c3 e bispo em c4 | Veja se o cavalo dele pode tomar em e5 | Só então tome em e5 e deixe a dama
+? O cavalo preto está em c6 e pode tomar em e5. O golpe funciona? = Não, você só perde uma peça ; Sim, igual ; Sim, com mais xeques # O golpe exige que ninguém bom recapture.
+? As pretas não tomam a dama e jogam dxe5. O que você ganhou? = Pelo menos um peão ; Nada ; A partida na hora # Você toma o bispo de g4 com a dama.
+? Que ideia tática torna o golpe possível? = A cravada de g4 era relativa ; Um garfo ; Um espeto # A peça cravada pode sair se ameaça mais que a dama.
+@contagem
+- Conte atacantes | Conte defensores | Comece pela peça mais barata
+? Dois atacantes, dois defensores, peças de mesmo valor. Você ganha o peão? = Não, é preciso um atacante a mais ; Sim ; Só se jogar rápido # Empate na conta favorece quem defende.
+? Um dos defensores está cravado contra o rei. Ele conta? = Não ; Sim ; Vale dois # Ele não pode recapturar.
+? Você tem três atacantes, mas o primeiro teria de ser a dama. Qual o problema? = Ela seria trocada por algo barato ; Ela não pode capturar ; Nenhum # A ordem e o valor importam tanto quanto o número.
+@sinais-tatica
+- O rei está exposto? | Há peça sem defesa? | O rei está sem lances?
+? Não há nenhum dos três sinais. O que fazer? = Melhorar as peças e esperar ; Sacrificar para criar ataque ; Dar xeque # Sem sinal, a tática raramente existe.
+? O rei rival não tem lances e você pode dar um xeque qualquer. O que isso sugere? = Procurar mate ; Procurar troca ; Procurar empate # Sem fuga, um só xeque pode acabar o jogo.
+? Uma torre solta e um rei em diagonal aberta. Que golpe procurar? = Um xeque que também ataque a torre ; Uma troca de peões ; Um avanço de peão # Dois sinais juntos pedem ataque duplo.
+@ruptura-promocao
+- Conte os peões frente a frente | Avance o do meio | Depois da captura, avance o do lado oposto
+? Três peões contra três, frente a frente, reis longe. Qual peão começa? = O do meio ; O da esquerda sempre ; O da direita sempre # Ele obriga uma captura que abre um lado.
+? O rei rival está perto da casa de promoção. A ruptura vale? = Só se o peão chegar antes dele ; Sempre ; Nunca # Use a regra do quadrado antes de entregar peões.
+? É a vez dele, e o rival tem a mesma estrutura. Que lance evita a ruptura? = Avançar o peão do meio dele ; Mover o rei para longe ; Esperar # Quem se antecipa trava a barreira.

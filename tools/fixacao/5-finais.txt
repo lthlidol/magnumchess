@@ -1,0 +1,280 @@
+@ataque-rei
+- Conte atacantes e defensores | Confira o centro | Traga a peça que falta e abra uma linha
+? Três atacantes contra um defensor, centro fechado. O que isso indica? = Hora de atacar ; Hora de trocar damas ; Hora de esperar # As três condições estão juntas.
+? O centro está aberto e ele pode golpear ali. O que fazer antes do ataque? = Firmar o centro ; Sacrificar já ; Avançar os peões do seu rei # Ataque com centro instável costuma voltar contra você.
+? O ataque está parado. Que peça chamar? = A torre que ainda não joga ; O rei ; O peão da outra ala # O reforço decide quase todos os ataques.
+@presente-grego
+- Bispo toma h7 | Cavalo em g5 com xeque | Dama em h5
+? Que defensor em f6 estraga o sacrifício? = Um cavalo ; Um peão de a ; Uma torre em a8 # Ele guarda h7 e h5.
+? Depois de Bxh7+ Kxh7 Ng5+, por que calcular Kg6? = O rei pode sair para a frente ; É mate ; É ilegal # Nem todo rei volta para g8.
+? Por que o peão de e5 ajuda? = Impede o cavalo de voltar a f6 ; Dá xeque ; Protege o bispo de h7 # A casa do defensor está proibida.
+@ataque-dama
+- Escolha um alvo na ala | Avance a maioria ou a minoria | Entre com a torre na coluna aberta
+? Qual a meta de um ataque na ala da dama? = Entrada para as torres ou um alvo fraco ; Mate no canto ; Trocar os reis # Ali não há rei: ganha-se material ou casas.
+? Ele ataca o seu rei enquanto você joga na outra ala. O que comparar? = Quantos lances cada um precisa ; O número de peões ; A cor dos bispos # É uma corrida.
+? A coluna c abriu. Que peça a ocupa? = Uma torre ; O rei ; Um peão # Quem chega primeiro manda na ala.
+@ruptura-central
+- Rei em segurança | Torres atrás dos peões centrais | Avance e abra
+? Seu rei está em e1 e o centro vai abrir. A ruptura é boa? = Em geral, não ainda ; Sim, já ; Sim, sem rocar nunca # Não abra a porta do seu quarto.
+? O rival demora a desenvolver. O que a ruptura faz? = Abre linhas antes que ele se organize ; Dá tempo a ele ; Fecha o jogo # É o castigo da demora.
+? c3 e d4 numa partida aberta. Qual o papel de c3? = Apoiar d4 ; Atacar a dama ; Defender o rei # Se há troca em d4, o peão retoma.
+@tempestade
+- Rei seu na outra ala ou centro fechado | Avance até tocar os peões dele | Troque e use a coluna
+? O que você quer do avanço h4 e h5? = Abrir a coluna h ; Promover em h8 ; Proteger o rei # O peão se troca e a torre entra.
+? Ele jogou h6 e você tem peão em g4. Que lance força a abertura? = g5 ; f3 ; a4 # Ele encosta em h6.
+? Os dois rocaram curto e o centro está aberto. Lançar os peões do roque é... = Arriscado ; Obrigatório ; Sempre bom # O seu rei fica sem casa.
+@defesa
+- A ameaça é real? | Dá para trocar o atacante? | Se não, proteja da forma mais ativa
+? Ele tem dama e bispo contra o seu rei. Que troca alivia mais? = A das damas ; A dos peões da borda ; A das torres paradas # Sem dama, o ataque perde a força.
+? Você só protege, lance após lance. Qual o risco? = Ele junta mais peças ; Empate por regra ; Ganhar material # Defesa parada dá tempo ao ataque.
+? A ameaça dele não funciona. O que fazer? = Jogar o seu plano ; Defender mesmo assim ; Recuar # Não gaste lance contra fantasma.
+@contra-ataque
+- Meça a ameaça dele | Ache uma maior | Confira se ele não resolve as duas
+? Ele ataca a sua torre. Você pode dar mate em um. O que fazer? = Dar mate ; Salvar a torre ; Trocar peões # Mate vence qualquer ameaça.
+? Ele ataca o seu cavalo e você ataca a dama dele. Como fica? = Ele precisa cuidar da dama primeiro ; Você perde o cavalo ; Empate # A ameaça maior manda.
+? O que pode estragar o seu contra-ataque? = Um xeque dele no meio ; O número de peões ; O relógio parado # Um lance intermediário muda a conta.
+@restricao
+- Veja as casas da peça dele | Feche-as com peões e peças | Só ataque depois
+? Que peão seu tira casas de um cavalo em b6? = Um em a5 ou em b3 ; Um em h2 ; Nenhum # Em b3 ele guarda a4 e c4. Em a5, ataca o cavalo.
+? A peça está quase sem casas. Atacá-la já é bom? = Não, se isso der uma saída ; Sim, sempre ; Sim, com o rei # Feche a última porta antes.
+? Qual a diferença entre restringir e capturar? = Restringir tira lances, não peças ; Nenhuma ; Restringir é ilegal no final # Peça sem lances é quase peça a menos.
+@fraquezas
+- Impeça o peão fraco de avançar | Some atacantes | Abra outra frente
+? O peão fraco pode avançar e se trocar. O que fazer antes de atacá-lo? = Fixá-lo ; Trocar as damas ; Recuar # Alvo que anda não é alvo.
+? Ele defende com tudo o que tem. O que isso oferece a você? = Liberdade na outra ala ; Nada ; Um empate # As peças dele estão ocupadas.
+? Que tipo de fraqueza não foge? = Peão que não pode avançar ; Rei no centro ; Atraso no desenvolvimento # As outras duas ele conserta em poucos lances.
+@troca-estrategica
+- Veja o que sobra depois da troca | Compare as peças que ficam | Troque se a sua ficar melhor
+? Você troca o seu bispo mau pelo cavalo bom dele. Os pontos dizem igual. E a posição? = Melhorou para você ; Piorou ; Igual # Sobrou o que você tem de bom.
+? Ele ataca o seu rei. Que peça dele você quer trocar? = A que mais participa do ataque ; A mais distante ; Um peão da borda # Troque o atacante.
+? Antes de trocar, qual pergunta resolve quase tudo? = O que fica no tabuleiro? ; Quantos pontos valem? ; Quem propôs? # É o que sobra que joga.
+@transicao-final
+- Imagine o tabuleiro sem as peças | Conte os reis e os peões | Só troque se o final serve
+? Trocar as torres leva a um final de peões. O que decidir antes? = Se ele está ganho, calculando até o fim ; Se é bonito ; Nada # Em final de peões não há volta.
+? Você tem um passado distante. Que trocas ajudam? = As de peças ; As de peões ; Nenhuma # Com menos peças, a isca funciona.
+? O seu rei está ativo e o dele, no canto. O final é... = Bom para você ; Bom para ele ; Igual por regra # No final o rei é uma peça de ataque.
+@rei-peoes
+- Rei primeiro | Tome a oposição | Depois avance o peão
+? Rei à frente do peão ou atrás dele: qual ganha mais vezes? = À frente ; Atrás ; Tanto faz # Ele abre caminho.
+? Você tem um lance de peão sobrando e ele não. Para que serve? = Passar a vez a ele ; Dar xeque ; Nada # É a reserva para o zugzwang.
+? Um peão em a2, a5 ou a7: o de torre é mais fácil de ganhar? = Não, é o mais difícil ; Sim ; Igual aos outros # O rei que defende se abriga no canto.
+@finais-torre
+- Torre ativa | Rei ativo | Torre atrás do passado
+? Você tem um peão a menos num final de torres. Há esperança? = Sim, muitos empatam ; Não ; Só com dama # A torre ativa salva muitas posições.
+? Que posição quem ataca quer alcançar? = Lucena ; Philidor ; Vancura # As outras duas são de defesa.
+? Sua torre pode ganhar um peão, mas ficar presa. O que pesar? = A atividade perdida ; Só o peão ; Nada # Torre presa pode custar mais que um peão.
+@finais-dama
+- Dama no centro | Rei longe dos xeques | Avance o passado
+? O seu peão passado está na sétima e ele dá xeques. O que procurar? = Um abrigo ou uma troca de damas ; Outro peão ; Um xeque seu qualquer # Sem xeques dele, o peão promove.
+? Por que o passado avançado vale tanto com damas? = A dama sozinha o leva até o fim ; Dá xeque ; Protege o rei # Não precisa do rei para apoiar.
+? Você está pior nesse final. O que tentar? = Xeque perpétuo ; Trocar as damas ; Avançar o rei # O rei dele costuma estar exposto.
+@bispos-mesma-cor
+- Peões na cor contrária ao seu bispo | Ataque os peões fixos dele | Use o rei para entrar
+? Os peões dele estão na cor do bispo dele. Quem está melhor? = Você ; Ele ; Ninguém # São alvos e tapam o próprio bispo.
+? O bispo dele só defende um peão. O que buscar? = Um segundo alvo ou o zugzwang ; Trocar os reis ; Esperar o relógio # Ele não segura dois lugares.
+? A troca de bispos leva a um final de peões. Quando trocar? = Quando esse final está ganho ; Sempre ; Nunca # Calcule o final antes.
+@bispos-opostos
+- Conte os peões passados | Quem defende: bloqueie na cor do seu bispo | Quem ataca: crie dois passados separados
+? Você tem um peão a menos e bispos de cores opostas. O que fazer? = Montar o bloqueio ; Desistir ; Trocar os bispos à força # Ele não consegue expulsar você daquela cor.
+? Quem ganha com dois passados distantes um do outro? = Quem ataca ; Quem defende ; Ninguém nunca # Um bispo e um rei não seguram tudo.
+? No meio-jogo com damas, bispos opostos ajudam quem? = Quem ataca ; Quem defende ; Quem tem menos peões # O atacante tem uma peça a mais naquela cor.
+@finais-cavalo
+- Conte os saltos até o peão | Aproxime o rei | Cuidado com o passado na borda
+? Que peão mais incomoda um cavalo? = O da coluna a ou h ; O da coluna e ; O da coluna d # Na borda ele tem menos casas.
+? Finais de cavalo lembram os finais de quê? = De peões ; De damas ; De torres # Passado distante e rei ativo decidem.
+? O cavalo consegue passar a vez como a torre? = Não ; Sim ; Só no centro # A cor da casa muda a cada lance.
+@bispo-vs-cavalo
+- Olhe os peões: uma ala ou duas? | Aberto favorece o bispo | Travado favorece o cavalo
+? Todos os peões na ala do rei, travados. Quem prefere? = O cavalo ; O bispo ; Ninguém # Ele não precisa de linhas nem de distância.
+? O que só o cavalo consegue? = Atacar casas das duas cores ; Cruzar o tabuleiro num lance ; Dar xeque # O bispo vive numa cor só.
+? Você tem o bispo. Que peões convém fixar no lado dele? = Os que ficam na cor do seu bispo ; Os da outra cor ; Nenhum # Assim ele pode atacá-los.
+@mate-dama
+- Corte o rei com a dama | Traga o seu rei | Dê mate apoiado
+? Por que manter a dama a um salto de cavalo do rei? = Encurta o espaço sem afogar ; Dá xeque ; Protege o seu rei # Ela segue o rei sem precisar de xeque.
+? O rei dele chegou ao canto. Qual o cuidado? = Deixar um lance a ele até o mate ; Dar xeque sempre ; Recuar a dama ao centro # É a hora do afogamento.
+? A dama sozinha dá esse mate? = Não, o rei ajuda ; Sim ; Só no centro # Ela precisa de apoio.
+@mate-torre
+- Corte uma fileira | Rei em oposição | Xeque de lado
+? Os reis estão frente a frente e é a sua vez, torre livre. O que jogar? = Xeque de lado com a torre ; Afastar o rei ; Aproximar a torre do rei dele # Ele perde uma fileira.
+? O rei dele ataca a sua torre. E agora? = Leve-a para o outro lado da fileira ; Defenda com o rei correndo ; Dê xeque # O corte continua.
+? Os reis não estão em oposição e é a sua vez. O que ajuda? = Um lance de espera com a torre ; Um xeque qualquer ; Avançar o rei demais # Faça-o entrar na oposição.
+@mate-dois-bispos
+- Bispos lado a lado | Rei ajuda a empurrar | Termine no canto
+? Os dois bispos podem dar mate em qual canto? = Em qualquer um ; Só no claro ; Só no escuro # Juntos, cobrem as duas cores.
+? Se um dos bispos é trocado por nada, o que sobra? = Empate ; Mate mais lento ; Vitória # Um bispo só não dá mate.
+? Onde o rei rival deve ser levado? = À borda e ao canto ; Ao centro ; À sétima fileira # No meio ele tem saídas demais.
+@mate-bispo-cavalo
+- Leve o rei à borda | Conduza ao canto da cor do bispo | Feche com cavalo e bispo
+? Seu bispo anda nas casas escuras. Em que cantos o mate é forçado? = a1 e h8 ; a8 e h1 ; Em todos # São os cantos escuros.
+? O rei dele correu para o canto errado. E agora? = Empurre-o pela borda até o outro ; Dê mate ali mesmo ; É empate # O cavalo faz a manobra em W.
+? Quantos lances há para terminar? = Cinquenta, sem captura nem peão ; Cem ; Dez # Por isso convém treinar.
+@dama-vs-torre
+- Aproxime o rei | Tire as casas da torre | Dê xeques até o ataque duplo
+? A torre ficou longe do rei dela. O que procurar? = Xeque que ataque os dois ; Troca de peças ; Avançar o rei ao canto # É o garfo de dama.
+? O que a torre tenta para empatar? = Xeques ou afogamento ; Promover ; Rocar # Fique atento perto da borda.
+? Por que passar a vez ajuda a dama? = A torre precisa largar o rei ; A dama descansa ; Conta como xeque # É zugzwang.
+@torre-vs-peao
+- Conte a distância do seu rei | Se longe, corte o rei dele | Se perto, aproxime e tome o peão
+? Seu rei está à frente do peão dele. Quem ganha? = A torre ; O peão ; Empate certo # O rei para o peão e a torre o toma.
+? O peão está a uma casa da promoção, com o rei dele junto e o seu longe. O provável? = Empate ; Vitória da torre ; Vitória do peão # A torre se entrega pelo peão.
+? Para que cortar o rei na quinta fileira? = Para o peão ficar sem apoio ; Para dar mate ; Para rocar # Sozinho, o peão cai.
+@dama-vs-peao
+- Dê xeques até o rei bloquear o peão | Aproxime o seu rei | Repita
+? O peão é da coluna d na sétima. A dama costuma... = Ganhar ; Empatar ; Perder # O rei dele é forçado a tapar o peão.
+? E se o peão é da coluna a, com o seu rei longe? = Costuma ser empate ; Vitória fácil ; Derrota # O rei no canto fica afogado.
+? O rei dele acabou de entrar na frente do peão. Qual o seu lance? = Um passo com o rei ; Mais um xeque ; Afastar a dama # É o lance livre.
+@torre-vs-menor
+- Com bispo: canto da cor contrária | Com cavalo: fique perto do rei | Procure o afogamento
+? Seu bispo anda nas claras. Para que canto fugir? = Um canto escuro ; Um canto claro ; O centro # Ali a torre não consegue forçar.
+? Seu cavalo ficou longe do rei contra a torre. O que pode acontecer? = Ele ser dominado e perdido ; Nada ; Empate na hora # Juntos eles se defendem.
+? Torre contra peça menor, sem peões. O resultado normal? = Empate ; Vitória da torre ; Vitória da peça menor # Com boa defesa, segura.
+@oposicao
+- Conte as casas entre os reis | Uma casa e a vez dele: é sua | Avance pelo lado que ele ceder
+? Reis em e4 e e6, vez das pretas. Quem tem a oposição? = As brancas ; As pretas ; Ninguém # Quem não precisa mover.
+? Você defende contra rei e peão. O que tentar? = Ficar na frente e tomar a oposição ; Atacar o peão por trás ; Fugir ao canto sempre # Assim o rei dele não passa.
+? Você tem a oposição e ele vai para o lado. O que fazer? = Avançar pelo outro lado ; Recuar ; Seguir na mesma direção para trás # A porta se abriu.
+@oposicao-distante
+- Mesma linha | Número ímpar de casas entre os reis | Vez dele: é sua
+? Reis em e1 e e7: quantas casas entre eles? = Cinco ; Seis ; Sete # e2, e3, e4, e5 e e6.
+? Há quatro casas entre os reis e é a sua vez. O que fazer? = Avançar uma e deixar três ; Recuar ; Esperar # Ímpar com a vez dele.
+? O que a oposição distante vira quando os reis se aproximam? = Oposição direta ; Empate ; Xeque # Mantenha a conta até o fim.
+@triangulacao
+- Veja se a mesma posição com a vez dele ganha | Ache três casas para o seu rei | Dê a volta
+? Por que o rei dele não pode imitar o triângulo? = Tem menos casas boas ; Não pode andar na diagonal ; Está em xeque # Só um lado tem espaço para isso.
+? Qual o resultado de uma triangulação? = A mesma posição com a vez trocada ; Um peão a mais ; Um xeque # Você perde um tempo de propósito.
+? Em que tipo de final ela aparece mais? = Reis e peões ; Damas ; Cavalos # O cavalo nem consegue perder tempo.
+@zugzwang
+- Conte os lances que ele ainda tem | Guarde um lance de espera | Passe a vez
+? Ele tem só lances que perdem algo. E é a vez dele. Que nome tem? = Zugzwang ; Afogamento ; Cravada # Há lances legais, mas todos pioram.
+? Você tem um lance de peão de reserva. Quando usar? = Quando a vez precisa ser dele ; Logo no começo ; Nunca # É a sua carta na manga.
+? Zugzwang e afogamento são iguais? = Não, no afogamento não há lance legal ; Sim ; Só no canto # Um perde, o outro empata.
+@quadrado
+- Conte as casas até a promoção | Forme o quadrado | O rei dele está dentro ou entra?
+? Peão branco em h5, vez das brancas, rei preto em c5. Ele alcança? = Não, está fora do quadrado ; Sim ; Só com xeque # O quadrado vai de h5 a e8.
+? O mesmo peão em h5, rei preto em e5, vez das brancas. E agora? = Alcança ; Não alcança ; Empate por regra # Ele está dentro do quadrado.
+? O peão está em a2. De que casa se conta o quadrado? = De a3 ; De a2 ; De a4 # Por causa do avanço duplo.
+@casas-chave
+- Ache as casas duas fileiras à frente | Leve o rei a uma delas | Só depois avance
+? Peão em d4. Quais são as casas-chave? = c6, d6 e e6 ; c5, d5 e e5 ; c4, d4 e e4 # Duas fileiras à frente dele.
+? Seu rei ocupou uma casa-chave. Importa de quem é a vez? = Não ; Sim ; Só para as pretas # Esse é o valor delas.
+? Você avança o peão antes do rei. O que acontece? = As casas-chave sobem junto ; Nada ; O peão ganha # Seu rei precisa andar mais.
+@rei-ativo
+- As damas saíram? | Leve o rei ao centro | Ataque os peões fracos
+? Trocaram as damas e sobraram torres e peões. Onde o seu rei quer ir? = Ao centro ; Ao canto ; Ficar em g1 # De lá ele chega às duas alas.
+? Quanto costuma valer um rei ativo no final? = Como uma peça a mais ; Nada ; Menos que um peão # Ele ataca e defende ao mesmo tempo.
+? O seu rei entra no jogo e ainda há damas. O que lembrar? = O risco de xeques ; Nada muda ; Ele não pode andar # A regra vale para poucas peças.
+@corte-rei
+- Ponha a torre na coluna entre o rei e o peão | Mantenha-a lá | Avance com o seu rei
+? O rei dele está em g6 e o seu peão na coluna c. Onde a torre corta? = Numa coluna entre eles, como a e ; Na coluna h ; Na coluna a # Ele não atravessa.
+? Quantas colunas de corte são melhores: uma ou três? = Três ; Uma ; Tanto faz # Mais longe, mais lances ele gasta.
+? Dar xeque com a torre que corta pode... = Soltar o rei ; Ganhar sempre ; Prender mais # Ele sai para o lado que quer.
+@lucena
+- Torre na quarta fileira | Rei sai da frente do peão | Bloqueie os xeques com a torre
+? Onde está o seu rei na posição de Lucena? = Na frente do próprio peão ; Atrás do peão ; No canto oposto # Na casa de promoção.
+? Por que a quarta fileira? = Dali a torre cobre o rei dos xeques ; É a mais curta ; Dá mate # É a ponte.
+? O rei dele não está cortado. A Lucena funciona igual? = Não ; Sim ; Sempre # O corte faz parte da posição.
+@philidor
+- Rei na frente do peão | Torre na terceira fileira do seu lado | Peão avançou: xeques por trás
+? As pretas defendem. Em que fileira fica a torre delas? = Na sexta ; Na terceira ; Na oitava # A terceira contada do lado delas.
+? Por que esperar o peão avançar antes de dar xeques? = Ele tira o abrigo do próprio rei ; É regra ; A torre cansa # O rei atacante fica sem esconderijo.
+? Para onde a torre vai depois que o peão avança? = Para o outro extremo, atrás do rei dele ; Para a frente do peão ; Para o canto do rei # De longe os xeques não acabam.
+@vancura
+- Rei em g7 ou h7 | Torre atacando o peão de lado | Xeques quando o rei dele chega
+? Contra que peão serve essa defesa? = O da coluna a ou h ; O da coluna d ; Qualquer um # É o peão de torre.
+? Onde a torre atacante precisa estar para a defesa funcionar? = Na frente do próprio peão ; Atrás do peão ; No centro # Presa, ela não ajuda o rei.
+? O que o rei defensor evita? = Sair de perto de g7 e h7 ; Ficar parado ; Xeques # Ali os truques da torre em a8 não funcionam.
+@torre-atras
+- Ache o passado | Ponha a torre atrás | Avance passo a passo
+? O passado é dele, na coluna b, descendo. Onde fica a sua torre? = Atrás dele, na coluna b ; Na frente, bloqueando para sempre ; Na coluna h # Ela o ataca o caminho todo.
+? Seu peão avança com a torre atrás. O que muda para ela? = Ganha casas ; Perde casas ; Nada # A dele, na frente, perde.
+? É uma regra absoluta? = Não, há exceções ; Sim ; Só para as brancas # Às vezes o rei precisa da torre em outro lugar.
+@corrida-promocao
+- Conte os seus lances | Conte os dele | Veja quem dá xeque ao promover
+? Você promove em 4 lances e ele em 4, com a sua vez. Quem promove antes? = Você ; Ele ; Ao mesmo tempo # E talvez com xeque.
+? Os dois promovem. O que olhar em seguida? = Quem tem o primeiro xeque ; Quem tem mais tempo ; Quem jogou de brancas # O xeque pode ganhar a dama nova.
+? Falta um lance na corrida. O que pode ajudar? = Um lance do rei que atrapalhe o peão dele ; Uma oferta de empate ; Parar de contar # Às vezes o rei entra no quadrado.
+@subpromocao
+- Veja se a dama afoga | Veja se o cavalo dá xeque | Escolha a peça que ganha
+? Promover a dama deixa o rei dele sem lances e sem xeque. O que pedir? = Torre, se não afogar ; Dama mesmo ; Nada # A torre ganha sem empatar.
+? Que peça faz algo que a dama não faz? = Cavalo ; Torre ; Bispo # Só ele salta em L.
+? A dama ganha sem problemas. Precisa inventar? = Não, peça a dama ; Sim, cavalo ; Sim, bispo # Subpromoção é exceção.
+@fortaleza
+- Feche as entradas do rei dele | Ache um lance de espera seguro | Não saia da formação
+? O que uma fortaleza precisa ter? = Um lance de espera que não estrague nada ; Um peão passado ; Um xeque por lance # Sem ele, vem o zugzwang.
+? Você está em uma fortaleza e vê um peão solto longe. O que fazer? = Ficar ; Buscar o peão ; Trocar peças à toa # Sair abre a porta.
+? Quem procura uma fortaleza? = Quem tem menos material ; Quem está ganhando ; Quem tem mais tempo # É um recurso de empate.
+@bispo-errado
+- Veja a cor do canto da promoção | Compare com o bispo | Leve o rei ao canto, se defende
+? Peão na coluna h, bispo das casas escuras. O canto h8 é escuro. É o bispo certo? = Sim ; Não ; Depende da vez # Ele controla a casa de promoção.
+? Você defende contra peão de torre e bispo errado. Para onde vai o rei? = Para o canto da promoção ; Para o centro ; Para trás do peão # Dali ninguém o tira.
+? Você ganha e ainda tem dois peões. Que troca evitar? = A que deixa só o peão de torre com o bispo errado ; Qualquer troca ; Nenhuma # Guarde o outro peão.
+@sacrificio-empate
+- Ache o último peão dele | Dá para trocá-lo pela sua peça? | Confira se sobra mate
+? Sobra um cavalo seu contra bispo e um peão dele. Trocar o cavalo pelo peão dá o quê? = Empate ; Derrota ; Vitória # Rei e bispo não dão mate.
+? E se ele tiver uma torre e um peão? = Entregar a peça pelo peão não basta ; Empate igual ; Vitória sua # Rei e torre dão mate.
+? Quando pensar nesse recurso? = Antes que o peão dele avance demais ; Depois da promoção ; Nunca # Com a dama no tabuleiro é tarde.
+@flanco-centro
+- Veja se o centro está firme | Se ataca, trave-o antes | Se defende, golpeie no meio
+? Ele avançou g4 e g5 com o rei no centro. Qual a resposta de princípio? = Abrir o centro ; Avançar a5 ; Trocar o bispo do seu roque # O rei dele sente primeiro.
+? O centro está fechado e você ataca na ala. O golpe central dele preocupa? = Menos ; Mais ; Igual # Sem ruptura, ele não chega.
+? Por que responder com peões do seu próprio roque costuma ser ruim? = Abre linhas para o ataque ; É ilegal ; Fecha o centro # Você faz o trabalho dele.
+@pecas-maiores
+- Rei seguro | Coluna aberta | Dois alvos ao mesmo tempo
+? Só há damas e torres. O que um rei exposto significa? = Risco de xeques e perda de peças ; Nada ; Vantagem # Cada xeque pode atacar outra coisa.
+? Quando trocar as damas? = Quando o final de torres é bom para você ; Sempre ; Nunca # Decida pelo que sobra.
+? Um peão distante está solto, mas a dama ficaria longe do rei. O que conferir? = Os xeques dele ; A cor do peão ; O relógio dele # Peão caro é o que custa o rei.
+@devolver-material
+- Você sofre? Veja o que pode devolver | Escolha o que solta suas peças | Fique com uma vantagem menor e segura
+? Você tem uma torre a mais e está sob ataque. Entregá-la por um bispo atacante é... = Muitas vezes bom ; Sempre ruim ; Ilegal # Continua à frente e o ataque acaba.
+? O que receber ao devolver? = Tempo, troca de atacante ou desenvolvimento ; Nada ; Só pontos # Devolver sem retorno é perder.
+? Por que muitos não devolvem? = Apego ao material ; Falta de peças ; Regra # Material serve para ganhar, não para guardar.
+@rei-migra
+- Centro fechado? | O novo abrigo é melhor? | Vá antes da ruptura
+? O centro pode abrir em um lance. O passeio do rei é... = Perigoso ; Ideal ; Obrigatório # Ele seria pego no caminho.
+? Por que tirar o rei antes de abrir a ala? = Para as linhas abertas servirem só a você ; Para rocar de novo ; Para ganhar um peão # As torres usam a ala e o rei não atrapalha.
+? Quantos lances o rei gasta importa pouco quando... = Ele não consegue atacar nesse tempo ; Há damas ; O centro está aberto # Só passeie sem plateia.
+@lado-longo
+- Rei do lado curto do peão | Torre do lado longo | Três colunas de distância
+? Peão branco na coluna f. Qual é o lado curto? = O das colunas g e h ; O das colunas a até e ; Nenhum # Conte as colunas de cada lado.
+? A torre está a uma coluna do peão. O que falha? = O rei dele chega nela com os xeques ; Nada ; O peão recua # Falta distância.
+? Por que o rei não fica no lado longo? = Tira espaço dos xeques da torre ; É ilegal ; Fica mais seguro # A torre precisa daquele lado livre.
+@peao-torre
+- Centro firme | Leve o peão até h5 ou h6 | Use a coluna ou as casas fracas
+? O peão branco chegou a h6 e as pretas jogaram g6. Que casa ficou fraca ao lado do rei? = g7 ; e6 ; a7 # O peão de h6 a controla.
+? Ele deixa você trocar em g6. O que se abre? = A coluna h ; A coluna a ; O centro # A torre de h1 entra.
+? Quando não avançar o peão de h? = Com o centro abrindo ; Com o rei dele em g8 ; Com torre em h1 # A resposta vem pelo meio.
+@restringir-rei
+- Conte as casas do rei dele | Feche uma por vez | Só então abra a linha
+? O rei dele tem uma única casa livre. O que vale mais que um xeque? = Tirar essa casa ; Trocar damas ; Avançar um peão longe # Depois, qualquer xeque pode ser mate.
+? Um xeque leva o rei para o lado seguro. Foi bom? = Não ; Sim ; Sempre # Xeque sem motivo ajuda a fuga.
+? Quem costuma fechar casas sem se expor? = Bispo de longe ; O rei no meio-jogo ; A dama colada # Ele controla a diagonal à distância.
+@coluna-diagonal
+- Abra a coluna | Aponte o bispo para o mesmo ponto | Entre com torre ou dama
+? Torre na coluna g e bispo mirando g7. Qual é o ponto do ataque? = g7 ; a7 ; e4 # As duas linhas se cruzam ali.
+? Você tem a coluna, mas nenhuma peça na diagonal. O que falta? = O segundo atacante no mesmo ponto ; Um peão ; O roque # Uma linha só ele defende.
+? Como ele se defende melhor? = Fechando uma das linhas ; Avançando um peão da outra ala ; Trocando peões seus # Corte uma e o ataque cai pela metade.
+@peoes-roque
+- Há motivo real? | Veja que casa fica fraca | Veja se vira gancho
+? Que avanço evita o mate do corredor com pouco risco? = h3, com o ataque dele longe ; g4 ; f4 # Uma saída para o rei.
+? Você joga g3. Que casas perdem o guarda? = f3 e h3 ; e4 e d4 ; g1 e h1 # São as que o peão de g2 cobria.
+? Ele rocou longo e tem peão em g5. Jogar h3 é... = Um convite para g4 ; Seguro ; Obrigatório # O gancho abre a coluna.
+@cor-dos-peoes
+- Veja a cor do seu bispo | Pare os peões na outra cor | Use o bispo para o resto
+? Seu bispo anda nas escuras. Onde fixar os peões? = Nas claras ; Nas escuras ; Tanto faz # Peões e bispo cobrem cores diferentes.
+? Os peões dele estão fixos na cor do seu bispo. O que isso significa? = São alvos ; São fortes ; São passados # Você pode atacá-los.
+? Qual a exceção que se deve olhar? = O bispo dele atacar os seus peões ; A cor do rei ; A vez # Se ele alcança aquela cor, há um preço.
+@cavalo-tempo
+- Veja a cor da casa do cavalo | Veja a do rei dele | Lembre: ele nunca passa a vez
+? Um cavalo sai de f3 e volta a f3. Quantos lances pode ter gastado? = Um número par ; Um número ímpar ; Qualquer um # Cada salto troca a cor.
+? Que peças podem passar a vez? = Rei, dama, torre e bispo ; Só o cavalo ; Nenhuma # Elas chegam à mesma casa em tempos diferentes.
+? Você precisa perder um tempo e só tem o cavalo livre. O que fazer? = Usar outra peça ou peão ; Dar voltas com o cavalo ; Esperar # O cavalo não resolve.
+@passado-dama
+- Dama perto do peão | Rei abrigado | Avance em vez de capturar
+? Seu peão está na sexta e há um peão dele solto. O que costuma ser melhor? = Avançar ; Capturar ; Recuar # O tempo vale mais que o peão.
+? Oferecer a troca de damas à frente do peão ajuda porque... = Abre o caminho da promoção ; Protege o rei dele ; Ganha tempo no relógio # Sem a dama dele, ninguém para o peão.
+? O que ele tentará? = Xeques sem fim ; Trocar as damas ; Rocar # Prepare o abrigo do rei antes.
+@quatro-tres
+- Defesa: peões em f7, g6 e h5 | Torre ativa | Troque peões
+? Por que h5 é tão útil para quem defende com as pretas? = Dificulta g4 ; Dá xeque ; Cria um passado # Ele perde a chance de ganhar espaço.
+? Com boa defesa, o resultado normal é... = Empate ; Vitória de quem tem mais ; Vitória de quem tem menos # Todos os peões estão na mesma ala.
+? Você tem o peão a mais. O que manter? = Os peões no tabuleiro ; O rei no canto ; As torres trocadas à força # Cada par trocado aproxima o empate.

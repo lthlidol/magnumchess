@@ -7,6 +7,9 @@ O conteúdo fica fora do código. Para um conceito novo, acrescente um objeto ao
 - `start` é uma FEN completa ou os lances desde a posição inicial, em notação internacional.
 - Exemplo: `line` são os lances mostrados e `marks`, as casas destacadas. Com `game` e `ply`, mostra uma das partidas de `index.json`.
 - Exercício: `kind` é `move` (`accept` com os lances aceitos e `then` com a continuação, resposta e lance alternados), `square` (`squares`) ou `choice` (`options` e `right`). `task` é o número do desafio em `challenges`.
+- `treino.json` guarda os exercícios de tabuleiro de cada tópico. Não edite à mão: `node tools/treino.js` escolhe os puzzles por tema, lê posições reais e calcula cada resposta pelas regras do jogo. Uma receita nova entra lá, com `say` (puzzles) ou `scan` (perguntas sobre a posição).
+- `fixacao.json` guarda o passo a passo e três perguntas de ideia de cada tópico. O texto fica em `tools/fixacao/*.txt`; depois de editar, rode `python3 tools/fixacao.py`.
+- Os exercícios "ponha em ordem" e "de memória" não são escritos: `library.js` os monta com os lances do exemplo. Um tópico só precisa do exercício do módulo para ser dominado; os outros treinam, e o que você errar volta na revisão.
 - `pratica.json` guarda exercícios extras: o mesmo formato, mais `concept` (o conceito treinado) e `level` (1 a 5). Eles aparecem em Desafios, no Diagnóstico e nas notas, mas não são exigidos para dominar o conceito. As posições vêm dos puzzles do lichess (CC0) e de finais gerados, com respostas calculadas pelo Stockfish. Os de id `pr-liv-` são perguntas escritas para o projeto.
 - `integrados.json` guarda as posições em etapas: `start`, `level` e `steps`, cada etapa com `comp` (a competência que ela mede).
 

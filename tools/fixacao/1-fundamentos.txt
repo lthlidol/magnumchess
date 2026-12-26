@@ -1,0 +1,125 @@
+@coordenadas
+- Ache a letra da coluna, de a até h | Ache o número da fileira, contando a partir das brancas | Junte letra e número, sempre nessa ordem
+? Você joga de pretas. Onde fica a fileira 1? = Do outro lado, junto das peças brancas ; Do seu lado, junto das suas peças ; Depende de quem começou # As coordenadas não viram com o tabuleiro: a fileira 1 é sempre a das brancas.
+? Qual destas casas fica no centro? = d5 ; c6 ; f3 # O centro são quatro casas: d4, e4, d5 e e5.
+? A casa a1 é escura. E a casa h1? = Clara ; Escura ; Muda conforme o lado # Cada jogador tem uma casa clara no canto direito. Para as brancas, é h1.
+@peao
+- Olhe a casa da frente: se está ocupada, ele não avança | Olhe as duas diagonais da frente: ali ele captura | Lembre que ele nunca volta
+? Um peão branco está em e4 e há um peão preto em e5. O que o branco pode fazer? = Nada, enquanto e5 estiver ocupada ; Capturar em e5 ; Pular para e6 # Peão não captura para a frente nem pula peças. Só sairia dali capturando em d5 ou f5.
+? O peão branco está em c3. Ele pode andar duas casas? = Não, só da casa inicial ; Sim, em qualquer lance ; Sim, se a coluna estiver livre # O avanço duplo só vale para o peão que ainda não se moveu.
+? Por que pensar bem antes de avançar um peão? = Ele não volta para defender o que deixou ; Ele perde valor a cada passo ; Ele só pode ser movido uma vez # O peão é a única peça que nunca recua.
+@cavalo
+- Conte duas casas em linha reta | Vire uma casa para o lado | Confira: a casa de chegada tem a cor oposta à de saída
+? Um cavalo está numa casa clara. Onde ele estará depois de um lance? = Numa casa escura ; Numa casa clara ; Em qualquer das duas # Todo salto de cavalo troca a cor da casa.
+? Quantas casas um cavalo no canto do tabuleiro alcança? = Duas ; Quatro ; Oito # Por isso se diz que cavalo na borda rende pouco.
+? O adversário dá xeque com um cavalo. O que NÃO resolve? = Colocar uma peça no caminho ; Mover o rei ; Capturar o cavalo # O cavalo pula peças, então não existe caminho para bloquear.
+@bispo
+- Veja a cor da casa em que ele está | Siga as diagonais até encontrar uma peça | Tire do caminho dele os seus próprios peões
+? Seu bispo começou numa casa clara. Ele poderá capturar uma peça parada em casa escura? = Nunca ; Sim, depois de dois lances ; Sim, se a diagonal estiver livre # O bispo passa a partida inteira na mesma cor.
+? Seus peões estão todos em casas claras. Qual bispo sofre mais? = O que anda nas casas claras ; O que anda nas casas escuras ; Os dois sofrem igual # Os próprios peões ocupam as diagonais dele.
+? Uma peça sua está na diagonal do bispo. O que ele pode fazer? = Andar só até a casa anterior a ela ; Pular por cima dela ; Trocar de lugar com ela # Só o cavalo pula peças.
+@torre
+- Procure uma coluna sem peões | Leve a torre para ela | Use a coluna para entrar no campo adversário
+? No começo da partida, onde a torre costuma render menos? = Atrás dos próprios peões, no canto ; Numa coluna sem peões ; Na sétima fileira # Presa atrás dos peões, ela quase não tem casas.
+? O centro abriu e a coluna e ficou sem peões. Que lance combina com isso? = Levar uma torre para a coluna e ; Avançar o peão da torre ; Guardar a torre no canto # Torre quer linha livre.
+? Por que não correr com a torre para o meio do tabuleiro no início? = Peças menores a atacam e ela perde tempo ; Ela ainda não pode andar na horizontal ; A regra exige rocar antes # Atacada por peão, cavalo ou bispo, ela tem de fugir.
+@dama
+- Desenvolva antes os cavalos e bispos | Ponha a dama onde nenhuma peça menor a ataque | Use-a para atacar dois alvos
+? A dama combina os movimentos de quais peças? = Torre e bispo ; Torre e cavalo ; Bispo e cavalo # Ela não faz o L do cavalo.
+? Um bispo defendido ataca a sua dama. O que fazer, na maioria dos casos? = Tirar a dama dali ; Trocar a dama pelo bispo ; Ignorar, pois a dama vale mais # Justamente por valer 9, ela não pode ser trocada por uma peça de 3.
+? Qual o risco de sair com a dama no segundo lance? = Ser atacada enquanto o rival desenvolve peças ; Perder o direito ao roque ; Não poder voltar para casa # Cada fuga da dama é um lance de presente.
+@rei
+- Veja quais casas vizinhas estão livres | Risque as que o adversário ataca | O que sobrou é para onde o rei pode ir
+? Seu rei está ao lado de uma torre preta sem defesa. Ele pode capturá-la? = Pode ; Não, rei não captura ; Só se estiver em xeque # O rei captura como as outras peças, desde que a casa não esteja defendida.
+? Seu rei pode ficar ao lado do rei adversário? = Nunca ; Só no final ; Só se for a sua vez # Cada rei ataca as casas vizinhas, então um deles entraria em xeque.
+? A torre que você quer tomar com o rei está defendida por um bispo. E agora? = A captura é ilegal ; A captura é ruim, mas permitida ; A captura vale se der xeque # O rei nunca pode entrar numa casa atacada.
+@captura
+- Conte quem ataca e quem defende a casa | Compare o valor do que sai de cada lado | Só então decida
+? Seu cavalo pode tomar um peão defendido por outro peão. O que costuma acontecer? = Você troca 3 pontos por 1 ; Você ganha um peão limpo ; A troca fica igual # O peão recaptura o cavalo.
+? É obrigatório capturar quando dá? = Não ; Sim ; Só com peões # No xadrez a captura é uma escolha, a não ser que seja o único lance legal.
+? A peça que você ataca não tem defensor nenhum. O que falta conferir? = Se há resposta mais forte em outro lugar ; Nada, tome sempre ; Se a peça é preta ou branca # A captura pode tirar a sua peça da defesa de algo importante.
+@valor
+- Some o que você entrega | Some o que você recebe | Olhe a posição antes de decidir no empate de pontos
+? Você dá uma torre e recebe um bispo e um peão. Como fica a conta? = 5 contra 4: você perde um pouco ; 5 contra 5: igual ; 5 contra 6: você ganha # Bispo 3 mais peão 1 dá 4.
+? Quanto vale o rei nessa escala? = Não tem valor: perdê-lo acaba o jogo ; Dez pontos ; O mesmo que a dama # Por isso ele nunca entra em trocas.
+? Cavalo por bispo: o que os pontos dizem? = Troca igual ; O bispo vale o dobro ; O cavalo vale mais # Os dois valem cerca de 3. Quem decide é a posição.
+@notacao
+- Diga a peça pela letra | Diga a casa de chegada | Veja os sinais: captura, xeque ou mate
+? O que quer dizer Rd1? = Torre vai para d1 ; Rei vai para d1 ; Dama vai para d1 # Na notação internacional, R é rook, torre. Rei é K.
+? Como se anota um peão que vai para e4? = e4 ; Pe4 ; e2 # Peão não tem letra: basta a casa.
+? O lance aparece como O-O. O que foi feito? = Roque curto ; Roque longo ; Oferta de empate # O longo tem três letras: O-O-O.
+@xeque
+- Dá para capturar quem ataca? | Dá para pôr algo no caminho? | Se não, para onde o rei foge?
+? Um peão dá xeque no seu rei. Quais saídas existem? = Capturar o peão ou mover o rei ; Só bloquear ; Rocar para escapar # Não há casa entre o peão e o rei, e não se roca em xeque.
+? Uma torre distante dá xeque. Que saída existe agora e não existiria contra um cavalo? = Bloquear o caminho ; Capturar a peça ; Mover o rei # Contra peças de linha há casas no meio para ocupar.
+? Você está em xeque e vê um lance que ganha a dama, mas não sai do xeque. Pode jogá-lo? = Não, é ilegal ; Sim, a dama vale mais ; Sim, se avisar antes # Sair do xeque é obrigatório.
+@xeque-mate
+- O rei está em xeque? | Todas as casas de fuga estão fechadas? | Ninguém captura nem bloqueia? Então é mate
+? O rei está em xeque, sem casas de fuga, mas um cavalo dele captura a peça que ataca. É mate? = Não ; Sim ; Só se o cavalo estiver cravado e puder sair # Basta uma saída legal para não ser mate.
+? Antes de dar o xeque final, o que conferir? = Fuga, bloqueio e captura ; Quantos pontos você tem ; Se o rival já rocou # São as três saídas possíveis de qualquer xeque.
+? Você dá xeques e o rei sempre escapa. O que costuma ajudar? = Tirar antes as casas de fuga ; Continuar com qualquer xeque ; Trocar as damas # Um lance que fecha a fuga vale mais que um xeque solto.
+@afogamento
+- Conte os lances que o rival ainda tem | Se só resta o rei, deixe uma casa livre | Na dúvida, dê xeque
+? O rei adversário não está em xeque e nada dele pode se mover. Resultado? = Empate ; Vitória sua ; Ele perde a vez # Isso é afogamento.
+? Você tem dama e rei contra rei. Qual o maior perigo? = Tirar a última casa sem dar xeque ; Perder por tempo de lances ; O rei capturar o seu rei # É assim que se entrega meio ponto ganho.
+? O adversário tem só o rei sem casas, mas também um peão que pode andar. É afogamento? = Não, ele joga o peão ; Sim, o rei está preso ; Só depois de três lances # Afogamento exige que nenhum lance legal exista.
+@roque
+- Tire o cavalo e o bispo do caminho | Confira se as casas por onde o rei passa não são atacadas | Mova o rei duas casas e a torre pula
+? Seu rei levou um xeque e saiu para e2. Depois voltou para e1. Ele ainda pode rocar? = Não, o rei já se moveu ; Sim, voltou para casa ; Só no lado longo # Basta o rei ter se movido uma vez.
+? Um bispo preto ataca a casa f1. Você pode fazer o roque curto? = Não, o rei passaria por casa atacada ; Sim, só g1 importa ; Sim, se não houver xeque # O rei não pode sair, passar nem chegar em casa atacada.
+? Qual é a principal utilidade do roque? = Guardar o rei e ativar a torre ; Ganhar um lance extra ; Proteger a dama # Dois serviços num só lance.
+@en-passant
+- O peão rival acabou de andar duas casas? | Ele parou ao lado do seu? | Capture agora, na casa que ele pulou
+? O peão preto andou duas casas ao lado do seu, e você jogou outra coisa. No lance seguinte ainda pode capturar en passant? = Não, o direito acabou ; Sim, por mais um lance ; Sim, enquanto ele estiver ali # Vale só na resposta imediata.
+? O peão preto foi de d6 para d5 e parou ao lado do seu. Vale en passant? = Não, ele andou só uma casa ; Sim ; Só se der xeque # A regra existe apenas para o avanço duplo.
+? Onde fica o seu peão depois de capturar en passant? = Na casa que o rival pulou ; Na casa em que o rival estava ; Na casa de onde saiu # É a única captura em que se ocupa uma casa vazia.
+@promocao
+- Leve o peão até a última fileira | Escolha a peça nova no mesmo lance | Antes de pedir dama, confira se não afoga o rival
+? Você ainda tem a sua dama e um peão chega ao fim. Pode pedir outra dama? = Pode ; Não, só uma por jogador ; Só se a primeira for trocada # Não há limite de damas.
+? O peão chegou à última fileira. Ele pode continuar peão? = Não, a troca é obrigatória ; Sim, se você preferir ; Sim, até o próximo lance # Vira dama, torre, bispo ou cavalo na hora.
+? Por que o peão passado preocupa tanto no final? = Ele pode virar uma dama ; Ele vale 3 pontos ; Ele pode voltar para defender # Um ponto que ameaça virar nove.
+@repeticao
+- Veja se a posição é a mesma, com a mesma vez | Conte quantas vezes ela apareceu | Na terceira, peça o empate se quiser
+? A mesma posição surgiu nos lances 20, 25 e 31. Vale como repetição? = Vale, não precisa ser seguida ; Não, tem de ser em lances seguidos ; Só se houver xeque # A regra conta aparições, não lances consecutivos.
+? Você está ganhando e o rival repete a posição. O que fazer? = Mudar de lance antes da terceira vez ; Aceitar repetir ; Oferecer empate # Quem está melhor evita a repetição.
+? A posição é igual, mas antes era a vez das brancas e agora é a das pretas. Conta como a mesma? = Não ; Sim ; Só na quinta vez # A vez de jogar faz parte da posição.
+@cinquenta
+- Comece a contar no último lance de peão ou captura | Cada lance dos dois lados soma um | Mexeu peão ou capturou, volta a zero
+? Faltam dois lances para os 50 e você tem um peão que pode andar. O que ele faz pela sua vitória? = Zera a contagem ; Nada ; Acaba com a partida # Um lance de peão recomeça a conta.
+? Em que situação essa regra mais aparece? = Finais com poucas peças ; Aberturas ; Ataques com as damas # É onde se manobra muito sem capturar.
+? O empate dos 50 lances é automático? = Não, um jogador precisa pedir ; Sim, sempre ; Só em partidas rápidas # Automático é só o dos 75 lances.
+@material-insuficiente
+- Conte o que sobrou de cada lado | Pergunte: existe algum mate possível? | Se não existe, já é empate
+? Sobraram rei e peão contra rei. É empate automático? = Não, o peão pode virar dama ; Sim ; Só se o peão estiver bloqueado # Enquanto houver um peão, o mate é possível.
+? Rei e cavalo contra rei. Resultado? = Empate ; Vitória do cavalo ; Depende da vez # Um cavalo sozinho não dá mate.
+? Seu tempo acabou, mas o rival só tem o rei. O que acontece? = Empate ; Você perde ; O jogo continua # Quem não tem como dar mate não vence por tempo.
+@xeque-perpetuo
+- Veja se o rei rival está sem peões na frente | Ache dois xeques que se alternam | Confira que ele não escapa, nem bloqueia
+? Você tem uma torre a menos, mas dá xeques sem parar. Qual é o resultado provável? = Empate por repetição ; Derrota por material ; Vitória por xeques # O rei volta sempre às mesmas casas.
+? Você está ganhando. Como evitar levar perpétuo? = Manter o rei protegido por peões ; Dar xeques também ; Trocar os peões da frente do rei # Sem linhas abertas, a dama rival não tem por onde dar xeque.
+? Quem deve procurar o xeque perpétuo? = Quem está pior ; Quem está melhor ; Quem tem mais tempo # Para quem perde, meio ponto é lucro.
+@competicao
+- Pense antes de tocar | Faça o lance e só então aperte o relógio | Anote o lance
+? Você quer só centralizar uma peça torta na casa. O que dizer antes? = Ajeito ; Xeque ; Passo # Sem avisar, tocar a peça obriga a movê-la.
+? Quando se oferece empate do jeito certo? = Depois de jogar, antes de apertar o relógio ; Enquanto o rival pensa ; A qualquer hora, quantas vezes quiser # Assim a proposta não atrapalha o tempo dele.
+? Você tocou numa peça adversária que pode capturar. E agora? = Tem de capturá-la ; Pode desistir da captura ; Perde a vez # Peça tocada vale para as duas cores.
+@principios
+- Um peão no centro | Cavalos e bispos para fora | Rei em segurança, torres ligadas
+? Você já moveu o cavalo de g1 para f3. Qual lance segue os princípios? = Tirar o bispo de f1 ; Mover de novo o mesmo cavalo ; Avançar o peão de h # Cada lance deve trazer uma peça nova para o jogo.
+? O adversário deixou a dama de graça no quinto lance. E os princípios? = Tome a dama: a tática vem primeiro ; Termine de desenvolver ; Faça o roque antes # Princípio orienta quando não há nada forçado.
+? O que costuma dar errado em avançar muitos peões no começo? = As peças ficam em casa e o rei perde abrigo ; Os peões perdem valor ; O roque fica proibido # Peão avançado não desenvolve peça.
+@notacao-descritiva
+- Veja a letra da peça e a coluna em que ela nasce | Conte a fileira do lado de quem joga | Traduza para letra e número
+? No livro antigo, as brancas jogam P4D. Qual é o lance hoje? = d4 ; e4 ; d5 # P4D é peão à quarta casa da coluna da dama.
+? As pretas jogam P4R. Qual é o lance hoje? = e5 ; e4 ; d5 # A quarta fileira das pretas, contada do lado delas, é a fileira 5.
+? Para que serve conhecer esse sistema? = Ler livros antigos ; Jogar torneios atuais ; Anotar partidas mais rápido # Hoje só se usa a notação algébrica.
+@tempo
+- Pergunte se o lance desenvolve ou ameaça | Prefira o que faz as duas coisas | Evite mexer duas vezes a mesma peça sem motivo
+? Seu cavalo sai para c3 e ataca a dama rival, que foge. Quem ganhou tempo? = Você ; O rival ; Ninguém # Você desenvolveu, e ele gastou um lance fugindo.
+? Você ataca um bispo que já queria ir para uma casa melhor. O que aconteceu? = Você ajudou o rival ; Você ganhou um tempo ; Você ganhou espaço # Ameaça que empurra a peça para o lugar certo é presente.
+? Quando dois lances contra um valem mais? = Com o centro aberto ; Com tudo travado ; Num final sem peões passados # Em posição aberta, a vantagem de tempo vira ataque logo.
+@trocas-desiguais
+- Some os pontos dos dois lados | Veja que peças ficam ativas depois | Conte quantos alvos sobram para cada uma
+? Duas peças menores contra torre e peão, com muitas peças no tabuleiro. Quem costuma preferir a posição? = Quem tem as duas peças ; Quem tem a torre ; É sempre igual # Duas peças atacam o mesmo ponto; a torre ainda não tem colunas.
+? Você tem duas torres contra a dama. O que ajuda você? = Colunas abertas e rei seguro ; Rei exposto ; Muitos peões soltos seus # As torres juntas ganham peões; a dama vive de xeques.
+? Os pontos empatam numa troca grande. O que decide? = A atividade das peças que sobram ; A ordem dos lances ; Quem propôs a troca # A escala é só o começo da conta.

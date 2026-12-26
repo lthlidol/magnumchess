@@ -1,0 +1,75 @@
+@achar-ameaca
+- Passe a vez na sua cabeça | O que ele jogaria? | Xeques, capturas, ataques
+? Ele moveu o bispo. Além do que o bispo ataca, o que olhar? = A linha que ele abriu ; O relógio ; Nada # Um descoberto se esconde atrás.
+? Você não achou ameaça nenhuma. E agora? = Siga o seu plano ; Defenda por via das dúvidas ; Ofereça empate # Procurou bem, jogue tranquilo.
+? Qual hábito evita mais derrotas de iniciante? = Perguntar o que ele quer a cada lance ; Decorar aberturas ; Jogar rápido # Leva poucos segundos.
+@unico-lance
+- Liste as ameaças | Corte os lances que não respondem | Jogue o que sobra
+? Há duas ameaças ao mesmo tempo. O que o lance precisa fazer? = Responder às duas ou criar uma maior ; Responder a uma ; Trocar um peão # Meia defesa perde inteira.
+? O único lance é feio. O que fazer? = Jogar ; Procurar um bonito ; Abandonar # Feio e vivo.
+? O que indica que a posição é de lance único? = Ameaça de mate ou de grande perda ; Muitos peões ; Centro fechado # Aí não há espaço para desenvolver.
+@comparar-candidatos
+- Ache dois ou três lances | Veja a melhor resposta a cada um | Compare os finais das linhas
+? Você achou um bom lance. Por que procurar outro? = Pode haver um melhor ; Para gastar tempo ; Não procure # Bom é inimigo de ótimo, quando há tempo.
+? Dois candidatos parecem iguais. O que desempata? = Qual deixa menos chances a ele ; Qual é mais longo ; Sorte # Prefira o mais seguro.
+? O que comparar? = As posições resultantes ; A beleza dos lances ; Os pontos no início # O lance é só o caminho.
+@momento-critico
+- Há captura, ameaça ou troca grande? | Pare e gaste tempo | Depois jogue firme
+? Qual destes é um momento crítico? = Decidir a troca das damas ; Recapturar a única peça possível ; O segundo lance da abertura # Muda o tipo de jogo.
+? Só há um lance legal. Quanto pensar? = Jogue logo ; O máximo ; Metade do tempo # Guarde o relógio para o próximo.
+? Você sente que a posição mudou de repente. O que fazer? = Reavaliar antes de jogar ; Seguir o plano ; Jogar no reflexo # Mudança é sinal de parada.
+@dividir-tempo
+- Divida o tempo por 40 | Economize no conhecido | Gaste no crítico
+? Partida de 20 minutos sem acréscimo. A média para 40 lances? = 30 segundos ; 20 segundos ; 1 minuto # 1.200 segundos divididos por 40.
+? Você gastou metade do tempo em dez lances. O que ajustar? = Decidir mais rápido no que é simples ; Pensar ainda mais ; Nada # Reserve para o meio-jogo.
+? Com acréscimo de 5 segundos, o que muda? = Some 5 à média ; Nada ; Divida por 5 # O relógio devolve um pouco a cada lance.
+@apuro-tempo
+- Proteja o rei e as peças | Lances simples | Troque se está melhor
+? Você tem vantagem e 15 segundos. Que lance escolher? = O que simplifica com segurança ; O sacrifício bonito ; O mais longo de calcular # Menos peças, menos sustos.
+? Qual conferência não se corta nem com pouco tempo? = Se a peça fica de graça ; O nome da abertura ; A estrutura dele # Um segundo que vale uma peça.
+? Como evitar chegar ao apuro? = Jogar rápido o que já conhece ; Pensar só no fim ; Correr sempre # O tempo se ganha na abertura.
+@apos-erro
+- Respire | Olhe como se fosse a primeira vez | Ache a ameaça atual
+? Você perdeu uma peça. Qual o primeiro pensamento útil? = O que ele ameaça agora? ; Como fui errar? ; Vou recuperar já # O erro passou. A posição está aqui.
+? Você está com peão a menos, mas peças ativas. A partida acabou? = Longe disso ; Sim ; Só se for de pretas # Adversários também erram.
+? Atacar à força para compensar o erro costuma... = Causar outro erro ; Resolver ; Empatar # A pressa é o segundo golpe.
+@impulsividade
+- Mão parada | Qual a melhor resposta dele? | Se sabe, jogue
+? Você viu uma captura e a mão já vai. O que fazer? = Perguntar o que ele responde ; Jogar ; Rocar # Uma pergunta por lance.
+? O lance parece óbvio. Isso garante que é bom? = Não, óbvio também se confere ; Sim ; Só na abertura # Armadilhas vivem do óbvio.
+? Que hábito físico ajuda? = Não tocar na peça antes de decidir ; Segurar a dama ; Ficar em pé # Peça tocada, peça jogada.
+@excesso-confianca
+- Continue vendo as ameaças | Troque peças com calma | Confira o afogamento
+? Você tem uma dama a mais. O que ainda pode dar errado? = Afogar ou levar mate ; Nada ; Perder a vez # O jogo só acaba no mate.
+? Está ganho. Qual o melhor caminho? = O mais simples ; O mais bonito ; O mais rápido sem conferir # Ninguém dá pontos por estilo.
+? Quando relaxar? = Depois do mate ; Com um peão a mais ; Depois do roque # Antes disso, confira.
+@posicao-dificil
+- Pare de lamentar | Ache o lance que mais incomoda | Procure recursos de empate
+? Você está pior. Que tipo de posição convém? = Complicada ; Simples ; Sem damas # Mais problemas para ele resolver.
+? Quais recursos salvam meio ponto? = Perpétuo, afogamento e fortaleza ; Roque e promoção ; Garfo e espeto # Procure os três antes de desistir.
+? Contra um iniciante, vale abandonar com uma peça a menos? = Não, jogue ; Sim ; Só com pretas # Tudo ainda pode acontecer.
+@revisar-partida
+- Reveja sozinho | Marque as dúvidas | Só depois ligue o motor
+? Por que rever sem o motor primeiro? = Você descobre o que pensou errado ; O motor erra ; É mais rápido # A lição está no seu raciocínio.
+? O motor mostra dez erros. Por onde começar? = Pelo maior ; Pelo último ; Por todos juntos # Uma lição por partida já rende.
+? Vale rever partidas ganhas? = Sim, há erros nelas também ; Não ; Só as de brancas # Vencer esconde problemas.
+@causa-do-erro
+- Volte ao lance anterior | Dê um nome ao motivo | Escolha o que treinar
+? Você viu a ameaça, mas errou a conta no terceiro lance. Que causa é? = Cálculo ; Ameaça não vista ; Abertura # Treine calcular até a posição calma.
+? Escrever só "desatenção" ajuda? = Não, não diz o que treinar ; Sim ; Só em torneio # Procure o motivo por trás.
+? O mesmo motivo aparece em quatro partidas. O que fazer? = Treinar isso primeiro ; Trocar de abertura ; Ignorar # Achou o seu maior ganho.
+@partida-classica
+- Cubra o lance | Escolha o seu | Compare e pergunte por quê
+? O seu palpite diferiu do mestre. O que fazer? = Procurar a razão ; Passar adiante ; Achar que ele errou # A diferença é a aula.
+? Quantas partidas ver num dia? = Uma com atenção vale mais que dez corridas ; Dez ; Todas # Profundidade ensina mais.
+? Que partidas ajudam mais o iniciante? = As de ideias claras e ataque simples ; As de 100 lances fechados ; Só empates # Morphy é um ótimo começo.
+@apuro-rival
+- Jogue pela posição | Mantenha o seu ritmo | Use o seu tempo
+? Ele joga em dois segundos e você tem dez minutos. O que fazer? = Pensar normalmente ; Jogar em dois segundos também ; Parar o relógio # Seu tempo é a sua vantagem.
+? Você está pior e ele sem tempo. Que lances ajudam? = Os que criam problemas novos ; Os que trocam tudo ; Os que repetem # Cada decisão custa segundos a ele.
+? Tentar ganhar só no relógio, com a posição ganha, é... = Um risco à toa ; Melhor que o mate ; Obrigatório # Jogue os bons lances e o resto vem.
+@avaliar-posicao
+- Material e reis | Peões e colunas | Casas e pior peça
+? Material igual, reis seguros. O que olhar em seguida? = Peões e colunas ; O relógio ; O nome da abertura # Siga a lista.
+? Você achou três fatos. Qual vira plano? = O mais importante e que você consegue explorar ; O primeiro ; Todos ao mesmo tempo # Um alvo por vez.
+? Dizer "estou melhor" basta? = Não, diga por quê ; Sim ; Só com motor # É o motivo que aponta o plano.

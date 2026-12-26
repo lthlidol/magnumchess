@@ -14,6 +14,12 @@
     return [...stops, { course, kind: "revisao" }, { course, kind: "prova" }];
   }
 
+  // answers that counted in the topics of a stop
+  function sums(s) {
+    const lib = MC.profile.get().library, all = s.concepts.map((c) => lib[c.id]).filter(Boolean), add = (k) => all.reduce((t, x) => t + x[k], 0);
+    return { ok: add("ok"), n: add("n"), min: Math.max(1, Math.round(add("ms") / 60000)) };
+  }
+
   const K = {
     stages: [], list: [], byId: {}, books: [], pass: 0, questions: 0,
 
@@ -31,10 +37,18 @@
         course.concepts.forEach((c) => (c.course = course));
         course.stops = split(course);
       });
+      // one exam for a whole stage, for those who already know it
+      K.stages.forEach((y, i) => (y.exam = { id: `etapa-${i + 1}`, name: y.title, stage: y, size: 20, pass: .8, concepts: y.courses.flatMap((c) => c.concepts) }));
     },
 
+    find: (id) => K.byId[id] || K.stages.map((y) => y.exam).find((e) => e.id === id),
     result: (course) => MC.profile.get().exams[course.id],
-    passed: (course) => !!(K.result(course) || {}).pass,
+    passed: (course) => (course.stage ? course.stage.courses.every(K.passed) : !!(K.result(course) || {}).pass),
+    // 1 = every topic begun, 2 = more than half of the exercises, 3 = all of them, with nothing missed left open
+    stars(s, srs = MC.srs.all()) {
+      const d = s.concepts.map((c) => MC.library.done(c, srs)), n = d.reduce((t, x) => t + x.n, 0), of = d.reduce((t, x) => t + x.of, 0);
+      return s.concepts.some((c) => MC.library.state(c, srs) === "novo") ? 0 : 1 + (n > of / 2) + (n === of && !d.some((x) => x.open));
+    },
     started(course, srs = MC.srs.all()) { return course.concepts.filter((c) => MC.library.state(c, srs) !== "novo").length; },
 
     // first course without a passed exam: its next new topic, or the exam when none is left. null = every exam passed
@@ -58,22 +72,23 @@
       const VERB = { "padrão": "reconhecer", regra: "aplicar", "técnica": "usar", final: "jogar", abertura: "jogar", "princípio": "seguir", conceito: "explicar", pensamento: "usar" }, by = {}, srs = MC.srs.all();
       s.concepts.forEach((c) => (by[VERB[c.type]] = by[VERB[c.type]] || []).push(c.name));
       const list = new Intl.ListFormat("pt-BR");
-      return { text: Object.entries(by).map(([v, names]) => `${v} ${list.format(names)}`).join("; "), missed: s.concepts.flatMap((c) => c.exercises).filter((x) => (srs["lib:" + x.id] || {}).miss).length };
+      return { text: Object.entries(by).map(([v, names]) => `${v} ${list.format(names)}`).join("; "), ...sums(s), missed: s.concepts.flatMap((c) => c.path).filter((x) => (srs["lib:" + x.id] || {}).miss).length };
     },
     after: (c) => c.course.concepts[c.course.concepts.indexOf(c) + 1] || null,
 
     // questions spread over the topics: a second one from a topic only after every topic gave one
     exam(course, rnd = Math.random) {
       const mix = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-      const piles = mix(course.concepts).map((c) => mix(MC.library.exercises.filter((x) => x.concept === c))), out = [];
+      const piles = mix(course.concepts).map((c) => mix(MC.library.exercises.filter((x) => x.concept === c && !x.drill))), out = [];
       for (let i = 0; piles.some((p) => p[i]); i++) piles.forEach((p) => p[i] && out.push(p[i]));
-      return out.slice(0, K.questions);
+      return out.slice(0, course.size || K.questions);
     },
-    needed: (n) => Math.ceil(n * K.pass),
+    needed: (n, course = K) => Math.ceil(n * (course.pass || K.pass)),
     // a passed exam stays passed
     finish(course, ok, n) {
-      const pass = ok >= K.needed(n);
-      if (pass || !K.passed(course)) MC.profile.set("exams." + course.id, { ok, n, pass, at: Date.now() });
+      const pass = ok >= K.needed(n, course);
+      if (course.stage) { if (pass) course.stage.courses.filter((c) => !K.passed(c)).forEach((c) => MC.profile.set("exams." + c.id, { ok, n, pass, at: Date.now() })); }
+      else if (pass || !K.passed(course)) MC.profile.set("exams." + course.id, { ok, n, pass, at: Date.now() });
       return pass;
     },
   };

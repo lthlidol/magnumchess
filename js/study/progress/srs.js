@@ -28,9 +28,10 @@
     state(id) { return read(SRS_KEY, {})[id] || null; },
 
     // success = solved with no hint/fail; updates box + due
-    record(id, success) {
+    // from = box where a new id starts: extra practice that goes well comes back only much later
+    record(id, success, from = 1) {
       const all = read(SRS_KEY, {});
-      const cur = all[id] || { box: 1, due: 0, seen: 0 };
+      const cur = all[id] || { box: from, due: 0, seen: 0 };
       const box = S.nextBox(cur.box, success), now = Date.now(), old = facts(all[id]);
       // right on the day of the mistake may be memory: it is recovered on another day
       const miss = !success ? now : old.miss && day(old.miss) === day(now) ? old.miss : 0;

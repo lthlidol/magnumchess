@@ -58,6 +58,7 @@
   <script src="js/screens/practice/think.js" defer></script>
   <script src="js/screens/progress/growth.js" defer></script>
   <script src="js/study/progress/backup.js" defer></script>
+  <script src="js/study/content/narrate.js" defer></script>
   <script src="js/study/content/library.js" defer></script>
   <script src="js/study/progress/skills.js" defer></script>
   <script src="js/study/content/course.js" defer></script>
@@ -510,6 +511,7 @@
         <div class="ctrl"><button id="co-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Virar</button><button id="co-analyse">Abrir na Análise</button></div>
         <div class="chips" id="co-steps"></div>
         <p class="lesson-text" id="co-ask"></p>
+        <span class="meter proven" id="co-bar" aria-hidden="true" hidden><i></i></span>
         <div class="library" id="co-opts"></div>
         <div class="status" role="status"><span class="dot" id="co-dot"></span><span id="co-status"></span></div>
         <div class="ctrl" id="co-help"><button id="co-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg><span>Dica<small>conta como erro</small></span></button><button id="co-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span>Ver resposta<small>conta como erro</small></span></button></div>
@@ -517,7 +519,7 @@
         <button class="primary" id="co-go">Continuar</button>
         <div class="meta" id="co-state"></div>
       </div>
-      <div class="block"><h2>Como funciona</h2><p id="co-how"></p><h3>Erro comum</h3><p id="co-mistakes"></p></div>
+      <div class="block"><h2>Como funciona</h2><p id="co-how"></p><h3>Passo a passo</h3><ol class="steps" id="co-pass"></ol><h3>Erro comum</h3><p id="co-mistakes"></p></div>
       <div class="block"><details><summary>Resumo e importância</summary><div><ul id="co-summary"></ul><p id="co-why"></p></div></details></div>
       <div class="block"><details><summary>Ligações e mais exercícios</summary><div>
         <div class="chips" id="co-related"></div>

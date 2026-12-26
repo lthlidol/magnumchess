@@ -9,9 +9,11 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 ## O curso
 
-São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
+São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, passo a passo, vários exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
 
 O Curso é uma trilha: cada disciplina vira paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, uma revisão do que você errou e a prova no fim. Ao fechar uma parada, o Magno diz o que você já sabe fazer. O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante ou ir direto à prova. "Ver tudo em lista" mostra as disciplinas como antes.
+
+Cada tópico tem de 5 a 15 exercícios, quase sempre 8: lances no tabuleiro, casas para clicar, perguntas sobre a ideia, lances para pôr em ordem e o exemplo repetido de memória. No exemplo, cada lance vem com o que ele faz. As teclas 1 a 9 respondem e Enter continua. No fim da prova dá para rever cada resposta, com a certa e o porquê.
 
 | Etapa | Disciplinas |
 | --- | --- |
@@ -20,7 +22,7 @@ O Curso é uma trilha: cada disciplina vira paradas curtas, de dois ou três tó
 | 3ª Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
 | 4ª Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
 
-No total: 218 conceitos, 451 exercícios, 4881 puzzles, 31 aulas e 3865 linhas de abertura.
+No total: 218 conceitos, 1944 exercícios, 4881 puzzles, 31 aulas e 3865 linhas de abertura.
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |

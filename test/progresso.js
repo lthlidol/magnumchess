@@ -8,7 +8,7 @@ global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { s
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
 const SOURCES = require("fs").readdirSync(__dirname + "/../js", { recursive: true }).sort((a, b) => a.startsWith("screens") - b.startsWith("screens")); // tower.js: the rules, not the screen
-for (const f of ["util", "profile", "lessons", "think", "growth", "backup", "srs", "coach", "tower", "cup", "habit", "library", "skills", "course", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
+for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "coach", "tower", "cup", "habit", "library", "skills", "course", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -195,7 +195,7 @@ assert.notEqual(day(22, 12).id, day(23, 12).id);
 // Biblioteca: opening is not studying, repeating at once proves nothing, mastery needs two different days
 const L = MC.library;
 const skillData = JSON.parse(fs.readFileSync(root + "data/library/competencies.json"));
-L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "data/library/" + m.file))), JSON.parse(fs.readFileSync(root + "data/library/pratica.json")), JSON.parse(fs.readFileSync(root + "data/library/integrados.json")));
+L.fill(libIndex, libIndex.modules.map((m) => JSON.parse(fs.readFileSync(root + "data/library/" + m.file))), JSON.parse(fs.readFileSync(root + "data/library/pratica.json")), JSON.parse(fs.readFileSync(root + "data/library/integrados.json")), JSON.parse(fs.readFileSync(root + "data/library/treino.json")), JSON.parse(fs.readFileSync(root + "data/library/fixacao.json")));
 MC.skills.fill(skillData);
 // Curso: every concept in one course, what a topic needs is never in a later course, exams and the next step
 const K = MC.course;
@@ -223,10 +223,34 @@ assert.deepEqual(MC.LESSONS.filter((l) => !K.list.some((x) => x.stops.some((s) =
   a.concepts.forEach((x) => x.exercises.forEach((y) => MC.srs.record("lib:" + y.id, false)));
   assert.equal(K.stopState(a), "feita");
   assert.equal(K.gain(a).missed, a.concepts.flatMap((x) => x.exercises).length);
+  assert.equal(K.stars(a), 1, "todos os tópicos começados: uma estrela");
   for (const s of K.list.flatMap((x) => x.stops)) if (s.concepts) assert(!K.gain(s).text.includes("undefined"), "tipo de conceito sem verbo");
   assert.deepEqual(states(), [b]);
   assert(K.due(K.list[0]).length && !K.due(K.list[1]).length, "erros voltam na disciplina deles");
   if (was === undefined) delete store.mc_srs_v1; else store.mc_srs_v1 = was;
+}
+// enough practice in every topic, and extra practice that goes well does not flood the review
+for (const x of L.all) assert(x.path.length >= 5 && x.steps.length === 3 && x.path.filter((y) => y.kind === "line").length >= 0, `${x.id}: ${x.path.length} exercícios`);
+{
+  const x = L.byId.garfo, y = x.extra[0], was = store.mc_srs_v1;
+  assert(L.record(y, true, 10).days >= 15);
+  assert.equal(L.state(x), "estudando");
+  L.record(x.extra[1], false, 10);
+  assert(L.errors().includes(x.extra[1]));
+  assert(K.exam(K.list[0]).every((q) => !q.drill) && L.pool(null, 0, []).every((q) => !q.drill), "só exercícios de uma resposta em provas e desafios");
+  if (was === undefined) delete store.mc_srs_v1; else store.mc_srs_v1 = was;
+  P.set("library", {}); P.set("libLog", []); P.set("evid", []);
+}
+// the exam of a whole stage
+{
+  const e = K.stages[0].exam;
+  assert.equal(K.find("etapa-1"), e);
+  assert.equal(K.exam(e).length, 20);
+  assert.equal(K.finish(e, 15, 20), false);
+  assert(!K.passed(e));
+  assert.equal(K.finish(e, 16, 20), true);
+  assert(K.stages[0].courses.every(K.passed) && K.next().course === K.stages[1].courses[0]);
+  P.set("exams", {});
 }
 assert.deepEqual([K.next().course.id, K.next().c], ["regras", K.list[0].concepts[0]]);
 assert.equal(K.finish(K.list[0], 6, 10), false);

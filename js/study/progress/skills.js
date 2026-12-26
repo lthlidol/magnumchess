@@ -21,7 +21,7 @@
       S.byId = Object.fromEntries(S.list.map((c) => [c.id, c]));
       const all = MC.library.exercises;
       all.forEach((x) => (x.comps = S.list.filter((c) => c.concepts.includes(x.concept.id) || c.tasks.includes(x.task)).map((c) => c.id)));
-      S.list.forEach((c) => (c.items = all.filter((x) => x.comps.includes(c.id))));
+      S.list.forEach((c) => (c.items = all.filter((x) => !x.drill && x.comps.includes(c.id))));
     },
     measurable: (c) => c.items.length + c.themes.length > 0,
 
@@ -29,7 +29,7 @@
     read(e) {
       if (e.by === "lib") {
         const x = MC.library.exById[e.id];
-        return x ? { ...e, level: x.level, kind: x.kind === "move" ? "a" : "r", comps: x.comps } : null;
+        return x ? { ...e, level: x.level, kind: x.kind === "move" || x.kind === "line" ? "a" : "r", comps: x.comps } : null;
       }
       return { ...e, level: e.d, kind: e.by === "vis" ? "r" : "a", comps: S.list.filter((c) => c.themes.some((t) => e.t.includes(t))).map((c) => c.id) };
     },

@@ -8,18 +8,42 @@
   const sid = (x) => "lib:" + x.id; // key in the spaced-repetition store
   let loading = null;
 
+  // Each example again, without arrow or text: first the shuffled moves are put in order, then the whole line is played from memory
+  function replays(c) {
+    return c.examples.flatMap((e, i) => {
+      const moves = e.game ? L.index.games[e.game].moves.split(" ") : e.line, line = e.game ? moves.slice(e.ply, e.ply + 8) : moves.slice(0, 10), n = i ? i + 1 : "";
+      if (line.length < 2) return [];
+      const base = { concept: c, level: c.level, extra: true, drill: true, task: 0, start: e.game ? moves.slice(0, e.ply).join(" ") : e.start, line, why: `Sequência: ${line.join(" ")}. ${c.summary[i % c.summary.length]}.` };
+      const from = c.examples.length > 1 ? `o exemplo ${i + 1}` : "o exemplo";
+      return [...(line.length > 3 ? [{ ...base, id: c.id + "-ordem" + n, kind: "order", ask: `Ponha em ordem os lances d${from}. Clique no primeiro, depois no segundo, até o fim.` }] : []),
+        { ...base, id: c.id + "-memoria" + n, kind: "line", ask: `De memória: repita ${from} no tabuleiro, com os lances dos dois lados.` }];
+    });
+  }
+  // idea, board, board, idea, board...: never two talks in a row while there is something to play
+  function arrange(c, asks, again) {
+    const e = c.examples[0], g = e.game && L.index.games[e.game], start = g ? g.moves.split(" ").slice(0, e.ply).join(" ") : e.start;
+    const talk = asks.map((x) => ({ ...x, concept: c, level: c.level, extra: true, drill: true, idea: true, task: 0, kind: "choice", start })), play = [...c.extra, ...again], out = [];
+    const each = Math.max(1, Math.round(play.length / (talk.length + 1)));
+    while (talk.length || play.length) out.push(...play.splice(0, talk.length ? each : play.length), ...talk.splice(0, 1));
+    return out;
+  }
+
   const L = {
     index: null, all: [], byId: {}, exercises: [], exById: {}, integrated: [], PIECES,
 
     // practice = extra exercises of a concept, each with its own level: they train, but the concept page and its mastery do not ask for them
     // integrated = one position asked in steps, each step measuring one competency
-    fill(index, lists, practice, integrated) {
+    // training = board exercises made by tools/treino.js; fixing = steps and quick questions of tools/fixacao
+    fill(index, lists, practice, integrated, training = [], fixing = {}) {
       L.index = index;
       L.all = index.modules.flatMap((m, i) => lists[i].map((c) => Object.assign(c, { module: m })));
       L.byId = Object.fromEntries(L.all.map((c) => [c.id, c]));
       L.all.forEach((c) => c.exercises.forEach((x) => Object.assign(x, { concept: c, level: c.level })));
       practice.forEach((x) => (x.concept = L.byId[x.concept]));
-      L.exercises = [...L.all.flatMap((c) => c.exercises), ...practice];
+      L.all.forEach((c) => { c.steps = (fixing[c.id] || {}).steps || []; c.extra = []; });
+      training.forEach((x) => { const c = L.byId[x.concept]; c.extra.push(Object.assign(x, { concept: c, level: c.level, extra: true, drill: x.kind === "line", task: x.task ?? (x.kind !== "move" ? 0 : x.accept[0].endsWith("#") && !x.then.length ? 1 : 2) })); });
+      L.all.forEach((c) => { c.extra = arrange(c, ((fixing[c.id] || {}).ask || []), replays(c)); c.path = [...c.exercises, ...c.extra, ...practice.filter((x) => x.concept === c).slice(0, 4)]; });
+      L.exercises = [...L.all.flatMap((c) => [...c.exercises, ...c.extra]), ...practice];
       L.integrated = integrated.map((g) => ({ ...g, steps: g.steps.map((s) => ({ ...s, id: `${g.id}-${s.comp}`, start: g.start, level: g.level, comps: [s.comp], step: true })) }));
       L.exById = Object.fromEntries([...L.exercises, ...L.integrated.flatMap((g) => g.steps)].map((x) => [x.id, x]));
     },
@@ -27,8 +51,8 @@
       const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
       return (loading = loading || json("data/library/index.json")
         .then(async (index) => {
-          const [skills, practice, integrated, course, ...lists] = await Promise.all([json("data/library/competencies.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
-          L.fill(index, lists, practice, integrated);
+          const [skills, training, fixing, practice, integrated, course, ...lists] = await Promise.all([json("data/library/competencies.json"), json("data/library/treino.json"), json("data/library/fixacao.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
+          L.fill(index, lists, practice, integrated, training, fixing);
           MC.skills.fill(skills);
           MC.course.fill(course);
         })
@@ -57,7 +81,7 @@
       }
       if (x.step) { MC.profile.evidence({ id: x.id, ok, by: "lib" }); return { counted: true }; } // not in the spaced review: a step alone makes no sense
       const counted = L.counts(x);
-      if (counted) { MC.srs.record(sid(x), ok); MC.profile.study(x.concept.id, x.id, ok, ms); }
+      if (counted) { MC.srs.record(sid(x), ok, x.extra ? 4 : 1); MC.profile.study(x.concept.id, x.id, ok, ms); }
       MC.profile.evidence({ id: x.id, ok, by: "lib" });
       return { counted, days: Math.max(0, Math.ceil((MC.srs.state(sid(x)).due - Date.now()) / DAY)) };
     },
@@ -65,10 +89,15 @@
     // "novo", "estudando", "rever" (something is due) or "dominado" (every exercise right twice, on different days)
     state(c, srs = MC.srs.all()) {
       const st = c.exercises.map((x) => srs[sid(x)]);
-      if (!st.some(Boolean)) return "novo";
-      if (st.some((s) => s && s.due <= Date.now())) return "rever";
+      const more = c.extra.map((x) => srs[sid(x)]);
+      if (![...st, ...more].some(Boolean)) return "novo";
+      if ([...st, ...more].some((s) => s && s.due <= Date.now())) return "rever";
       return st.every((s) => s && s.box >= 3) ? "dominado" : "estudando";
     },
+    // how many exercises of the topic were done, and whether a missed one still waits
+    done(c, srs = MC.srs.all()) { const st = c.path.map((x) => srs[sid(x)]).filter(Boolean); return { n: st.length, of: c.path.length, open: st.some((s) => s.miss) }; },
+    // the right answer, in words
+    answer: (x) => (x.kind === "move" ? x.accept.join(" ou ") : x.kind === "square" ? x.squares.join(", ") : x.kind === "choice" ? x.options[x.right] : x.line.join(" ")),
     // missed and not recovered yet, ready to be tried again
     errors: () => MC.srs.errors(L.exercises, sid),
     due() { const srs = MC.srs.all(); return L.exercises.filter((x) => srs[sid(x)] && srs[sid(x)].due <= Date.now()); },
@@ -94,7 +123,7 @@
 
     // exercises of one challenge (null = every one), up to a level, with the offline puzzles of the same theme
     pool(task, level, puzzles) { // puzzles come unconverted: fromPuzzle only for the one shown
-      const own = L.exercises.filter((x) => (!level || x.level <= level) && (task === null || x.task === task));
+      const own = L.exercises.filter((x) => !x.drill && (!level || x.level <= level) && (task === null || x.task === task));
       const themes = PUZZLES[task] || [];
       return own.concat(puzzles.filter((p) => (!level || MC.ratingLevel(p.rating) <= level) && p.themes.some((t) => themes.includes(t))).map((p) => ({ id: p.id, puzzle: p, level: MC.ratingLevel(p.rating), task })));
     },

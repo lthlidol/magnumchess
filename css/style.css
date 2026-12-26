@@ -306,6 +306,17 @@ html[data-theme="light"] .coins { color: var(--warning); }
 .item .icon { color: var(--primary); }
 .scroll { display: grid; gap: var(--s2); max-height: 380px; overflow-y: auto; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+#co-steps .chip { min-width: 38px; padding: 0 var(--s2); font-variant-numeric: tabular-nums; }
+#co-steps .chip.ok { border-color: var(--success); color: var(--success); }
+#co-steps .chip.err { border-color: var(--error); color: var(--error); }
+.answers { display: grid; gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+.answers li { display: grid; gap: var(--s2); padding-left: var(--s3); border-left: var(--px) solid var(--success); }
+.answers li.err { border-color: var(--error); color: var(--text); }
+.answers li.err h3 { color: var(--error); }
+.answers .chip { justify-self: start; }
+.steps { display: grid; gap: var(--s2); margin: 0; padding-left: var(--s5); }
+.steps li::marker { color: var(--primary); font-weight: 700; }
+.library.moves { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
 .chip { min-height: 38px; padding: 0 var(--s3); font-size: var(--fs-small); font-weight: 400; }
 @media (pointer: coarse) { .chip, .sheet td > * { min-height: var(--tap); } }
 .chip.on { border-color: var(--accent); background: var(--surface-2); font-weight: 600; }

@@ -29,7 +29,7 @@
   const DISC = { novo: "s0", estudando: "s1", rever: "s1", dominado: "s2" };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-  // ---------- One exercise on a board: move, square or choice ----------
+  // ---------- One exercise on a board: move, square, choice, line (every move of a sequence, by heart) or order (its moves, shuffled) ----------
   // p = id prefix of the screen; onDone(ok, ms) runs when the exercise ends
   // test = one try, nothing revealed and nothing recorded here (Diagnóstico)
   function player(p, board, onDone, test) {
@@ -41,11 +41,12 @@
       $(p + "-explain").hidden = !E.done || !E.x.concept;
     };
 
+    const bar = () => { const b = $(p + "-bar"); if (b) { b.hidden = !E.x.line; b.firstElementChild.style.setProperty("--v", E.x.line ? (100 * E.step) / E.x.line.length : 0); } };
     const time = () => Math.min(Date.now() - E.t0, 300000); // a forgotten tab is not study time
     E.load = function (x) {
       if (!test && !E.done && (E.failed || E.help)) L.record(E.x, false, time()); // left after a miss: it still counts
       Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, shown: false, done: false, checking: false, t0: Date.now() });
-      Object.assign(board.opts, { getGame: () => E.game, interactive: x.kind === "move", onMove, onSquare: x.kind === "square" ? onSquare : null });
+      Object.assign(board.opts, { getGame: () => E.game, interactive: x.kind === "move" || x.kind === "line", onMove, onSquare: x.kind === "square" ? onSquare : null });
       board.sel = board.hint = null;
       board.marks = [];
       board.flip = E.game.turn() === "b";
@@ -56,22 +57,25 @@
       // the right option comes first in the file, so shuffle
       const order = x.kind === "choice" ? x.options.map((o, i) => ({ o, i, r: Math.random() })).sort((a, b) => a.r - b.r) : [];
       $(p + "-opts").replaceChildren(...order.map(({ o, i }) => { const b = button("item", o, () => choose(b, i)); b.dataset.i = i; return b; }));
-      say({ move: "Faça o lance no tabuleiro.", square: "Clique na casa.", choice: "Escolha uma resposta." }[x.kind], "busy");
+      if (x.kind === "order") $(p + "-opts").replaceChildren(...x.line.map((s) => ({ s, r: Math.random() })).sort((a, b) => a.r - b.r).map(({ s }) => { const b = button("item", s, () => pickMove(b, s)); return b; }));
+      $(p + "-opts").classList.toggle("moves", x.kind === "order");
+      say(x.idea ? "Pergunta sobre a ideia. O tabuleiro só ilustra." : { move: "Faça o lance no tabuleiro.", square: "Clique na casa.", choice: "Escolha uma resposta.", line: `Jogue os ${x.line && x.line.length} lances, um lado e depois o outro.`, order: "Clique nos lances, na ordem em que acontecem." }[x.kind], "busy");
+      bar();
       buttons();
     };
 
-    function endTest(ok) {
+    function endTest(ok, given = "") {
       E.done = true;
       board.opts.interactive = false;
       board.opts.onSquare = null;
       MC.sound.fx("step"); // the same for right and wrong
-      onDone(ok, time());
+      onDone(ok, time(), given);
       return ok;
     }
-    function miss(text) { if (test) return endTest(false); E.failed = true; say(text, "err"); MC.effects.answer(board, false); return false; }
+    function miss(text, given) { if (test) return endTest(false, given); E.failed = true; say(text, "err"); MC.effects.answer(board, false); return false; }
 
-    function finish(late) {
-      if (test) return endTest(true);
+    function finish(late, given) {
+      if (test) return endTest(true, given);
       const ok = !E.failed && !E.help;
       E.done = true;
       if (!E.shown) MC.effects.answer(board, true);
@@ -88,10 +92,33 @@
       return true;
     }
 
-    const wanted = () => (E.step ? [E.x.then[E.step * 2 - 1]] : E.x.accept);
-    function advance() { // after a right move: play the reply, or end
+    const wanted = () => (E.x.line ? [E.x.line[E.step]] : E.step ? [E.x.then[E.step * 2 - 1]] : E.x.accept);
+    // one more move of a line is on the board: say what it does, then wait for the next
+    function along(before, mv) {
+      board.setLastMove(mv);
+      E.step++;
+      board.setArrow(null);
+      board.setHint(null);
+      bar();
+      if (E.step === E.x.line.length) return finish();
+      MC.sound.fx("step");
+      say(`${E.step} de ${E.x.line.length}. ${MC.tellMove(before, mv.san)}`, "busy");
+      return true;
+    }
+    // a move of the line that comes later is not a mistake of idea, only of order
+    const later = (san) => E.x.kind === "line" && E.x.line.slice(E.step).includes(san);
+    function pickMove(b, san) {
+      if (E.done) return;
+      if (san !== wanted()[0]) { miss(`${san} não é o ${E.step + 1}º lance. Tente outro.`); return; }
+      const before = new Chess(E.game.fen());
+      b.disabled = true;
+      b.classList.add("on");
+      b.append(el("span", "count", `${E.step + 1}º`));
+      along(before, E.game.move(san));
+    }
+    function advance(given) { // after a right move: play the reply, or end
       const reply = E.x.then[E.step * 2];
-      if (E.game.in_checkmate() || !reply) return finish();
+      if (E.game.in_checkmate() || !reply) return finish(false, given);
       board.setLastMove(E.game.move(reply));
       E.step++;
       board.setArrow(null);
@@ -106,12 +133,15 @@
       if (!wanted().includes(mv.san) && !(E.game.in_checkmate() && wanted()[0].endsWith("#"))) {
         const after = new Chess(E.game.fen());
         E.game.undo();
-        if (E.x.rule || E.x.puzzle) return miss(`${mv.san} não é a resposta. Tente de novo.`); // these have a single answer
+        if (later(mv.san)) { say(`${mv.san} faz parte da sequência, mas vem depois. Não contou como erro.`, "busy"); return false; }
+        if (E.x.line) return miss(`${mv.san} não é o ${E.step + 1}º lance. Tente de novo.`);
+        if (E.x.rule || E.x.puzzle) return miss(`${mv.san} não é a resposta. Tente de novo.`, mv.san); // these have a single answer
         judge(fen, mv.san, after);
         return false;
       }
+      if (E.x.line) return along(new Chess(fen), mv);
       board.setLastMove(mv);
-      return advance();
+      return advance(mv.san);
     }
     // a good move that is not the answer must not count as a mistake
     async function judge(fen, san, after) {
@@ -125,17 +155,17 @@
       E.checking = false;
       if (E.done || E.game.fen() !== fen) return; // the answer was shown meanwhile
       if (good) say(`${san} também é um bom lance, mas o exercício pede outra ideia. Não contou como erro.`, "busy");
-      else miss(`${san} não é a resposta. Tente de novo.`);
+      else miss(`${san} não é a resposta. Tente de novo.`, san);
     }
     function onSquare(sq) {
       if (E.done) return;
-      if (!E.x.squares.includes(sq)) return miss(`${sq} não é a casa pedida. Tente de novo.`);
+      if (!E.x.squares.includes(sq)) return miss(`${sq} não é a casa pedida. Tente de novo.`, sq);
       board.marks = E.x.squares;
-      finish();
+      finish(false, sq);
     }
     function choose(b, i) {
       if (E.done) return;
-      if (test) { endTest(i === E.x.right); return; }
+      if (test) { endTest(i === E.x.right, E.x.options[i]); return; }
       if (i !== E.x.right) { b.disabled = true; b.append(MC.icon("close")); miss("Não é essa. Tente de novo."); return; }
       mark();
       finish();
@@ -149,6 +179,10 @@
         if (wrong.length > 1) { wrong[0].disabled = true; say("Uma opção errada saiu da lista.", "busy"); } else E.solve();
       } else if (E.x.kind === "square") {
         if (E.help > 1) E.solve(); else say(`Procure na coluna ${E.x.squares[0][0]}.`, "busy");
+      } else if (E.x.kind === "order") {
+        const b = [...$(p + "-opts").children].find((x) => !x.disabled && x.firstChild.textContent === wanted()[0]);
+        b.focus();
+        say(`O ${E.step + 1}º lance é ${wanted()[0]}.`, "busy");
       } else {
         const mv = E.game.moves({ verbose: true }).find((m) => m.san === wanted()[0]);
         if (board.hint === mv.from) { board.setArrow(mv.from + mv.to); say("Dica: este é o lance.", "busy"); }
@@ -160,6 +194,7 @@
       E.failed = E.shown = true;
       if (E.x.kind === "choice") mark();
       else if (E.x.kind === "square") board.marks = E.x.squares;
+      else if (E.x.line) { E.x.line.slice(E.step).forEach((s) => board.setLastMove(E.game.move(s))); E.step = E.x.line.length; bar(); $(p + "-opts").replaceChildren(); }
       else [wanted()[0], ...E.x.then.slice(E.step * 2)].forEach((s) => board.setLastMove(E.game.move(s)));
       finish(late);
     };
@@ -274,8 +309,8 @@
     C.ply = Math.max(0, Math.min(C.line.length, ply));
     C.free = false;
     C.game = L.game(C.base);
-    let last = null;
-    C.line.slice(0, C.ply).forEach((s) => (last = C.game.move(s)));
+    let last = null, before = null;
+    C.line.slice(0, C.ply).forEach((s, i) => { if (i === C.ply - 1) before = new Chess(C.game.fen()); last = C.game.move(s); });
     const next = C.line[C.ply] && C.game.moves({ verbose: true }).find((m) => m.san === C.line[C.ply]);
     if (C.line.length && C.ply === C.line.length) markSeen();
     C.board.sel = C.board.hint = null;
@@ -284,7 +319,7 @@
     C.board.render();
     C.board.setArrow(next ? next.from + next.to : null);
     navState();
-    $("co-status").textContent = !C.line.length ? "" : `Lance ${C.ply} de ${C.line.length}` + (last ? `: ${last.san}` : "") + (next ? `. A seta mostra o próximo, ${C.line[C.ply]}.` : ". Fim do exemplo.");
+    $("co-status").textContent = !C.line.length ? "" : `Lance ${C.ply} de ${C.line.length}` + (last ? `, ${last.san}. ${MC.tellMove(before, last.san)}` : ".") + (next ? ` A seta mostra o próximo, ${C.line[C.ply]}.` : " Fim do exemplo.");
     $("co-dot").className = "dot";
   }
   function markSeen() { if (!MC.profile.get().seen[C.c.id]) MC.profile.set("seen." + C.c.id, true); }
@@ -307,18 +342,28 @@
     return true;
   }
 
+  // examples with an eye, exercises by number: green = right at the first try, pink = missed and still to recover
+  function renderSteps() {
+    const srs = MC.srs.all(), exs = C.c.examples.length;
+    $("co-steps").replaceChildren(...C.steps.map((x, n) => {
+      const st = x.kind && srs["lib:" + x.id], b = button("chip" + (n === C.i ? " on" : "") + (st ? (st.miss ? " err" : " ok") : ""), n < exs ? undefined : n - exs + 1, () => openStep(n));
+      if (n < exs) b.append(MC.icon("eye"));
+      b.setAttribute("aria-label", (n < exs ? `Exemplo ${n + 1}` : `Exercício ${n - exs + 1}`) + (st ? (st.miss ? ", errado" : ", feito") : ""));
+      if (n === C.i) b.setAttribute("aria-current", "step");
+      return b;
+    }));
+  }
+
   function openStep(i) {
     C.i = i;
     const s = C.steps[i], exercise = !!s.kind, exs = C.c.examples.length;
-    $("co-steps").replaceChildren(...C.steps.map((x, n) => {
-      const b = button("chip" + (n === i ? " on" : ""), n < exs ? (exs > 1 ? `Exemplo ${n + 1}` : "Exemplo") : `Exercício ${n - exs + 1}`, () => openStep(n));
-      if (n === i) b.setAttribute("aria-current", "step");
-      return b;
-    }));
+    renderSteps();
     $("co-help").hidden = !exercise;
     $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : C.c.stop.concepts.at(-1) !== C.c ? "Próximo tópico" : "Fechar a parada";
     $("co-go").classList.toggle("primary", !exercise);
     $("co-explain").hidden = true;
+    $("co-bar").hidden = true;
+    renderState();
     if (exercise) { C.ex.load(s); navState(); return; }
     Object.assign(C.board.opts, { getGame: () => C.game, onMove: tryMove, onSquare: null, interactive: true });
     const g = s.game && L.index.games[s.game];
@@ -335,7 +380,8 @@
 
   function renderState() {
     const p = MC.profile.get().library[C.c.id];
-    $("co-state").textContent = `Situação: ${STATES[L.state(C.c)]}.` + (p ? ` Acertos de primeira: ${p.ok} de ${p.n}.` : " Resolva os exercícios para registrar progresso.");
+    const n = C.i - C.c.examples.length;
+    $("co-state").textContent = (n >= 0 ? `Exercício ${n + 1} de ${C.c.path.length}. ` : `${C.c.path.length} exercícios depois do exemplo. `) + `Situação: ${STATES[L.state(C.c)]}.` + (p ? ` Acertos de primeira: ${p.ok} de ${p.n}.` : " Resolva os exercícios para registrar progresso.");
   }
 
   // the first topic of a stage opens the stage too
@@ -351,7 +397,7 @@
     const id = location.hash.split("/")[1];
     if (!C.board) {
       C.board = new MC.Board($("co-board"), $("co-arrowLayer"), { getGame: () => C.game, onMove: tryMove, choosePromo: true });
-      C.ex = player("co", C.board, () => { renderState(); $("co-go").classList.add("primary"); if (C.i === C.steps.length - 1) MC.effects.scene("done", "Tópico concluído", C.c.name); });
+      C.ex = player("co", C.board, () => { renderState(); renderSteps(); $("co-go").classList.add("primary"); if (C.i === C.steps.length - 1) MC.effects.scene("done", "Tópico concluído", C.c.name); });
       $("co-first").onclick = () => showPly(0);
       $("co-prev").onclick = () => showPly(C.free ? C.ply : C.ply - 1);
       $("co-next").onclick = () => showPly(C.free ? C.ply : C.ply + 1);
@@ -381,20 +427,30 @@
     $("co-names").textContent = `Nome internacional: ${c.intl}.` + (c.aka.length ? ` Também chamado de: ${c.aka.join(", ")}.` : "");
     $("co-why").textContent = c.why;
     $("co-how").textContent = c.how;
+    $("co-pass").replaceChildren(...c.steps.map((t) => el("li", "", t)));
     $("co-mistakes").textContent = c.mistakes;
     MC.listen.show($("co-listen"), ["def", "how", "mistakes", "why"].map((k) => [`${c.id}-${k}`, $("co-" + k)]));
     $("co-summary").replaceChildren(...c.summary.map((t) => el("li", "", t)));
     $("co-requires").replaceChildren(...(c.requires.length ? links(c.requires) : [el("p", "note", "Nenhum. Pode começar por aqui.")]));
     $("co-related").replaceChildren(...links(c.related));
-    const more = [], extra = L.exercises.filter((x) => x.concept === c && !c.exercises.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
+    const more = [], extra = L.exercises.filter((x) => x.concept === c && !c.path.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
     if (comp) more.push(button("", "Mais exercícios em Desafios", () => MC.openChallenges("c:" + comp.id)));
     if (c.lesson) more.push(button("", "Fazer a aula", () => MC.openLesson(c.lesson)));
     if (c.theme) more.push(button("", "Puzzles deste tema", () => MC.openPuzzles(c.theme)));
     if (c.opening) more.push(button("", "Ver na árvore de aberturas", () => MC.openOpening(c.opening)));
     $("co-more").replaceChildren(...more);
-    if (C.c !== c) { C.c = c; C.steps = [...c.examples, ...c.exercises]; openStep(0); begin(c); }
+    if (C.c !== c) { C.c = c; C.steps = [...c.examples, ...c.path]; openStep(0); begin(c); }
     renderState();
   };
+
+  // 1 to 9 answer, Enter goes on: in the topics, in Desafios and in the exams
+  document.addEventListener("keydown", (e) => {
+    const on = document.querySelector(".section.on"), [p, go] = { "tab-conceito": ["co", "co-go"], "tab-desafios": ["de", "de-new"], "tab-prova": ["pr"] }[on && on.id] || [];
+    if (!p || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.closest("input, select, textarea, dialog, .board")) return;
+    const opts = $(p + "-opts");
+    if (/^[1-9]$/.test(e.key)) { const b = opts.children[e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
+    else if (e.key === "Enter" && go && (!e.target.closest("button, a, summary") || opts.contains(e.target)) && !$(go).disabled && (p === "co" ? !C.steps[C.i].kind || C.ex.done : D.ex && D.ex.done)) { e.preventDefault(); $(go).click(); }
+  });
 
   // ---------- Desafios ----------
   const D = { board: null, ex: null, x: null, puzzles: [], run: null, left: 0, timer: 0 };

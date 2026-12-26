@@ -1,0 +1,120 @@
+@abertas
+- Peão em e4 e cavalo em f3 | Bispo para c4, b5 ou jogue d4 | Roque cedo
+? Por que os roques costumam ser curtos e rápidos nessas partidas? = As peças da ala do rei saem logo ; É proibido o longo ; O centro fica travado # Cavalo e bispo do rei saem nos primeiros lances.
+? Que ponto fraco os dois lados vigiam no começo? = f7 e f2 ; a7 e a2 ; h7 e h2 # Só o rei defende essas casas.
+? Depois de 1. e4 e5, qual lance ataca um peão e desenvolve? = Nf3 ; h4 ; a3 # O cavalo mira e5.
+@semiabertas
+- Descubra a resposta preta | Ache a ruptura dela | Ocupe o centro com calma
+? 1. e4 e6 prepara que avanço? = d5 ; f5 ; a5 # É a Francesa: o peão de e apoia d5.
+? 1. e4 c5 disputa que casa? = d4 ; f4 ; h4 # O peão de c a vigia de lado.
+? O que essas defesas têm em comum? = Evitam a simetria ; Perdem um peão ; Impedem o roque # Os dois lados terão peões diferentes.
+@fechadas
+- Peões em d4 e c4 | Cavalos para c3 e f3 | Decida se troca em d5
+? Por que c4 não é um sacrifício de verdade no Gambito da Dama? = As brancas recuperam o peão ; O peão não pode ser tomado ; Dá mate # Segurar o peão costuma custar caro às pretas.
+? Qual peça preta costuma ter mais trabalho depois de e6? = O bispo de c8 ; O cavalo de g8 ; A torre de h8 # O próprio peão fecha a diagonal dele.
+? Depois de 1. d4 d5, por que e4 é mais difícil que na abertura aberta? = d5 controla e4 ; É ilegal ; O rei está em xeque # O avanço precisa de preparo.
+@semifechadas
+- Cavalo em f6 controla e4 | Escolha fianqueto ou cravada | Ataque o centro depois
+? O que 1... Nf6 impede de imediato? = e4 ; c4 ; Nf3 # O cavalo controla a casa.
+? Nas defesas índias, como as pretas tratam o centro? = Controlam de longe e atacam depois ; Ocupam com três peões já ; Ignoram # Primeiro peças, depois o golpe de peão.
+? Que avanços pretos atacam o centro de d4? = c5 e e5 ; a5 e h5 ; g5 e b6 # Os dois encostam no peão.
+@irregulares
+- Veja o que o lance controla | Jogue pelo centro | Não tente punir à força
+? Ele começou com 1. b3. O que é uma boa resposta? = Ocupar o centro com e5 ou d5 ; Avançar a5 e h5 ; Atacar com a dama # Princípios servem contra qualquer começo.
+? O que 1. Nf3 mantém em aberto? = Várias aberturas ; Só uma ; Nenhuma # Pode virar d4, c4 ou um fianqueto.
+? Um lance estranho é sempre um erro? = Não, veja o que ele controla ; Sim ; Só o das pretas # Julgue pelo centro e pelo rei.
+@italiana
+- e4, Nf3, Bc4 | c3 e d3, ou c3 e d4 | Roque e leve a torre para e1
+? Para que ponto aponta o bispo de c4? = f7 ; h7 ; a7 # A casa só tem o rei como defensor.
+? Por que jogar c3? = Preparar d4 ; Soltar a dama para a3 ; Impedir o roque preto # O peão recaptura no centro.
+? As pretas atacam e4 com Nf6. Que lance tranquilo defende? = d3 ; h4 ; Ke2 # Apoia e4 e abre o bispo de c1.
+@ruy
+- e4, Nf3, Bb5 | Recue para a4 depois de a6 | Prepare c3 e d4
+? Por que o bispo vai a b5 e não captura logo? = Pressiona quem defende e5 ; Dá xeque ; Troca as damas # O cavalo de c6 guarda e5.
+? As pretas jogam a6. Qual resposta mantém a pressão? = Ba4 ; Bf1 ; Bd3 # O bispo segue mirando c6.
+? Na variante das trocas, o que as brancas dão e o que causam? = Dão o bispo e dobram peões ; Dão um peão e ganham a dama ; Dão o roque # Bxc6 dxc6 muda a estrutura.
+@escocesa
+- Jogue d4 já no terceiro lance | Retome com o cavalo | Desenvolva com ganho de tempo
+? O que a Escocesa faz com o centro? = Abre cedo ; Fecha ; Deixa para o final # O peão de d4 é trocado no quarto lance.
+? As pretas atacam o cavalo de d4 com Bc5. O que serve? = Be3, defendendo e desenvolvendo ; h3 ; Ke2 # Um lance, duas funções.
+? Por que não retomar em d4 com a dama? = O cavalo de c6 a ataca ; A dama fica cravada ; É ilegal # Ela perderia tempo.
+@siciliana
+- Brancas: Nf3 e d4 | Pretas: troque em d4 | Use a coluna c
+? Que troca marca a Siciliana Aberta? = Peão de c preto pelo de d branco ; Dama por dama ; Bispo por cavalo # Daí vem a maioria central das pretas.
+? O que as brancas ganham nessa troca? = Desenvolvimento e espaço ; Um peão ; A coluna c # Costumam atacar antes.
+? Para que serve a6 na Najdorf? = Controlar b5 ; Atacar o rei ; Tirar a torre # Nenhum cavalo ou bispo entra ali.
+@francesa
+- e6 e d5 | Ataque d4 com c5 | Resolva o bispo de c8
+? Depois de 3. e5, que peões formam a cadeia branca? = d4 e e5 ; e4 e f5 ; c4 e d5 # A base é d4.
+? Por que o bispo de c8 sofre? = O peão de e6 fecha a diagonal ; Não pode sair por regra ; Fica cravado # É o preço da solidez.
+? Que peças pretas ajudam c5 a atacar d4? = Cavalo em c6 e dama em b6 ; Torre em h8 ; Bispo em c8 # Todas miram o mesmo peão.
+@caro-kann
+- c6 e d5 | Tire o bispo de c8 | Só depois jogue e6
+? Que vantagem a Caro-Kann tem sobre a Francesa? = O bispo de c8 pode sair ; Ganha um peão ; O rei não precisa rocar # O peão de c6 não fecha a diagonal dele.
+? Depois de dxe4 e Nxe4, que lance ataca o cavalo e desenvolve? = Bf5 ; a6 ; h6 # O bispo sai com ganho de tempo.
+? Qual o preço de c6? = O cavalo de b8 perde a melhor casa ; O rei fica exposto ; Um peão # c6 está ocupada pelo peão.
+@gambito-dama
+- c4 pressiona d5 | Pretas: apoie com e6 ou c6, ou aceite | Não se agarre ao peão
+? No Gambito Aceito, qual a boa ideia das pretas? = Devolver o peão e desenvolver ; Defender com b5 a todo custo ; Atacar com a dama # Segurar o peão abre buracos.
+? A diferença entre e6 e c6 está em que peça? = No bispo de c8 ; Na torre de a8 ; No rei # Com c6 ele ainda pode sair.
+? Que casa as brancas ganham se as pretas trocam em c4? = e4 livre para avançar ; h4 ; a4 apenas # O peão de d5 já não a controla.
+@londres
+- Bispo para f4 | Peões em e3 e c3 | Cavalo a caminho de e5
+? Por que tirar o bispo antes de e3? = O peão de e3 fecharia a diagonal ; O bispo daria xeque ; Para rocar longo # Ordem de lances importa.
+? Que casa central o esquema quer dominar? = e5 ; c5 ; g5 # Peão de d4, bispo e cavalo olham para ela.
+? As pretas atacam d4 com c5. Qual lance do esquema apoia? = c3 ; g4 ; a4 # O peão recaptura se houver troca.
+@india-rei
+- Nf6, g6, Bg7, d6 e roque | Golpeie com e5 | Se fechar, ataque com f5
+? As pretas deixam o centro às brancas. Qual a intenção? = Atacá-lo depois ; Jogar só na borda ; Trocar as damas # Centro grande também é alvo.
+? Para onde aponta o bispo de g7? = d4 e b2 ; c8 e a6 ; h7 # É a grande diagonal.
+? As brancas fecharam com d5. Por onde vêm as pretas? = Pela ala do rei ; Pela coluna d ; Pela ala da dama # A cadeia d6 e e5 aponta para lá.
+@inglesa
+- c4 controla d5 | Cavalo em c3 e bispo em g2 | Escolha quando avançar no centro
+? Que casa o bispo de g2 ajuda a controlar? = d5 ; d4 ; f4 # Ela está na grande diagonal clara.
+? Por que a Inglesa é flexível? = Pode virar outras aberturas ; Não tem teoria ; Evita trocas # Com d4 pode entrar no Gambito da Dama.
+? 1. c4 ocupa o centro com peão? = Não, controla de lado ; Sim ; Só depois do roque # c4 não é casa central.
+@fianqueto
+- Avance o peão do cavalo uma casa | Ponha o bispo na grande diagonal | Não troque esse bispo à toa
+? O rei rocou atrás do fianqueto e o bispo foi trocado. O que ficou fraco? = As casas da cor dele ; A coluna a ; Nada # O peão avançado já não as defende.
+? Que avanço seu pode tapar o bispo de g2? = e4 ; a4 ; h4 # O peão ocupa a diagonal.
+? Por que o fianqueto combina com deixar o centro ao rival? = O bispo o ataca de longe ; O centro não importa ; O rival não pode rocar # Pressão à distância.
+@roques-opostos
+- Avance peões contra o rei dele | Abra uma coluna | Não mexa nos seus peões do roque
+? Por que você pode avançar esses peões sem medo? = O seu rei está do outro lado ; Eles não podem ser tomados ; O centro sumiu # Eles não são o abrigo do seu rei.
+? Você pode ganhar um peão ou abrir a coluna contra o rei dele. O que costuma valer mais? = Abrir a coluna ; O peão ; Trocar as damas # Tempo e linhas valem mais que um peão.
+? O que torna perigoso jogar h3 com o seu rei em g1? = Vira ponto de contato para g4 ; Perde o roque ; Dá xeque # O peão avançado ajuda a abrir a linha.
+@rei-centro
+- Veja se o rei dele pode rocar | Abra o centro | Traga as torres com ganho de tempo
+? Como impedir o roque curto dele? = Atacar f8 com um bispo ; Atacar a8 ; Avançar o peão de a # O rei não passa por casa atacada.
+? O seu rei ainda está em e1 e o centro vai abrir. O que fazer? = Rocar antes ; Abrir você mesmo ; Caçar um peão # O perigo vale para os dois.
+? Vale entregar um peão para abrir a coluna e contra o rei em e8? = Muitas vezes, se você está desenvolvido ; Nunca ; Só no final # Linha aberta e rei parado é a hora do ataque.
+@dama-cedo
+- Desenvolva uma peça | Ataque a dama com ela | Continue até ficar à frente
+? A dama preta está em d5 depois de exd5 Qxd5. Que lance desenvolve e ataca? = Nc3 ; a3 ; h4 # O cavalo ganha um tempo.
+? Quando sair cedo com a dama é aceitável? = Quando ela não pode ser atacada com ganho ; Sempre ; Nunca # O problema é o tempo perdido.
+? Ele tenta mate em f7 com a dama em h5. O que ter em mente? = Defender e5 e f7 antes de caçá-la ; Atacá-la com qualquer peão ; Rocar longo # Primeiro a ameaça, depois o contra-ataque.
+@armadilhas-abertura
+- Pergunte por que está de graça | Olhe f7 e f2 | Veja a sua dama e o seu rei
+? Uma peça está cravada contra a dama e o rival joga como se ela não pudesse sair. Que perigo ele corre? = Ela sair com ameaça maior ; Nenhum ; Empate # É o truque de muitas armadilhas.
+? Sua dama foi buscar um peão em b2. Qual a primeira conferência? = Se ela consegue voltar ; Se o peão era branco ; Se dá para rocar # Dama sem saída perde a partida.
+? Qual a melhor defesa contra armadilhas que você não conhece? = Desenvolver e calcular capturas ; Decorar todas ; Jogar rápido # Princípios evitam a maioria.
+@mate-pastor
+- Veja dama e bispo mirando f7 | Defenda f7 | Desenvolva atacando a dama
+? Dama em h5 e bispo em c4, peão preto em e5. Além de f7, o que a dama ameaça? = e5 ; a7 ; d8 # Defenda os dois pontos.
+? Depois que a ameaça é defendida, quem costuma ficar melhor? = Quem desenvolveu peças ; Quem saiu com a dama ; Ninguém nunca # A dama vai perder tempo.
+? No mate do louco, que lances das brancas abrem o rei? = f3 e g4 ; d4 e c4 ; Nf3 e Bc4 # A diagonal até e1 fica sem guarda.
+@transposicao
+- Compare a posição, não a ordem | Veja que casas faltam | Decida se quer entrar
+? 1. Nf3 d5 2. d4 chega à mesma posição que... = 1. d4 d5 2. Nf3 ; 1. e4 e5 2. Nf3 ; 1. c4 c5 # Só mudou a ordem.
+? Para que um jogador muda a ordem de propósito? = Evitar uma linha de que não gosta ; Ganhar tempo no relógio ; Confundir o árbitro # Entra na posição por outra porta.
+? O que estudar para reconhecer transposições? = Estruturas de peões ; Só nomes ; Só armadilhas # A estrutura mostra onde você está.
+@gambito
+- Veja quantos lances ele ganha | Desenvolva antes de tudo | Devolva o peão se ajudar
+? Você jogou um gambito. O que não pode fazer? = Jogar devagar ; Desenvolver ; Abrir linhas # O tempo é o que você comprou.
+? Aceitou o gambito e está atrás no desenvolvimento. Que troca ajuda? = Trocar peças atacantes ; Trocar peões do seu roque ; Nenhuma # Menos atacantes, menos ataque.
+? O gambito foi recusado. Você perdeu algo? = Em geral, não ; Sim, a partida ; Sim, um peão # O peão continua ali.
+@cunha-e5
+- Confira se e5 ataca o cavalo | Conte quem defende e5 | Traga peças para a ala do rei
+? Que casa o peão de e5 tira do cavalo rival? = f6 ; c6 ; h5 # É a melhor casa de defesa do roque.
+? Que avanço preto costuma atacar a cunha de lado? = f6 ; a6 ; h6 # Ele encosta no peão de e5.
+? O peão foi a e5 e está atacado três vezes e defendido uma. O que houve? = Avanço prematuro ; Vantagem de espaço ; Cunha perfeita # Sem apoio, ele cai.

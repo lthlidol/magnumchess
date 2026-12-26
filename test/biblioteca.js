@@ -6,6 +6,7 @@ const DIR = __dirname + "/../data/library/", index = JSON.parse(fs.readFileSync(
 const all = index.modules.flatMap((m) => JSON.parse(fs.readFileSync(DIR + m.file)).map((c) => ({ ...c, module: m })));
 const practice = JSON.parse(fs.readFileSync(DIR + "pratica.json"));
 const integrated = JSON.parse(fs.readFileSync(DIR + "integrados.json"));
+const training = JSON.parse(fs.readFileSync(DIR + "treino.json")), fixing = JSON.parse(fs.readFileSync(DIR + "fixacao.json"));
 const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 // start = FEN, or SAN moves from the initial position ("" = initial position)
@@ -56,7 +57,8 @@ const quick = () => {
     assert(index.challenges[x.task] && x.ask && x.why, x.id + ": campos");
     const g = load(x.start, x.id);
     if (x.kind === "choice") { assert(x.options.length >= 3 && new Set(x.options).size === x.options.length && x.options[x.right], x.id + ": opções"); }
-    else if (x.kind === "square") x.squares.forEach((s) => assert(/^[a-h][1-8]$/.test(s), x.id));
+    else if (x.kind === "square") { assert(x.squares.length, x.id); x.squares.forEach((s) => assert(/^[a-h][1-8]$/.test(s), x.id)); }
+    else if (x.kind === "line") { assert(x.line.length > 1, x.id); play(g, x.line, x.id); }
     else {
       for (const m of x.accept) { play(g, [m], x.id); g.undo(); }
       if (x.then.length) { assert.equal(x.accept.length, 1, x.id); assert(x.then.length % 2 === 0, x.id + ": a linha termina no lance do aluno"); play(g, [x.accept[0], ...x.then], x.id); }
@@ -88,6 +90,8 @@ const quick = () => {
     for (const x of c.exercises) check(() => exercise(x));
   }
   for (const x of practice) check(() => { assert(all.some((c) => c.id === x.concept), x.id + ": conceito"); assert(x.level >= 1 && x.level <= 5, x.id + ": nível"); exercise(x); });
+  for (const x of training) check(() => { assert(ids.has(x.concept) && x.rule, x.id); exercise({ task: 0, ...x }); });
+  for (const id of ids) check(() => { assert.equal(fixing[id].steps.length, 3, id); fixing[id].ask.forEach((x) => exercise({ ...x, kind: "choice", task: 0, start: "" })); });
   for (const g of integrated) check(() => {
     assert.equal(new Set(g.steps.map((s) => s.comp)).size, g.steps.length, g.id);
     g.steps.forEach((s) => { assert(skills.list.some((c) => c.id === s.comp), g.id); exercise({ task: 0, ...s, id: `${g.id}-${s.comp}`, start: g.start }); });
