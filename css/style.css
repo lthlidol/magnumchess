@@ -367,7 +367,7 @@ html[data-theme="light"] .count b { color: var(--primary); }
 .item .icon { color: var(--primary); }
 .scroll { display: grid; gap: var(--s2); max-height: 380px; overflow-y: auto; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
-#co-steps .chip { min-width: 38px; padding: 0 var(--s2); font-variant-numeric: tabular-nums; }
+#co-steps .chip { min-width: var(--tap); padding: 0 var(--s2); font-variant-numeric: tabular-nums; }
 #co-steps .chip.ok { border-color: var(--success); color: var(--success); }
 #co-steps .chip.err { border-color: var(--error); color: var(--error); }
 .answers { display: grid; gap: var(--s4); margin: 0; padding: 0; list-style: none; }
@@ -676,7 +676,6 @@ body:has(#tab-licao.on), body:has(#tab-licao.on) main { padding-bottom: 0; }
 .end dd { margin: 0; font: 700 var(--fs-h2)/1.3 var(--font-display); }
 .end .three { justify-content: center; } .end .three .icon { width: 56px; height: 56px; }
 .end .primary { min-height: 56px; }
-@media (pointer: coarse), (max-width: 860px) { button.chip { min-width: var(--tap); } }
 
 /* Partida on a phone: X, who is on the other side and the clocks take the place of the header */
 @media (max-width: 860px) and (min-height: 501px) {
