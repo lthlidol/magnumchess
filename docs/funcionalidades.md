@@ -136,7 +136,7 @@ O que dá vida às telas.
   - **Entrada de torre:** na primeira visita do dia ao Início.
   - **Brilho nos óculos:** no primeiro puzzle da visita. Nos outros, só uma estrela pisca no rosto dele, por 8 segundos ou até a resposta.
   - **Toc, toc na tela:** quando algo é liberado, antes de ele contar o que é. Durante prova ou diagnóstico, espera o fim.
-  - **Aplauso das ameias:** em três respostas certas seguidas, uma vez por visita, e depois a cada dez. Não aparece em Reflexos.
+  - **Aplauso das ameias:** em três respostas certas seguidas, uma vez por visita, e depois a cada dez, com a contagem certa na fala. Não aparece em Reflexos.
   - **Desce ao tabuleiro:** ao começar a lição "Como a torre se move", uma vez por visita.
   - **Cochilo e susto:** depois de 3 minutos sem ação, só em telas sem tabuleiro e sem texto longo. Dorme até alguém agir.
   - **Festa do xeque-mate:** ao vencer por mate na Partida e no Campeonato. A Torre tem festa própria.

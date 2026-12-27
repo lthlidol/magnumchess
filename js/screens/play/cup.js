@@ -21,7 +21,7 @@
     $("ch-modes").replaceChildren(...Object.entries(C.MODES).map(([id, m]) => chip($("ch-modes"), m.name, m.icon, id === S.mode, () => { S.mode = id; S.mins = m.mins[0]; })));
     $("ch-about").textContent = mode.about;
     $("ch-mins").hidden = mode.mins.length < 2;
-    $("ch-mins").replaceChildren(...mode.mins.map((n) => chip($("ch-mins"), `${n} minutos`, null, n === S.mins, () => { S.mins = n; })));
+    $("ch-mins").replaceChildren(...mode.mins.map((n) => chip($("ch-mins"), MC.notes.times(n, "minuto", "minutos"), null, n === S.mins, () => { S.mins = n; })));
     $("ch-tips").replaceChildren(...mode.tips.map((t) => el("li", "", t)));
     const steps = mode.steps.map(([text, go, done]) => ({ text, go, done: !!done(p, rec) }));
     $("ch-ready").textContent = `Preparação ${steps.filter((s) => s.done).length}/${steps.length}`;

@@ -20,7 +20,8 @@
       S.list = data.list;
       S.byId = Object.fromEntries(S.list.map((c) => [c.id, c]));
       const all = MC.library.exercises;
-      all.forEach((x) => (x.comps = S.list.filter((c) => c.concepts.includes(x.concept.id) || c.tasks.includes(x.task)).map((c) => c.id)));
+      const stars = Object.values(MC.library.exById).filter((x) => x.kind === "stars"); // of the lessons: they are not in the list, and their answers count too
+      [...all, ...stars].forEach((x) => (x.comps = S.list.filter((c) => c.concepts.includes(x.concept.id) || c.tasks.includes(x.task)).map((c) => c.id)));
       S.list.forEach((c) => (c.items = all.filter((x) => !x.drill && x.comps.includes(c.id))));
     },
     measurable: (c) => c.items.length + c.themes.length > 0,
@@ -125,7 +126,7 @@
         ...rows.filter((r) => r.due).sort((a, b) => b.due - a.due).slice(0, 1)
           .map((r) => ({ c: r.c, why: r.due > 1 ? `${r.due} exercícios já podem ser revistos.` : "Um exercício já pode ser revisto." })),
         ...rows.filter((r) => r.st.score === null && r.c.level <= now)
-          .map((r) => ({ c: r.c, why: `${r.st.n ? `Faltam ${MIN - r.st.n} respostas para ter nota` : "Ainda sem dados"}. Faz parte de: ${S.levels[r.c.level - 1].title.toLowerCase()}.` })),
+          .map((r) => ({ c: r.c, why: `${r.st.n ? (MIN - r.st.n === 1 ? "Falta 1 resposta para ter nota" : `Faltam ${MIN - r.st.n} respostas para ter nota`) : "Ainda sem dados"}. Faz parte de: ${S.levels[r.c.level - 1].title.toLowerCase()}.` })),
         ...rows.filter((r) => r.st.score !== null && r.st.state !== "dominada").sort((a, b) => urgent(b) - urgent(a) || a.st.score - b.st.score)
           .map((r) => ({ c: r.c, why: `Está entre as suas notas mais baixas: ${r.st.score} de 100.` })),
       ];

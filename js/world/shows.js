@@ -907,6 +907,7 @@
       aplauso: {
         ms: 3300,
         go() {
+          const row = MC.scenes.row();
           mood("feliz");
           spotlight(2500, 0.42, 70);
           merlons.forEach((g, i) =>
@@ -947,7 +948,7 @@
                     "stroke-width": 1.6,
                     "paint-order": "stroke",
                   },
-                  `${k + 1}`,
+                  `${row - 2 + k}`,
                 ),
               );
               g.style.transformOrigin = "108px 36px";
@@ -975,7 +976,7 @@
           [72, 76, 79, 84].forEach((m) => note(m, 1480, { vol: 0.09, dur: 0.8 }));
           hiss(1480, { vol: 0.2, dur: 0.5, from: 4500 });
           thud(1900, 0.6);
-          say("Três seguidas! Até o telhado aplaudiu.", 1850);
+          say(`${row === 3 ? "Três" : row} seguidas! Até o telhado aplaudiu.`, 1850);
         },
       },
       // how the rook moves

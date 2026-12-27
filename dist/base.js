@@ -936,11 +936,12 @@ window.MC = window.MC || {};
       svg.innerHTML = "";
       if (!this.arrow && !this.plans.length) return;
       const size = this.el.clientWidth / 8;
+      this.tip = "tip-" + this.el.id; // each board its own: with one id for all, the tip takes the colour of another board
       svg.setAttribute("width", size * 8);
       svg.setAttribute("height", size * 8);
       svg.innerHTML =
-        '<defs><marker id="ah" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
-        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker><marker id="ahp" class="plan" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
+        '<defs><marker id="' + this.tip + '" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
+        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker><marker id="' + this.tip + 'p" class="plan" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
         [...this.plans.map((p) => this.arrowLine(p, size, " class=\"plan\"")), this.arrow ? this.arrowLine(this.arrow, size, "") : ""].join("");
     }
     arrowLine(uci, size, more) {
@@ -949,7 +950,7 @@ window.MC = window.MC || {};
       const head = size * 0.33, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
       const bx = b.x - (dx / len) * head, by = b.y - (dy / len) * head;
       return `<line${more} x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
-        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${more ? "ahp" : "ah"})"/>`;
+        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${this.tip}${more ? "p" : ""})"/>`;
     }
   }
   MC.Board = Board;
@@ -2038,10 +2039,10 @@ window.MC = window.MC || {};
     },
     // what the panel says about the extra rule now, or ""
     state(rule, game, me) {
-      const past = game.history({ verbose: true }), kind = kindAt(rule, past.length), out = [];
-      if (rule.kind === "rodizio") out.push(`Agora: ${EXTRA[kind].name.toLowerCase()}. Faltam ${Math.ceil((TURN - (past.length % TURN)) / 2)} lances para: ${EXTRA[kindAt(rule, past.length + TURN)].name.toLowerCase()}.`);
+      const past = game.history({ verbose: true }), kind = kindAt(rule, past.length), out = [], left = (n) => (n === 1 ? "Falta 1 lance" : `Faltam ${n} lances`);
+      if (rule.kind === "rodizio") out.push(`Agora: ${EXTRA[kind].name.toLowerCase()}. ${left(Math.ceil((TURN - (past.length % TURN)) / 2))} para: ${EXTRA[kindAt(rule, past.length + TURN)].name.toLowerCase()}.`);
       if (kind === "xeques") out.push(`Xeques: você ${checksOf(rule, past, me)}, adversário ${checksOf(rule, past, me === "w" ? "b" : "w")}.`);
-      if (rule.limit) out.push(`Faltam ${Math.max(0, rule.limit - Math.floor(past.length / 2))} lances para a conta.`);
+      if (rule.limit) out.push(`${left(Math.max(0, rule.limit - Math.floor(past.length / 2)))} para a conta.`);
       return out.join(" ");
     },
     // Névoa: squares that `me` occupies, attacks or can step on
@@ -3569,6 +3570,7 @@ window.MC = window.MC || {};
 
   MC.scenes = {
     busy: () => !!S.now,
+    row: () => Math.max(ROW, S.row), // right answers in a row, for the applause to count
     // now, or when the show ends
     then(fn) { if (S.now) S.wait.push(fn); else fn(); },
     // false: it will not play, and the caller goes on as if there were no shows
@@ -4809,7 +4811,8 @@ window.MC = window.MC || {};
       S.list = data.list;
       S.byId = Object.fromEntries(S.list.map((c) => [c.id, c]));
       const all = MC.library.exercises;
-      all.forEach((x) => (x.comps = S.list.filter((c) => c.concepts.includes(x.concept.id) || c.tasks.includes(x.task)).map((c) => c.id)));
+      const stars = Object.values(MC.library.exById).filter((x) => x.kind === "stars"); // of the lessons: they are not in the list, and their answers count too
+      [...all, ...stars].forEach((x) => (x.comps = S.list.filter((c) => c.concepts.includes(x.concept.id) || c.tasks.includes(x.task)).map((c) => c.id)));
       S.list.forEach((c) => (c.items = all.filter((x) => !x.drill && x.comps.includes(c.id))));
     },
     measurable: (c) => c.items.length + c.themes.length > 0,
@@ -4914,7 +4917,7 @@ window.MC = window.MC || {};
         ...rows.filter((r) => r.due).sort((a, b) => b.due - a.due).slice(0, 1)
           .map((r) => ({ c: r.c, why: r.due > 1 ? `${r.due} exercícios já podem ser revistos.` : "Um exercício já pode ser revisto." })),
         ...rows.filter((r) => r.st.score === null && r.c.level <= now)
-          .map((r) => ({ c: r.c, why: `${r.st.n ? `Faltam ${MIN - r.st.n} respostas para ter nota` : "Ainda sem dados"}. Faz parte de: ${S.levels[r.c.level - 1].title.toLowerCase()}.` })),
+          .map((r) => ({ c: r.c, why: `${r.st.n ? (MIN - r.st.n === 1 ? "Falta 1 resposta para ter nota" : `Faltam ${MIN - r.st.n} respostas para ter nota`) : "Ainda sem dados"}. Faz parte de: ${S.levels[r.c.level - 1].title.toLowerCase()}.` })),
         ...rows.filter((r) => r.st.score !== null && r.st.state !== "dominada").sort((a, b) => urgent(b) - urgent(a) || a.st.score - b.st.score)
           .map((r) => ({ c: r.c, why: `Está entre as suas notas mais baixas: ${r.st.score} de 100.` })),
       ];

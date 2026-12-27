@@ -145,7 +145,7 @@ O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para 
 
 Para um exercício novo não é preciso escrever a explicação: `MC.explain` a calcula. O `why` escrito à mão entra no começo de "Por que funciona". Numa aula nova, escreva `use` (o que levar para a partida) e, em cada passo de leitura, `see` (o que ver no tabuleiro). Tema novo de puzzle pede uma linha em `TIPS`.
 
-`licao.js` confere as lições de `data/library/licoes.json`: de 6 a 8 exercícios, pergunta com até 12 palavras, estrelas alcançáveis e a volta ao ponto em que a pessoa parou.
+`licao.js` confere as lições de `data/library/licoes.json`: de 6 a 8 exercícios, pergunta com até 12 palavras, estrelas alcançáveis, a volta ao ponto em que a pessoa parou e se toda resposta gravada pertence a uma competência.
 
 `biblioteca.js` joga todas as posições e linhas da Biblioteca pelas regras, confere campos e ligações entre conceitos e valida com o Stockfish as respostas de lance. Exercícios marcados com `"rule": true` pedem um lance de regra ou plano e só têm a legalidade conferida. `node test/biblioteca.js rapido` pula o motor.
 

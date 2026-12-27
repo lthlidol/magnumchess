@@ -255,11 +255,12 @@
       svg.innerHTML = "";
       if (!this.arrow && !this.plans.length) return;
       const size = this.el.clientWidth / 8;
+      this.tip = "tip-" + this.el.id; // each board its own: with one id for all, the tip takes the colour of another board
       svg.setAttribute("width", size * 8);
       svg.setAttribute("height", size * 8);
       svg.innerHTML =
-        '<defs><marker id="ah" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
-        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker><marker id="ahp" class="plan" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
+        '<defs><marker id="' + this.tip + '" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
+        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker><marker id="' + this.tip + 'p" class="plan" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
         [...this.plans.map((p) => this.arrowLine(p, size, " class=\"plan\"")), this.arrow ? this.arrowLine(this.arrow, size, "") : ""].join("");
     }
     arrowLine(uci, size, more) {
@@ -268,7 +269,7 @@
       const head = size * 0.33, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
       const bx = b.x - (dx / len) * head, by = b.y - (dy / len) * head;
       return `<line${more} x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
-        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${more ? "ahp" : "ah"})"/>`;
+        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${this.tip}${more ? "p" : ""})"/>`;
     }
   }
   MC.Board = Board;

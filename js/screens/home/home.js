@@ -59,7 +59,7 @@
     if (g) todo.push(["pawn", g.tower ? "Continuar a luta da Torre" : "Continuar a partida", `Contra ${g.foe}, ${MC.gameLength(g)}`, () => MC.goTo("treino")]);
     if (of && ex.ok.length) todo.push(["book", "Continuar a prova", `${of.name}, questão ${ex.ok.length + 1} de ${ex.ids.length}`, () => MC.goTo(`curso/${ex.c}/prova`)]);
     if (MC.profile.unsaved()) todo.push(["star", "Baixar um backup", "Limpar o navegador apaga o progresso. O arquivo guarda tudo", () => { MC.goTo("configuracoes"); $("bk-export").focus(); $("bk-export").scrollIntoView({ block: "center" }); }]);
-    if (!p.test || !p.test.end) todo.push(["target", p.test ? `Continuar o desafio: ${MC.coach.GAMES - p.test.games.length} partidas` : "Desafio do Magno", "Cinco partidas curtas para medir a sua força", MC.startTest]);
+    if (!p.test || !p.test.end) todo.push(["target", p.test ? `Continuar o desafio: ${MC.notes.times(MC.coach.GAMES - p.test.games.length, "partida", "partidas")}` : "Desafio do Magno", "Cinco partidas curtas para medir a sua força", MC.startTest]);
     if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
     const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;
     if (lib) todo.push(["repeat", `Rever ${lib} exercício${lib > 1 ? "s" : ""} da Biblioteca`, "Já está na hora de repetir", () => MC.openChallenges("rever")]);
@@ -136,7 +136,7 @@
     const p = MC.profile.get(), hour = new Date().getHours(), hi = hour < 5 || hour >= 18 ? "Boa noite" : hour < 12 ? "Bom dia" : "Boa tarde";
     if (!p.intro) return MC.magno.tell("Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
     // the computer asks for less movement and the player never chose: he asks, once
-    if (p.settings.motion === null && !MC.motion.on()) return MC.magno.tell("Seu computador pede menos movimento, por isso estou parado. Quer me ver em ação?", { quiet: true, actions: [["Ligar animações", () => { MC.setMotion(true); MC.scenes.play("entrada"); }], ["Deixar assim", () => MC.setMotion(false)]] });
+    if (p.settings.motion === null && !MC.motion.on()) return MC.magno.tell("Seu computador pede menos movimento, por isso estou parado. Quer me ver em ação?", { quiet: true, actions: [["Ligar animações", () => { MC.setMotion(true); MC.scenes.daily("entrada"); }], ["Deixar assim", () => MC.setMotion(false)]] });
     const away = MC.notes.away(), task = MC.notes.homework(), name = p.name ? ", " + p.name : "";
     if (away >= 7) return MC.magno.tell(`${hi}${name}. Que bom ver você. Seu lugar está como você deixou. Começamos leve?`, { mood: "feliz", actions: [["Cinco minutos", () => { $("hm-times").firstElementChild.click(); $("hm-session").scrollIntoView({ block: "center" }); }], ["Só jogar", MC.quickPlay]] });
     if (task && !task.done && task.games.length) next = `Foco da semana: ${MC.notes.KIND[task.tag].focus} ${next}`;

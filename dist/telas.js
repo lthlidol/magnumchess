@@ -1857,7 +1857,7 @@
     $("ch-modes").replaceChildren(...Object.entries(C.MODES).map(([id, m]) => chip($("ch-modes"), m.name, m.icon, id === S.mode, () => { S.mode = id; S.mins = m.mins[0]; })));
     $("ch-about").textContent = mode.about;
     $("ch-mins").hidden = mode.mins.length < 2;
-    $("ch-mins").replaceChildren(...mode.mins.map((n) => chip($("ch-mins"), `${n} minutos`, null, n === S.mins, () => { S.mins = n; })));
+    $("ch-mins").replaceChildren(...mode.mins.map((n) => chip($("ch-mins"), MC.notes.times(n, "minuto", "minutos"), null, n === S.mins, () => { S.mins = n; })));
     $("ch-tips").replaceChildren(...mode.tips.map((t) => el("li", "", t)));
     const steps = mode.steps.map(([text, go, done]) => ({ text, go, done: !!done(p, rec) }));
     $("ch-ready").textContent = `Preparação ${steps.filter((s) => s.done).length}/${steps.length}`;
@@ -3025,7 +3025,7 @@
     $("di-skip").hidden = true;
     $("di-start").hidden = false;
     $("di-start").textContent = !open ? (d && d.end ? "Fazer de novo" : "Começar") : answers().length ? `Continuar: bloco ${next} de 4` : "Começar";
-    $("di-ask").textContent = d && d.end ? `Diagnóstico concluído em ${new Date(d.end).toLocaleDateString("pt-BR")}.` : open && answers().length ? `${answers().length} respostas salvas. Continue agora ou outro dia.` : "Cerca de 40 perguntas em 4 blocos. A dificuldade se ajusta às suas respostas, e você pode parar e continuar depois.";
+    $("di-ask").textContent = d && d.end ? `Diagnóstico concluído em ${new Date(d.end).toLocaleDateString("pt-BR")}.` : open && answers().length ? `${MC.notes.times(answers().length, "resposta salva", "respostas salvas")}. Continue agora ou outro dia.` : "Cerca de 40 perguntas em 4 blocos. A dificuldade se ajusta às suas respostas, e você pode parar e continuar depois.";
     $("di-meta").textContent = "";
     setStatus("di", "", "");
     box.replaceChildren();
@@ -4211,6 +4211,7 @@
     function mark() { $(p + "-opts").querySelectorAll("button").forEach((b) => { const right = +b.dataset.i === E.x.right; b.classList.toggle("on", right); b.disabled = !right; if (right) b.appendChild(MC.icon("check")); }); }
 
     E.hint = function () {
+      if (E.done) return; // also before the first exercise arrives
       E.help++;
       if (E.x.kind === "choice") {
         const wrong = [...$(p + "-opts").children].filter((b) => !b.disabled && +b.dataset.i !== E.x.right);
@@ -5787,7 +5788,7 @@
     if (g) todo.push(["pawn", g.tower ? "Continuar a luta da Torre" : "Continuar a partida", `Contra ${g.foe}, ${MC.gameLength(g)}`, () => MC.goTo("treino")]);
     if (of && ex.ok.length) todo.push(["book", "Continuar a prova", `${of.name}, questão ${ex.ok.length + 1} de ${ex.ids.length}`, () => MC.goTo(`curso/${ex.c}/prova`)]);
     if (MC.profile.unsaved()) todo.push(["star", "Baixar um backup", "Limpar o navegador apaga o progresso. O arquivo guarda tudo", () => { MC.goTo("configuracoes"); $("bk-export").focus(); $("bk-export").scrollIntoView({ block: "center" }); }]);
-    if (!p.test || !p.test.end) todo.push(["target", p.test ? `Continuar o desafio: ${MC.coach.GAMES - p.test.games.length} partidas` : "Desafio do Magno", "Cinco partidas curtas para medir a sua força", MC.startTest]);
+    if (!p.test || !p.test.end) todo.push(["target", p.test ? `Continuar o desafio: ${MC.notes.times(MC.coach.GAMES - p.test.games.length, "partida", "partidas")}` : "Desafio do Magno", "Cinco partidas curtas para medir a sua força", MC.startTest]);
     if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
     const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;
     if (lib) todo.push(["repeat", `Rever ${lib} exercício${lib > 1 ? "s" : ""} da Biblioteca`, "Já está na hora de repetir", () => MC.openChallenges("rever")]);
@@ -5864,7 +5865,7 @@
     const p = MC.profile.get(), hour = new Date().getHours(), hi = hour < 5 || hour >= 18 ? "Boa noite" : hour < 12 ? "Bom dia" : "Boa tarde";
     if (!p.intro) return MC.magno.tell("Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
     // the computer asks for less movement and the player never chose: he asks, once
-    if (p.settings.motion === null && !MC.motion.on()) return MC.magno.tell("Seu computador pede menos movimento, por isso estou parado. Quer me ver em ação?", { quiet: true, actions: [["Ligar animações", () => { MC.setMotion(true); MC.scenes.play("entrada"); }], ["Deixar assim", () => MC.setMotion(false)]] });
+    if (p.settings.motion === null && !MC.motion.on()) return MC.magno.tell("Seu computador pede menos movimento, por isso estou parado. Quer me ver em ação?", { quiet: true, actions: [["Ligar animações", () => { MC.setMotion(true); MC.scenes.daily("entrada"); }], ["Deixar assim", () => MC.setMotion(false)]] });
     const away = MC.notes.away(), task = MC.notes.homework(), name = p.name ? ", " + p.name : "";
     if (away >= 7) return MC.magno.tell(`${hi}${name}. Que bom ver você. Seu lugar está como você deixou. Começamos leve?`, { mood: "feliz", actions: [["Cinco minutos", () => { $("hm-times").firstElementChild.click(); $("hm-session").scrollIntoView({ block: "center" }); }], ["Só jogar", MC.quickPlay]] });
     if (task && !task.done && task.games.length) next = `Foco da semana: ${MC.notes.KIND[task.tag].focus} ${next}`;

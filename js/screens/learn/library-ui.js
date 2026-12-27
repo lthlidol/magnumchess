@@ -216,6 +216,7 @@
     function mark() { $(p + "-opts").querySelectorAll("button").forEach((b) => { const right = +b.dataset.i === E.x.right; b.classList.toggle("on", right); b.disabled = !right; if (right) b.appendChild(MC.icon("check")); }); }
 
     E.hint = function () {
+      if (E.done) return; // also before the first exercise arrives
       E.help++;
       if (E.x.kind === "choice") {
         const wrong = [...$(p + "-opts").children].filter((b) => !b.disabled && +b.dataset.i !== E.x.right);

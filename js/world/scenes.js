@@ -26,6 +26,7 @@
 
   MC.scenes = {
     busy: () => !!S.now,
+    row: () => Math.max(ROW, S.row), // right answers in a row, for the applause to count
     // now, or when the show ends
     then(fn) { if (S.now) S.wait.push(fn); else fn(); },
     // false: it will not play, and the caller goes on as if there were no shows

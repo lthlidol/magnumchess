@@ -2,7 +2,7 @@
 const assert = require("assert"), store = {};
 const { Chess } = require("../vendor/chess/chess.js");
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] }, document: { getElementById: () => null, addEventListener() {}, documentElement: { setAttribute() {} } } });
-for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/progress/backup", "study/coach/coach", "study/content/drills", "study/content/lessons", "study/content/narrate", "study/content/library", "study/content/explain", "study/content/course"]) require("../js/" + f + ".js");
+for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/progress/backup", "study/coach/coach", "study/content/drills", "study/content/lessons", "study/content/narrate", "study/progress/skills", "study/content/library", "study/content/explain", "study/content/course"]) require("../js/" + f + ".js");
 const { MC } = window, L = MC.library, K = MC.course, data = (f) => require("../data/library/" + f), index = data("index.json"), units = data("licoes.json");
 L.fill(index, index.modules.map((m) => data(m.file)), data("pratica.json"), data("integrados.json"), data("treino.json"), data("fixacao.json"), units);
 K.fill(data("curso.json"));
@@ -29,4 +29,9 @@ MC.keep.set("unit", { id: "torre" });
 assert.equal(K.next().c, c, "lição pela metade");
 MC.keep.drop("unit");
 assert.equal(K.next().c, K.after(c));
+// every answer that can be saved feeds the Competências: one without a competency broke that screen
+MC.skills.fill(data("competencies.json"));
+for (const id in L.exById) assert(Array.isArray(L.exById[id].comps), id + ": sem competência");
+L.record(L.exById["torre-e1"], true, 1000);
+MC.skills.list.forEach((s) => MC.skills.stats(s));
 console.log("ok: lições");

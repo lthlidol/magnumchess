@@ -240,7 +240,7 @@
     $("di-skip").hidden = true;
     $("di-start").hidden = false;
     $("di-start").textContent = !open ? (d && d.end ? "Fazer de novo" : "Começar") : answers().length ? `Continuar: bloco ${next} de 4` : "Começar";
-    $("di-ask").textContent = d && d.end ? `Diagnóstico concluído em ${new Date(d.end).toLocaleDateString("pt-BR")}.` : open && answers().length ? `${answers().length} respostas salvas. Continue agora ou outro dia.` : "Cerca de 40 perguntas em 4 blocos. A dificuldade se ajusta às suas respostas, e você pode parar e continuar depois.";
+    $("di-ask").textContent = d && d.end ? `Diagnóstico concluído em ${new Date(d.end).toLocaleDateString("pt-BR")}.` : open && answers().length ? `${MC.notes.times(answers().length, "resposta salva", "respostas salvas")}. Continue agora ou outro dia.` : "Cerca de 40 perguntas em 4 blocos. A dificuldade se ajusta às suas respostas, e você pode parar e continuar depois.";
     $("di-meta").textContent = "";
     setStatus("di", "", "");
     box.replaceChildren();

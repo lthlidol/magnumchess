@@ -44,7 +44,8 @@ const took = async () => { await tick(); const p = played; played = []; end(); r
   const row = async (n, ok = true) => { const p = []; for (let i = 0; i < n; i++) { S.answered(ok); p.push(await took()); } return p.filter(Boolean).length; };
   S.enter("puzzles");
   assert.equal(await row(2), 0); await row(1, false); assert.equal(await row(2), 0); assert.equal(await row(1), 1);
-  assert.equal(await row(6), 0); assert.equal(await row(1), 1);
+  assert.equal(S.row(), 3);
+  assert.equal(await row(6), 0); assert.equal(await row(1), 1); assert.equal(S.row(), 10);
   S.enter("reflexos"); assert.equal(await row(12), 0);
 
   // he sleeps only when nobody is there, away from boards

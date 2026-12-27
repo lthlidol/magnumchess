@@ -261,10 +261,10 @@
     },
     // what the panel says about the extra rule now, or ""
     state(rule, game, me) {
-      const past = game.history({ verbose: true }), kind = kindAt(rule, past.length), out = [];
-      if (rule.kind === "rodizio") out.push(`Agora: ${EXTRA[kind].name.toLowerCase()}. Faltam ${Math.ceil((TURN - (past.length % TURN)) / 2)} lances para: ${EXTRA[kindAt(rule, past.length + TURN)].name.toLowerCase()}.`);
+      const past = game.history({ verbose: true }), kind = kindAt(rule, past.length), out = [], left = (n) => (n === 1 ? "Falta 1 lance" : `Faltam ${n} lances`);
+      if (rule.kind === "rodizio") out.push(`Agora: ${EXTRA[kind].name.toLowerCase()}. ${left(Math.ceil((TURN - (past.length % TURN)) / 2))} para: ${EXTRA[kindAt(rule, past.length + TURN)].name.toLowerCase()}.`);
       if (kind === "xeques") out.push(`Xeques: você ${checksOf(rule, past, me)}, adversário ${checksOf(rule, past, me === "w" ? "b" : "w")}.`);
-      if (rule.limit) out.push(`Faltam ${Math.max(0, rule.limit - Math.floor(past.length / 2))} lances para a conta.`);
+      if (rule.limit) out.push(`${left(Math.max(0, rule.limit - Math.floor(past.length / 2)))} para a conta.`);
       return out.join(" ");
     },
     // Névoa: squares that `me` occupies, attacks or can step on
