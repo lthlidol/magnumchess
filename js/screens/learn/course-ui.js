@@ -347,6 +347,14 @@
     $("pr-skip").hidden = true;
     $("pr-result").replaceChildren(button("primary", "Continuar de onde parou", () => start(kept)), button("", "Começar de novo", () => start()));
   }
+  // the whole explanation; open at once for a miss
+  function why(x, ok, given) {
+    const box = el("details"), said = el("div", "said");
+    said.append(...MC.magno.blocks(MC.explain.after(x, ok ? {} : { missed: given })));
+    box.append(el("summary", "", "Magno explica"), said);
+    box.open = !ok;
+    return box;
+  }
   // every question again, misses first: what was answered, what was right and why
   function review() {
     const rows = X.list.map((x, i) => ({ x, i, ok: X.ok[i], given: X.given[i] })).sort((a, b) => a.ok - b.ok || a.i - b.i);
@@ -355,7 +363,7 @@
       const li = el("li", ok ? "ok" : "err"), line = (k, v) => { const p = el("p", "", k + " "); p.append(el("b", "", v)); return p; };
       li.append(el("h3", "", `Questão ${i + 1}: ${ok ? "certa" : "errada"}`), el("p", "", x.ask));
       if (!ok) li.append(line("Você respondeu:", given || "não sei"));
-      li.append(line("Resposta:", L.answer(x)), el("p", "note", x.why), button("chip", "Ver no tabuleiro", () => {
+      li.append(line("Resposta:", L.answer(x)), why(x, ok, given), button("chip", "Ver no tabuleiro", () => {
         const b = X.board, g = L.game(x.start), m = x.kind === "move" && g.moves({ verbose: true }).find((y) => y.san === x.accept[0]);
         b.opts.getGame = () => g;
         b.flip = g.turn() === "b";

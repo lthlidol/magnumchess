@@ -2,7 +2,7 @@
 // Reflexos: quick rounds on one board. The rules of each training are in study/drills.js.
 (function (MC) {
   const $ = MC.$, D = MC.drills;
-  const R = { mode: "casas", board: null, game: new Chess(), on: false, q: null, right: 0, n: 0, run: 0, end: 0, timer: null, wait: null, pool: [] };
+  const R = { mode: "casas", board: null, game: new Chess(), on: false, q: null, right: 0, n: 0, run: 0, end: 0, timer: null, wait: null, pool: [], slips: [] };
   const say = (t, cls) => { $("rx-status").textContent = t; $("rx-dot").className = "dot " + cls; };
   const tell = (t, o) => MC.magno.tell(t, o);
   const rule = () => D.MODES[R.mode];
@@ -19,17 +19,38 @@
     stop();
     if (record) MC.profile.set("best." + R.mode, R.right);
     score();
+    recap();
     say(`Fim: ${R.right} ${R.right === 1 ? "acerto" : "acertos"}.`, "ok");
     MC.effects.scene(record ? "win" : "done", record ? "Novo recorde" : "Fim da rodada", `${R.right} ${R.right === 1 ? "acerto" : "acertos"}`);
     tell(record ? `${R.right}. É o seu novo recorde.` : m.count && R.right === m.count ? "Nenhum erro. Assim se joga." : "Bom treino. Rapidez vem depois da calma, nunca antes.", { mood: record ? "feliz" : "calmo", actions: [["Mais uma", begin, "primary"]] });
   }
+
+  // with the clock stopped: the last misses of the round, one by one
+  function recap() {
+    const X = MC.explain, box = R.slips.slice(-3).reverse(), out = [];
+    for (const { q, given, mode } of box) {
+      if (mode === "casas") out.push({ h: `${q.sq}, e não ${given}`, p: [`A letra é a coluna e o número é a fileira. ${q.sq} fica na coluna ${q.sq[0]}, fileira ${q.sq[1]}. A casa a1 está sempre à esquerda de quem joga de brancas.`] });
+      else if (mode === "seguro") out.push(...X.safety(q));
+      else out.push(...X.puzzle(q, given && mode !== "ameaca" ? given : {}).filter((b) => !/^Na sua partida|^O que estava/.test(b.h)).map((b, i) => (i ? b : { ...b, h: `${mode === "ameaca" ? "A ameaça" : "Você deixou passar"}: ${MC.sanOf(q.fen, q.solution[0])}` })));
+    }
+    if (out.length) out.push({ h: "Na sua partida", p: [TAKE[R.mode]] });
+    MC.magno.card($("rx-magno"), out);
+  }
+  const TAKE = {
+    casas: "Diga o nome da casa a cada lance que fizer. Em uma semana você lê uma partida sem procurar.",
+    ameaca: "Depois de cada lance dele, pergunte antes de tudo: se ele jogasse de novo, o que faria? Só então pense no seu lance.",
+    seguro: "Antes de soltar a peça, conte: quantos atacam a casa, quantos defendem, e quem vale menos. A peça mais barata captura primeiro.",
+    corrida: "Na pressa, olhe sempre na mesma ordem: xeques, capturas, ameaças. A ordem fixa é o que dá velocidade.",
+    semerro: "O erro costuma vir no lance que parece óbvio. Achou um bom? Gaste mais cinco segundos na melhor resposta dele.",
+  };
 
   async function begin() {
     stop();
     const mode = R.mode, all = await MC.puzzlesReady, set = mode === "corrida" ? all : all.filter((p) => p.rating <= 1100); // quick questions stay simple; the race climbs
     if (mode !== R.mode) return;
     if (!set.length) return say("Não foi possível carregar os puzzles. Recarregue a página.", "err");
-    Object.assign(R, { on: true, right: 0, n: 0, run: 0, q: null, end: Date.now() + (rule().secs || 0) * 1000 });
+    MC.magno.card($("rx-magno"));
+    Object.assign(R, { slips: [], on: true, right: 0, n: 0, run: 0, q: null, end: Date.now() + (rule().secs || 0) * 1000 });
     R.set = set;
     // easy first, a little shuffled
     R.pool = (mode === "ameaca" ? D.threats(set) : set).map((p) => [p, mode === "ameaca" ? Math.random() : p.rating + Math.random() * 300]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
@@ -86,8 +107,9 @@
   }
 
   // text explains a wrong answer
-  function answer(ok, text) {
+  function answer(ok, text, given) {
     R.n++;
+    if (!ok) R.slips.push({ q: { ...R.q }, given, mode: R.mode });
     R.run = ok ? R.run + 1 : 0;
     if (ok) { R.right++; MC.profile.bump("drills"); }
     MC.effects.answer(R.board, ok);
@@ -105,7 +127,7 @@
     if (R.mode === "casas") {
       R.board.marks = [R.q.sq];
       R.board.render();
-      return answer(sq === R.q.sq, `Você clicou em ${sq}. ${R.q.sq} é a marcada.`);
+      return answer(sq === R.q.sq, `Você clicou em ${sq}. ${R.q.sq} é a marcada.`, sq);
     }
     if (R.mode !== "ameaca") return;
     const ok = D.isThreat(R.q, sq);
@@ -116,7 +138,7 @@
     if (!R.on || R.q.done) return false;
     const r = MC.stepLine(R.game, R.q.solution, R.idx, from, to);
     if (!r) return false;
-    if (!r.ok) { R.board.setArrow(R.q.solution[R.idx]); answer(false, `Era ${MC.sanOf(R.game.fen(), R.q.solution[R.idx])}.`); return false; }
+    if (!r.ok) { R.board.setArrow(R.q.solution[R.idx]); answer(false, `Era ${MC.sanOf(R.game.fen(), R.q.solution[R.idx])}.`, { missed: r.sans[0], fen: R.game.fen(), want: MC.sanOf(R.game.fen(), R.q.solution[R.idx]) }); return false; }
     R.idx = r.idx;
     r.moves.forEach((m) => R.board.setLastMove(m));
     if (r.done) answer(true);
@@ -134,6 +156,7 @@
     $("rx-modes").querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.m === mode); b.setAttribute("aria-pressed", b.dataset.m === mode); });
     $("rx-board").classList.toggle("nocoord", mode === "casas");
     R.board.opts.onSquare = ["casas", "ameaca"].includes(mode) ? onSquare : null;
+    MC.magno.card($("rx-magno"));
     show(mode === "casas" ? "8/8/8/8/8/8/8/8 w - - 0 1" : new Chess().fen(), false);
     $("rx-ask").textContent = rule().name;
     R.right = 0;

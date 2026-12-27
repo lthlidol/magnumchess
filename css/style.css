@@ -583,6 +583,17 @@ html[data-theme="light"] .count b { color: var(--primary); }
 .sure { align-items: center; }
 .told { display: grid; gap: var(--s2); }
 .told:empty { display: none; }
+/* Magno explains: beside the exercise, before and after the answer */
+.explains { display: grid; gap: var(--s3); padding: var(--s3); border: var(--px) solid var(--line); border-left-color: var(--primary); }
+.explains[hidden] { display: none; }
+.explains > .row { gap: var(--s3); align-items: center; }
+.explains h2 { margin: 0; font-size: var(--fs-h3); }
+.explains .magno { flex: none; width: 48px; height: 48px; }
+.said { display: grid; gap: var(--s2); }
+.said h3, .told h3 { margin: var(--s2) 0 0; }
+.said h3:first-child, .told h3:first-child { margin-top: 0; }
+.said p, .said ol, .told ol { margin: 0; max-width: 68ch; overflow-wrap: anywhere; }
+.said ol, .told ol { display: grid; gap: var(--s1); padding-left: var(--s5); }
 .told > .mini-board, #co-own > .mini-board { max-width: 260px; width: 100%; border-color: var(--line); }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--s4); }
 #fa-studies { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }

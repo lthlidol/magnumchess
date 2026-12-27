@@ -195,6 +195,18 @@ Prepara para jogar com relógio em três ritmos: **Normal** (10 ou 5 minutos), *
 
 ## Magno, o professor
 
+**Ele explica cada aula e cada exercício.** Antes da resposta, mostra a situação e por onde começar, sem entregar o lance. Num lance errado, diz por que aquele lance não serve. Depois da resposta:
+
+| Bloco | O que diz |
+|---|---|
+| O que estava acontecendo | material, reis, peças em perigo dos dois lados |
+| Por que funciona | cada lance da linha, com o que ele faz e o que obriga |
+| Onde isso termina | a conta das trocas, ou por que é mate, casa por casa |
+| Por que não o seu lance | a resposta do adversário e quanto ela custa |
+| Na sua partida | um conselho prático para usar no próximo jogo |
+
+As explicações são montadas a partir da posição, no próprio navegador, e um teste confere todos os exercícios.
+
 ![Magno, a torre que ensina, convida para o desafio das cinco partidas](docs/img/magno.png)
 
 Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele pergunta o nome, a experiência e a meta por dia, e propõe um desafio: cinco partidas curtas que estimam a sua força. Dá para recusar, parar no meio e voltar depois.

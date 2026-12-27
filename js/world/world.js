@@ -206,8 +206,24 @@
     const list = M.tips[M.screen] || [], n = (M.nth[M.screen] = (M.nth[M.screen] ?? -1) + 1);
     if (list.length) tell(list[n % list.length]);
   }
+  // blocks of MC.explain: a title, paragraphs and one line for each move
+  const put = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text, className: cls || "" });
+  const blocks = (list) => list.flatMap(({ h, p = [], ol = [] }) => {
+    const line = (t) => { const li = put("li", ""), i = t.indexOf(": "); li.append(put("b", t.slice(0, i)), t.slice(i)); return li; }, box = document.createElement("ol");
+    box.append(...ol.map(line));
+    return [put("h3", h), ...p.map((t) => put("p", t)), ...(ol.length ? [box] : [])];
+  });
+  // his explanation, in the page and beside the exercise: it covers nothing and does not go away by itself
+  function card(node, list, mood = "calmo") {
+    node.hidden = !list || !list.length;
+    if (node.hidden) return node.replaceChildren();
+    const body = put("div", "", "said"), top = put("div", "", "row");
+    top.append(...(set().mentor ? [portrait(mood)] : []), put("h2", "Magno explica"));
+    body.append(...blocks(list));
+    node.replaceChildren(top, body);
+  }
   MC.magno = {
-    portrait, tell,
+    portrait, tell, blocks, card,
     // he has a column of his own (style.css): what he says covers nothing
     wide: () => !!M.dock || (matchMedia("(min-width: 1180px)").matches && set().mentor),
     close: () => open(false),

@@ -50,6 +50,7 @@ js/
       compose.js       problemas de mate em 1 ou 2: posição possível, solução única
       library.js       Biblioteca: dados, progresso, revisão e busca
       narrate.js       o que cada lance faz, em português
+      explain.js       "Magno explica": blocos de texto montados a partir da posição (`MC.explain`)
       lessons.js       texto das aulas, ideias de abertura e glossário
       drills.js        perguntas de Reflexos
     coach/             o professor
@@ -107,6 +108,7 @@ Cada teste também roda sozinho. `academia.js` confere as aulas (posições, lan
 ```
 node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
+node test/explica.js         # mais rápido em três terminais: 0 3, 1 3 e 2 3
 npx eslint .                # nomes que não existem
 node test/design.js
 node test/caderno.js
@@ -130,6 +132,10 @@ O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para 
 `caderno.js` confere as regras do Caderno, o backup dos dados novos, as posições de Pensar, as partidas e perguntas da Faculdade e a solução única de cada problema.
 
 `design.js` confere o contraste das cores nos dois temas (WCAG AA), se há cor fora de `tokens.css`, campo sem rótulo ou ícone inexistente.
+
+`explica.js` monta a explicação de todos os exercícios, de todas as aulas e de parte dos puzzles. Confere que nenhuma falta nem é curta demais, que o texto de antes não entrega a resposta e que o mate só é explicado onde existe. O `conferir.sh` rápido roda uma amostra.
+
+Para um exercício novo não é preciso escrever a explicação: `MC.explain` a calcula. O `why` escrito à mão entra no começo de "Por que funciona". Numa aula nova, escreva `use` (o que levar para a partida) e, em cada passo de leitura, `see` (o que ver no tabuleiro). Tema novo de puzzle pede uma linha em `TIPS`.
 
 `biblioteca.js` joga todas as posições e linhas da Biblioteca pelas regras, confere campos e ligações entre conceitos e valida com o Stockfish as respostas de lance. Exercícios marcados com `"rule": true` pedem um lance de regra ou plano e só têm a legalidade conferida. `node test/biblioteca.js rapido` pula o motor.
 

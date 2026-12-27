@@ -83,6 +83,7 @@
       box.appendChild(b);
     });
     $("vi-new").classList.remove("primary");
+    MC.magno.card($("vi-magno"), [{ h: "Por onde começar", p: ["Não guarde o tabuleiro inteiro. Para cada lance, diga só duas coisas: que casa ficou vazia e que casa foi ocupada.", "No fim, volte às opções e descarte as que usam uma peça que saiu do lugar ou um caminho que fechou."] }], "pensa");
     setStatus("vi", "Imagine os lances. O tabuleiro não vai se mexer.", "busy");
   }
 
@@ -98,6 +99,11 @@
     // every question is new, so the time is its id; 1, 2, 3-4, 6 and 8 moves are levels 1 to 5
     MC.profile.evidence({ id: "vis:" + Date.now(), ok, by: "vis", d: { 1: 1, 2: 2, 3: 3, 4: 3, 6: 4, 8: 5 }[q.sans.length], t: ["visao"] });
     $("vi-new").classList.add("primary");
+    const g = new Chess(q.fen), told = q.sans.map((s) => { const b = new Chess(g.fen()); g.move(s); return `${s}: ${MC.tellMove(b, s)}`; });
+    MC.magno.card($("vi-magno"), [{ h: "O que mudou no tabuleiro", ol: told },
+      { h: `Por que ${q.answer}`, p: [`${MC.tellMove(new Chess(q.final), q.answer)} O caminho está livre na posição final.`] },
+      ...(ok ? [] : [{ h: `Por que não ${o}`, p: [`Na posição final nenhuma peça da vez consegue fazer ${o}. Procure no tabuleiro a peça que o faria: ou ela saiu de lá, ou algo fechou o caminho.`] }]),
+      { h: "Na sua partida", p: ["Antes de calcular longe, faça isto com dois lances: casa que esvazia, casa que enche. Quando os dois saírem sem esforço, passe a três."] }], ok ? "feliz" : "calmo");
     setStatus("vi", ok ? "Certo! Esta é a posição final." : `O lance possível era ${q.answer}. Esta é a posição final.`, ok ? "ok" : "err");
   }
 
@@ -126,6 +132,7 @@
     $("ca-line").textContent = "";
     $("ca-empty").hidden = false;
     $("ca-new").classList.remove("primary");
+    MC.magno.card($("ca-magno"), MC.explain.before(MC.explain.asExercise(C.p)), "pensa");
     setStatus("ca", `${C.game.turn() === "w" ? "Brancas" : "Pretas"} jogam. São ${(C.p.solution.length + 1) / 2} lances seus.`, "busy");
   }
 
@@ -139,7 +146,7 @@
     if (!from || from === sq) return;
     const r = MC.stepLine(C.game, C.p.solution, C.idx, from, sq);
     if (!r) { setStatus("ca", `${from}–${sq} é ilegal na posição imaginada.`, "err"); return; }
-    if (!r.ok) return endCalc(false, `${r.sans[0]} não resolve.`);
+    if (!r.ok) return endCalc(false, `${r.sans[0]} não resolve.`, { missed: r.sans[0], fen: C.game.fen(), want: MC.sanOf(C.game.fen(), C.p.solution[C.idx]) });
     C.idx = r.idx;
     C.sans.push(...r.sans);
     showLine();
@@ -148,7 +155,7 @@
     setStatus("ca", "Certo. O adversário respondeu; continue de cabeça.", "busy");
   }
 
-  function endCalc(ok, msg) {
+  function endCalc(ok, msg, slip) {
     C.over = true;
     MC.effects.answer(C.board, ok);
     if (!MC.srs.state(C.p.id)) MC.profile.rate(C.p.themes, C.p.rating, ok);
@@ -165,6 +172,7 @@
     C.shown.load(C.game.fen());
     C.board.render();
     $("ca-new").classList.add("primary");
+    MC.magno.card($("ca-magno"), MC.explain.puzzle(C.p, { ...slip, played: C.sans }), ok ? "feliz" : "calmo");
     setStatus("ca", msg + (ok ? "" : " Veja a linha completa."), ok ? "ok" : "err");
   }
 

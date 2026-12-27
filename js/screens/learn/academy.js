@@ -49,6 +49,8 @@
     $("ac-step").textContent = `Passo ${L.i + 1} de ${L.lesson.steps.length}`;
     $("ac-text").textContent = s.text;
     MC.listen.show($("ac-listen"), [[`aula-${L.lesson.id}-${L.i}`, $("ac-text")]]);
+    L.slip = null;
+    MC.magno.card($("ac-magno"), MC.explain.lesson(L.lesson, s), "pensa");
     status(s.ok ? "Sua vez: faça o lance no tabuleiro." : "Leia e avance.", s.ok ? "busy" : "");
     $("ac-prev").disabled = L.i === 0;
     $("ac-hint").disabled = !s.ok;
@@ -65,6 +67,8 @@
     if (!s.ok.includes(mv.san)) {
       L.game.undo();
       status(`${mv.san} não é o lance pedido. Tente de novo.`, "err");
+      L.slip = { missed: mv.san };
+      MC.magno.card($("ac-magno"), MC.explain.miss({ kind: "move" }, L.game.fen(), mv.san, s.ok[0]), "pensa");
       MC.effects.answer(L.board, false);
       return false;
     }
@@ -73,7 +77,8 @@
     L.board.setLastMove(mv);
     L.board.setHint(null);
     L.board.setArrow(null);
-    status(`${mv.san}. ${s.win}`, "ok");
+    status(`${mv.san}. Isso mesmo.`, "ok");
+    MC.magno.card($("ac-magno"), MC.explain.lessonDone(L.lesson, s, { ...L.slip, played: [mv.san] }), "feliz");
     MC.effects.answer(L.board, true);
     $("ac-hint").disabled = true;
     $("ac-next").disabled = false;

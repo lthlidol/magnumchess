@@ -204,6 +204,14 @@
   }
 
   // ---------- problems of composition: find the key ----------
+  // what makes the key work: the threat, or the lack of a good move for the other side
+  function T(p) {
+    const g = new Chess(p.fen); g.move(p.key);
+    if (g.in_check()) return "A chave dá xeque, e cada resposta perde para um mate diferente.";
+    const f = g.fen().split(" "), again = new Chess(); f[1] = "w"; f[3] = "-";
+    const win = again.load(f.join(" ")) && again.moves().find((s) => s.endsWith("#"));
+    return win ? `Ela ameaça ${win}. As defesas param essa ameaça, mas cada uma abre outro mate.` : "Ela não ameaça nada. As pretas estariam bem se pudessem passar a vez: qualquer lance delas abre um mate.";
+  }
   function problem() {
     C.item = null;
     const all = C.data.problems, p = all.find((x) => !seen("comp-" + x.id)) || MC.pickOne(all), n = all.indexOf(p) + 1;
@@ -225,7 +233,7 @@
       const after = C.game.fen(), ways = C.game.moves().map((r) => { const g = new Chess(after); g.move(r); return `${r}, ${g.moves().find((s) => s.endsWith("#"))}`; });
       if (clean) done("comp-" + p.id, 1, 1);
       MC.effects.answer(C.board, clean);
-      $("le-text").replaceChildren(el("h2", "", `A chave: ${p.key}`), el("p", "", MC.tellMove(new Chess(p.fen), p.key)), el("h3", "", "E contra cada defesa"), ...ways.map((w) => el("p", "note", w)));
+      $("le-text").replaceChildren(el("h2", "", `A chave: ${p.key}`), el("p", "", MC.tellMove(new Chess(p.fen), p.key)), el("p", "", T(p)), el("h3", "", "E contra cada defesa"), ...ways.map((w) => el("p", "note", w)));
       say(clean ? "Chave encontrada." : "Entenda o mate de cada saída e siga.", clean ? "ok" : "");
       next("Outro problema", problem);
     };

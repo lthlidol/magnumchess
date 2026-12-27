@@ -38,14 +38,15 @@
     const buttons = () => {
       if (test) return;
       $(p + "-hint").disabled = $(p + "-solve").disabled = E.done;
-      $(p + "-explain").hidden = !E.done || !E.x.concept;
     };
 
+    const X = MC.explain, card = (list, mood) => MC.magno.card($(p + "-magno"), list, mood);
     const bar = () => { const b = $(p + "-bar"); if (b) { b.hidden = !E.x.line; b.firstElementChild.style.setProperty("--v", E.x.line ? (100 * E.step) / E.x.line.length : 0); } };
     const time = () => Math.min(Date.now() - E.t0, 300000); // a forgotten tab is not study time
     E.load = function (x) {
       if (!test && !E.done && (E.failed || E.help)) L.record(E.x, false, time()); // left after a miss: it still counts
-      Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, shown: false, done: false, checking: false, t0: Date.now() });
+      Object.assign(E, { x, game: L.game(x.start), step: 0, help: 0, failed: false, shown: false, done: false, checking: false, t0: Date.now(), slip: null });
+      E.from = E.game.history().length; // moves that only set the position up
       Object.assign(board.opts, { getGame: () => E.game, interactive: x.kind === "move" || x.kind === "line", onMove, onSquare: x.kind === "square" ? onSquare : null });
       board.sel = board.hint = null;
       board.marks = [];
@@ -63,6 +64,7 @@
       bar();
       buttons();
       certainty();
+      if (!test) card(X.before(x, p === "co"), "pensa"); // in Desafios the name of the topic would give the answer away
     };
     // now and then, before the answer: is it knowledge or a guess? Answering is optional and changes no score
     function certainty() {
@@ -89,7 +91,7 @@
       onDone(ok, time(), given);
       return ok;
     }
-    function miss(text, given) { if (test) return endTest(false, given); E.failed = true; say(text, "err"); MC.effects.answer(board, false); return false; }
+    function miss(text, given) { if (test) return endTest(false, given); E.failed = true; say(text, "err"); if (given) { E.slip = { missed: given, fen: E.game.fen(), want: wanted()[0] }; card(X.miss(E.x, E.slip.fen, given, E.slip.want), "pensa"); } MC.effects.answer(board, false); return false; }
 
     function finish(late, given) {
       if (test) return endTest(true, given);
@@ -104,13 +106,14 @@
       weigh(ok);
       const r = L.record(E.x, ok, time());
       const again = E.x.puzzle || E.x.step ? "" : !r.counted ? " Já contou: a próxima revisão vale de novo." : r.days ? ` Volta em ${plural(r.days, "dia", "dias")}.` : " Fica marcado para rever.";
-      say(`${ok ? "Certo!" : late ? "O tempo acabou." : "Resposta mostrada ou com ajuda."} ${E.x.why}${again}`, ok ? "ok" : "");
+      say(`${ok ? "Certo!" : late ? "O tempo acabou." : "Resposta mostrada ou com ajuda."}${again}`, ok ? "ok" : "");
+      card(X.after(E.x, { ...E.slip, played: E.x.kind === "move" ? E.game.history().slice(E.from) : null }), ok ? "feliz" : "calmo");
       buttons();
       onDone(ok, time());
       return true;
     }
 
-    const wanted = () => (E.x.line ? [E.x.line[E.step]] : E.step ? [E.x.then[E.step * 2 - 1]] : E.x.accept);
+    const wanted = () => (E.x.line ? [E.x.line[E.step]] : E.x.kind !== "move" ? [E.x.kind === "choice" ? E.x.options[E.x.right] : ""] : E.step ? [E.x.then[E.step * 2 - 1]] : E.x.accept);
     // one more move of a line is on the board: say what it does, then wait for the next
     function along(before, mv) {
       board.setLastMove(mv);
@@ -127,7 +130,7 @@
     const later = (san) => E.x.kind === "line" && E.x.line.slice(E.step).includes(san);
     function pickMove(b, san) {
       if (E.done) return;
-      if (san !== wanted()[0]) { miss(`${san} não é o ${E.step + 1}º lance. Tente outro.`); return; }
+      if (san !== wanted()[0]) { miss(`${san} não é o ${E.step + 1}º lance. Tente outro.`, san); return; }
       const before = new Chess(E.game.fen());
       b.disabled = true;
       b.classList.add("on");
@@ -152,7 +155,7 @@
         const after = new Chess(E.game.fen());
         E.game.undo();
         if (later(mv.san)) { say(`${mv.san} faz parte da sequência, mas vem depois. Não contou como erro.`, "busy"); return false; }
-        if (E.x.line) return miss(`${mv.san} não é o ${E.step + 1}º lance. Tente de novo.`);
+        if (E.x.line) return miss(`${mv.san} não é o ${E.step + 1}º lance. Tente de novo.`, mv.san);
         if (E.x.rule || E.x.puzzle) return miss(`${mv.san} não é a resposta. Tente de novo.`, mv.san); // these have a single answer
         judge(fen, mv.san, after);
         return false;
@@ -184,7 +187,7 @@
     function choose(b, i) {
       if (E.done) return;
       if (test) { endTest(i === E.x.right, E.x.options[i]); return; }
-      if (i !== E.x.right) { b.disabled = true; b.append(MC.icon("close")); miss("Não é essa. Tente de novo."); return; }
+      if (i !== E.x.right) { b.disabled = true; b.append(MC.icon("close")); miss("Não é essa. Tente de novo.", E.x.options[i]); return; }
       mark();
       finish();
     }
@@ -216,12 +219,9 @@
       else [wanted()[0], ...E.x.then.slice(E.step * 2)].forEach((s) => board.setLastMove(E.game.move(s)));
       finish(late);
     };
-    // only when asked, and after a right answer too: a lucky guess is the one that most needs it
-    E.explain = () => { const c = E.x.concept; MC.magno.tell(`${c.name}. ${c.how}${E.failed ? " Cuidado com isto: " + c.mistakes : ""}`, { stay: true }); };
     E.skip = () => { if (!E.done) endTest(false); };
     if (test) return E;
     $(p + "-hint").onclick = E.hint;
-    $(p + "-explain").onclick = E.explain;
     $(p + "-solve").onclick = () => E.solve();
     return E;
   }
@@ -379,7 +379,7 @@
     $("co-help").hidden = !exercise;
     $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : C.c.stop.concepts.at(-1) !== C.c ? "Próximo tópico" : "Fechar a parada";
     $("co-go").classList.toggle("primary", !exercise);
-    $("co-explain").hidden = true;
+    MC.magno.card($("co-magno"));
     $("co-bar").hidden = true;
     renderState();
     if (exercise) { C.ex.load(s); navState(); return; }
@@ -562,7 +562,7 @@
     $("de-help").hidden = empty;
     $("de-info").textContent = empty ? "" : `${plural(pool.length, "exercício", "exercícios")} neste filtro, ${fresh.length} para contar agora.`;
     if (empty) {
-      $("de-explain").hidden = true;
+      MC.magno.card($("de-magno"));
       D.x = null;
       D.board.opts.interactive = false;
       D.board.opts.onSquare = null;

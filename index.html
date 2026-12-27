@@ -64,6 +64,7 @@
   <script src="js/study/progress/backup.js" defer></script>
   <script src="js/study/content/narrate.js" defer></script>
   <script src="js/study/content/library.js" defer></script>
+  <script src="js/study/content/explain.js" defer></script>
   <script src="js/study/progress/skills.js" defer></script>
   <script src="js/study/content/course.js" defer></script>
   <script src="js/study/content/compose.js" defer></script>
@@ -273,6 +274,7 @@
     </div>
     <div class="panel">
       <div class="block">
+        <div class="explains" id="pz-magno" aria-live="polite" hidden></div>
         <div class="field"><label for="pz-source">Fonte</label><select id="pz-source">
           <option value="offline">No site</option>
           <option value="online">Online (lichess.org)</option>
@@ -312,9 +314,9 @@
         <div class="library" id="de-opts"></div>
         <div class="status" role="status"><span class="dot" id="de-dot"></span><span id="de-status"></span></div>
         <div class="ctrl" id="de-help"><button id="de-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg><span>Dica<small>conta como erro</small></span></button><button id="de-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span>Ver resposta<small>conta como erro</small></span></button></div>
-        <button id="de-explain" hidden>Magno, me explica</button>
         <button class="primary" id="de-new">Novo desafio</button>
         <button id="de-study" hidden></button>
+        <div class="explains" id="de-magno" aria-live="polite" hidden></div>
         <div class="library" id="de-result"></div>
       </div>
       <div class="block">
@@ -409,6 +411,7 @@
       <div class="block">
         <div class="bigscore"><div><b id="rx-score">0</b> certos</div><div id="rx-left"></div></div>
         <p class="note" id="rx-best"></p>
+        <div class="explains" id="rx-magno" hidden></div>
       </div>
     </div>
   </section>
@@ -525,6 +528,7 @@
         <p class="lesson-text" id="ac-text"></p>
         <div class="row" id="ac-listen" hidden></div>
         <div class="status" role="status"><span class="dot" id="ac-dot"></span><span id="ac-status"></span></div>
+        <div class="explains" id="ac-magno" aria-live="polite" hidden></div>
         <button id="ac-play" hidden>Praticar contra o motor</button>
       </div>
       <div class="block" id="ac-list"></div>
@@ -615,8 +619,8 @@
         <div class="library" id="co-opts"></div>
         <div class="status" role="status"><span class="dot" id="co-dot"></span><span id="co-status"></span></div>
         <div class="ctrl" id="co-help"><button id="co-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg><span>Dica<small>conta como erro</small></span></button><button id="co-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span>Ver resposta<small>conta como erro</small></span></button></div>
-        <button id="co-explain" hidden>Magno, me explica</button>
         <button class="primary" id="co-go">Continuar</button>
+        <div class="explains" id="co-magno" aria-live="polite" hidden></div>
         <div class="meta" id="co-state"></div>
       </div>
       <div class="block" id="co-own" hidden></div>
@@ -704,6 +708,7 @@
         <div class="line" id="vi-moves"></div>
         <p id="vi-ask"></p>
         <div class="scroll" id="vi-options"></div>
+        <div class="explains" id="vi-magno" aria-live="polite" hidden></div>
       </div>
     </div>
   </section>
@@ -720,6 +725,7 @@
         <h2>Sua linha</h2>
         <p class="note" id="ca-empty">Os lances que você calcular aparecem aqui.</p>
         <div class="line" id="ca-line" aria-live="polite"></div>
+        <div class="explains" id="ca-magno" aria-live="polite" hidden></div>
       </div>
     </div>
   </section>

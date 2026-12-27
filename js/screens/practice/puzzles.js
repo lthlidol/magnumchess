@@ -7,6 +7,9 @@
   const P = { game: null, solution: [], idx: 0, board: null, id: null, hintLevel: 0, failed: false, puzzle: null, req: 0, queue: [], total: 0 }; // queue: the mistakes of one game, in order
 
   function setStatus(t, cls) { $("pz-status").textContent = t; $("pz-dot").className = "dot" + (cls ? " " + cls : ""); }
+  const card = (list, mood) => MC.magno.card($("pz-magno"), list, mood);
+  // the whole line, and why the last wrong move did not work. A move as good as the solution is explained instead of it
+  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); };
   function playUci(uci) { return P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : "q" }); }
 
   function startFrom(p) {
@@ -18,6 +21,8 @@
     P.id = p.id;
     P.hintLevel = 0;
     P.failed = false;
+    P.slip = null;
+    card(MC.explain.before(MC.explain.asExercise(p)), "pensa");
     // only the first encounter counts for the rating; repeats would inflate it
     P.rated = !p.rating || !!MC.srs.state(p.id);
     P.logged = false; // evidence: the first result of this attempt
@@ -53,7 +58,7 @@
     if (!r) return false;
     if (!r.ok) {
       if (P.puzzle.themes.includes("meusErros")) judge(from, to, r.sans[0]);
-      else miss();
+      else miss(r.sans[0]);
       return false;
     }
     P.idx = r.idx;
@@ -65,8 +70,10 @@
     return true;
   }
 
-  function miss() {
+  function miss(san) {
     P.failed = true;
+    P.slip = { missed: san, fen: P.game.fen(), want: MC.sanOf(P.game.fen(), P.solution[P.idx]) };
+    card(MC.explain.miss({ kind: "move" }, P.slip.fen, san, P.slip.want), "pensa");
     rate(false);
     setStatus("Não é a melhor. Tente de novo.", "err");
     MC.effects.answer(P.board, false);
@@ -82,7 +89,7 @@
     if (P.puzzle !== p || !P.checking) return; // another puzzle was opened
     P.checking = false;
     if (P.idx >= P.solution.length) return; // the solution was shown meanwhile
-    if (!good) { miss(); return; }
+    if (!good) { miss(san); return; }
     P.board.setHint(null); P.board.setArrow(null);
     P.board.setLastMove(P.game.move({ from, to, promotion: "q" }));
     P.idx = P.solution.length;
@@ -97,6 +104,7 @@
     MC.profile.bump("puzzlesSolved");
     $("pz-new").classList.add("primary");
     setStatus(success ? "Resolvido!" : "Resolvido com ajuda. Ele volta na revisão espaçada.", "ok");
+    explain(success ? "feliz" : "calmo");
     return true;
   }
 
@@ -120,6 +128,7 @@
     setStatus("Carregando puzzle…", "busy");
     $("pz-new").classList.remove("primary"); // the main action is on the board until it is solved
     $("pz-meta").textContent = "";
+    card();
     const stage = $("pz-board").parentNode;
     if (src === "online") MC.motion.veil(stage);
     await MC.puzzlesReady;
@@ -189,6 +198,7 @@
     P.board.setArrow(null); P.board.setHint(null); P.board.render();
     $("pz-new").classList.add("primary");
     setStatus("Solução mostrada.", "ok");
+    explain("calmo");
   }
 
   function updateSrInfo() {

@@ -122,10 +122,10 @@
   }
 
   const CENTRE = ["d4", "e4", "d5", "e5"];
-  // What a move is good for, in words that follow "porque": up to two reasons, or "" when nothing on the board shows it
-  function idea(fen, uci) {
+  // What a move is good for, in words that follow "porque": the reasons seen on the board, the strongest first
+  function motives(fen, uci) {
     const g = new Chess(fen), hung = MC.hangingSquares(fen), mv = g.move(parts(uci));
-    if (!mv) return "";
+    if (!mv) return [];
     const me = mv.color, now = g.fen(), map = MC.pieceMap(now), still = MC.hangingSquares(now), ply = (+fen.split(" ")[5] - 1) * 2, out = [];
     const won = gain(fen, uci), loose = (list, sq) => list.some((h) => h.square === sq && h.color === me), real = safe(map, mv.to, me);
     if (won) out.push(won.text.replace(mv.san + " ", ""));
@@ -144,8 +144,9 @@
     if (mv.piece === "r" && mv.from[0] !== mv.to[0] && !Object.keys(map).some((s) => s[0] === mv.to[0] && map[s].type === "p" && map[s].color === me)) out.push("dá uma coluna aberta à torre");
     if (mv.piece === "p" && !Object.keys(map).some((s) => map[s].type === "p" && map[s].color !== me && Math.abs(at(s)[0] - at(mv.to)[0]) < 2 && (me === "w" ? s[1] > mv.to[1] : s[1] < mv.to[1]))) out.push("empurra um peão que ninguém mais barra com peões");
     if (mv.piece === "k" && !/^O/.test(mv.san) && MC.phaseOf(fen, ply) === "final") out.push("traz o rei para ajudar");
-    return out.slice(0, 2).join(" e ");
+    return out;
   }
+  const idea = (fen, uci) => motives(fen, uci).slice(0, 2).join(" e "); // "" when nothing on the board shows it
   // the move Magno would play, and why
   function suggest(fen, uci) {
     const san = MC.sanOf(fen, uci), why = idea(fen, uci);
@@ -179,7 +180,7 @@
   ];
 
   const T = {
-    BOTS, GOALS, NAME, targets, motifs, gain, idea, suggest, REASONS,
+    BOTS, GOALS, NAME, targets, motifs, gain, motives, idea, suggest, REASONS,
     // did the move do what the player said it was for?
     didIt(reason, x) { return REASONS.find((q) => q.id === reason).did(sight(x)); },
     // a question that leads to the move without telling it

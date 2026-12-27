@@ -25,6 +25,10 @@
   const ask = (t) => ($("pe-ask").textContent = t);
   const say = (t, cls) => { $("pe-status").textContent = t; $("pe-dot").className = "dot " + (cls || ""); };
   const text = (...parts) => $("pe-text").replaceChildren(...parts.map((p) => (typeof p === "string" ? el("p", "", p) : p)));
+  const told = (...list) => text(...MC.magno.blocks(list.flat()));
+  const solved = (p, slip) => MC.explain.puzzle(p, { ...slip });
+  // a calm position: the good move against the one that was chosen
+  const compare = (fen, best, other) => { const san = MC.sanOf(fen, best), w = other && other !== best && MC.explain.wrong(fen, MC.sanOf(fen, other), san); return [{ h: "O melhor lance", p: [T.suggest(fen, best)], ol: [`${san}: ${MC.tellMove(new Chess(fen), san)}`] }, ...(w && w.why ? [{ h: `Por que não ${MC.sanOf(fen, other)}`, p: [w.why] }] : [])]; };
   const opts = (...list) => $("pe-opts").replaceChildren(...list);
   function show(fen, flip = fen.split(" ")[1] === "b") {
     const b = M.board;
@@ -49,7 +53,7 @@
   }
   // options with one right answer; done(ok) runs once
   function choose(list, done) {
-    const all = shuffle(list).map(({ t, ok }) => { const b = button("item", t, () => { all.forEach((x) => (x.b.disabled = true)); all.forEach((x) => x.ok && (x.b.classList.add("on"), x.b.append(MC.icon("check")))); if (!ok) b.append(MC.icon("close")); done(!!ok); }); return { b, ok }; });
+    const all = shuffle(list).map(({ t, ok, u }) => { const b = button("item", t, () => { all.forEach((x) => (x.b.disabled = true)); all.forEach((x) => x.ok && (x.b.classList.add("on"), x.b.append(MC.icon("check")))); if (!ok) b.append(MC.icon("close")); done(!!ok, u); }); return { b, ok }; });
     opts(...all.map((x) => x.b));
   }
   // the engine, asked again when another screen took it; null when the player left this question
@@ -158,13 +162,13 @@
         if (!has) {
           mark(ok, id, "visao", 3);
           M.board.setArrow(x.best);
-          text(`Nada força a posição. ${T.suggest(x.fen, x.best)}`);
+          told({ h: "Por que é calma", p: ["Nenhum xeque e nenhuma captura ganha algo aqui. Quando os dois testes falham, pare de procurar golpe e melhore a sua peça que menos trabalha."] }, compare(x.fen, x.best), { h: "Na sua partida", p: ["Gaste no máximo um minuto atrás do golpe: xeques, capturas, ameaças. Se nada aparecer, escolha uma peça e pergunte onde ela faria mais."] });
           say(ok ? "Certo: aqui se melhora a posição." : "Não havia golpe. Procurar à toa também gasta relógio.", ok ? "ok" : "err");
           return next("Outra posição", begin);
         }
-        if (!ok) { mark(false, id, "visao", MC.ratingLevel(x.rating)); M.board.setArrow(x.solution[0]); text(`O golpe era ${MC.sanOf(x.fen, x.solution[0])}. ${MC.tellMove(new Chess(x.fen), MC.sanOf(x.fen, x.solution[0]))}`); say("Havia golpe.", "err"); return next("Outra posição", begin); }
+        if (!ok) { mark(false, id, "visao", MC.ratingLevel(x.rating)); M.board.setArrow(x.solution[0]); told(solved(x)); say("Havia golpe.", "err"); return next("Outra posição", begin); }
         say("Tem mesmo. Jogue o golpe.", "busy");
-        solve(x, (won) => { mark(won, id, "visao", MC.ratingLevel(x.rating)); say(won ? "Viu e executou." : "Você sentiu o golpe, mas o lance era outro.", won ? "ok" : "err"); next("Outra posição", begin); });
+        solve(x, (won, slip) => { told(solved(x, slip)); mark(won, id, "visao", MC.ratingLevel(x.rating)); say(won ? "Viu e executou." : "Você sentiu o golpe, mas o lance era outro.", won ? "ok" : "err"); next("Outra posição", begin); });
       });
     },
 
@@ -174,10 +178,10 @@
       text(); next(""); play(null);
       ask(`Sem golpe. Qual é o melhor plano para as ${side(x.fen)}?`);
       say("Pergunte qual peça trabalha menos.", "busy");
-      choose(x.plan.map(([u, t], i) => ({ t: `${san(u)}: ${t}`, ok: !i })), (ok) => {
+      choose(x.plan.map(([u, t], i) => ({ t: `${san(u)}: ${t}`, ok: !i, u })), (ok, u) => {
         mark(ok, `pen:plano:${x.id}`, "planejamento", 3);
         M.board.setArrow(right[0]);
-        text(`${T.suggest(x.fen, right[0])}`, "As outras ideias soam bem, mas o lance custa posição ou material.");
+        told(compare(x.fen, right[0], u), { h: "Na sua partida", p: ["Um plano bom responde a três perguntas: que peça minha está pior, para onde ela vai, e o que ele faz enquanto isso."] });
         say(ok ? "Boa leitura da posição." : `O plano era ${san(right[0])}.`, ok ? "ok" : "err");
         next("Outra posição", begin);
       });
@@ -201,7 +205,7 @@
         say("Escolha a explicação.", "busy");
         choose(reasons(after, color, why), (ok) => {
           mark(ok && first, `pen:ensina:${x.id}`, "avaliacao", 2);
-          text(`${why.text} ${T.suggest(before, x.best)}`);
+          told({ h: "O que havia de errado", p: [why.text] }, compare(before, x.best, x.bad), { h: "Na sua partida", p: ["Antes de soltar a peça, faça o papel do adversário por cinco segundos: qual é o lance que mais me incomoda?"] });
           say(ok ? "Obrigado, professor. Quem explica aprende duas vezes." : "Quase. Olhe a seta de novo.", ok ? "ok" : "err");
           next("Outra posição", begin);
         });
@@ -257,7 +261,7 @@
         text(); next("");
         ask(`3 de 4. Exercício ${i + 1} de 3: as ${side(p.fen)} jogam.`);
         say("Ache o melhor lance.", "busy");
-        solve(p, (won) => { mark(won, p.id, k.theme || "planejamento", MC.ratingLevel(p.rating)); say(won ? "Certo." : "A seta mostra a solução.", won ? "ok" : "err"); next(i < 2 ? "Próximo" : "Voltar à sua posição", () => (i < 2 ? drill(i + 1) : again())); });
+        solve(p, (won, slip) => { told(solved(p, slip)); mark(won, p.id, k.theme || "planejamento", MC.ratingLevel(p.rating)); say(won ? "Certo." : "A seta mostra a solução.", won ? "ok" : "err"); next(i < 2 ? "Próximo" : "Voltar à sua posição", () => (i < 2 ? drill(i + 1) : again())); });
       };
       const again = () => {
         show(before);
@@ -268,7 +272,7 @@
           MC.srs.record(m.id, won);
           mark(won, "pen:aula:" + m.id, "pensar", 3);
           say(won ? "Aula encerrada, e com a posição resolvida." : `Era ${MC.sanOf(before, m.solution[0])}. Ela volta na revisão.`, won ? "ok" : "err");
-          text(`Para a próxima partida: ${k.focus}`);
+          told(compare(before, m.solution[0], m.played), { h: "Na sua partida", p: [k.focus] });
           next("Jogar com isso em mente", () => { N.give(m.tag); MC.quickPlay(); });
         }, true);
       };
@@ -287,7 +291,7 @@
         MC.srs.record(m.id, won);
         if (won) MC.srs.past(m.id);
         mark(won, "pen:antes:" + m.id, "meusErros", 3);
-        text(won ? `Naquele dia você jogou ${bad}. Hoje achou o melhor. Isso é aprender.` : `Naquele dia foi ${bad}. O melhor é ${MC.sanOf(m.fen, m.solution[0])}. Ela volta outro dia, sem pressa.`);
+        told({ h: "Antes e agora", p: [won ? `Naquele dia você jogou ${bad}. Hoje achou o melhor. Isso é aprender.` : `Naquele dia foi ${bad}. O melhor é ${MC.sanOf(m.fen, m.solution[0])}. Ela volta outro dia, sem pressa.`] }, compare(m.fen, m.solution[0], m.played));
         say(won ? "Você de hoje venceu o de antes." : "Ainda não.", won ? "ok" : "err");
         if (won) MC.effects.scene("done", "Você de antes", "superado nesta posição");
         next(list.length > 1 ? "Outra posição" : "", begin);
@@ -337,10 +341,11 @@
               if (no !== M.turn) return;
               pts += n; max += 3;
               MC.effects.answer(M.board, n > 0);
-              const y = at(i), told = MC.tellMove(y, real);
+              const y = at(i), said = MC.tellMove(y, real);
               M.board.setLastMove(M.game.move(real)); M.board.render();
               play(null);
-              text(`${t} ${told}`, ...(line[i + 1] ? [`A resposta foi ${line[i + 1]}. ${MC.tellMove(at(i + 1), line[i + 1])}`] : []));
+              const w = n ? null : MC.explain.wrong(fen, m.san, real), good = T.idea(fen, uciOf(new Chess(fen).move(real)));
+              text(`${t} ${said}${good ? ` A ideia: ${good}.` : ""}`, ...(w && w.why ? [w.why] : []), ...(line[i + 1] ? [`A resposta foi ${line[i + 1]}. ${MC.tellMove(at(i + 1), line[i + 1])}`] : []));
               say(n === 3 ? "O mesmo lance do mestre." : n ? `Bom lance. O mestre preferiu ${real}.` : `O mestre jogou ${real}.`, n ? "ok" : "err");
               i += 2;
               next(i < line.length ? "Próximo lance" : "Ver o resultado", i < line.length ? turn : end);
@@ -410,7 +415,7 @@
         }
         say(`Lance ${Math.floor(i / 2) + 1}. O que você joga?`, "busy");
         play((m) => {
-          if (m.san !== line[i]) { ok = false; M.board.setArrow(uciOf(new Chess(M.game.fen()).move(line[i]))); say(`Na sua linha é ${line[i]}. ${MC.tellMove(M.game, line[i])}`, "err"); return false; }
+          if (m.san !== line[i]) { ok = false; const u = uciOf(new Chess(M.game.fen()).move(line[i])), good = T.idea(M.game.fen(), u); M.board.setArrow(u); text(`${line[i]} é o lance da linha${good ? `, porque ${good}` : ""}. Diga o motivo antes de jogar: é ele que faz lembrar.`); say(`Na sua linha é ${line[i]}. ${MC.tellMove(M.game, line[i])}`, "err"); return false; }
           M.board.setArrow(null);
           i++;
           setTimeout(() => id === M.turn && foe(), 0);
@@ -424,7 +429,7 @@
   // a puzzle on this board; end(ok) once. own = from a game: another move as good is right too
   function solve(p, end, own) {
     let idx = 0, busy = false;
-    const turn = M.turn, stop = (ok) => { play(null); if (!ok) M.board.setArrow(p.solution[idx]); end(ok); };
+    const turn = M.turn, stop = (ok, san) => { play(null); if (!ok) M.board.setArrow(p.solution[idx]); end(ok, ok ? null : { missed: san, fen: M.game.fen(), want: MC.sanOf(M.game.fen(), p.solution[idx]) }); };
     play((m) => {
       if (busy) return false;
       const fen = M.game.fen(), g = new Chess(fen), r = MC.stepLine(g, p.solution, idx, m.from, m.to);
@@ -435,11 +440,11 @@
         if (r.done) stop(true); else say("Certo. Continue.", "busy");
         return false;
       }
-      if (!own) { stop(false); return false; }
+      if (!own) { stop(false, m.san); return false; }
       busy = true;
       const h = new Chess(fen); h.move(mv(uciOf(m)));
       say(`Conferindo ${m.san}…`, "busy");
-      MC.asGood(fen, h).catch(() => false).then((good) => { if (turn !== M.turn) return; busy = false; stop(good); });
+      MC.asGood(fen, h).catch(() => false).then((good) => { if (turn !== M.turn) return; busy = false; stop(good, m.san); });
       return false;
     });
   }
