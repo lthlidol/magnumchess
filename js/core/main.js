@@ -79,6 +79,7 @@
     MC.sound.hush();
     MC.listen.stop();
     MC.effects.clear();
+    MC.scenes.enter(id);
     MC.leaveReflex();
     MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio", "licao"].includes(id)); // these speak for themselves
     SECTIONS[id].init();
@@ -144,13 +145,17 @@
   let telling = 0;
   MC.unlocks = function () {
     clearTimeout(telling);
-    telling = setTimeout(() => MC.effects.after(() => {
+    telling = setTimeout(() => MC.scenes.then(() => MC.effects.after(() => {
+      if (["pr-skip", "di-skip"].some((id) => $(id).offsetParent)) { telling = setTimeout(MC.unlocks, 2000); return; } // in the middle of an exam: XP comes only from right answers, so the news would tell
       const names = MC.habit.news();
       if (!names.length) return;
       const list = names.length > 1 ? names.slice(0, -1).join(", ") + " e " + names[names.length - 1] : names[0];
-      MC.effects.scene("unlock", names.length > 1 ? "Estilos liberados" : "Estilo liberado", list);
-      MC.magno.add(`${names.length > 1 ? "Chegaram coisas novas" : "Chegou coisa nova"}: ${list}. Ficam em Configurações.`, ["Experimentar", () => { MC.goTo("configuracoes"); $("pf-pieces").scrollIntoView({ block: "center" }); }]);
-    }), 300);
+      MC.scenes.play("toc"); // he knocks first, and tells after it
+      MC.scenes.then(() => {
+        MC.effects.scene("unlock", names.length > 1 ? "Estilos liberados" : "Estilo liberado", list);
+        MC.magno.add(`${names.length > 1 ? "Chegaram coisas novas" : "Chegou coisa nova"}: ${list}. Ficam em Configurações.`, ["Experimentar", () => { MC.goTo("configuracoes"); $("pf-pieces").scrollIntoView({ block: "center" }); }]);
+      });
+    })), 300);
   };
   MC.profile.onGain = () => { MC.unlocks(); gains(); };
   const gains = () => MC.habit.check().forEach((what) => {

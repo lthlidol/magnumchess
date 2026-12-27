@@ -135,13 +135,19 @@
     if (!$("tab-inicio").classList.contains("on")) return; // left while it loaded
     const p = MC.profile.get(), hour = new Date().getHours(), hi = hour < 5 || hour >= 18 ? "Boa noite" : hour < 12 ? "Bom dia" : "Boa tarde";
     if (!p.intro) return MC.magno.tell("Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
+    // the computer asks for less movement and the player never chose: he asks, once
+    if (p.settings.motion === null && !MC.motion.on()) return MC.magno.tell("Seu computador pede menos movimento, por isso estou parado. Quer me ver em ação?", { quiet: true, actions: [["Ligar animações", () => { MC.setMotion(true); MC.scenes.play("entrada"); }], ["Deixar assim", () => MC.setMotion(false)]] });
     const away = MC.notes.away(), task = MC.notes.homework(), name = p.name ? ", " + p.name : "";
     if (away >= 7) return MC.magno.tell(`${hi}${name}. Que bom ver você. Seu lugar está como você deixou. Começamos leve?`, { mood: "feliz", actions: [["Cinco minutos", () => { $("hm-times").firstElementChild.click(); $("hm-session").scrollIntoView({ block: "center" }); }], ["Só jogar", MC.quickPlay]] });
     if (task && !task.done && task.games.length) next = `Foco da semana: ${MC.notes.KIND[task.tag].focus} ${next}`;
     MC.magno.tell(`${hi}${p.name ? ", " + p.name : ""}. ${next}`, { quiet: true });
   }
 
+  // the first time in the day, after the page is up
+  const arrive = () => { if ($("tab-inicio").classList.contains("on") && MC.profile.get().intro) MC.scenes.daily("entrada"); };
+
   MC.initHome = async function () {
+    if (document.readyState === "complete") arrive(); else addEventListener("load", () => setTimeout(arrive, 700), { once: true });
     if (!H.board) {
       H.board = new MC.Board($("hm-board"), $("hm-arrowLayer"), { getGame: () => H.game, onMove, interactive: false });
       H.board.render();

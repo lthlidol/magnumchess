@@ -236,6 +236,7 @@
     // a right or a wrong answer, on the board where it was given
     answer(board, ok) {
       MC.magno.react(ok);
+      MC.scenes.answered(ok);
       after(() => {
         MC.sound.fx(ok ? "right" : "wrong");
         if (still()) return;
@@ -248,13 +249,14 @@
     },
     // the same kind again replaces the one still waiting
     scene(kind, title, text) {
+      if (MC.scenes.busy()) return MC.scenes.then(() => MC.effects.scene(kind, title, text)); // under a show nobody would see it
       const i = waiting.findIndex((s) => s.kind === kind);
       if (i >= 0) waiting.splice(i, 1);
       waiting.push({ kind, title, text });
       if (!busy) { busy = true; const id = ++turn; after(() => next(id)); }
     },
     // another screen: what was about the last one goes away
-    clear() { if (ending) ending(true); waiting.length = 0; turn++; busy = false; if (now) now.forEach((n) => n && n.remove()); now = null; },
+    clear() { MC.scenes.stop(); if (ending) ending(true); waiting.length = 0; turn++; busy = false; if (now) now.forEach((n) => n && n.remove()); now = null; },
     // Magno, or only his bubble, comes in (true) or leaves. Returns the animation, or null when nothing moves
     magno(node, on, whole) {
       MC.sound.fx(on ? "magnoIn" : "magnoOut");

@@ -145,6 +145,7 @@
     const { at } = P, kind = res === 1 ? "win" : res === 0 ? "lose" : "draw";
     // the Torre has its own words and sounds, over the board
     if (P.tower) MC.effects.after(() => { if (P.at !== at) return; MC.sound.fx({ win: "ko", lose: "fall", draw: "draw" }[kind]); MC.effects.party(kind); callout({ win: "K.O.", lose: "Fim da luta", draw: "Empate" }[kind]); });
+    else if (res === 1 && !P.goal && P.game.in_checkmate() && MC.scenes.play("mate")) { /* Magno dances, and says the rest after it */ }
     else MC.effects.scene(kind, P.goal ? (res ? "Objetivo cumprido" : "Ainda não foi") : { win: "Vitória", lose: "Derrota", draw: "Empate" }[kind], P.goal ? P.goal.name : text);
     $("p-analyze").disabled = false;
     const adapted = !P.met && myMoves() >= 3 ? adapt(res) : "";

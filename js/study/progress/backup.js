@@ -78,6 +78,7 @@
       libLog: arr(p.libLog).filter((e) => e && typeof e.ex === "string" && Number.isFinite(e.at)).slice(0, 200).map((e) => ({ at: e.at, ex: e.ex, ok: e.ok === true })),
       // absent in backups older than the competencies: then the profile rebuilds it from libLog
       ...(Array.isArray(p.evid) ? { evid: cleanAnswers(p.evid).slice(-2000) } : {}),
+      shows: mapObj(p.shows, (k, v) => /^[a-z]+$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(v), (v) => v),
       seen: mapObj(p.seen, (k, v) => v === true && /^[a-z0-9-]+$/.test(k), () => true),
       games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 200).map((g) => ({ ...cleanWhere(g), at: g.at, flag: g.flag === true, ...cleanGame(g), ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),
         phases: mapObj(g.phases, (k) => ["abertura", "meio-jogo", "final"].includes(k), (v) => ({ n: num(obj(v).n), bad: num(obj(v).bad) })) })),

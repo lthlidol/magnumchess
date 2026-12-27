@@ -287,6 +287,18 @@ html[data-theme="light"] .count b { color: var(--primary); }
 .boss-in b { font: 700 clamp(36px, 9vw, 64px)/1 var(--font-display); }
 .boss-in > span { color: var(--mg-scarf); font: 700 var(--fs-h3)/1 var(--font-display); }
 
+/* The shows of Magno (js/world/shows.js): the whole screen, and a touch anywhere ends them */
+.show-box { position: fixed; inset: 0; z-index: 50; display: grid; place-items: end center; overflow: hidden; background: var(--sc-bg); color: var(--mg-lens); cursor: pointer; user-select: none; touch-action: manipulation; }
+.show-box svg { width: min(100vw, 100dvh * 128 / 134); height: auto; overflow: visible; shape-rendering: crispEdges; }
+@media (max-aspect-ratio: 3/4) { .show-box svg { width: 90vw; margin-bottom: 16dvh; } } /* a phone held upright */
+.show-box p { position: absolute; z-index: 1; margin: 0; padding: var(--s3) var(--s4); font-weight: 700; }
+.show-said { top: calc(var(--s4) + env(safe-area-inset-top)); left: 50%; width: max-content; max-width: min(440px, 100vw - 32px); translate: -50% 0; border: var(--px) solid var(--mg-ink); background: var(--mg-lens); color: var(--mg-ink); }
+.show-tip { left: var(--s4); bottom: calc(var(--s4) + env(safe-area-inset-bottom)); max-width: calc(100% - 140px); background: var(--mg-ink); color: var(--mg-scarf); font-size: var(--fs-small); }
+.show-box .show-skip { position: absolute; z-index: 1; right: var(--s4); bottom: calc(var(--s4) + env(safe-area-inset-bottom)); border-color: var(--mg-shade); background: var(--mg-ink); color: var(--mg-lens); }
+/* the star on his glasses: something to find on this board */
+.glint { position: absolute; z-index: 1; left: 56%; top: 14%; width: 46%; height: 46%; pointer-events: none; background: var(--mg-scarf); clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); }
+.glint::after { content: ""; position: absolute; inset: 22%; background: var(--sc-white); clip-path: inherit; }
+
 /* What js/world/effects.js draws: over a board, or over the page. It never takes a click */
 .fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .fx.rain { position: fixed; z-index: 27; overflow: hidden; }

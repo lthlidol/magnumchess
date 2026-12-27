@@ -35,6 +35,7 @@
     P.board.setLastMove(null);
     P.board.render();
     setStatus(`${P.game.turn() === "w" ? "Brancas" : "Pretas"} jogam. Ache a melhor jogada.`, "busy");
+    MC.scenes.find();
   }
 
   // asking for help costs only until the first result of the puzzle

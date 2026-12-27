@@ -46,6 +46,7 @@
     backup: null, // {at, xp}: last backup downloaded
     diary: [], // {at: epochMs, text}, newest first
     diag: null, // {at, end, answers}: answers in the format of `evid`, end = 0 while unfinished. {at, areas} is the old 12-question test
+    shows: {}, // show of Magno that plays once a day -> last day
     habits: {}, // competency -> answers of the self-report, 0 to 2 or null
   };
 
@@ -76,6 +77,7 @@
   let wiped = false; // nothing may be written back between deleting and reloading
   const P = {
     get: () => data,
+    day: () => dayKey(new Date()),
     // what was done since the day began; also called before anything that earns XP, so the day starts on time
     today() {
       const d = dayKey(new Date()), now = counters();

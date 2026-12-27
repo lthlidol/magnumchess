@@ -85,6 +85,7 @@
     U.c = c;
     if (old && old.id === id && old.steps.every((k) => L.exById[k])) Object.assign(U, { steps: old.steps, i: old.i, n: old.n, missed: old.missed, xp: old.xp });
     else { Object.assign(U, { steps: c.unit.steps.map((x) => x.id), i: 0, n: c.unit.steps.length, missed: [], xp: MC.profile.xp() }); }
+    if (id === "torre" && !U.i) MC.scenes.once("desce"); // he is a rook: he shows it himself
     if (U.i < U.steps.length) open(); else end();
   };
 })(window.MC);

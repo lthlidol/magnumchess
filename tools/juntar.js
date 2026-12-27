@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes what the page downloads: the files of js/ in two scripts, dist/base.js and dist/telas.js, and the small file with the positions of the day.
+// Writes what the page downloads: the files of js/ in three scripts, dist/base.js, dist/telas.js and dist/cenas.js, and the small file with the positions of the day.
 // Run it after every change in js/ or in the puzzles. "--conferir" only checks that they are up to date.
 const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
 // in the order they run
@@ -8,7 +8,7 @@ const PARTS = {
     "core/motion", "world/sprites", "core/util", "core/engine", "core/board",
     "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower",
     "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/content/drills", "world/sound",
-    "world/world", "world/effects", "study/content/lessons", "study/progress/backup", "study/content/narrate",
+    "world/world", "world/effects", "world/scenes", "study/content/lessons", "study/progress/backup", "study/content/narrate",
     "study/content/library", "study/content/explain", "study/progress/skills", "study/content/course", "study/content/compose",
   ],
   telas: [
@@ -18,6 +18,7 @@ const PARTS = {
     "screens/learn/listen", "screens/learn/library-ui", "screens/progress/skills-ui", "screens/learn/course-ui", "screens/learn/unit-ui",
     "screens/learn/college", "screens/home/home", "core/main",
   ],
+  cenas: ["world/shows"], // only when Magno puts on the first show
 };
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const out = {};

@@ -1046,6 +1046,7 @@ window.MC = window.MC || {};
     backup: null, // {at, xp}: last backup downloaded
     diary: [], // {at: epochMs, text}, newest first
     diag: null, // {at, end, answers}: answers in the format of `evid`, end = 0 while unfinished. {at, areas} is the old 12-question test
+    shows: {}, // show of Magno that plays once a day -> last day
     habits: {}, // competency -> answers of the self-report, 0 to 2 or null
   };
 
@@ -1076,6 +1077,7 @@ window.MC = window.MC || {};
   let wiped = false; // nothing may be written back between deleting and reloading
   const P = {
     get: () => data,
+    day: () => dayKey(new Date()),
     // what was done since the day began; also called before anything that earns XP, so the day starts on time
     today() {
       const d = dayKey(new Date()), now = counters();
@@ -2869,11 +2871,19 @@ window.MC = window.MC || {};
     combo: [[69, 72, 76, 81], .05, { type: "square", vol: .06, dur: .12, low: 3000 }],
     fall: [[57, 53, 50, 45, 41], .16, { type: "sawtooth", vol: .1, dur: .4, low: 700 }],
     climb: [[45, 52, 57, 60, 64, 69], .08, { type: "square", vol: .07, dur: .16, low: 2400 }],
+    glint: [[93, 105, 100], .06, { type: "sine", vol: .05, dur: .4 }],
     card: [[76, 83], .07, { type: "square", vol: .06, dur: .2, low: 3000 }],
   };
 
+  let press = null; // what the shows play goes through here: many sounds at once, never too loud
   const S = {
     syllables,
+    // for the shows of Magno (shows.js), which write their own sounds: a bus for each show. null = the player wants silence, or did not touch the page yet
+    desk() {
+      if (!set().voice || (navigator.userActivation && !navigator.userActivation.hasBeenActive) || !wake()) return null;
+      if (!press) { press = ctx.createDynamicsCompressor(); press.threshold.value = -18; press.ratio.value = 16; press.attack.value = .001; press.connect(out); }
+      return { ctx, noise, bus() { const g = ctx.createGain(); g.connect(press); return g; } };
+    },
     canRead: () => !!ptVoice(),
     // done() runs when the voice ends, or at once when it is off
     say(text, done) {
@@ -3134,7 +3144,7 @@ window.MC = window.MC || {};
     if (opts.actions && small() && !M.dock) clear();
     $("mg-face").classList.remove("bob");
     requestAnimationFrame(() => requestAnimationFrame(() => $("mg-face").classList.add("bob"))); // two frames: the animation starts again
-    if (!opts.quiet) speak(M.face, text, mood);
+    if (!opts.quiet) MC.scenes.then(() => { if (M.last && M.last.text === text) speak(M.face, text, mood); }); // during a show he has other lines
   }
   function tip() {
     const list = M.tips[M.screen] || [], n = (M.nth[M.screen] = (M.nth[M.screen] ?? -1) + 1);
@@ -3500,6 +3510,7 @@ window.MC = window.MC || {};
     // a right or a wrong answer, on the board where it was given
     answer(board, ok) {
       MC.magno.react(ok);
+      MC.scenes.answered(ok);
       after(() => {
         MC.sound.fx(ok ? "right" : "wrong");
         if (still()) return;
@@ -3512,13 +3523,14 @@ window.MC = window.MC || {};
     },
     // the same kind again replaces the one still waiting
     scene(kind, title, text) {
+      if (MC.scenes.busy()) return MC.scenes.then(() => MC.effects.scene(kind, title, text)); // under a show nobody would see it
       const i = waiting.findIndex((s) => s.kind === kind);
       if (i >= 0) waiting.splice(i, 1);
       waiting.push({ kind, title, text });
       if (!busy) { busy = true; const id = ++turn; after(() => next(id)); }
     },
     // another screen: what was about the last one goes away
-    clear() { if (ending) ending(true); waiting.length = 0; turn++; busy = false; if (now) now.forEach((n) => n && n.remove()); now = null; },
+    clear() { MC.scenes.stop(); if (ending) ending(true); waiting.length = 0; turn++; busy = false; if (now) now.forEach((n) => n && n.remove()); now = null; },
     // Magno, or only his bubble, comes in (true) or leaves. Returns the animation, or null when nothing moves
     magno(node, on, whole) {
       MC.sound.fx(on ? "magnoIn" : "magnoOut");
@@ -3527,6 +3539,92 @@ window.MC = window.MC || {};
       return node.animate(on ? [out, home] : [home, out], { duration: on ? 260 : 180, easing: `steps(${on ? 6 : 4})`, fill: on ? "none" : "forwards" });
     },
   };
+})(window.MC);
+
+"use strict";
+// When Magno puts on a show, and when he does not. The shows are in js/world/shows.js: that file (dist/cenas.js) is asked for only before the first one.
+// None in the middle of a game or of an exam. Every one ends with a touch, and with the animations off nothing here plays.
+(function (MC) {
+  const NAP = 180000, ROW = 3; // ms without a touch until he sleeps; right answers in a row that deserve applause
+  const QUIET = ["inicio", "curso", "torre", "campeonato", "perfil", "competencias", "caderno"]; // only here he sleeps: no board and nothing long to read
+  const HIS = ["entrada", "brilho", "aplauso", "cochilo"]; // these are about him: not for who keeps him off the screen
+  const S = { now: null, screen: "", used: Date.now(), row: 0, seen: new Set(), wait: [], star: null };
+  let file = null;
+  const load = () => (file = file || new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "dist/cenas.js";
+    s.onload = ok;
+    s.onerror = () => { file = null; s.remove(); no(new Error("cenas.js")); };
+    document.head.append(s);
+  }));
+
+  // what was waiting for the end of the show
+  function over(run) {
+    if (S.now !== run) return;
+    S.now = null;
+    S.used = Date.now();
+    MC.sound.duck(false);
+    S.wait.splice(0).forEach((fn) => fn());
+  }
+
+  MC.scenes = {
+    busy: () => !!S.now,
+    // now, or when the show ends
+    then(fn) { if (S.now) S.wait.push(fn); else fn(); },
+    // false: it will not play, and the caller goes on as if there were no shows
+    play(name) {
+      if (S.now || !MC.motion.on() || document.hidden || (HIS.includes(name) && !MC.profile.get().settings.mentor)) return false;
+      const run = (S.now = { end: null });
+      MC.scenes.star(false);
+      MC.sound.hush();
+      // after what is still moving on the board
+      MC.effects.after(() => load().then(() => {
+        if (S.now !== run) return;
+        MC.sound.duck(true);
+        run.end = MC.playScene(name, () => over(run));
+      }).catch(() => over(run)));
+      return true;
+    },
+    // another screen: the show goes away, with what waited for it
+    stop() {
+      const run = S.now;
+      S.wait.length = 0;
+      MC.scenes.star(false);
+      if (run && run.end) run.end(); else if (run) over(run);
+    },
+    // once in each visit
+    once(name) { if (S.seen.has(name) || !MC.scenes.play(name)) return false; S.seen.add(name); return true; },
+    // once a day
+    daily(name) {
+      const today = MC.profile.day();
+      if (MC.profile.get().shows[name] === today || !MC.scenes.play(name)) return false;
+      MC.profile.set("shows." + name, today);
+      return true;
+    },
+    // called by every answer on a board. Reflexos runs against the clock: no applause there
+    answered(ok) {
+      MC.scenes.star(false);
+      S.row = ok && S.screen !== "reflexos" ? S.row + 1 : 0;
+      if (S.row === ROW) MC.scenes.once("aplauso"); else if (S.row && S.row % 10 === 0) MC.scenes.play("aplauso");
+    },
+    // there is something to find on this board: the whole show in the first puzzle of the visit, and a star on his glasses in every one
+    find() { MC.scenes.once("brilho"); MC.scenes.then(() => MC.scenes.star(true)); },
+    star(on) {
+      if (S.star) { S.star.remove(); S.star = null; }
+      if (!on || !MC.motion.on() || !MC.profile.get().settings.mentor) return;
+      const star = (S.star = document.createElement("i"));
+      star.className = "glint";
+      star.onanimationend = () => { if (S.star === star) MC.scenes.star(false); };
+      document.getElementById("mg-face").append(star);
+      [0, 1, 2].forEach((i) => MC.sound.fx("glint", i + .35)); // it blinks on in silence: the player is thinking
+    },
+    enter(screen) { S.screen = screen; S.used = Date.now(); },
+    // nobody there: he sleeps until somebody touches the page. Coming back to a tab left open also finds him asleep
+    nap(now = Date.now()) { return now - S.used >= NAP && QUIET.includes(S.screen) && MC.scenes.play("cochilo"); },
+  };
+  ["pointerdown", "pointermove", "keydown", "wheel", "scroll"].forEach((e) => addEventListener(e, () => { S.used = Date.now(); }, { passive: true }));
+  setInterval(() => MC.scenes.nap(), 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) MC.scenes.nap(); });
 })(window.MC);
 
 "use strict";
@@ -4015,6 +4113,7 @@ window.MC = window.MC || {};
       libLog: arr(p.libLog).filter((e) => e && typeof e.ex === "string" && Number.isFinite(e.at)).slice(0, 200).map((e) => ({ at: e.at, ex: e.ex, ok: e.ok === true })),
       // absent in backups older than the competencies: then the profile rebuilds it from libLog
       ...(Array.isArray(p.evid) ? { evid: cleanAnswers(p.evid).slice(-2000) } : {}),
+      shows: mapObj(p.shows, (k, v) => /^[a-z]+$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(v), (v) => v),
       seen: mapObj(p.seen, (k, v) => v === true && /^[a-z0-9-]+$/.test(k), () => true),
       games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 200).map((g) => ({ ...cleanWhere(g), at: g.at, flag: g.flag === true, ...cleanGame(g), ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),
         phases: mapObj(g.phases, (k) => ["abertura", "meio-jogo", "final"].includes(k), (v) => ({ n: num(obj(v).n), bad: num(obj(v).bad) })) })),

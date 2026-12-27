@@ -200,7 +200,7 @@
     if (opts.actions && small() && !M.dock) clear();
     $("mg-face").classList.remove("bob");
     requestAnimationFrame(() => requestAnimationFrame(() => $("mg-face").classList.add("bob"))); // two frames: the animation starts again
-    if (!opts.quiet) speak(M.face, text, mood);
+    if (!opts.quiet) MC.scenes.then(() => { if (M.last && M.last.text === text) speak(M.face, text, mood); }); // during a show he has other lines
   }
   function tip() {
     const list = M.tips[M.screen] || [], n = (M.nth[M.screen] = (M.nth[M.screen] ?? -1) + 1);

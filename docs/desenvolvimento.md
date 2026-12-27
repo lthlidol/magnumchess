@@ -11,7 +11,7 @@ Sem etapa de build e sem dependências para instalar: HTML, CSS e JavaScript dir
 - **Release** só quando combinada, com notas em português, separadas por assunto.
 - **O tom é de professor bem-humorado.** Sem culpa por faltar, sem vidas, sem ligas.
 - **Outros jogos e sites inspiram, mas não se copiam** código, arte nem texto. Livro estudado vira ideia com texto próprio; o arquivo dele nunca entra aqui.
-- **Efeito comum até um segundo, raro até dois,** sempre com pulo e desligado junto com as animações.
+- **Efeito comum até um segundo, raro até dois,** sempre com pulo e desligado junto com as animações. As sete cenas do Magno são a exceção: de 3 a 8 segundos, em momentos raros.
 - **Senhas, chaves e dados pessoais** não entram no repositório.
 
 ## Rodar
@@ -28,7 +28,7 @@ Cada pasta tem um assunto. Na raiz fica só o que o GitHub Pages e o modo offlin
 
 ```
 index.html  404.html  sw.js  manifest.webmanifest
-dist/                  o que a página baixa: os arquivos de js/ juntos em dois (gerado por tools/juntar.js)
+dist/                  o que a página baixa: os arquivos de js/ juntos em três; cenas.js só na primeira cena do Magno (gerado por tools/juntar.js)
 css/
   tokens.css           cores, letras, espaços e temas (única fonte de cores)
   style.css            layout e componentes
@@ -114,6 +114,7 @@ Cada teste também roda sozinho. `academia.js` confere as aulas (posições, lan
 node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
 node test/licao.js
+node test/cenas.js            # quando cada cena do Magno aparece
 node test/explica.js         # mais rápido em três terminais: 0 3, 1 3 e 2 3
 npx eslint .                # nomes que não existem
 node test/design.js

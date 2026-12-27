@@ -35,6 +35,15 @@
   --mg-moss: #5fbf8b;
   --mg-scarf: #ffd24a;
 
+  /* the shows of Magno (js/world/shows.js), the same in both themes */
+  --sc-deep: #0e1430; --sc-night: #070b22; --sc-bg: #1d2656; --sc-tile: #e6eafa;
+  --sc-white: #ffffff; --sc-blue: #7f8fe0; --sc-brick-light: #dfe5ff; --sc-brick: #a8b3df;
+  --sc-crack: #8fb6ff; --sc-orange: #ff8a3a; --sc-glass: #cfe0ff; --sc-z1: #dff1ff;
+  --sc-z1-side: #7fb4e8; --sc-z2: #ffe98a; --sc-z2-side: #d99a2b; --sc-z3: #ffb25c;
+  --sc-z3-side: #c9543a; --sc-pink: #ff5d8f; --sc-green: #4fd18b; --sc-sky: #3fb8ff;
+  --sc-violet: #9a6bff; --sc-pink-2: #ffc2d4; --sc-orange-2: #ffd9b8; --sc-gold-2: #fff3b8;
+  --sc-green-2: #c6f5da; --sc-sky-2: #c3e9ff; --sc-violet-2: #dccbff; --sc-rose: #ff9fb6;
+
   /* the eight opponents of the Torre: a main, b shade or detail, c own mark */
   --bt-pingo-a: #6cc4ff; --bt-pingo-b: #3a8fd6; --bt-pingo-c: #6cc4ff;
   --bt-trote-a: #c98a56; --bt-trote-b: #f0c79c; --bt-trote-c: #6b3f24;

@@ -656,6 +656,7 @@
     P.board.setLastMove(null);
     P.board.render();
     setStatus(`${P.game.turn() === "w" ? "Brancas" : "Pretas"} jogam. Ache a melhor jogada.`, "busy");
+    MC.scenes.find();
   }
 
   // asking for help costs only until the first result of the puzzle
@@ -1020,6 +1021,7 @@
     const { at } = P, kind = res === 1 ? "win" : res === 0 ? "lose" : "draw";
     // the Torre has its own words and sounds, over the board
     if (P.tower) MC.effects.after(() => { if (P.at !== at) return; MC.sound.fx({ win: "ko", lose: "fall", draw: "draw" }[kind]); MC.effects.party(kind); callout({ win: "K.O.", lose: "Fim da luta", draw: "Empate" }[kind]); });
+    else if (res === 1 && !P.goal && P.game.in_checkmate() && MC.scenes.play("mate")) { /* Magno dances, and says the rest after it */ }
     else MC.effects.scene(kind, P.goal ? (res ? "Objetivo cumprido" : "Ainda não foi") : { win: "Vitória", lose: "Derrota", draw: "Empate" }[kind], P.goal ? P.goal.name : text);
     $("p-analyze").disabled = false;
     const adapted = !P.met && myMoves() >= 3 ? adapt(res) : "";
@@ -5191,6 +5193,7 @@
     U.c = c;
     if (old && old.id === id && old.steps.every((k) => L.exById[k])) Object.assign(U, { steps: old.steps, i: old.i, n: old.n, missed: old.missed, xp: old.xp });
     else { Object.assign(U, { steps: c.unit.steps.map((x) => x.id), i: 0, n: c.unit.steps.length, missed: [], xp: MC.profile.xp() }); }
+    if (id === "torre" && !U.i) MC.scenes.once("desce"); // he is a rook: he shows it himself
     if (U.i < U.steps.length) open(); else end();
   };
 })(window.MC);
@@ -5655,13 +5658,19 @@
     if (!$("tab-inicio").classList.contains("on")) return; // left while it loaded
     const p = MC.profile.get(), hour = new Date().getHours(), hi = hour < 5 || hour >= 18 ? "Boa noite" : hour < 12 ? "Bom dia" : "Boa tarde";
     if (!p.intro) return MC.magno.tell("Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
+    // the computer asks for less movement and the player never chose: he asks, once
+    if (p.settings.motion === null && !MC.motion.on()) return MC.magno.tell("Seu computador pede menos movimento, por isso estou parado. Quer me ver em ação?", { quiet: true, actions: [["Ligar animações", () => { MC.setMotion(true); MC.scenes.play("entrada"); }], ["Deixar assim", () => MC.setMotion(false)]] });
     const away = MC.notes.away(), task = MC.notes.homework(), name = p.name ? ", " + p.name : "";
     if (away >= 7) return MC.magno.tell(`${hi}${name}. Que bom ver você. Seu lugar está como você deixou. Começamos leve?`, { mood: "feliz", actions: [["Cinco minutos", () => { $("hm-times").firstElementChild.click(); $("hm-session").scrollIntoView({ block: "center" }); }], ["Só jogar", MC.quickPlay]] });
     if (task && !task.done && task.games.length) next = `Foco da semana: ${MC.notes.KIND[task.tag].focus} ${next}`;
     MC.magno.tell(`${hi}${p.name ? ", " + p.name : ""}. ${next}`, { quiet: true });
   }
 
+  // the first time in the day, after the page is up
+  const arrive = () => { if ($("tab-inicio").classList.contains("on") && MC.profile.get().intro) MC.scenes.daily("entrada"); };
+
   MC.initHome = async function () {
+    if (document.readyState === "complete") arrive(); else addEventListener("load", () => setTimeout(arrive, 700), { once: true });
     if (!H.board) {
       H.board = new MC.Board($("hm-board"), $("hm-arrowLayer"), { getGame: () => H.game, onMove, interactive: false });
       H.board.render();
@@ -5757,6 +5766,7 @@
     MC.sound.hush();
     MC.listen.stop();
     MC.effects.clear();
+    MC.scenes.enter(id);
     MC.leaveReflex();
     MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio", "licao"].includes(id)); // these speak for themselves
     SECTIONS[id].init();
@@ -5822,13 +5832,17 @@
   let telling = 0;
   MC.unlocks = function () {
     clearTimeout(telling);
-    telling = setTimeout(() => MC.effects.after(() => {
+    telling = setTimeout(() => MC.scenes.then(() => MC.effects.after(() => {
+      if (["pr-skip", "di-skip"].some((id) => $(id).offsetParent)) { telling = setTimeout(MC.unlocks, 2000); return; } // in the middle of an exam: XP comes only from right answers, so the news would tell
       const names = MC.habit.news();
       if (!names.length) return;
       const list = names.length > 1 ? names.slice(0, -1).join(", ") + " e " + names[names.length - 1] : names[0];
-      MC.effects.scene("unlock", names.length > 1 ? "Estilos liberados" : "Estilo liberado", list);
-      MC.magno.add(`${names.length > 1 ? "Chegaram coisas novas" : "Chegou coisa nova"}: ${list}. Ficam em Configurações.`, ["Experimentar", () => { MC.goTo("configuracoes"); $("pf-pieces").scrollIntoView({ block: "center" }); }]);
-    }), 300);
+      MC.scenes.play("toc"); // he knocks first, and tells after it
+      MC.scenes.then(() => {
+        MC.effects.scene("unlock", names.length > 1 ? "Estilos liberados" : "Estilo liberado", list);
+        MC.magno.add(`${names.length > 1 ? "Chegaram coisas novas" : "Chegou coisa nova"}: ${list}. Ficam em Configurações.`, ["Experimentar", () => { MC.goTo("configuracoes"); $("pf-pieces").scrollIntoView({ block: "center" }); }]);
+      });
+    })), 300);
   };
   MC.profile.onGain = () => { MC.unlocks(); gains(); };
   const gains = () => MC.habit.check().forEach((what) => {

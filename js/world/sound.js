@@ -234,11 +234,19 @@
     combo: [[69, 72, 76, 81], .05, { type: "square", vol: .06, dur: .12, low: 3000 }],
     fall: [[57, 53, 50, 45, 41], .16, { type: "sawtooth", vol: .1, dur: .4, low: 700 }],
     climb: [[45, 52, 57, 60, 64, 69], .08, { type: "square", vol: .07, dur: .16, low: 2400 }],
+    glint: [[93, 105, 100], .06, { type: "sine", vol: .05, dur: .4 }],
     card: [[76, 83], .07, { type: "square", vol: .06, dur: .2, low: 3000 }],
   };
 
+  let press = null; // what the shows play goes through here: many sounds at once, never too loud
   const S = {
     syllables,
+    // for the shows of Magno (shows.js), which write their own sounds: a bus for each show. null = the player wants silence, or did not touch the page yet
+    desk() {
+      if (!set().voice || (navigator.userActivation && !navigator.userActivation.hasBeenActive) || !wake()) return null;
+      if (!press) { press = ctx.createDynamicsCompressor(); press.threshold.value = -18; press.ratio.value = 16; press.attack.value = .001; press.connect(out); }
+      return { ctx, noise, bus() { const g = ctx.createGain(); g.connect(press); return g; } };
+    },
     canRead: () => !!ptVoice(),
     // done() runs when the voice ends, or at once when it is off
     say(text, done) {
