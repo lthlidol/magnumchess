@@ -13,6 +13,8 @@ São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com 
 
 O Curso é uma trilha só, da primeira à última disciplina. A faixa no topo diz em qual você está e abre os tópicos dela. O caminho faz curvas, e cada disco é uma parte com dois ou três tópicos; o ícone conta o que ela treina. Nas curvas esperam o Magno, com as três estrelas da disciplina, e uma peça da etapa. Antes da prova há uma caixa de peças, que guarda os erros para rever.
 
+Uma linha de pontos liga os discos e fica dourada até onde você chegou. Ao fechar uma parte, o disco vira ouro, as estrelas voam para o contador e o seu peão pula para o próximo. Cada etapa tem cor e cenário próprios.
+
 O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em um disco adiante, ir direto à prova da disciplina ou fazer a prova da etapa inteira, com 20 questões e aprovação com 16. "Ver tudo em lista" mostra as disciplinas como antes.
 
 Cada tópico tem de 5 a 15 exercícios, quase sempre 8: lances no tabuleiro, casas para clicar, perguntas sobre a ideia, lances para pôr em ordem e o exemplo repetido de memória. No exemplo, cada lance vem com o que ele faz. As teclas 1 a 9 respondem e Enter continua. No fim da prova dá para rever cada resposta, com a certa e o porquê.
@@ -68,11 +70,15 @@ Em todas as telas dá para arrastar a peça, clicar na origem e no destino, ou u
 
 Dez torres, cada uma com um tema: princípios, tática, xadrez posicional, ataque ao rei, espaço, peões, finais, desenvolvimento, material e, na Coroa, tudo junto. Três começam abertas; cada topo alcançado abre mais uma.
 
-![A Torre do Formigueiro: cinco adversários, um chefe e a força de cada um](docs/img/torre.png)
+As torres aparecem no horizonte, apagadas até você abrir cada uma. A escolhida é um prédio com um adversário em cada janela, e a câmera sobe um andar a cada vitória.
+
+![A Torre do Formigueiro: as torres no horizonte e o prédio com um adversário em cada janela](docs/img/torre.png)
 
 São seis andares: cinco adversários em ordem sorteada e um chefe com regra própria. A Formiga-Rainha joga com dezesseis peões, a Neblina esconde o que as suas peças não alcançam, o Dom Glutão obriga a capturar. A força parte do seu nível e cresce a cada andar. Os adversários se apresentam só com uma piada; o jeito de jogar aparece depois da primeira derrota.
 
-Capturas e golpes valem pontos, e o multiplicador cresce com lances que não deixam peça solta. Bater a meta do andar melhora o baú e rende moedas para a loja. São 26 cartas: estilos (o seu jeito de jogar), estudos (sobem de nível e levam à Biblioteca), reforços (marcam uma peça até o fim da subida), pactos (dão muito e cobram caro) e ajudas.
+O chefe tem entrada própria: a tela escurece, o rosto aparece grande e a regra bate no tabuleiro.
+
+Capturas e golpes valem pontos, e o multiplicador cresce com lances que não deixam peça solta. O placar conta na sua frente: a peça, cada carta e o multiplicador. Bater a meta do andar melhora o baú e rende moedas para a loja. São 26 cartas: estilos (o seu jeito de jogar), estudos (sobem de nível e levam à Biblioteca), reforços (marcam uma peça até o fim da subida), pactos (dão muito e cobram caro) e ajudas.
 
 ![Baú com três cartas: Cavalaria, Estudo: garfo e Rei exposto](docs/img/cartas.png)
 

@@ -130,9 +130,9 @@
     const w = innerWidth, h = innerHeight;
     for (let i = 0; i < count; i++) {
       const d = dot(box, Math.random() * w, -20, colors[i % colors.length], 6 + (i % 3) * 3), side = (Math.random() - .5) * 160;
-      d.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translate(${side}px, ${h * (.55 + Math.random() * .45)}px) rotate(${slow ? 0 : 360}deg)`, opacity: 0 }], { duration: (slow ? 1900 : 1300) + Math.random() * 500, delay: Math.random() * 300, easing: "steps(24)", fill: "both" });
+      d.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translate(${side}px, ${h * (.55 + Math.random() * .45)}px) rotate(${slow ? 0 : 360}deg)`, opacity: 0 }], { duration: (slow ? 1400 : 1200) + Math.random() * 350, delay: Math.random() * 250, easing: "steps(24)", fill: "both" });
     }
-    setTimeout(() => box.remove(), 2900);
+    setTimeout(() => box.remove(), 2000);
     return box;
   }
   const party = (kind) => { const [, colors, count] = KINDS[kind]; return colors && !still() ? rain(colors, count, kind === "lose") : null; };
@@ -156,8 +156,57 @@
     setTimeout(next, still() ? 700 : 1450, id);
   }
 
+  // ---------- Shows: one at a time, never longer than two seconds, ended by any touch or key ----------
+  let ending = null;
+  // end(left): left = the player went to another screen
+  function show(ms, end) {
+    if (ending) ending();
+    const skip = () => stop(), stop = (left) => { if (ending !== stop) return; ending = null; clearTimeout(timer); removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); end(!!left); }, timer = setTimeout(skip, ms);
+    ending = stop;
+    addEventListener("pointerdown", skip, true);
+    addEventListener("keydown", skip, true);
+  }
+  const tag = (name, cls, text) => { const e = document.createElement(name); e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+  // the boss: the screen goes dark and the face comes in; then `done`
+  function boss(face, name, done) {
+    if (still()) return done();
+    const box = tag("div", "boss-in");
+    box.setAttribute("aria-hidden", "true");
+    box.append(tag("span", "", "Chefe"), face, tag("b", "", name));
+    document.body.append(box);
+    show(1250, (left) => { box.remove(); done(left); });
+  }
+  // the points of a move, one step after the other: the piece, each card in its turn, the multiplier, the total.
+  // steps: [{t: name, add} or {t, mult: the multiplier from here on}, with the id of the card that did it]; card(id) = its node now
+  function count(box, steps, gain, card, done) {
+    if (still() || !steps.length) return done();
+    const sum = tag("b", ""), what = tag("span", ""), each = Math.min(280, 640 / steps.length), timers = [];
+    let points = 0, mult = 1;
+    box.replaceChildren(sum, what);
+    box.parentNode.classList.add("counting");
+    steps.forEach((s, i) => timers.push(setTimeout(() => {
+      if (s.add) points += s.add; else mult = s.mult;
+      sum.textContent = `${points} × ${mult}`;
+      what.textContent = s.add ? `${s.t} +${s.add}` : `${s.t} ×${s.mult}`;
+      MC.sound.fx(s.id ? "card" : "step");
+      const c = s.id && card(s.id);
+      if (!c) return;
+      c.classList.add("act");
+      c.append(tag("em", "", s.add ? "+" + s.add : "×" + s.mult));
+      timers.push(setTimeout(() => { c.classList.remove("act"); c.querySelectorAll("em").forEach((x) => x.remove()); }, 420));
+    }, i * each)));
+    timers.push(setTimeout(() => { sum.textContent = "+" + gain; what.textContent = "pontos"; }, steps.length * each));
+    show(steps.length * each + 340, (left) => {
+      timers.forEach(clearTimeout);
+      steps.forEach((s) => { const c = s.id && card(s.id); if (c) { c.classList.remove("act"); c.querySelectorAll("em").forEach((x) => x.remove()); } });
+      box.parentNode.classList.remove("counting");
+      if (!left) done();
+    });
+  }
+
   MC.effects = {
-    plan, after, party,
+    plan, after, party, show, boss, count,
     // called by every drawing of a board; one look per frame, when all is drawn
     watch(board) { board.frame = board.frame || requestAnimationFrame(() => { board.frame = 0; play(board); }); },
     // a right or a wrong answer, on the board where it was given
@@ -181,7 +230,7 @@
       if (!busy) { busy = true; const id = ++turn; after(() => next(id)); }
     },
     // another screen: what was about the last one goes away
-    clear() { waiting.length = 0; turn++; busy = false; if (now) now.forEach((n) => n && n.remove()); now = null; },
+    clear() { if (ending) ending(true); waiting.length = 0; turn++; busy = false; if (now) now.forEach((n) => n && n.remove()); now = null; },
     // Magno, or only his bubble, comes in (true) or leaves. Returns the animation, or null when nothing moves
     magno(node, on, whole) {
       MC.sound.fx(on ? "magnoIn" : "magnoOut");

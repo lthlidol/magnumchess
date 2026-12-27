@@ -76,7 +76,7 @@
       const next = { streak: loose ? 0 : f.streak + 1, points: f.points + gain }, now = W.mult(run, next);
       next.top = Math.max(f.top, now);
       const what = [mv.captured && `${NAME[mv.captured]} ${base}`, ...bonus.map(([n, v]) => `${n} ${v}`)].filter(Boolean).join(" + ");
-      return { f: next, gain, up: now > was, broke: loose && was > 1, text: gain ? `${what}${was > 1 ? `, vezes ${was}` : ""} = ${gain}` : "" };
+      return { f: next, gain, steps: [], up: now > was, broke: loose && was > 1, text: gain ? `${what}${was > 1 ? `, vezes ${was}` : ""} = ${gain}` : "" };
     },
 
     // end of a fight -> {run: what goes on, or null when it is over, prize, top: reached the top}

@@ -121,7 +121,16 @@
   --cl-capivarada: #ff8fa6;
 
   /* map of the course, the same in both themes. One land for each stage: ground, its darker squares, road, its stripes, its edge, leaves, their shade, trunk, water, flowers */
- --mp-light: #fff2b0;
+  --mp-light: #fff2b0;
+  /* scenery of each stage of the course: ground, leaves, their shade, trunk. Stones and roofs are the same in all */
+  --mp-1-ground: #6cb86a; --mp-1-leaf: #3f9a55; --mp-1-leaf-2: #2e7a45; --mp-1-trunk: #7a4f2e;
+  --mp-2-ground: #e8923e; --mp-2-leaf: #e8923e; --mp-2-leaf-2: #c0642c; --mp-2-trunk: #5a3a2a;
+  --mp-3-ground: #ff7a5c; --mp-3-leaf: #64a356; --mp-3-leaf-2: #478040; --mp-3-trunk: #8a5a34;
+  --mp-4-ground: #a99be0; --mp-4-leaf: #7fb0b4; --mp-4-leaf-2: #5a8892; --mp-4-trunk: #4f4463;
+  --mp-stone: #dfe4f4; --mp-stone-2: #a5afd2; --mp-roof: #d1495b;
+  /* walls of the Torres */
+  --tw-classica: #8596d6; --tw-tatica: #d9702c; --tw-colina: #6fa36b; --tw-sino: #c98a3c; --tw-nevoa: #8ba3b8; --tw-formigueiro: #b0693f; --tw-poente: #d96a7a; --tw-baile: #b57bd0; --tw-banquete: #c0504a; --tw-coroa: #7a63c9; --tw-semana: #4f9fb8;
+  --tw-lit: #ffe08a; --tw-night: #26305f;
   --mp-now: #ffd24a; --mp-now-2: #e0a82c; --mp-next-2: #93a0d4;
 
   /* the board looks the same in both themes */

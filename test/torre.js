@@ -131,7 +131,9 @@ if (process.argv[2] !== "motor") {
     const g = new Chess(x.start), past = [];
     return x.moves.map((san) => { const before = g.fen(), at = W.track(x.start, past, x.human), mv = g.move(san); assert(mv, san); past.push(mv); return { before, mv, at }; }).filter((m) => m.mv.color === x.human);
   });
-  const total = (more) => fights.reduce((t, x) => { const r = run0("classica", more); return t + x.reduce((f, m) => W.move(r, f, m.before, m.mv, m.at).f, W.fight(r)).points; }, 0);
+  // what the screen counts, step by step, is what the move gave
+  const same = ({ f, gain, steps }) => { const add = steps.reduce((t, s) => t + (s.add || 0), 0), last = steps.filter((s) => s.mult).pop(); assert.equal(add * (last ? last.mult : 1), gain); return f; };
+  const total = (more) => fights.reduce((t, x) => { const r = run0("classica", more); return t + x.reduce((f, m) => same(W.move(r, f, m.before, m.mv, m.at)), W.fight(r)).points; }, 0);
   const none = total({}), SETS = {
     "Cavalaria sozinha": { cards: ["cavalaria"] }, Cavalos: { cards: ["cavalaria", "estribo"], marks: { n0: "dourado", n1: "dourado" } }, "Peões": { cards: ["infantaria", "corrente", "folego"] },
     "Trocas e final": { cards: ["balanca", "ultimo", "folego"] }, Espera: { cards: ["paciencia", "folego", "maratona"] }, Xeques: { cards: ["sino", "folego", "maratona"] },

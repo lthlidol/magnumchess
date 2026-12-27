@@ -4,7 +4,7 @@ const all = (names) => Object.fromEntries(names.split(" ").map((n) => [n, "reado
 const rules = { "no-undef": "error" };
 module.exports = [
   { ignores: ["vendor/"] },
-  { files: ["js/**/*.js"], languageOptions: { sourceType: "script", globals: all("window document navigator location history localStorage Chess fetch URL Blob Audio AudioContext Option Worker Path2D CustomEvent AbortSignal MutationObserver ResizeObserver IntersectionObserver SpeechSynthesisUtterance speechSynthesis performance structuredClone matchMedia getComputedStyle requestAnimationFrame setTimeout clearTimeout setInterval clearInterval addEventListener innerWidth innerHeight scrollTo scrollBy") }, rules },
+  { files: ["js/**/*.js"], languageOptions: { sourceType: "script", globals: all("window document navigator location history localStorage Chess fetch URL Blob Audio AudioContext Option Worker Path2D CustomEvent AbortSignal MutationObserver ResizeObserver IntersectionObserver SpeechSynthesisUtterance speechSynthesis performance structuredClone matchMedia getComputedStyle requestAnimationFrame setTimeout clearTimeout setInterval clearInterval addEventListener removeEventListener innerWidth innerHeight scrollTo scrollBy") }, rules },
   { files: ["sw.js"], languageOptions: { sourceType: "script", globals: all("self caches fetch location URL") }, rules },
   { files: ["test/*.js", "tools/*.js", "eslint.config.js"], languageOptions: { sourceType: "commonjs", globals: all("console process window localStorage structuredClone setTimeout setImmediate __dirname __filename") }, rules },
 ];

@@ -331,7 +331,7 @@
     <div class="board-col">
       <div class="hud" id="p-hud" hidden>
         <div class="side"><b id="p-name-me"></b><div class="life" role="img"><i id="p-life-me"></i></div></div>
-        <div class="tally"><b id="p-mult"></b><span id="p-points"></span><span class="goal" id="p-goal"></span></div>
+        <div class="tally"><b id="p-mult"></b><span id="p-points"></span><span class="goal" id="p-goal"></span><div class="count" id="p-count" aria-hidden="true"></div></div>
         <div class="side foe"><span id="p-face"></span><b id="p-name-foe"></b><div class="life" role="img"><i id="p-life-foe"></i></div></div>
         <div class="deck" id="p-deck" role="group" aria-label="Suas cartas" hidden></div>
       </div>
@@ -935,15 +935,15 @@
 
   <!-- ============ TORRE ============ -->
   <section class="section doc two" id="tab-torre">
-    <header class="intro"><h1>Torre</h1><p>Dez torres, cada uma com cinco adversários e um chefe de regra própria. Monte seu exército de cartas e chegue ao topo.</p></header>
+    <header class="intro"><h1>Torre</h1><p>Dez torres, cada uma com cinco adversários e um chefe de regra própria. Monte seu exército de cartas e chegue ao topo.</p><div class="horizon" id="to-pick" role="group" aria-label="Qual Torre"></div></header>
     <div class="panel">
-      <div class="block"><div class="chips" id="to-pick" role="group" aria-label="Qual Torre"></div><p class="note" id="to-about"></p></div>
+      <div class="block"><p class="note" id="to-about"></p></div>
       <div class="block" id="to-now"></div>
       <div class="block"><p class="gain" id="to-say" role="status"></p></div>
       <div class="block" id="to-cardbox"><h2>Suas cartas</h2><p class="note" id="to-slots"></p><ul class="tips" id="to-cards"></ul></div>
       <div class="block"><h2>Recordes</h2><p id="to-best"></p><button class="danger" id="to-quit">Desistir da subida</button></div>
     </div>
-    <ol class="tower" id="to-floors" reversed aria-label="Andares, do topo à base"></ol>
+    <ol class="tower" id="to-floors" reversed tabindex="0" aria-label="Andares, do topo à base"></ol>
   </section>
 
   <!-- ============ RELATÓRIO ============ -->
@@ -984,7 +984,7 @@
         <div class="ctrl"><button id="rp-show"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver o melhor</button><button id="rp-try">Tentar de novo</button></div>
         <button id="rp-study" hidden></button>
       </div>
-      <div class="block"><div id="rp-graph"></div><div class="sheet-box" id="rp-sheet"></div></div>
+      <div class="block"><div id="rp-graph"></div><p class="note" id="rp-turn"></p><div class="sheet-box" id="rp-sheet"></div></div>
       <div class="block"><h2>Os dois lados</h2><table class="versus-table" id="rp-table"></table></div>
       <div class="block">
         <h2>Os seus lances</h2>

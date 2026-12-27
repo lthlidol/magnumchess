@@ -415,7 +415,7 @@
       if (g && !kept) P.reached = false;
       if (!kept) tell(rule && rule.text ? `Andar ${run.floor + 1}: ${P.bot.name}. ${rule.text}` : `Andar ${run.floor + 1}: ${P.bot.name}. ${MC.notes.rivalry(P.bot) || P.bot.bio}`, { mood: "alerta" });
       if (!kept) MC.sound.fx("fight");
-      if (!kept) callout(P.bot.boss || (!P.rule && run.floor === 7) ? "Chefe" : `Andar ${run.floor + 1}`);
+      if (!kept && !P.bot.boss) callout(!P.rule && run.floor === 7 ? "Chefe" : `Andar ${run.floor + 1}`);
     } else if (test) {
       $("p-testinfo").textContent = `Partida ${t.games.length + 1} de ${MC.coach.GAMES}, contra a máquina no nível ${P.bot.r}. Sem dica e sem voltar lance. Depois de ${MC.coach.MOVES} lances seus, a posição decide.`;
       if (!kept) tell("A máquina muda de nível conforme os seus resultados. Jogue como você joga sempre.", { mood: "pensa" });
@@ -430,8 +430,18 @@
     if (kept) P.said = null;
     refresh();
     if (kept) return; // revive decides when it goes on
-    if (P.game.turn() !== P.human) engineMove();
-    else { startTimer(); setStatus("Seu lance.", "busy"); }
+    const { at } = P, go = () => {
+      if (P.at !== at || P.over) return;
+      if (P.game.turn() !== P.human) engineMove();
+      else { startTimer(); setStatus("Seu lance.", "busy"); }
+    };
+    if (!tower || !P.bot.boss) return go();
+    // the boss comes in, and then his rule hits the board. The clock waits
+    MC.effects.boss(MC.botFace(P.bot.id), P.bot.name, () => {
+      go();
+      callout(P.rule.name);
+      if (MC.motion.on()) { MC.sound.fx("hit"); P.board.el.animate([{ translate: "0 -8px" }, { translate: "3px 4px" }, { translate: "-2px -2px" }, { translate: "0" }], { duration: 240, delay: 120, easing: "steps(4)" }); }
+    });
   }
 
   function undo() {
@@ -551,22 +561,22 @@
     $("p-goal").textContent = goal ? `meta ${goal}` : "";
     $("p-goal").classList.toggle("met", !!goal && P.fight.points >= goal);
     $("p-state").textContent = P.rule ? MC.tower.state(P.rule, P.game, P.human) : "";
-    deck(run, P.by || []);
-    P.by = [];
+    deck(run);
     $("p-mult").textContent = `×${MC.tower.mult(run, P.fight)}`;
     $("p-undo").disabled = !MC.tower.canHelp(run, "volta");
     $("p-hint").disabled = !MC.tower.canHelp(run, "olho") && !(P.hint && P.hint.fen === P.game.fen());
   }
-  // the cards of the climb, beside the board; the ones that acted on the last move shine
-  function deck(run, by = []) {
+  // the cards of the climb, beside the board
+  function deck(run) {
     const list = MC.tower.deck(run);
     $("p-deck").hidden = !list.length;
     $("p-deck").replaceChildren(...list.map((d) => {
       const c = MC.towerCard(d, run), b = document.createElement("button"), n = d.n > 1 ? document.createElement("i") : "";
-      b.className = "tcard mini-card " + c.kind + (by.includes(d.id) ? " act" : "");
+      b.className = "tcard mini-card " + c.kind;
       b.setAttribute("aria-label", `${c.name}${c.more ? ", " + c.more : ""}`);
       b.title = c.name;
       if (n) n.textContent = d.n;
+      b.dataset.card = d.id;
       b.append(MC.cardArt(d.id), n);
       b.onclick = () => { $("p-source").textContent = `${c.name}${c.more ? ` (${c.more})` : ""}: ${c.text}`; };
       return b;
@@ -576,12 +586,15 @@
     P.saved = { fight: P.fight };
     const run = MC.towerRun(P.tower), r = MC.tower.move(run, P.fight, before, mv, MC.tower.track(P.start, past, P.human));
     P.fight = r.f;
-    P.by = r.by;
-    if (r.by.length) MC.sound.fx("card");
-    const goal = MC.tower.goal(run);
-    if (goal && !P.reached && r.f.points >= goal) { P.reached = true; callout("Meta!"); }
+    const goal = MC.tower.goal(run), met = goal && !P.reached && r.f.points >= goal, { at } = P;
+    if (met) P.reached = true;
     $("p-source").textContent = r.text || (r.broke ? "Peça solta: o multiplicador voltou a ×1." : "");
-    if (r.up) { MC.sound.fx("combo"); callout(`Combo ×${MC.tower.mult(MC.towerRun(P.tower), P.fight)}`); }
+    // the score counts piece, cards and multiplier in turn; a touch ends it
+    setTimeout(() => MC.effects.count($("p-count"), r.steps, r.gain, (id) => $("p-deck").querySelector(`[data-card="${id}"]`), () => {
+      if (P.at !== at || P.over) return;
+      if (r.up) MC.sound.fx("combo");
+      if (met || r.up) callout(met ? "Meta!" : `Combo ×${MC.tower.mult(run, r.f)}`);
+    }));
   }
 
   // one touch: a free game against someone of the same strength, without interruptions. An unfinished game comes first

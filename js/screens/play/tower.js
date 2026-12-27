@@ -20,9 +20,13 @@
   function picker() {
     const n = open(), go = (t) => () => { MC.profile.set("towerAt", t); grade = 0; asking = null; MC.sound.fx("step"); render(); $("to-pick").querySelector(".on").focus(); };
     $("to-pick").replaceChildren(...[...W.LIST, WEEK].map((t, i) => {
-      const b = button("chip" + (t === at() ? " on" : ""), t === WEEK ? "Subida da Semana" : W.TOWERS[t].name.replace("Torre ", ""), go(t));
+      const b = button("spire" + (t === at() ? " on" : ""), "", go(t)), name = t === WEEK ? "Semana" : W.TOWERS[t].name.replace(/Torre (d[aeo] )?/, ""), top = t !== WEEK && saved(t).tops;
+      b.style.setProperty("--tw", `var(--tw-${t})`);
+      b.append(MC.skyline(t), el("span", "", name));
+      b.setAttribute("aria-label", (t === WEEK ? "Subida da Semana" : W.TOWERS[t].name) + (top ? ", topo alcançado" : ""));
+      if (top) b.classList.add("topped");
       b.setAttribute("aria-pressed", t === at());
-      if (t !== WEEK && i >= n && !saved(t).run) { b.disabled = true; b.prepend(MC.icon("lock")); b.setAttribute("aria-label", b.textContent + ", fechada"); }
+      if (t !== WEEK && i >= n && !saved(t).run) { b.disabled = true; b.append(MC.icon("lock")); b.setAttribute("aria-label", W.TOWERS[t].name + ", fechada"); }
       return b;
     }));
     $("to-about").textContent = `${t0() ? t0().theme + ". " : ""}${MC.towerText()}${n < W.LIST.length ? " Cada topo alcançado abre mais uma torre." : ""}`;
@@ -37,14 +41,28 @@
     if (!t) return []; // the climb of the week, before it begins
     const bots = old ? t.bots : run ? [...run.order.map((i) => t.bots[i]), t.bots[5]] : t.bots;
     return bots.map((b, i) => {
-      const li = el("li", "floor" + (i === now ? " now" : i < now ? " done" : "")), x = el("div"), rule = old ? t.rules[i] : i === 5 ? b.rule : null, here = run && !old && W.bot({ ...run, floor: i });
+      const li = el("li", "floor" + (i === now ? " now" : i < now ? " done" : "") + (i === bots.length - 1 ? " boss" : "")), x = el("div", "sign"), win = el("span", "window"), rule = old ? t.rules[i] : i === 5 ? b.rule : null, here = run && !old && W.bot({ ...run, floor: i });
       if (i === now) li.setAttribute("aria-current", "step");
       x.append(el("b", "", b.name), el("small", "", rule && rule.name ? `${old ? "" : "Chefe. "}${rule.name}` : b.bio));
-      li.append(el("span", "nth", run || i === 5 ? i + 1 : "?"), MC.botFace(b.id), x, el("span", "rate", old ? b.r : here ? here.r : ""), el("span", "state", i < now ? "Vencido" : i === now ? "Agora" : ""));
+      win.append(MC.botFace(b.id));
+      const rate = old ? b.r : here ? here.r : "", state = i < now ? "Vencido" : i === now ? "Agora" : "";
+      if (rate || state) { const line = el("span", "row-info"); line.append(...(rate ? [el("span", "rate", rate)] : []), ...(state ? [el("span", "state", state)] : [])); x.append(line); }
+      li.append(el("span", "nth", run || i === 5 ? i + 1 : "?"), win, x);
       return li;
     }).reverse(); // the top is on top
   }
   const coins = (n, one, more, icon) => { const s = el("span", "coins"); s.setAttribute("role", "img"); s.setAttribute("aria-label", many(n, one, more)); s.append(...Array.from({ length: n }, () => MC.icon(icon))); return s; };
+
+  // the building: the camera stands on the floor of now, and rises when a floor was beaten since the last look
+  const looked = {};
+  function camera(run) {
+    const box = $("to-floors"), li = box.querySelector(".now"), key = at(), before = looked[key], place = (x) => x.offsetTop + x.offsetHeight / 2 - box.clientHeight / 2;
+    looked[key] = run ? { seed: run.seed, floor: run.floor } : null;
+    if (!li) { box.scrollTop = run ? 0 : box.scrollHeight; return; }
+    const rose = before && before.seed === run.seed && run.floor > before.floor && MC.motion.on(), from = rose && [...box.children].reverse()[before.floor];
+    box.scrollTop = place(from || li);
+    if (from) setTimeout(() => box.scrollTo({ top: place(li), behavior: "smooth" }), 350);
+  }
 
   // ---------- cards ----------
   const OLDKIND = { ajuda: "Ajuda", pontos: "Pontos", ritmo: "Ritmo" }, kindName = (k) => (W.KINDS[k] || [OLDKIND[k]])[0];
@@ -151,7 +169,11 @@
     const s = saved(), { run } = s, box = $("to-now");
     picker();
     say("");
+    const place = run ? run.at || run.t : at() === WEEK ? W.weekRun().at : at();
+    $("to-floors").style.setProperty("--tw", `var(--tw-${place})`);
     $("to-floors").replaceChildren(...floors(run));
+    $("to-floors").hidden = !$("to-floors").childElementCount;
+    camera(run);
     $("to-best").textContent = s.best ? `Andar mais alto: ${s.best} de ${W.FLOORS}. Maior placar: ${s.score}.${s.tops ? ` Topo alcançado: ${many(s.tops, "vez", "vezes")}.` : ""}` : "Você ainda não subiu.";
     $("to-quit").hidden = !run;
     if (!run) { $("to-cardbox").hidden = true; return begin(box); }

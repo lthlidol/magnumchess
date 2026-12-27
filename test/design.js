@@ -30,6 +30,11 @@ for (const [k, v] of Object.entries(dark)) if (k.startsWith("cl-") || /^cd-[a-z]
 // trail: the ink of the icons on every disc
 for (const [k, v] of Object.entries(dark)) if (/^mp-(done|now|next-2|light)$/.test(k)) assert(ratio(v, dark["mg-ink"]) >= 4.5, k);
 
+// each stage of the course tints the backdrop with 14% of its ground: the text on it still reads
+const blend = (a, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, "0")).join("");
+assert(/var\(--g\) 14%/.test(read("css/style.css")));
+for (const t of [dark, light]) for (const n of [1, 2, 3, 4]) for (const bg of ["bg", "bd-1", "bd-2", "bd-3"]) assert(ratio(t["text-2"], blend(t[`mp-${n}-ground`], t[bg], .14)) >= 4.5, `etapa ${n} sobre ${bg}`);
+
 // colours live in tokens.css only, and every var() exists
 const defined = new Set([...(tokens + read("css/style.css") + read("css/motion.css") + js.map((x) => x.code).join()).matchAll(/["'\s{;](--[\w-]+)["']?\s*[:,]/g)].map((m) => m[1]));
 for (const f of ["css/style.css", "css/motion.css"]) {

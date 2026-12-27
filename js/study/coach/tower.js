@@ -305,18 +305,20 @@
     // one move of the player: {f: new counters, gain, text, by: cards that acted, up: the multiplier grew, broke}. at: from track, before the move
     move(run, f, before, mv, at = {}) {
       if (W.old(run)) return { by: [], ...OLD.move(run, f, before, mv) };
-      const g = new Chess(before), color = mv.color, was = W.mult(run, f), has = (id) => run.cards.includes(id), by = [], bonus = [];
+      const g = new Chess(before), color = mv.color, was = W.mult(run, f), has = (id) => run.cards.includes(id), by = [], bonus = [], steps = []; // steps: the same sum, in the order the screen counts it
       g.move(mv);
       // a loose pawn is not a disaster, and neither is the piece that has just taken one of the same value
       const even = mv.captured && MC.VALUE[mv.captured] >= MC.VALUE[mv.piece];
       const loose = !g.in_checkmate() && MC.hangingSquares(g.fen()).some((h) => h.color === color && MC.VALUE[g.get(h.square).type] >= 3 && !(even && h.square === mv.to));
       const seen = loose ? [] : C.motifs(before, mv), check = g.in_check(), hits = [...seen, check && "xeque", /^O/.test(mv.san) && "roque", mv.promotion && "promocao"].filter(Boolean);
-      const act = (id, name, v) => { by.push(id); bonus.push([name, v]); };
+      const act = (id, name, v) => { by.push(id); bonus.push([name, v]); steps.push({ t: name, add: v, id }); };
       let base = mv.captured ? POINTS[mv.captured] : 0, vet = f.vet;
       const what = mv.captured ? [`${NAME[mv.captured]} ${base}`] : [];
+      if (base) steps.push({ t: NAME[mv.captured], add: base });
       if (!loose) {
         for (const k of hits) {
           bonus.push(IDEAS[k]);
+          steps.push({ t: IDEAS[k][0], add: IDEAS[k][1] });
           if (run.studies[k]) act("est-" + k, "Estudo", 15 * run.studies[k]);
         }
         if (mv.captured && mv.piece === "n" && has("cavalaria")) act("cavalaria", "Cavalaria", 30);
@@ -324,27 +326,29 @@
         if (check && has("sino")) act("sino", "Sino", 20);
         if (mv.captured && MC.VALUE[mv.captured] === MC.VALUE[mv.piece] && has("balanca")) act("balanca", "Balança", 20);
         const mark = Object.keys(run.marks).find((k) => at[k] === mv.from);
-        if (mv.captured && mark && run.marks[mark] === "dourado") { by.push("dourado"); what.push(`Dourado ${base}`); base *= 2; }
+        if (mv.captured && mark && run.marks[mark] === "dourado") { by.push("dourado"); what.push(`Dourado ${base}`); steps.push({ t: "Dourado", add: base, id: "dourado" }); base *= 2; }
         if (mv.captured && mark && run.marks[mark] === "veterano") { vet += 5; act("veterano", "Veterano", vet); }
       }
       const sum = base + bonus.reduce((t, b) => t + b[1], 0), noisy = !!mv.captured || check;
       let mult = was, ideas = f.ideas, calm = f.calm;
+      const times = (id, t) => { by.push(id); steps.push({ t, mult, id }); };
+      if (was > 1) steps.push({ t: "Multiplicador", mult });
       if (!loose) {
         ideas = Math.min(5, ideas + (has("colecionador") ? seen.filter((k) => k !== "corredor").length : 0));
         if (sum) {
-          if (mv.piece === "n" && has("estribo")) { mult += 2; by.push("estribo"); }
-          if (mv.piece === "p" && has("corrente")) { mult += 2; by.push("corrente"); }
-          if (ideas) { mult += ideas; by.push("colecionador"); }
+          if (mv.piece === "n" && has("estribo")) { mult += 2; times("estribo", "Estribo"); }
+          if (mv.piece === "p" && has("corrente")) { mult += 2; times("corrente", "Corrente"); }
+          if (ideas) { mult += ideas; times("colecionador", "Colecionador"); }
         }
         if (has("paciencia")) {
           if (!noisy) calm = Math.min(8, calm + 1);
-          else if (calm > 1) { mult += Math.floor(calm / 2); calm = 0; by.push("paciencia"); }
+          else if (calm > 1) { mult += Math.floor(calm / 2); calm = 0; times("paciencia", "Paciência"); }
         }
-        if (sum && has("ultimo") && W.late(before)) { mult *= 2; by.push("ultimo"); }
+        if (sum && has("ultimo") && W.late(before)) { mult *= 2; times("ultimo", "Último ato"); }
       }
       const gain = sum * mult, next = { ...f, streak: loose ? 0 : f.streak + 1, points: f.points + gain, ideas, calm, vet }, now = W.mult(run, next);
       next.top = Math.max(f.top, now);
-      return { f: next, gain, by, up: now > was, broke: loose && was > 1, text: gain ? `${[...what, ...bonus.map(([n, v]) => `${n} ${v}`)].join(" + ")}${mult > 1 ? `, vezes ${mult}` : ""} = ${gain}` : "" };
+      return { f: next, gain, by, steps: gain ? steps : [], up: now > was, broke: loose && was > 1, text: gain ? `${[...what, ...bonus.map(([n, v]) => `${n} ${v}`)].join(" + ")}${mult > 1 ? `, vezes ${mult}` : ""} = ${gain}` : "" };
     },
     late: (fen) => MC.phaseOf(fen, 40) === "final",
 

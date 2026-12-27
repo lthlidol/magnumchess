@@ -306,10 +306,36 @@ ICONS = {
 }
 
 
-# the box of pieces on the trail of the course, left half (the right one mirrors it): # outline, a body, b shade, c dark square, w light square
+# scenery at the sides of the trail of the course, and the box of pieces on it, left half (the right one mirrors it): # outline, a body, b shade, c detail, w light
 SCENE = {
+    "arvore": "......## ....##aa ...#aaaa ..#aaaaa ..#aaaaa ..#aaabb ..#aabbb ...#bbbb ....#### .....#cc .....#cc ....#ccc ....####",
+    "pinheiro": ".......# ......#a .....#aa .....#a# ....#aab ...#aabb ..#aabbb ...##aab ...#aaab ..#aaabb .#aaabbb ..###### ......#c ......#c ......##",
+    "torre": "..##.##. ..#a##a# ..#aaaaa ..##aaaa ...#aaaa ...#aabb ...#abww ...#abww ...#aaaa ...#aaaa ...#aaa# ...#aa#c ...#aa#c ..##aa#c ..#bbb#c ..######",
+    "casa": ".......# ......#c .....#cc ....#ccc ...#cccc ..#ccccc .####### ..#aaaaa ..#aw#aa ..#aw#a# ..#aaa#b ..#bbb#b ..######",
+    "arbusto": ".....### ...##aaa ..#aaaaa .#aaaabb .#aabbbb ..######",
+    "pedra": "......## ....##aa ...#aaab ..#aaabb ..#abbbb ..######",
+    "cacto": "......## ......#a ...#..#a ..#a#.#a ..#a#.#a ..#aa##a ...#aaaa ....###a ......#b ......#b ......##",
+    "lampiao": "......## .....#ww .....#ww .....#ww ......## .......# .......# .......# .......# .......# ......#a .....###",
+    "cogumelo": ".....### ...##cwc ..#ccccc ..#cwccc ..###### .....#aa .....#ab .....###",
     "caixa": ".######### #wwccwwccw #wwccwwccw #ccwwccwwc #ccwwccwwc ########## #aaaaaaaa# #aaaaaaaaw #aaaaaaaa# #aaaaaaaaa #bbbbbbbbb .#########",
     "caixa-aberta": ".######### #wwccwwccw #ccwwccwwc ########## .###w##### .##www##ww ..##w##www .##www##ww ########## #aaaaaaaaa #aaaaaaaaa #aaaaaaaaa #bbbbbbbbb .#########",
+}
+
+CASTLE = """...........# ..........#c .........#cc ........#ccc .......#cccc .#.#.#..#aaa .#a#a#..#aaa .#aaa#..#aww .#aaa#..#aww .#aaa####aaa .#aaa#a#a#a#
+.#awa#aaaaaa .#awa#aaaaaa .#aaabaaaaaa .#aaabaawaaa .#aaabaawaaa .#aaabaaaaa# .#awabaaaa## .#awabaaaa## .#aaabaaaa## .#aaabaaaa## .#bbbbbbbb## .###########"""
+# the ten Torres on the horizon, and the climb of the week: a wall, b hill or cloud, c door or top, w window
+SKYLINE = {
+    "classica": ".aa.aa.a .aaaaaaa .aaaaaaa ..aaaaaa ..aaawaa ..aaawaa ..aaaaaa ..aaaaaa ..aaawaa ..aaawaa ..aaaaaa ..aaaaaa ..aaaacc ..aaaacc ..aaaacc .aaaaaaa",
+    "tatica": ".......a .......a ......aa ......aa .....aaa ....aaaa ...aaaaa ....aaaa ....aawa ....aawa .a..aaaa .aa.aaaa .aaaaawa ..aaaawa ....aaaa ....aacc ....aacc ...aaacc",
+    "colina": "....a.aa ....aaaa .....aaa .....awa .....awa .....aaa .....aaa ....aaaa ...bbbbb ..bbbbbb .bbbbbbb .bbbbbbb bbbbbbbb bbbbbbbb",
+    "sino": ".......a ......aa .....aaa ....aaaa ...aaaaa ....a... ....a..c ....a.cc ....accc ....aaaa ....aaaa ....aawa ....aawa ....aaaa ....aaaa ....aacc ....aacc ...aaacc",
+    "nevoa": ".....a.a .....aaa .....aaa .....awa .....aaa ..bbbaaa .bbbbbbb bbbbbbbb ...bbbbb .....aaa .....awa .....aaa bbbbaaaa bbbbbbbb ..bbbbbb ....aaaa",
+    "formigueiro": ".......a ......aa ......aa .....aaa .....awa ....aaaa ....aaaa ...aawaa ...aaaaa ..aaaaaa ..aawaaa .aaaaaaa .aaaaacc aaaaaacc",
+    "poente": ".....ccc ....cccc ....cccc ....cccc .....ccc ...aaaaa ....aaaa ....aawa ....aaaa ....aawa ....aaaa ....aaaa ....aacc ....aacc ...aaacc",
+    "baile": ".......c .......a ......aa .....aaa ....aaaa ....aaaa .....aaa ......aa ....aaaa ....awaa ....awaa ....aaaa ....awaa ....awaa ....aaaa ....aacc ....aacc ...aaacc",
+    "banquete": ".......c .....ccc ...ccccc ..cccccc .aaaaaaa ..aaaaaa ..awaawa ..awaawa ..aaaaaa ..aaaaaa ..awaacc ..awaacc ..aaaacc .aaaaaaa",
+    "coroa": ".c..c..c .cc.cc.c .ccccccc .ccccccc ..aaaaaa ..aaawaa ..aaawaa ..aaaaaa ..aaaaaa ..aaawaa ..aaawaa ..aaaaaa ..aaaaaa ..aaaaaa ..aaaacc ..aaaacc ..aaaacc .aaaaaaa",
+    "semana": "..a...a. .ccccccc .ccccccc .aaaaaaa .awaawaa .awaawaa .aaaaaaa .awaawaa .awaawaa .aaaaaaa .aaaaaaa",
 }
 
 
@@ -360,7 +386,8 @@ def write_sprites():
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
                                         f"window.MC.MAGNO = {json.dumps(magno)};\n"
                                         f"window.MC.FACES = {json.dumps(faces)};\nwindow.MC.CARD_ART = {json.dumps(cards)};\n"
-                                        f"window.MC.SCENE = {json.dumps({k: scene(v) for k, v in SCENE.items()})};\n")
+                                        f"window.MC.SCENE = {json.dumps({k: scene(v) for k, v in {**SCENE, 'castelo': CASTLE}.items()})};\n"
+                                        f"window.MC.SKYLINE = {json.dumps({k: scene(v) for k, v in SKYLINE.items()})};\n")
     page = ROOT / "index.html"
     symbols = "".join(f'    <symbol id="i-{k}" viewBox="0 0 12 12"><path d="{path_of(grid(v, 12), "#")}"/></symbol>\n' for k, v in ICONS.items())
     page.write_text(re.sub(r"(  <svg hidden>\n).*?(  </svg>)", lambda m: m[1] + symbols + m[2], page.read_text(), count=1, flags=re.S))

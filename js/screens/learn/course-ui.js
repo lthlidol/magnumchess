@@ -70,7 +70,7 @@
     return box;
   }
 
-  const M = { open: null, seen: null };
+  const M = { open: null, seen: null, was: null, stars: 0 }; // was, stars: the trail as the player last saw it
   const NS = "http://www.w3.org/2000/svg", COMING = { topicos: "a fazer", revisao: "revisão", prova: "a fazer" };
   // what each stop trains, told by its icon
   const KIND = { "padrão": "target", "técnica": "swords", final: "flag", abertura: "steps", regra: "pawn", "princípio": "star", conceito: "hint", pensamento: "eye" };
@@ -78,10 +78,33 @@
   // an ellipse of big dots, w by h, with its corner at (x, y)
   const oval = (x, y, w, h) => Array.from({ length: h }, (_, k) => { const n = Math.round((w / 2) * Math.sqrt(1 - ((k + .5 - h / 2) / (h / 2)) ** 2)); return `M${x + w / 2 - n} ${y + k}h${2 * n}v1h${-2 * n}z`; }).join("");
   const DISC = [["ink", oval(0, 0, 22, 18) + oval(0, 3, 22, 18)], ["side", oval(1, 4, 20, 16)], ["face", oval(1, 1, 20, 16)], ["shine", "M6 3h5v1h-5zM4 4h3v1h-3zM3 6h2v2h-2z"]];
-  const scene = (name) => { const a = MC.SCENE[name]; return draw("box", a.size, [..."#abcw"].map((c) => ["s-" + (c === "#" ? "ink" : c), a[c]])); };
+  const scene = (name, cls = "box") => { const a = MC.SCENE[name]; return draw(cls, a.size, [..."#abcw"].map((c) => ["s-" + (c === "#" ? "ink" : c), a[c]])); };
   // three stars of a course: the average of its stops, all three only when every stop has them
   const courseStars = (c, srs) => { const all = c.stops.filter((s) => s.kind === "topicos").map((s) => K.stars(s, srs)); return Math.floor(all.reduce((a, b) => a + b, 0) / all.length); };
   const starRow = (n) => { const r = el("span", "three"); for (let i = 0; i < 3; i++) { const x = MC.icon("star"); if (i < n) x.classList.add("got"); r.append(x); } return r; };
+
+  // how far to the side the stop i stands: the path swings, without a break between courses
+  const bend = (i) => Math.cos((i * Math.PI) / 4);
+  // the dots from the stop before to this one, in the gap over it; golden as far as the player got
+  function link(i, gap, lit) {
+    const box = el("span", "dots" + (lit ? " lit" : "")), n = Math.round(gap / 18);
+    box.style.setProperty("--gap", gap + "px");
+    for (let k = 1; k <= n; k++) {
+      const t = k / (n + 1), d = el("i"), way = (40 + gap * t) / (80 + gap);
+      d.style.setProperty("--x", (bend(i - 1) + (bend(i) - bend(i - 1)) * way).toFixed(3));
+      d.style.setProperty("--y", t.toFixed(3));
+      box.append(d);
+    }
+    return box;
+  }
+  // drawings at the sides of the path, on wide screens: what grows in each stage
+  const PLANTS = [["arvore", "arbusto", "cogumelo", "casa", "arvore"], ["arvore", "lampiao", "pinheiro", "cogumelo", "arvore"], ["cacto", "pedra", "torre", "cacto", "arbusto"], ["pinheiro", "castelo", "pedra", "pinheiro", "torre"]];
+  function prop(i, k) {
+    const name = PLANTS[k][i % 5], p = scene(name, "prop " + (i % 2 ? "right" : "left") + (/arv|pin|cact|arb/.test(name) ? " plant" : ""));
+    p.style.setProperty("--at", ((i * 37) % 100) / 100); // spread, and always the same
+    p.style.setProperty("--w", MC.SCENE[name].size[0]);
+    return p;
+  }
 
   function node(s, i, srs, now) {
     const state = K.stopState(s, srs, now), li = el("li"), box = s.kind === "revisao", b = button(`stop ${state}${box ? " chest" : ""}`, "", () => toggle(s, b)), due = box ? K.due(s.course).length : 0;
@@ -92,7 +115,7 @@
     b.dataset.tip = stopName(s);
     b.setAttribute("aria-label", `${stopName(s)}. ${state === "atual" ? "Você está aqui" : due ? `${due} para rever` : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
     b.setAttribute("aria-expanded", false);
-    li.style.setProperty("--bend", Math.cos((i * Math.PI) / 4).toFixed(3)); // the path swings from side to side, without a break between courses
+    li.style.setProperty("--bend", bend(i).toFixed(3));
     li.append(b);
     b.stop = s;
     return li;
@@ -140,15 +163,16 @@
   const current = () => $("cu-trail").querySelector(".stop[aria-current]");
   const goCurrent = (smooth) => { const b = current(); if (b) b.scrollIntoView({ block: "center", behavior: smooth && MC.motion.on() ? "smooth" : "auto" }); };
   function trail(srs) {
-    const now = K.next(), parts = [];
+    const now = K.next(), parts = [], cur = now ? K.list.flatMap((c) => c.stops).findIndex((s) => K.stopState(s, srs, now) === "atual") : Infinity;
     let i = 0;
     close();
     K.stages.forEach((y, k) => {
-      const [stage, name] = y.title.split(": "), gate = el("div", "gate");
+      const [stage, name] = y.title.split(": "), gate = el("div", "gate"), land = el("div", "land land-" + (k + 1));
       gate.id = "cu-gate-" + k;
       gate.append(el("h2", "", `${stage}: ${name}`));
       if (!K.passed(y.exam)) gate.append(button("", "Já sei: fazer a prova da etapa", () => exam(y.exam)));
-      parts.push(gate);
+      land.append(gate);
+      parts.push(land);
       y.courses.forEach((c, n) => {
         const leg = el("section", "leg"), head = el("div", "leg-head"), t = el("div"), book = button("leg-book", "", () => open(c)), list = el("ol");
         let met = 0;
@@ -157,12 +181,18 @@
         book.setAttribute("aria-label", "Abrir a disciplina " + c.name);
         book.dataset.tip = "Tópicos e prova";
         head.append(t, book);
-        c.stops.forEach((s) => { const li = node(s, i, srs, now); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
+        c.stops.forEach((s, m) => { const li = node(s, i, srs, now); if (i) li.prepend(link(i, (m ? 36 : 76) + (m && i === cur ? 40 : 0), i <= cur)); li.append(prop(i, k)); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
         leg.append(head, list);
-        parts.push(leg);
+        land.append(leg);
       });
     });
     $("cu-trail").replaceChildren(...parts);
+    if (current()) { // the pawn of the player waits on the outer side of the stop
+      const pawn = el("span", "walker" + (bend(cur) < -.1 ? " out" : ""));
+      pawn.append(MC.piece("p", "w"));
+      pawn.setAttribute("aria-hidden", "true");
+      current().parentNode.append(pawn);
+    }
     if (M.seen) M.seen.disconnect();
     const b = current();
     $("cu-here").hidden = true;
@@ -170,9 +200,39 @@
     M.seen = new IntersectionObserver(([e]) => { $("cu-here").hidden = e.isIntersecting; $("cu-here").classList.toggle("up", e.boundingClientRect.top < 0); });
     M.seen.observe(b);
   }
+  const allStars = (srs) => K.list.flatMap((c) => c.stops).filter((s) => s.kind === "topicos").reduce((t, s) => t + K.stars(s, srs), 0);
+  // a stop was just closed: its disc turns to gold, the stars fly to the counter and the pawn jumps to the next stop
+  function arrive(from, won, total, end) {
+    const a = [...$("cu-trail").querySelectorAll(".stop")].find((b) => b.stop === from), to = current(), pawn = $("cu-trail").querySelector(".walker");
+    if (!a || !MC.motion.on()) return end();
+    a.scrollIntoView({ block: "center" });
+    const moves = [], fx = el("div", "fx rain"), counter = el("span", "tally-item fly-to"), n = el("span", "", total - won), run = (node, frames, o) => { const m = node.animate(frames, { fill: "backwards", ...o }); moves.push(m); return m; };
+    fx.setAttribute("aria-hidden", "true");
+    counter.append(MC.icon("star"), n);
+    fx.append(counter);
+    document.body.append(fx);
+    MC.sound.fx("done");
+    a.querySelectorAll(".face, .side").forEach((p) => run(p, [{ fill: p.matches(".face") ? "var(--mp-next-2)" : "var(--mg-shade)" }, { fill: getComputedStyle(p).fill }], { duration: 320, easing: "steps(4)" }));
+    run(a, [{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 320, easing: "steps(6)" });
+    const r = a.getBoundingClientRect(), goal = counter.getBoundingClientRect();
+    for (let i = 0; i < Math.min(3, won); i++) {
+      const s = MC.icon("star"), x = goal.left - r.left - r.width / 2 + 24, y = goal.top - r.top - r.height / 2 + 24;
+      s.style.cssText = `left:${r.left + r.width / 2 - 14}px;top:${r.top + r.height / 2 - 14}px`;
+      fx.append(s);
+      run(s, [{ opacity: 1, transform: "none" }, { opacity: 1, transform: `translate(${x * .3}px, ${y * .3 - 60}px) scale(1.6)`, offset: .4 }, { opacity: 1, transform: `translate(${x}px, ${y}px)` }], { duration: 560, delay: 260 + i * 130, easing: "steps(14)" })
+        .finished.then(() => { s.remove(); n.textContent = total - won + i + 1; MC.sound.fx("step"); }, () => {});
+    }
+    if (to && pawn && to !== a) {
+      const b = to.getBoundingClientRect(), dx = r.left - b.left, dy = r.top - b.top, hop = (t, up) => `translate(${dx * (1 - t)}px, ${dy * (1 - t) - up}px)`;
+      run(pawn, [{ transform: hop(0, 0) }, { transform: hop(.25, 46) }, { transform: hop(.5, 0) }, { transform: hop(.75, 46) }, { transform: hop(1, 0) }], { duration: 620, delay: 1000, easing: "steps(5)" });
+      to.parentNode.querySelectorAll(".dots i").forEach((d, i, all) => run(d, [{ opacity: .2 }, { opacity: 1 }], { duration: 120, delay: 1000 + (i * 500) / all.length, easing: "steps(1, end)" }));
+    }
+    const walk = setTimeout(() => goCurrent(true), 1000);
+    MC.effects.show(1750, (left) => { clearTimeout(walk); moves.forEach((m) => m.cancel()); fx.remove(); if (!left) { goCurrent(); end(); } });
+  }
   function tally(srs) {
     const item = (id, icon, n, label) => { $(id).replaceChildren(MC.icon(icon), String(n)); $(id).setAttribute("role", "img"); $(id).setAttribute("aria-label", label); $(id).dataset.tip = label; };
-    const stars = K.list.flatMap((c) => c.stops).filter((s) => s.kind === "topicos").reduce((t, s) => t + K.stars(s, srs), 0), done = K.list.filter(K.passed).length, days = MC.profile.streak();
+    const stars = allStars(srs), done = K.list.filter(K.passed).length, days = MC.profile.streak();
     item("cu-streak", "flame", days, `${days} ${days === 1 ? "dia" : "dias"} de estudo em sequência`);
     item("cu-stars", "star", stars, `${stars} estrelas no curso`);
     item("cu-done", "cap", `${done}/${K.list.length}`, `${done} de ${K.list.length} disciplinas aprovadas`);
@@ -207,15 +267,23 @@
       d.append(s, box);
       return d;
     }));
+    // what changed since the player last saw the trail; also after an exam
+    const states = new Map(K.list.flatMap((c) => c.stops).filter((s) => s.kind !== "revisao").map((s) => [s, K.stopState(s, srs) === "feita"])), was = M.was, total = allStars(srs);
+    const closed = T.came || (was && [...states].filter(([s, ok]) => ok && !was.get(s)).map(([s]) => s).pop()), won = was ? Math.max(0, total - M.stars) : closed && closed.kind === "topicos" ? K.stars(closed, srs) : 0;
+    const fresh = closed && states.get(closed) && !(was && was.get(closed) && !won);
+    M.was = states;
+    M.stars = total;
+    const land = () => { const to = current(); if (to) { goCurrent(); to.focus({ preventScroll: true }); } };
     if (T.came) {
+      let talk;
       if (K.stopState(T.came) === "feita") {
         const { text, missed, ok, n, min } = K.gain(T.came);
-        MC.magno.tell(`Agora você já sabe ${text}. Acertos de primeira: ${ok} de ${n}, em ${min} min.${missed ? ` ${missed === 1 ? "Um exercício volta" : missed + " exercícios voltam"} na revisão, para firmar.` : ""}`, { mood: "feliz" });
-      } else MC.magno.tell("Quase lá: resolva ao menos um exercício de cada tópico para fechar esta parte.");
+        talk = () => MC.magno.tell(`Agora você já sabe ${text}. Acertos de primeira: ${ok} de ${n}, em ${min} min.${missed ? ` ${missed === 1 ? "Um exercício volta" : missed + " exercícios voltam"} na revisão, para firmar.` : ""}`, { mood: "feliz" });
+      } else talk = () => MC.magno.tell("Quase lá: resolva ao menos um exercício de cada tópico para fechar esta parte.");
+      const from = T.came;
       T.came = null;
-      const to = current();
-      if (to) { goCurrent(); to.focus({ preventScroll: true }); }
-    }
+      if (fresh) arrive(from, won, total, () => { land(); talk(); }); else { land(); talk(); }
+    } else if (fresh) arrive(closed, won, total, land);
     $("cu-end").textContent = done === K.list.length
       ? `Diploma conquistado em ${new Date(Math.max(...K.list.map((c) => K.result(c).at))).toLocaleDateString("pt-BR")}: as ${done} disciplinas aprovadas.`
       : `Diploma: ${done} de ${K.list.length} disciplinas aprovadas. Já sabe a matéria? Vá direto à prova da disciplina.`;

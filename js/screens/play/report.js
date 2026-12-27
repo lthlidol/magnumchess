@@ -49,10 +49,24 @@
     svg.setAttribute("aria-label", "Chance de vitória ao longo da partida: a parte clara é das brancas. Clique para ir ao lance.");
     make("polygon", { points: `0,${h} ` + ev.map((e, i) => `${x(i).toFixed(1)},${y(e).toFixed(1)}`).join(" ") + ` ${w},${h}` });
     make("line", { x1: 0, x2: w, y1: h / 2, y2: h / 2 });
+    if (R.turn) make("line", { class: "turn", x1: x(R.turn), x2: x(R.turn), y1: 0, y2: h });
+    R.cover = make("rect", { class: "cover", x: 0, y: 0, width: w, height: h, visibility: "hidden" });
     R.cursor = make("line", { class: "cursor", y1: 0, y2: h });
     svg.onclick = (e) => { const r = svg.getBoundingClientRect(); go(Math.round(((e.clientX - r.left) / r.width) * (n - 1))); };
     $("rp-graph").replaceChildren(svg);
     R.x = x;
+  }
+  // the graph draws itself up to the move that decided the game and stops there; the rest comes at the end. A touch ends it
+  function draw(end) {
+    const at = R.x(R.turn || R.d.ev.length - 1), done = () => { go(R.turn); end(); };
+    if (!MC.motion.on()) return done();
+    const { cover, cursor } = R, slide = (x) => `translateX(${x}px)`;
+    cover.setAttribute("visibility", "visible");
+    const a = cover.animate([{ transform: slide(0), easing: "steps(30)" }, { transform: slide(at), offset: .62 }, { transform: slide(at), offset: .85, easing: "steps(10)" }, { transform: slide(300) }], { duration: 1700, fill: "both" });
+    cursor.setAttribute("x1", 0);
+    cursor.setAttribute("x2", 0);
+    const b = cursor.animate([{ transform: slide(0), easing: "steps(30)" }, { transform: slide(at), offset: .62 }, { transform: slide(at) }], { duration: 1700, fill: "both" });
+    MC.effects.show(1700, (left) => { a.cancel(); b.cancel(); cover.setAttribute("visibility", "hidden"); if (!left) done(); });
   }
   function facts() {
     const r = MC.gameReport(R.d.sum.moves), cap = (k) => k[0].toUpperCase() + k.slice(1);
@@ -139,7 +153,7 @@
     $("rp-tell").hidden = false;
     $("rp-telltext").textContent = "";
     sel.replaceChildren(new Option("Escolha o lance", ""), ...own.map((m, i) => new Option(`${Math.floor(i / 2) + 1}${i % 2 ? "…" : "."} ${m.san}`, i)));
-    const done = () => { $("rp-panel").classList.remove("telling"); go(R.ply); };
+    const done = () => { $("rp-panel").classList.remove("telling"); draw(() => {}); };
     $("rp-skip").onclick = () => { $("rp-tell").hidden = true; done(); };
     $("rp-compare").onclick = () => {
       if (sel.value === "") return MC.fieldError(sel, "Escolha um lance ou pule esta parte.");
@@ -228,6 +242,10 @@
     $("rp-redo").hidden = !redo.length;
     $("rp-redo").textContent = redo.length === 1 ? "Refazer o erro" : `Refazer os ${redo.length} erros`;
     $("rp-redo").onclick = () => MC.redoMistakes(redo);
+    // where the chance of someone fell the most; 0 = no such move
+    const fall = sum.all.reduce((a, b) => (b.drop > a.drop ? b : a), { drop: 0 }), who = fall.i >= 0 && R.d.verbose[fall.i].color === human ? "seu" : "do adversário";
+    R.turn = fall.drop >= .1 ? fall.i + 1 : 0;
+    $("rp-turn").textContent = R.turn ? `Lance decisivo: ${Math.floor(fall.i / 2) + 1}${fall.i % 2 ? "…" : "."} ${fall.san}, ${who}. A chance de quem jogou caiu ${Math.round(100 * fall.drop)} pontos.` : "Nenhum lance decidiu sozinho: a partida foi equilibrada.";
     table();
     graph();
     facts();
@@ -236,7 +254,7 @@
     if (sum.all.length >= 20 && R.d.from === "revisao") { story(); MC.magno.close(); return; }
     const worst = Object.entries(sum.tags).sort((a, b) => b[1] - a[1])[0], shine = sum.both[human].count;
     const praise = shine.brilhante ? " Houve lance brilhante." : shine.otimo ? " Houve lance que só um atento acha." : "";
-    MC.magno.tell((R.d.rule ? `Nesta luta valia a regra "${R.d.rule}"${R.d.extra ? ", e foi ela que decidiu" : ""}. A análise olha só o xadrez comum: leia os erros com esse desconto. ` : "") + (redo.length ? `Precisão de ${sum.acc}%.${praise} O que mais pesou: ${MC.coach.TAGS[worst[0]].toLowerCase()}. Vamos lance a lance?` : `Precisão de ${sum.acc}% e nenhum erro grave.${praise} Suba o adversário na próxima.`),
-      { mood: redo.length ? "calmo" : "feliz", actions: [[keys().length ? "Ir aos momentos decisivos" : "Ver do começo", () => (keys().length ? nextKey() : go(1)), "primary"]] });
+    draw(() => MC.magno.tell((R.d.rule ? `Nesta luta valia a regra "${R.d.rule}"${R.d.extra ? ", e foi ela que decidiu" : ""}. A análise olha só o xadrez comum: leia os erros com esse desconto. ` : "") + (redo.length ? `Precisão de ${sum.acc}%.${praise} O que mais pesou: ${MC.coach.TAGS[worst[0]].toLowerCase()}. Vamos lance a lance?` : `Precisão de ${sum.acc}% e nenhum erro grave.${praise} Suba o adversário na próxima.`),
+      { mood: redo.length ? "calmo" : "feliz", actions: [[keys().length ? "Ir aos momentos decisivos" : "Ver do começo", () => go(keys()[0] || 1), "primary"]] }));
   };
 })(window.MC);

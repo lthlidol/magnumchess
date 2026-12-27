@@ -290,6 +290,12 @@
 
   // face of an opponent of the Torre, and the drawing of a card (MC.cardArt)
   MC.botFace = (id) => drawing(MC.FACES[id], "bot-face", (c) => ({ "#": "--mg-ink", w: "--pc-white" }[c] || `--bt-${id}-${c}`));
+  // one of the ten Torres on the horizon, in the colour --tw of whoever shows it
+  MC.skyline = (id) => {
+    const art = MC.SKYLINE[id], svg = drawing({ a: art.a, b: art.b, c: art.c, w: art.w }, "skyline", (c) => ({ a: "--tw", b: "--tw-2", c: "--tw-3", w: "--tw-lit" })[c]);
+    svg.setAttribute("viewBox", `0 ${art.size[1] - 18} 16 18`); // all stand on the same ground
+    return svg;
+  };
   MC.cardArt = (id) => drawing(MC.CARD_ART[id], "card-art", (c) => ({ "#": "--mg-ink", w: "--mg-lens", c: "--mg-scarf", a: "--kind", b: "--kind-2" })[c]);
   function drawing(parts, cls, color) {
     const svg = document.createElementNS(SVG, "svg");

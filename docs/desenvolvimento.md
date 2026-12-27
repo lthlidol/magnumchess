@@ -148,9 +148,10 @@ O tabuleiro avisa sozinho: quem chama `board.setLastMove(lance)` e depois desenh
 
 - `MC.effects.answer(tabuleiro, certo)`: resposta certa ou errada.
 - `MC.effects.scene(tipo, título, texto)`: faixa de início ou fim. Tipos: `begin`, `done`, `stage`, `stageEnd`, `win`, `lose`, `draw`.
+- `MC.effects.show(ms, fim)`: a base dos momentos especiais, um por vez. Acaba no tempo, num toque, numa tecla ou ao trocar de tela (`fim(true)`). Usam-na `boss` (entrada do chefe), `count` (pontos passo a passo, com os `steps` de `MC.tower.move`), a chegada na trilha (`arrive`, em `course-ui.js`) e o gráfico do relatório.
 - `MC.sound.fx(nome)`: só o som; as melodias estão em `TUNES`, em `sound.js`.
 
-Tudo dura no máximo três segundos e nada se repete sozinho. A faixa e as peças que caem são enfeite (`aria-hidden`): a tela precisa dizer o mesmo em texto.
+Efeito comum dura até um segundo, e raro, até dois, sempre com pulo. As telas de estudo ficam calmas: o espetáculo é da Torre e das conquistas. Com as animações desligadas (`MC.motion.on()`), a função de fim roda na hora. Nada se repete sozinho. A faixa e as peças que caem são enfeite (`aria-hidden`): a tela precisa dizer o mesmo em texto.
 
 ## Design
 
