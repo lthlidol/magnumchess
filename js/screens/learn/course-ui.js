@@ -8,13 +8,16 @@
   const open = (c) => MC.goTo("curso/" + c.id);
   const exam = (c) => MC.goTo(`curso/${c.id}/prova`);
 
+  // a topic with a lesson opens it; the others open their page
+  MC.openTopic = (id) => (L.byId[id].unit ? MC.goTo("licao/" + id) : MC.openConcept(id));
+
   // the one next step, wherever it is shown
   MC.nextStep = function () {
     const n = K.next();
     if (!n) return { text: "Curso completo. Continue revisando e jogando.", label: "Rever a Biblioteca", go: () => MC.goTo("biblioteca") };
     const stage = K.stages.find((y) => y.courses.includes(n.course)).title.split(":")[0];
     if (!n.c) return { course: n.course, text: `${stage}, ${n.course.name}: falta só a prova.`, label: "Fazer a prova", go: () => exam(n.course) };
-    return { course: n.course, text: `${stage}, ${n.course.name}: tópico ${n.course.concepts.indexOf(n.c) + 1} de ${n.course.concepts.length}.`, label: (K.started(n.course) ? "Continuar: " : "Começar: ") + n.c.name, go: () => MC.openConcept(n.c.id) };
+    return { course: n.course, text: `${stage}, ${n.course.name}: tópico ${n.course.concepts.indexOf(n.c) + 1} de ${n.course.concepts.length}.`, label: (K.started(n.course) ? "Continuar: " : "Começar: ") + (n.c.unit || n.c).name, go: () => MC.openTopic(n.c.id) };
   };
 
   // 16 squares, one for each course: the pawn walks to the last one and becomes a queen
@@ -48,7 +51,7 @@
     const box = el("div", "stop-card"), c = s.course, n = K.next(), now = c.stops.find((x) => K.stopState(x, srs, n) === "atual");
     if (state === "adiante" && s.kind !== "revisao" && n) box.append(el("p", "note", now ? `Antes desta vem: ${stopName(now)}. Pode entrar assim mesmo.` : `Você está em ${n.course.name}. Pode entrar assim mesmo.`));
     if (s.kind === "topicos") {
-      const todo = s.concepts.find((x) => L.state(x, srs) === "novo"), list = el("div", "library");
+      const todo = s.concepts.find((x) => K.waits(x, srs)), to = todo || s.concepts[0], list = el("div", "library");
       list.append(...s.concepts.map((x) => MC.conceptItem(x, srs)));
       box.append(list);
       if (s.lessons.length) {
@@ -57,7 +60,8 @@
         box.append(chips);
       }
       const fresh = s.concepts.every((x) => L.state(x, srs) === "novo");
-      box.append(button("primary", !todo ? "Rever" : fresh ? "Começar" : "Continuar", () => MC.openConcept((todo || s.concepts[0]).id)));
+      box.append(button("primary", !todo ? "Rever" : fresh ? "Começar" : "Continuar", () => MC.openTopic(to.id)));
+      if (to.unit) box.append(button("", "Ler a explicação", () => MC.openConcept(to.id)));
     } else if (s.kind === "revisao") {
       const due = K.due(c), n = due.length, bad = L.errors().filter((x) => due.includes(x)).length;
       box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever${bad ? `, ${bad} que você errou` : ""}.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));
@@ -191,6 +195,8 @@
       const pawn = el("span", "walker" + (bend(cur) < -.1 ? " out" : ""));
       pawn.append(MC.piece("p", "w"));
       pawn.setAttribute("aria-hidden", "true");
+      const s = current().stop, some = s.kind === "topicos" ? s.concepts.filter((c) => !K.waits(c, srs)).length : 0;
+      pawn.style.setProperty("--walked", some / (some ? s.concepts.length : 1)); // each topic of the stop takes it a little further
       current().parentNode.append(pawn);
     }
     if (M.seen) M.seen.disconnect();
@@ -241,7 +247,8 @@
   const gate = (i) => $("cu-gate-" + i).scrollIntoView({ block: "start" });
   MC.openStage = async function (i) { MC.goTo("curso"); await MC.initCourse(); $("cu-stage").value = i; gate(i); };
   // the last topic of a stop leads back to the trail, to the place where the pawn stands now
-  MC.closeStop = function (s) { T.came = s; MC.goTo("curso"); };
+  // or, after a lesson in the middle of a stop, a part of the way. c = the topic just closed
+  MC.closeStop = function (s, c) { T.came = s; T.topic = c; MC.goTo("curso"); };
 
   MC.initCourse = async function () {
     if (!L.index) MC.motion.skeleton($("cu-trail"), 4);
@@ -279,9 +286,15 @@
       if (K.stopState(T.came) === "feita") {
         const { text, missed, ok, n, min } = K.gain(T.came);
         talk = () => MC.magno.tell(`Agora você já sabe ${text}. Acertos de primeira: ${ok} de ${n}, em ${min} min.${missed ? ` ${missed === 1 ? "Um exercício volta" : missed + " exercícios voltam"} na revisão, para firmar.` : ""}`, { mood: "feliz" });
+      } else if (T.topic && current() && current().stop === T.came) {
+        const next = K.next().c, pawn = $("cu-trail").querySelector(".walker"), from = -44 / T.came.concepts.length;
+        talk = () => {
+          if (MC.motion.on()) pawn.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${from / 2 - 30}px)` }, { transform: "none" }], { duration: 620, easing: "steps(6)" });
+          MC.magno.tell(`Um passo a mais. Agora vem ${next.name}.`, { mood: "feliz" });
+        };
       } else talk = () => MC.magno.tell("Quase lá: resolva ao menos um exercício de cada tópico para fechar esta parte.");
       const from = T.came;
-      T.came = null;
+      T.came = T.topic = null;
       if (fresh) arrive(from, won, total, () => { land(); talk(); }); else { land(); talk(); }
     } else if (fresh) arrive(closed, won, total, land);
     $("cu-end").textContent = done === K.list.length
@@ -304,7 +317,7 @@
     $("cd-count").textContent = `${n} de ${c.concepts.length} tópicos estudados`;
     $("cd-meter").style.setProperty("--v", (100 * n) / c.concepts.length);
     $("cd-go").hidden = !todo;
-    if (todo) { $("cd-go").textContent = (n ? "Continuar: " : "Começar: ") + todo.name; $("cd-go").onclick = () => MC.openConcept(todo.id); }
+    if (todo) { $("cd-go").textContent = (n ? "Continuar: " : "Começar: ") + todo.name; $("cd-go").onclick = () => MC.openTopic(todo.id); }
     $("cd-list").replaceChildren(...c.concepts.map((x) => MC.conceptItem(x, srs)));
     const lessons = [...new Set(c.concepts.map((x) => x.lesson).filter(Boolean))].map((l) => MC.LESSONS.find((x) => x.id === l));
     $("cd-lessons").replaceChildren(...lessons.map((l) => button("chip", l.title, () => MC.openLesson(l.id))));

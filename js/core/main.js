@@ -8,6 +8,7 @@
     curso: { label: "Curso", init: () => MC.initCourse() },
     disciplina: { label: "Disciplina", under: "curso", init: () => MC.initSubject() }, // #curso/<id>
     prova: { label: "Prova", under: "curso", init: () => MC.initExam() }, // #curso/<id>/prova
+    licao: { label: "Lição", under: "curso", init: () => MC.initUnit() }, // #licao/<topic>
     aulas: { label: "Aulas", init: () => MC.initLessons() },
     biblioteca: { label: "Biblioteca", init: () => MC.initLibrary() },
     conceito: { label: "Conceito", under: "biblioteca", init: () => MC.initConcept() }, // #biblioteca/<id>
@@ -79,7 +80,7 @@
     MC.listen.stop();
     MC.effects.clear();
     MC.leaveReflex();
-    MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio"].includes(id)); // these speak for themselves
+    MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio", "licao"].includes(id)); // these speak for themselves
     SECTIONS[id].init();
     if (!$("tab-" + id).classList.contains("on")) return; // the screen sent the player somewhere else
     // one song for each area; none in Início and Progresso, where people only read
@@ -94,6 +95,7 @@
     if (!hash || id === "") return "inicio";
     if (id === "curso" && concept) return part === "prova" ? "prova" : "disciplina";
     if (id === "biblioteca" && concept) return "conceito";
+    if (id === "licao" && concept) return "licao";
     if (id === "competencias" && concept) return "competencia";
     if (id === "faculdade" && concept) return "leitura";
     if (id === "pensar") return id;

@@ -1,0 +1,12 @@
+{
+ "torre": {
+  "name": "Como a torre se move",
+  "stars": [
+   { "id": "torre-e1", "start": "8/8/8/8/8/8/8/R7 w - - 0 1", "stars": ["a7"], "ask": "Leve a torre até a estrela.", "why": "A torre anda em linha reta, quantas casas quiser. De a1 a a7 basta um lance.", "use": "Antes de mover a torre, siga com os olhos a linha inteira. Ela alcança mais longe do que parece." },
+   { "id": "torre-e2", "start": "8/8/8/8/3R4/8/8/8 w - - 0 1", "stars": ["h4", "h8"], "ask": "Agora são duas. Pegue todas.", "why": "A torre vai para os lados e para a frente, nunca na diagonal. Por isso o canto pede dois lances.", "use": "Para chegar a uma casa fora da linha, procure onde a coluna e a fileira se cruzam. A torre passa por ali." },
+   { "id": "torre-e3", "start": "8/8/8/8/8/P7/8/R7 w - - 0 1", "stars": ["a6"], "ask": "O peão fecha o caminho. Dê a volta.", "why": "A torre não pula peças, nem as suas. Com o peão em a3, ela sai para o lado, sobe e volta.", "use": "Torre atrás do próprio peão quase não joga. Leve a sua para uma coluna sem peões." },
+   { "id": "torre-e4", "start": "8/8/2P5/8/8/2R2P2/8/8 w - - 0 1", "stars": ["a3", "a8", "f8"], "ask": "Três estrelas, poucos lances. Escolha a ordem.", "why": "Uma estrela leva à outra: a fileira 3, a coluna a, a fileira 8. A ordem certa evita voltar pelo mesmo caminho.", "use": "Quando a torre tem dois trabalhos, veja se um lance já prepara o seguinte. Isso economiza tempo." }
+  ],
+  "steps": ["torre-e1", "torre-e2", "torre-t1", "torre-e3", "torre-1", "torre-t2", "torre-e4", "torre-t3"]
+ }
+}

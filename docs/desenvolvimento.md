@@ -108,6 +108,7 @@ Cada teste também roda sozinho. `academia.js` confere as aulas (posições, lan
 ```
 node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
+node test/licao.js
 node test/explica.js         # mais rápido em três terminais: 0 3, 1 3 e 2 3
 npx eslint .                # nomes que não existem
 node test/design.js
@@ -136,6 +137,8 @@ O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para 
 `explica.js` monta a explicação de todos os exercícios, de todas as aulas e de parte dos puzzles. Confere que nenhuma falta nem é curta demais, que o texto de antes não entrega a resposta e que o mate só é explicado onde existe. O `conferir.sh` rápido roda uma amostra.
 
 Para um exercício novo não é preciso escrever a explicação: `MC.explain` a calcula. O `why` escrito à mão entra no começo de "Por que funciona". Numa aula nova, escreva `use` (o que levar para a partida) e, em cada passo de leitura, `see` (o que ver no tabuleiro). Tema novo de puzzle pede uma linha em `TIPS`.
+
+`licao.js` confere as lições de `data/library/licoes.json`: de 6 a 8 exercícios, pergunta com até 12 palavras, estrelas alcançáveis e a volta ao ponto em que a pessoa parou.
 
 `biblioteca.js` joga todas as posições e linhas da Biblioteca pelas regras, confere campos e ligações entre conceitos e valida com o Stockfish as respostas de lance. Exercícios marcados com `"rule": true` pedem um lance de regra ou plano e só têm a legalidade conferida. `node test/biblioteca.js rapido` pula o motor.
 

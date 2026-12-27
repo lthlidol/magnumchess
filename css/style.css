@@ -643,6 +643,40 @@ html[data-theme="light"] .count b { color: var(--primary); }
   .ctrl:not(.all) > :is(#p-flip, #p-resign) { display: none; }
 }
 
+/* A screen with one task: no header, no rows of screens; an X, how far it goes, and what is left */
+.focus-top { position: sticky; top: 0; z-index: 24; display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: var(--s1) var(--s3); background: var(--surface); border-bottom: var(--px) solid var(--line); }
+.focus-top > .icon-btn { flex: none; border-color: transparent; background: none; }
+.focus-top > .meter { flex: 1; }
+.focus-top > b { font: 700 var(--fs-small)/1.2 var(--font-mono); }
+.board .sq > .icon { width: 62%; height: 62%; color: var(--mark); }
+
+/* Lição */
+body:has(#tab-licao.on) .toast { display: none; } /* it would cover the board; the scene says the same */
+body:has(#tab-licao.on) :is(.top, .subnav, .pillars) { display: none; }
+body:has(#tab-licao.on), body:has(#tab-licao.on) main { padding-bottom: 0; }
+#tab-licao { --board: min(100cqw - 2 * var(--px), 100dvh - 296px, 560px); grid-template: auto auto 1fr / minmax(0, 1fr); gap: var(--s2); min-height: 100dvh; overflow-x: clip; }
+#tab-licao .talk { width: 100%; max-width: 560px; justify-self: center; padding: 0 var(--s3); }
+.stage { display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: 100%; max-width: 560px; justify-self: center; }
+.section:has(.talk .mentor:not(.away)) #li-ask { display: none; } /* Magno asks it */
+#li-opts { width: 100%; padding: 0 var(--s3); }
+#li-opts:empty { display: none; }
+.foot { position: sticky; bottom: 0; z-index: 5; margin-top: auto; display: grid; gap: var(--s2); width: 100%; padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom)); background: var(--surface); border-top: var(--px) solid var(--line); }
+.foot.ok { border-top-color: var(--success); } .foot.err { border-top-color: var(--error); }
+.foot:is(.ok, .err) { color: var(--text); font-weight: 400; }
+.foot.ok .status { color: var(--success); } .foot.err .status { color: var(--error); }
+.foot > p:empty { display: none; }
+.foot details > div { max-height: 40dvh; overflow-y: auto; padding: 0; }
+.foot .explains .row { display: none; } /* the title is the one of the box */
+.foot .explains { border: 0; padding: 0; }
+.foot .ctrl button { min-height: 52px; font-size: 16px; flex-direction: row; }
+.foot #li-hint { flex: 0 1 34%; }
+.end { align-items: stretch; justify-content: center; gap: var(--s4); padding: var(--s5) var(--s4); }
+.end h2, .end .stats { text-align: center; }
+.end .stats { display: flex; justify-content: center; gap: var(--s6); margin: 0; }
+.end dd { margin: 0; font: 700 var(--fs-h2)/1.3 var(--font-display); }
+.end .three { justify-content: center; } .end .three .icon { width: 56px; height: 56px; }
+.end .primary { min-height: 56px; }
+
 /* Curso: one winding path. The band of the course stays on top while its stops go by */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #tab-curso { grid-template-columns: minmax(0, 520px); }
@@ -707,7 +741,7 @@ body:has(#tab-curso.on) .mentor:has(> .bubble[hidden]), body:has(#tab-curso.on) 
 .dots { position: absolute; bottom: 100%; left: 50%; height: var(--gap); }
 .dots i { position: absolute; top: calc(var(--y) * 100% - 4px); left: calc(var(--x) * min(76px, 18cqw) - 4px); width: 8px; height: 8px; background: var(--control); opacity: .6; }
 .dots.lit i { background: var(--mp-now); box-shadow: 0 0 0 2px var(--mg-ink); opacity: 1; }
-.walker { position: absolute; z-index: 3; top: 14px; left: calc(50% + var(--bend) * min(76px, 18cqw) + 40px); width: 48px; height: 48px; pointer-events: none; }
+.walker { position: absolute; z-index: 3; top: calc(14px + var(--walked, 0) * 44px); left: calc(50% + var(--bend) * min(76px, 18cqw) + 40px); width: 48px; height: 48px; pointer-events: none; }
 .walker.out { left: calc(50% + var(--bend) * min(76px, 18cqw) - 88px); }
 .walker .pc { width: 100%; height: 100%; }
 .fly-to { position: absolute; top: 74px; left: 50%; padding: var(--s2) var(--s3); translate: min(150px, 50vw - 96px) 0; border: var(--px) solid var(--mg-ink); background: var(--mg-lens); color: var(--mg-ink); }

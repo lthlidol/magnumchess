@@ -72,6 +72,7 @@
   <script src="js/screens/learn/library-ui.js" defer></script>
   <script src="js/screens/progress/skills-ui.js" defer></script>
   <script src="js/screens/learn/course-ui.js" defer></script>
+  <script src="js/screens/learn/unit-ui.js" defer></script>
   <script src="js/screens/learn/college.js" defer></script>
   <script src="js/screens/home/home.js" defer></script>
   <script src="js/core/main.js" defer></script>
@@ -606,6 +607,30 @@
       </div>
     </div>
   </section>
+  <section class="section" id="tab-licao">
+    <h1 class="unseen" id="li-name">Lição</h1>
+    <div class="focus-top"><button class="icon-btn" id="li-close" aria-label="Sair da lição e guardar o ponto"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><span class="meter proven" aria-hidden="true"><i id="li-prog"></i></span><b id="li-count"></b></div>
+    <div class="talk"></div>
+    <div class="stage" id="li-work">
+      <h2 class="ask" id="li-ask"></h2>
+      <div class="board-stage"><div class="board" id="li-board"></div><svg class="arrow-layer" id="li-arrowLayer"></svg></div>
+      <div class="library" id="li-opts"></div>
+      <div class="foot" id="li-foot">
+        <div class="status" role="status"><span class="dot" id="li-dot"></span><span id="li-status"></span></div>
+        <p id="li-why"></p>
+        <details id="li-more"><summary>Magno explica</summary><div><div class="explains" id="li-magno" hidden></div></div></details>
+        <div class="ctrl"><button id="li-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button id="li-solve" hidden>Ver solução</button><button id="li-go">Continuar</button></div>
+      </div>
+    </div>
+    <div class="stage end" id="li-end" hidden>
+      <h2 id="li-endname"></h2>
+      <div class="three" id="li-stars" role="img"></div>
+      <dl class="stats"><div><dt>Acertos de primeira</dt><dd id="li-ok"></dd></div><div><dt>XP</dt><dd id="li-xp"></dd></div></dl>
+      <button class="primary" id="li-out">Voltar à trilha</button>
+      <button id="li-read">Ler a explicação</button>
+    </div>
+  </section>
+
   <section class="section study" id="tab-conceito">
     <header class="intro"><button class="chip" id="co-course" hidden></button><h1 id="co-name">Conceito</h1><p id="co-def"></p><div class="row" id="co-listen" hidden></div><div class="talk"></div></header>
     <div class="board-col">

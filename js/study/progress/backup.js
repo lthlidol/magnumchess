@@ -142,8 +142,8 @@
     }
   };
 
-  // Kept only to go back: the unfinished game (play), the unfinished exam (exam), the session of the day (session) and the copy made before replacing the progress (undo)
-  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", session: "mc_session_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
+  // Kept only to go back: the unfinished game (play), the unfinished exam (exam), the session of the day (session), the lesson left halfway (unit) and the copy made before replacing the progress (undo)
+  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", session: "mc_session_v1", unit: "mc_unit_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
   MC.keep = {
     get(k) {
       try {

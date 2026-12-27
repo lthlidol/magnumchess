@@ -50,6 +50,7 @@
       this.lastMove = null;
       this.hint = null;
       this.marks = []; // squares to point out, with no other meaning
+      this.stars = []; // squares with a star to fetch
       this.queue = []; // moves made since the last drawing, for world/effects.js
       this.pre = null; // {from, to}: move planned while the opponent thinks
       this.plans = []; // arrows and circles drawn by the player: "e2e4", or "e4e4" for a circle
@@ -165,7 +166,7 @@
           d.dataset.sq = sq;
           const checked = !!cell && cell.type === "k" && cell.color === inCheck;
           if (checked) d.classList.add("incheck");
-          d.setAttribute("aria-label", (hidden ? sq + ", na névoa" : MC.squareLabel(sq, cell)) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (targets.has(sq) ? ", lance possível" : "") + (this.pre && this.pre.to === sq ? ", lance planejado" : ""));
+          d.setAttribute("aria-label", (hidden ? sq + ", na névoa" : MC.squareLabel(sq, cell)) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (this.stars.includes(sq) ? ", estrela" : "") + (targets.has(sq) ? ", lance possível" : "") + (this.pre && this.pre.to === sq ? ", lance planejado" : ""));
           if (this.pre && (this.pre.from === sq || this.pre.to === sq)) d.classList.add("pre");
           if (cell && this.movable(sq)) d.classList.add("mine");
           if (this.grab && this.grab.ghost && this.grab.sq === sq) d.classList.add("lifted");
@@ -178,6 +179,7 @@
           if (c === 0) d.insertAdjacentHTML("beforeend", `<span class="coord rank">${sq[1]}</span>`);
           if (r === 7) d.insertAdjacentHTML("beforeend", `<span class="coord file">${sq[0]}</span>`);
           if (cell) d.appendChild(MC.piece(cell.type, cell.color));
+          else if (this.stars.includes(sq)) d.appendChild(MC.icon("star"));
           if (targets.has(sq)) {
             const dot = document.createElement("span");
             dot.className = "dot-move" + (cell ? " cap" : "");

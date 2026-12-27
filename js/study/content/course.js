@@ -20,6 +20,9 @@
     return { ok: add("ok"), n: add("n"), min: Math.max(1, Math.round(add("ms") / 60000)) };
   }
 
+  // a topic still asks for the player: never begun, or with its lesson left halfway
+  const waits = (c, srs) => MC.library.state(c, srs) === "novo" || (!!c.unit && !!MC.keep && (MC.keep.get("unit") || {}).id === c.id);
+
   const K = {
     ROOK: ["finais-torre", "corte-rei", "torre-atras", "lucena", "philidor", "vancura", "lado-longo", "torre-vs-peao", "quatro-tres"],
     stages: [], free: [], list: [], byId: {}, books: [], pass: 0, questions: 0,
@@ -55,6 +58,7 @@
       const d = s.concepts.map((c) => MC.library.done(c, srs)), n = d.reduce((t, x) => t + x.n, 0), of = d.reduce((t, x) => t + x.of, 0);
       return s.concepts.some((c) => MC.library.state(c, srs) === "novo") ? 0 : 1 + (n > of / 2) + (n === of && !d.some((x) => x.open));
     },
+    waits,
     started(course, srs = MC.srs.all()) { return course.concepts.filter((c) => MC.library.state(c, srs) !== "novo").length; },
 
     // first course without a passed exam: its next new topic, or the exam when none is left. null = every exam passed
@@ -62,13 +66,13 @@
       const course = K.list.find((c) => !K.passed(c));
       if (!course) return null;
       const srs = MC.srs.all();
-      return { course, c: course.concepts.find((c) => MC.library.state(c, srs) === "novo") || null };
+      return { course, c: course.concepts.find((c) => waits(c, srs)) || null };
     },
     // the answers of one course whose review is due, missed ones included
     due: (course) => MC.library.due().filter((x) => x.concept.course === course),
     // "feita", "atual" (the one next step) or "adiante". A passed exam closes every stop before it; a review is only an offer, never the next step
     stopState(s, srs = MC.srs.all(), n = K.next()) {
-      const novo = (c) => MC.library.state(c, srs) === "novo";
+      const novo = (c) => waits(c, srs);
       if (n && n.course === s.course && (n.c ? n.c.stop === s : s.kind === "prova")) return "atual";
       if (K.passed(s.course)) return "feita";
       return s.kind === "topicos" && !s.concepts.some(novo) ? "feita" : "adiante";

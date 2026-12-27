@@ -227,6 +227,7 @@
     TIPS, wrong, mate, leaks, advice,
     // before the answer: the situation and where to begin. known = the player already knows the topic
     before(x, known) {
+      if (x.kind === "stars") return [{ h: "Por onde começar", p: ["Aqui só a sua peça anda, e não há adversário. Siga cada linha com os olhos e veja onde ela para.", dot(x.concept.def)] }];
       const c = known && x.concept, p = [];
       if (x.kind === "move" && !x.idea) return [{ h: "A situação", p: scene(start(x)) }];
       const answer = MC.library.answer(x), help = c ? [c.why, c.steps && c.steps.length ? order(c) : "", c.def].find((t) => t && !leaks(t, answer)) : "";
@@ -251,6 +252,10 @@
     },
     // the whole explanation. o = {played: moves made on the board, missed: a wrong move, fen: where it was tried, want: the right move there}
     after(x, o = {}) {
+      if (x.kind === "stars") {
+        const way = MC.library.route(x.start, x.stars);
+        return [{ h: "Por que funciona", p: [dot(x.why)] }, { h: "O caminho mais curto", p: [`${way.length === 1 ? "Um lance" : way.length + " lances"}: ${way.map((m) => m.to).join(", ")}.`] }, { h: "Na sua partida", p: [dot(x.use)] }];
+      }
       const fen = start(x), out = [], said = (x.why || "").replace(/^Sequência: [^.]*\. ?/, ""), why = said && !GENERIC.test(said) ? [dot(said)] : [];
       if (x.kind === "move") {
         const sans = o.played && o.played.length ? o.played : [x.accept[0], ...(x.then || [])], { ol, g } = moves(fen, sans);

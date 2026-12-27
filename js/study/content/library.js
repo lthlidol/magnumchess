@@ -33,8 +33,9 @@
 
     // practice = extra exercises of a concept, each with its own level: they train, but the concept page and its mastery do not ask for them
     // integrated = one position asked in steps, each step measuring one competency
+    // units = topics that have a lesson of their own (screen #licao): its exercises in order, some of them with stars, which live only there
     // training = board exercises made by tools/treino.js; fixing = steps and quick questions of tools/fixacao
-    fill(index, lists, practice, integrated, training = [], fixing = {}) {
+    fill(index, lists, practice, integrated, training = [], fixing = {}, units = {}) {
       L.index = index;
       L.all = index.modules.flatMap((m, i) => lists[i].map((c) => Object.assign(c, { module: m })));
       L.byId = Object.fromEntries(L.all.map((c) => [c.id, c]));
@@ -46,13 +47,18 @@
       L.exercises = [...L.all.flatMap((c) => [...c.exercises, ...c.extra]), ...practice];
       L.integrated = integrated.map((g) => ({ ...g, steps: g.steps.map((s) => ({ ...s, id: `${g.id}-${s.comp}`, start: g.start, level: g.level, comps: [s.comp], step: true })) }));
       L.exById = Object.fromEntries([...L.exercises, ...L.integrated.flatMap((g) => g.steps)].map((x) => [x.id, x]));
+      Object.entries(units).forEach(([id, u]) => {
+        const c = L.byId[id];
+        u.stars.forEach((x) => (L.exById[x.id] = Object.assign(x, { concept: c, level: c.level, kind: "stars", extra: true, drill: true, task: 0 })));
+        c.unit = { name: u.name, steps: u.steps.map((k) => L.exById[k]) };
+      });
     },
     load() {
       const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
       return (loading = loading || json("data/library/index.json")
         .then(async (index) => {
-          const [skills, training, fixing, practice, integrated, course, ...lists] = await Promise.all([json("data/library/competencies.json"), json("data/library/treino.json"), json("data/library/fixacao.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
-          L.fill(index, lists, practice, integrated, training, fixing);
+          const [units, skills, training, fixing, practice, integrated, course, ...lists] = await Promise.all([json("data/library/licoes.json"), json("data/library/competencies.json"), json("data/library/treino.json"), json("data/library/fixacao.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
+          L.fill(index, lists, practice, integrated, training, fixing, units);
           MC.skills.fill(skills);
           MC.course.fill(course);
         })
@@ -65,6 +71,29 @@
       if (start.includes("/")) g.load(start);
       else start.split(" ").filter(Boolean).forEach((s) => g.move(s));
       return g;
+    },
+
+    // Stars: one piece alone, no opponent. The game in which only that piece moves, and always it
+    solo(fen) {
+      const g = L.game(fen), all = g.moves, piece = (fen.match(/[RBNQK]/) || [])[0].toLowerCase();
+      g.moves = (o = {}) => { const list = all({ ...o, verbose: true }).filter((m) => m.piece === piece); return o.verbose ? list : list.map((m) => m.san); };
+      return g;
+    },
+    // the shortest way to every star, as moves
+    route(fen, stars) {
+      const still = (f) => { const p = f.split(" "); p[1] = "w"; p[3] = "-"; p[4] = 0; p[5] = 1; return p.join(" "); }, seen = new Set();
+      let front = [{ fen: still(fen), left: stars, way: [] }];
+      while (front.length) {
+        const next = [];
+        for (const s of front) for (const m of L.solo(s.fen).moves({ verbose: true })) {
+          const g = L.game(s.fen); g.move(m);
+          const n = { fen: still(g.fen()), left: s.left.filter((x) => x !== m.to), way: [...s.way, m] }, key = n.fen + n.left;
+          if (!n.left.length) return n.way;
+          if (!seen.has(key)) { seen.add(key); next.push(n); }
+        }
+        front = next;
+      }
+      return [];
     },
 
     // An answer counts only the first time and when its review is due: repeating at once proves nothing.
