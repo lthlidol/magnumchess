@@ -106,9 +106,33 @@
     ring(box, x, y, size, end);
     shiver(piece(king), end + 60);
     if (!mate) return;
-    // the king falls and stays down for a moment
-    piece(king).animate([{ transform: "none" }, { transform: "rotate(90deg)", offset: .35 }, { transform: "rotate(82deg)", offset: .45 }, { transform: "rotate(90deg)", offset: .55 }, { transform: "rotate(90deg)" }], { duration: 1600, delay: end + 300, easing: "steps(8)" });
-    shatter(box, x, y, size, "hang", end + 480);
+    crumble(box, piece(king), x, y, size, end + 300);
+  }
+
+  // mate: the crown drops and the king comes apart, dot by dot, in 0.6 s. Then he is back on the red square: the final position stays there to be read
+  function crumble(box, king, x, y, size, delay) {
+    const LIFE = 600, c = document.createElement("canvas"), css = getComputedStyle(king), n = king.viewBox.baseVal.width, u = (size * .88) / n, dots = [];
+    c.width = c.height = box.clientWidth || size * 8;
+    c.style.cssText = "position:absolute;inset:0";
+    for (const [part, name] of [["pc-edge", "--pc-black"], ["pc-body", king.classList.contains("w") ? "--pc-white" : "--pc-black"]])
+      for (const [, col, row, w] of (king.querySelector("." + part).getAttribute("d") || "").matchAll(/M(\d+) (\d+)h(\d+)/g))
+        for (let i = 0; i < +w; i++) dots.push({ x: x + (+col + i - n / 2) * u, y: y + (+row - n / 2) * u, color: css.getPropertyValue(name), crown: +row < n * .38, wait: (+row / n) * .45, side: Math.random() - .5, up: Math.random() });
+    king.animate([{ opacity: 0 }, { opacity: 0, offset: .85 }, { opacity: 1 }], { duration: LIFE + 200, delay, easing: "steps(4, end)" });
+    const paint = c.getContext("2d"), t0 = performance.now() + delay;
+    box.append(c);
+    const draw = (now) => {
+      const t = Math.round(((now - t0) / LIFE) * 14) / 14; // in steps, as everything here
+      if (t > 1 || !c.isConnected) return c.remove();
+      paint.clearRect(0, 0, c.width, c.height);
+      if (t >= 0) for (const d of dots) {
+        const k = Math.max(0, (t - d.wait - .2) / (.8 - d.wait)), dx = d.crown ? size * .5 * t : d.side * size * 1.6 * k, dy = d.crown ? size * (1.7 * t * t - .5 * t) : size * (1.3 * k * k - d.up * .7 * k);
+        paint.globalAlpha = d.crown ? 1 - Math.max(0, t - .7) * 3.3 : 1 - k;
+        paint.fillStyle = d.color;
+        paint.fillRect(d.x + dx, d.y + dy, u + .5, u + .5);
+      }
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
   }
 
   // ---------- Scenes: a band across the screen for a second and a half ----------

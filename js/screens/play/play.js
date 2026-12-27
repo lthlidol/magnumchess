@@ -92,6 +92,17 @@
     if (s.level === undefined && !s.tower && s.bot !== "stockfish") Object.assign(s, { bot: "maquina", foe: "Máquina", level: MC.coach.level(MC.profile.get()) });
     return s;
   };
+  // on a phone a game has the screen for itself: no header, no row of screens
+  const focus = (on) => $("tab-treino").classList.toggle("focus", on);
+  // the X of a game: it is kept, and waits here with the rest of the site in reach. Torre and Campeonato have a screen of their own to go back to, and the clock of a round does not stop
+  function leave() {
+    if (P.over) return MC.goTo("inicio");
+    if (P.tower || P.pace) return MC.goTo(P.tower ? "torre" : "campeonato");
+    keep();
+    const s = MC.savedGame();
+    if (s) revive(s);
+    focus(false);
+  }
   // puts the kept game on the board. asked = the player pressed a button that leads to this very game; otherwise it waits, and offers
   function revive(s, next) {
     if (next && !(next.tower ? next.tower === s.tower : next.test ? s.test : next.pace && next.pace.cup && s.pace && s.pace.cup)) return false;
@@ -99,6 +110,7 @@
     catch (e) { MC.keep.drop("play"); return false; } // the Torre or the championship it belonged to is gone
     const go = () => {
       P.paused = P.thinking = false;
+      focus(true);
       $("p-resume").hidden = true;
       $("p-setup").hidden = !!(P.test || P.tower || P.pace);
       P.turnAt = Date.now();
@@ -109,6 +121,7 @@
     };
     if (next) { go(); return true; }
     P.paused = P.thinking = true;
+    focus(false);
     $("p-setup").hidden = true;
     $("p-resume").hidden = false;
     $("p-resumetext").textContent = `${versus(s.foe)}, ${MC.gameLength(s)}.${s.pace ? " O relógio desta partida não parou." : ""}${s.pace && s.pace.cup ? " Começar outra conta a rodada como derrota." : ""}`;
@@ -237,7 +250,7 @@
     stopTimer(); // his time, not yours
     setStatus("Magno olha o seu lance…", "busy");
     const a = await ask(before, { movetime: 250 }), b = await ask(after, { movetime: 250 });
-    if (P.at !== at || P.game.fen() !== after) return;
+    if (P.at !== at || P.game.fen() !== after || P.paused) return;
     const turn = before.split(" ")[1], cl = MC.classify(mine(MC.toWhiteCp(a.top, turn)), mine(MC.toWhiteCp(b.top, turn === "w" ? "b" : "w")), a.bestmove === uci);
     const go = () => { if (P.at !== at || !P.thinking) return; P.wait = false; startTimer(); engineMove(); };
     const bad = cl.k === "mistake" || cl.k === "blunder", why = bad && MC.coach.why(before, a.bestmove, after, b.bestmove);
@@ -310,7 +323,7 @@
     const pause = new Promise((ok) => setTimeout(ok, timed ? MC.cup.think(left) : 400 + Math.random() * 700)); // an instant answer feels like a machine
     const uci = bot ? MC.coach.botMove(fen, (await ask(fen, { depth: bot.depth, movetime: Math.round(timed ? Math.max(100, Math.min(2000, left / 40)) : 2000), multipv: bot.depth <= 5 ? 40 : 8, only })).lines, bot, Math.random, only) : await stockfishMove(fen);
     await pause;
-    if (P.at !== at || P.game.fen() !== fen) return; // a new game started meanwhile
+    if (P.at !== at || P.game.fen() !== fen || P.paused) return; // a new game started meanwhile, or this one was put aside
     P.thinking = false;
     if (P.over) return;
     const mv = P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
@@ -411,6 +424,8 @@
     P.board.sel = P.board.pre = null;
     P.board.setLastMove(P.game.history({ verbose: true }).slice(-1)[0] || null);
     clearHelp();
+    focus(true);
+    $("p-foe").textContent = P.bot ? `${P.bot.name}, nível ${P.bot.r}` : "Stockfish";
     $("p-setup").hidden = !!(test || tower || pace);
     $("p-pacebox").hidden = !pace;
     $("p-towerbox").hidden = !tower;
@@ -672,6 +687,7 @@
     $("p-start").onclick = $("p-other").onclick = start;
     document.addEventListener("visibilitychange", () => { if (document.hidden) keep(); }); // the clock of this turn
     $("p-hint").onclick = hint;
+    $("p-close").onclick = leave;
     $("p-flip").onclick = () => P.board.toggleFlip();
     $("p-undo").onclick = undo;
     $("p-more").onclick = () => $("p-more").setAttribute("aria-expanded", $("p-more").parentNode.classList.toggle("all"));
