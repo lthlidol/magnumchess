@@ -46,8 +46,9 @@ for (const { f, code } of js) assert(!/["'][^"']*#[0-9a-f]{6}\b/i.test(code), f 
 
 // what is typed or loaded is shown as text: no markup may be built from a value, except the board's own drawing
 for (const { f, code } of js) if (f !== "core/board.js") assert(!/(?:inner|outer)HTML\s*=(?!\s*"")|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(code), f + ": use textContent");
-const tags = [...html.matchAll(/<script src="([^"]+)" defer><\/script>/g)].map((m) => m[1]);
-for (const { f } of js) if (!/^(world\/listen)/.test(f)) assert(tags.includes("js/" + f), `js/${f} não é carregado pela página`);
+const tags = [...html.matchAll(/<script src="([^"]+)"(?: defer)?><\/script>/g)].map((m) => m[1]);
+const joined = Object.values(require("../tools/juntar.js").PARTS).flat();
+for (const { f } of js) if (f !== "core/first.js") assert(joined.includes(f.replace(/\.js$/, "")), `js/${f} não está na lista de tools/juntar.js`);
 for (const f of tags) assert(fs.existsSync(__dirname + "/../" + f) && read("sw.js").includes(`"${f}"`), f + ": falta o arquivo ou o lugar em sw.js");
 assert(/Content-Security-Policy/.test(html) && !/<script(?![^>]*\bsrc=)/.test(html) && !/\son\w+=/.test(html), "script solto na página");
 

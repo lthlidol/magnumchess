@@ -166,30 +166,31 @@
 
   const current = () => $("cu-trail").querySelector(".stop[aria-current]");
   const goCurrent = (smooth) => { const b = current(); if (b) b.scrollIntoView({ block: "center", behavior: smooth && MC.motion.on() ? "smooth" : "auto" }); };
-  function trail(srs) {
-    const now = K.next(), parts = [], cur = now ? K.list.flatMap((c) => c.stops).findIndex((s) => K.stopState(s, srs, now) === "atual") : Infinity;
-    let i = 0;
+  const stageOf = (now) => (now ? K.stages.findIndex((y) => y.courses.includes(now.course)) : 0);
+  // only the stage k is on the page: the four together are slow on a phone
+  function trail(srs, k) {
+    const now = K.next(), parts = [], stops = K.list.flatMap((c) => c.stops), cur = now ? stops.findIndex((s) => K.stopState(s, srs, now) === "atual") : Infinity, y = K.stages[k], after = K.stages[k + 1];
+    let i = stops.indexOf(y.courses[0].stops[0]);
     close();
-    K.stages.forEach((y, k) => {
-      const [stage, name] = y.title.split(": "), gate = el("div", "gate"), land = el("div", "land land-" + (k + 1));
-      gate.id = "cu-gate-" + k;
-      gate.append(el("h2", "", `${stage}: ${name}`));
-      if (!K.passed(y.exam)) gate.append(button("", "Já sei: fazer a prova da etapa", () => exam(y.exam)));
-      land.append(gate);
-      parts.push(land);
-      y.courses.forEach((c, n) => {
-        const leg = el("section", "leg"), head = el("div", "leg-head"), t = el("div"), book = button("leg-book", "", () => open(c)), list = el("ol");
-        let met = 0;
-        t.append(el("small", "", `Etapa ${k + 1}, disciplina ${n + 1}`), el("h3", "", c.name));
-        book.append(MC.icon("book"));
-        book.setAttribute("aria-label", "Abrir a disciplina " + c.name);
-        book.dataset.tip = "Tópicos e prova";
-        head.append(t, book);
-        c.stops.forEach((s, m) => { const li = node(s, i, srs, now); if (i) li.prepend(link(i, (m ? 36 : 76) + (m && i === cur ? 40 : 0), i <= cur)); li.append(prop(i, k)); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
-        leg.append(head, list);
-        land.append(leg);
-      });
+    const [nth, name] = y.title.split(": "), gate = el("div", "gate"), land = el("div", "land land-" + (k + 1));
+    gate.id = "cu-gate-" + k;
+    gate.append(el("h2", "", `${nth}: ${name}`));
+    if (!K.passed(y.exam)) gate.append(button("", "Já sei: fazer a prova da etapa", () => exam(y.exam)));
+    land.append(gate);
+    parts.push(land);
+    y.courses.forEach((c, n) => {
+      const leg = el("section", "leg"), head = el("div", "leg-head"), t = el("div"), book = button("leg-book", "", () => open(c)), list = el("ol");
+      let met = 0;
+      t.append(el("small", "", `Etapa ${k + 1}, disciplina ${n + 1}`), el("h3", "", c.name));
+      book.append(MC.icon("book"));
+      book.setAttribute("aria-label", "Abrir a disciplina " + c.name);
+      book.dataset.tip = "Tópicos e prova";
+      head.append(t, book);
+      c.stops.forEach((s, m) => { const li = node(s, i, srs, now); if (n || m) li.prepend(link(i, (m ? 36 : 76) + (m && i === cur ? 40 : 0), i <= cur)); li.append(prop(i, k)); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
+      leg.append(head, list);
+      land.append(leg);
     });
+    if (after) { const go = el("div", "gate"); go.append(button("", after.title, () => stage(k + 1))); parts.push(go); }
     $("cu-trail").replaceChildren(...parts);
     if (current()) { // the pawn of the player waits on the outer side of the stop
       const pawn = el("span", "walker" + (bend(cur) < -.1 ? " out" : ""));
@@ -201,7 +202,8 @@
     }
     if (M.seen) M.seen.disconnect();
     const b = current();
-    $("cu-here").hidden = true;
+    $("cu-here").hidden = !!b || !now;
+    $("cu-here").classList.toggle("up", stageOf(now) < k);
     if (!b) return;
     M.seen = new IntersectionObserver(([e]) => { $("cu-here").hidden = e.isIntersecting; $("cu-here").classList.toggle("up", e.boundingClientRect.top < 0); });
     M.seen.observe(b);
@@ -245,22 +247,23 @@
   }
 
   const gate = (i) => $("cu-gate-" + i).scrollIntoView({ block: "start" });
-  MC.openStage = async function (i) { MC.goTo("curso"); await MC.initCourse(); $("cu-stage").value = i; gate(i); };
+  function stage(k) { $("cu-stage").value = k; trail(MC.srs.all(), k); gate(k); }
+  MC.openStage = async function (i) { MC.goTo("curso"); await MC.initCourse(); stage(i); };
   // the last topic of a stop leads back to the trail, to the place where the pawn stands now
   // or, after a lesson in the middle of a stop, a part of the way. c = the topic just closed
   MC.closeStop = function (s, c) { T.came = s; T.topic = c; MC.goTo("curso"); };
 
   MC.initCourse = async function () {
-    if (!L.index) MC.motion.skeleton($("cu-trail"), 4);
-    $("cu-trail").textContent = "Carregando…";
-    try { await L.load(); } catch (e) { $("cu-trail").replaceChildren(el("p", "note", FAIL)); return; }
+    if (!L.index) $("cu-trail").textContent = "Carregando…"; // coming back, the trail stays as it was until the new one is ready
+    try { await L.load(); await MC.motion.painted(); } catch (e) { $("cu-trail").replaceChildren(el("p", "note", FAIL)); return; }
+    if (!$("tab-curso").classList.contains("on")) return; // left while loading
     const srs = MC.srs.all(), done = K.list.filter(K.passed).length, now = K.next();
-    trail(srs);
+    trail(srs, stageOf(now));
     tally(srs);
     $("cu-stage").replaceChildren(...K.stages.map((y, i) => new Option(y.title.split(":")[0], i)));
-    $("cu-stage").value = Math.max(0, now ? K.stages.findIndex((y) => y.courses.includes(now.course)) : 0);
-    $("cu-stage").onchange = () => gate($("cu-stage").value);
-    $("cu-here").onclick = () => { goCurrent(true); current().focus({ preventScroll: true }); };
+    $("cu-stage").value = stageOf(now);
+    $("cu-stage").onchange = () => stage(+$("cu-stage").value);
+    $("cu-here").onclick = () => { if (!current()) stage(stageOf(K.next())); goCurrent(true); current().focus({ preventScroll: true }); };
     if (!M.watch) {
       M.watch = true;
       $("cu-trail").addEventListener("keydown", (e) => { if (e.key === "Escape" && M.open) { e.stopPropagation(); close(true); } });

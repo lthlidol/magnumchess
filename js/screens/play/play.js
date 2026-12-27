@@ -664,7 +664,9 @@
       showSetup();
       if (revive(old, next)) return;
     }
-    if (next) begin(next); else start();
+    if (next) return begin(next);
+    const { at } = P; // the screen answers the touch first; a game asked for meanwhile takes the place of this one
+    MC.motion.painted().then(() => { if (P.at === at && $("tab-treino").classList.contains("on")) start(); });
   };
   function setup() {
     const option = (value, text) => new Option(text, value);

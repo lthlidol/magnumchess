@@ -6,8 +6,7 @@
   const say = (t, cls) => { $("hm-status").textContent = t; $("hm-dot").className = "dot " + cls; };
 
   // same position for the whole local day, a different one tomorrow
-  MC.dailyPuzzle = function (all, date) {
-    const pool = all.filter((p) => p.themes.includes("mateIn1"));
+  MC.dailyPuzzle = function (pool, date) {
     return pool[Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) % pool.length];
   };
 
@@ -40,7 +39,7 @@
     say("Arraste a peça, ou clique nela e depois no destino.", "busy");
   }
 
-  async function renderTodo(all) {
+  async function renderTodo() {
     let next = null;
     try {
       await MC.library.load();
@@ -53,6 +52,7 @@
       MC.courseTrack($("hm-track"));
     } catch (e) { greet("Não foi possível carregar o curso. Verifique a internet e recarregue a página."); } // the other suggestions still show
     const box = $("hm-todo"), p = MC.profile.get();
+    const all = await MC.puzzlesReady; // what is due needs the whole set; everything above is already on the screen
     const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
     const todo = [], g = MC.savedGame(), ex = MC.keep.get("exam"), of = ex && MC.course.byId[ex.c];
     if (MC.notes.past().list.length) todo.push(["repeat", "Você de antes", "Uma posição que venceu você há um mês", () => MC.goTo("pensar/antes")]);
@@ -150,8 +150,8 @@
     const g = MC.savedGame();
     $("hm-play").onclick = MC.quickPlay;
     $("hm-playnote").textContent = g ? `Continuar contra ${g.foe}` : "Uma partida, sem interrupções";
-    const all = await MC.puzzlesReady;
-    loadDaily(all);
-    await renderTodo(all);
+    const day = fetch("data/puzzles/do-dia.json").then((r) => r.json()).catch(() => []).then(loadDaily);
+    await renderTodo();
+    await day;
   };
 })(window.MC);

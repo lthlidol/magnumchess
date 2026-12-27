@@ -28,6 +28,7 @@ Cada pasta tem um assunto. Na raiz fica só o que o GitHub Pages e o modo offlin
 
 ```
 index.html  404.html  sw.js  manifest.webmanifest
+dist/                  o que a página baixa: os arquivos de js/ juntos em dois (gerado por tools/juntar.js)
 css/
   tokens.css           cores, letras, espaços e temas (única fonte de cores)
   style.css            layout e componentes
@@ -35,6 +36,7 @@ css/
 js/
   core/                base usada por todas as telas
     main.js            navegação e endereços
+    first.js           roda antes de a página aparecer: tema e primeira tela
     board.js           tabuleiro
     engine.js          worker do Stockfish (fila de 1 análise)
     util.js            FEN/SAN, aberturas, peças penduradas
@@ -67,7 +69,7 @@ js/
       backup.js        exportar e restaurar
   screens/             telas, nas mesmas áreas do menu
     home/              Início e primeira visita
-    learn/             Estudar: aulas, curso (trilha em course-ui.js), Biblioteca, aberturas, glossário e Faculdade (college.js)
+    learn/             Estudar: aulas, curso (trilha em course-ui.js), lição (unit-ui.js), Biblioteca, aberturas, glossário e Faculdade (college.js)
     practice/          Praticar: puzzles, desafios, Pensar (mind.js), reflexos, visualização, cálculo e laboratório
     play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
     progress/          Progresso: Caderno (notebook-ui.js), competências, diagnóstico, perfil e diário
@@ -77,6 +79,7 @@ data/
   openings/            cerca de 3865 aberturas (base lichess), por EPD, e a árvore de lances
   puzzles/             4831 puzzles do lichess (CC0) + 50 mates em 1 gerados; os novos são de uma amostra
                        da base pública com popularidade de 85 ou mais e 300 partidas ou mais, equilibrada por tema e rating
+                       do-dia.json: só os mates em 1 da posição do dia (gerado por tools/juntar.js)
   magno/               falas.json: dicas por tela; vozes.json: a gravação de cada uma (gerado)
 assets/
   audio/magno/         gravações das dicas (geradas por tools/voz.py)
@@ -90,7 +93,7 @@ docs/                  esta documentação
   img/                 telas (.png) e desenhos do README (.svg, gerados por tools/pixel.py)
 ```
 
-Arquivo novo do site precisa de uma linha em `sw.js` (lista offline) e, se for script, uma em `index.html`. As gravações entram sozinhas, por `vozes.json`.
+**Depois de mudar qualquer arquivo de `js/` ou os puzzles, rode `node tools/juntar.js`.** O site usa `dist/`, e não `js/`; o `conferir.sh` acusa quando os dois não batem. Script novo entra na lista de `tools/juntar.js`, na ordem em que deve rodar. Outro arquivo novo do site precisa de uma linha em `sw.js` (lista offline). As gravações entram sozinhas, por `vozes.json`.
 
 ## Testes
 
@@ -100,6 +103,8 @@ Antes de publicar:
 tools/conferir.sh            # testes rápidos, em paralelo
 tools/conferir.sh completo   # também os que usam o Stockfish; leva alguns minutos
 ```
+
+Velocidade: o Início aparece direto do HTML (`first.js`); nomes de aberturas, motor e cópia offline só começam 3 segundos depois de a página abrir; `MC.puzzlesReady` baixa os puzzles quando uma tela pede; o Curso monta só a etapa escolhida.
 
 Publicar é enviar para a `main`: o GitHub Pages serve a raiz do repositório.
 

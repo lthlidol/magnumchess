@@ -1,8 +1,9 @@
 "use strict";
 (function (MC) {
   const $ = MC.$;
-  let offlineSet = [];
-  MC.puzzlesReady = fetch("data/puzzles/puzzles-offline.json").then((r) => r.json()).then((a) => (offlineSet = a)).catch(() => []);
+  let offlineSet = [], loading = null;
+  // the whole set, asked for only when a screen needs it
+  Object.defineProperty(MC, "puzzlesReady", { get: () => (loading = loading || fetch("data/puzzles/puzzles-offline.json").then((r) => r.json()).then((a) => (offlineSet = a)).catch(() => { loading = null; return []; })) });
 
   const P = { game: null, solution: [], idx: 0, board: null, id: null, hintLevel: 0, failed: false, puzzle: null, req: 0, queue: [], total: 0 }; // queue: the mistakes of one game, in order
 

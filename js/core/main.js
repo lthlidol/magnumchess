@@ -207,8 +207,6 @@
     MC.look.apply();
     MC.magno.init();
     MC.habit.news(); // what is already open is not news
-    // offline copy; the site works the same without it
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     const nav = $("pillars");
     PILLARS.forEach((p) => {
       const a = link(p.sections[0], "pillar");
@@ -218,8 +216,12 @@
     });
     $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); MC.look.apply(); };
     initHeader();
-    MC.loadOpenings();
-    MC.engine.init();
+    // what the first screen does not need waits until it is up: names of openings, engine (whoever needs it earlier starts it) and the offline copy
+    addEventListener("load", () => setTimeout(() => {
+      MC.loadOpenings();
+      MC.engine.init();
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    }, 3000));
     const p = MC.profile.get(), fresh = !p.intro && !MC.profile.xp() && !location.hash;
     if (fresh) MC.goTo("chegada"); else show(fromAddress());
     addEventListener("popstate", () => { if (!MC.motion.layerBack()) show(fromAddress()); });

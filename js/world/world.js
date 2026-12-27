@@ -74,7 +74,7 @@
   }
 
   MC.look = {
-    scene(name, quiet) { if (name !== scene || quiet !== calm) { scene = name; calm = quiet; backdrop(); } },
+    scene(name, quiet) { if (name !== scene || quiet !== calm) { scene = name; calm = quiet; requestAnimationFrame(backdrop); } },
     apply() {
       document.documentElement.dataset.board = set().board;
       document.documentElement.dataset.pieces = set().pieces;
@@ -199,8 +199,7 @@
     if (!opts.actions && !opts.stay && !M.dock) M.timer = setTimeout(() => open(false), small() ? 3000 + text.length * 60 : 5000 + text.length * 90);
     if (opts.actions && small() && !M.dock) clear();
     $("mg-face").classList.remove("bob");
-    void $("mg-face").offsetWidth; // restart the animation
-    $("mg-face").classList.add("bob");
+    requestAnimationFrame(() => requestAnimationFrame(() => $("mg-face").classList.add("bob"))); // two frames: the animation starts again
     if (!opts.quiet) speak(M.face, text, mood);
   }
   function tip() {

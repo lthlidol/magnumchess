@@ -200,10 +200,11 @@ for (const [saved, want] of [[true, true], [false, false], ["x", null], [undefin
 for (const t of ["", "{", "null", "[]", "5", '{"app":"magnumchess"}', '{"app":"outro","profile":{}}']) assert.throws(() => MC.parseBackup(t), undefined, t);
 for (const v of [null, 5, "x", [], {}]) MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: { name: v, stats: v, tower: v, towers: v, games: v, diary: v, lessons: v, cup: v, pace: v, settings: v, backup: v, elo: v, evid: v }, srs: v, mistakes: v }));
 // daily position: a mate in 1, the same all day, another one tomorrow
-const day = (d, h) => MC.dailyPuzzle(set, new Date(2026, 11, d, h));
-assert(day(22, 0).themes.includes("mateIn1"));
-assert.equal(day(22, 0).id, day(22, 23).id);
-assert.notEqual(day(22, 12).id, day(23, 12).id);
+const pool = JSON.parse(fs.readFileSync(root + "data/puzzles/do-dia.json"));
+const day = (d, h) => MC.dailyPuzzle(pool, new Date(2026, 11, d, h));
+assert(set.find((p) => p.fen === day(22, 0).fen).themes.includes("mateIn1"));
+assert.equal(day(22, 0).fen, day(22, 23).fen);
+assert.notEqual(day(22, 12).fen, day(23, 12).fen);
 // Biblioteca: opening is not studying, repeating at once proves nothing, mastery needs two different days
 const L = MC.library;
 const skillData = JSON.parse(fs.readFileSync(root + "data/library/competencies.json"));

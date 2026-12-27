@@ -101,11 +101,15 @@ window.MC.motion = (function () {
       ind.style.height = cur.offsetHeight + "px";
       ind.style.transform = `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`;
     };
-    new MutationObserver((ms) => { if (ms.some((m) => m.target !== ind)) place(); })
+    let queued = false; // measured once, with the frame: measuring in the middle of a change of screen lays the page out twice
+    new MutationObserver((ms) => { if (!queued && ms.some((m) => m.target !== ind)) { queued = true; requestAnimationFrame(() => { queued = false; place(); }); } })
       .observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     new ResizeObserver(place).observe(nav);
     place();
   }
+
+  // the screen shows what it has before a long piece of work goes on
+  const painted = () => new Promise((ok) => { const go = setTimeout(ok, 100); requestAnimationFrame(() => { clearTimeout(go); setTimeout(ok); }); }); // 100: a hidden page has no frames
 
   // 5. load and reveal
   function skeleton(box, n = 4) {
@@ -292,5 +296,5 @@ window.MC.motion = (function () {
     addEventListener("scroll", hide, { passive: true, capture: true });
   }
 
-  return { on, apply, hold, magnet, tabs, skeleton, reveal, veil, unveil, progress, menu, search, layerBack, balloons };
+  return { on, apply, hold, magnet, tabs, painted, skeleton, reveal, veil, unveil, progress, menu, search, layerBack, balloons };
 })();
