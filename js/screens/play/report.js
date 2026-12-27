@@ -91,9 +91,9 @@
   }
   function duo(m) { $("rp-duo").replaceChildren(...(m ? [mini(m, m.uci, "err", m.color === R.d.human ? "Seu lance" : "Jogado"), mini(m, m.best, "ok", "O melhor")] : [])); }
 
-  // what Magno says about one move
-  function comment(m) {
-    const mine = m.color === R.d.human, who = mine ? "" : "O adversário jogou ", better = m.best && m.uci !== m.best ? MC.sanOf(m.fen, m.best) : "", t = `${who}${m.san}`;
+  // what Magno says about one move; human = the colour of the player
+  function comment(m, human) {
+    const mine = m.color === human, who = mine ? "" : "O adversário jogou ", better = m.best && m.uci !== m.best ? MC.sanOf(m.fen, m.best) : "", t = `${who}${m.san}`;
     switch (m.label) {
       case "brilhante": return `${t}. Entregou material e a posição sustenta. Lance de mestre.`;
       case "otimo": return `${t}. Era o único lance que mantinha a posição.`;
@@ -106,6 +106,9 @@
       default: return `${t}. ${m.why ? m.why.text : ""}`;
     }
   }
+
+  MC.moveComment = comment;
+  MC.moveBadge = badge;
 
   function go(ply) {
     const { start, verbose, lines, sum, fens } = R.d;
@@ -138,7 +141,7 @@
     $("rp-key").disabled = !keys().length;
     MC.sheet($("rp-sheet"), verbose.map((x) => x.san), { start, ply: R.ply, onPick: go, marks: Object.fromEntries(sum.all.map((x, i) => [i, L[x.label].mark]).filter((x) => x[1])) });
     $("rp-text").textContent = "";
-    if (m) say(comment(m), { mood: weak ? "pensa" : ["brilhante", "otimo", "melhor"].includes(m.label) ? "feliz" : "calmo" });
+    if (m) say(comment(m, R.d.human), { mood: weak ? "pensa" : ["brilhante", "otimo", "melhor"].includes(m.label) ? "feliz" : "calmo" });
     $("rp-status").textContent = "";
     $("rp-dot").className = "dot";
   }
@@ -231,6 +234,7 @@
       $("rp-open").onclick = () => MC.openFenInAnalysis(R.game.fen());
       $("rp-again").onclick = () => MC.playFen(R.game.fen(), R.d.human);
       $("rp-keep").onclick = () => MC.keepPosition(R.game.fen());
+      $("rp-guide").onclick = () => MC.openGuided(R.d);
       $("rp-back").onclick = () => MC.goTo(R.d.from);
     }
     if (!R.fresh) return go(R.ply);
@@ -251,7 +255,7 @@
     facts();
     go(0);
     MC.motion.reveal($("rp-panel"));
-    if (sum.all.length >= 20 && R.d.from === "revisao") { story(); MC.magno.close(); return; }
+    if (sum.all.length >= 20 && R.d.from === "revisao" && !R.d.guided) { story(); MC.magno.close(); return; }
     const worst = Object.entries(sum.tags).sort((a, b) => b[1] - a[1])[0], shine = sum.both[human].count;
     const praise = shine.brilhante ? " Houve lance brilhante." : shine.otimo ? " Houve lance que só um atento acha." : "";
     draw(() => MC.magno.tell((R.d.rule ? `Nesta luta valia a regra "${R.d.rule}"${R.d.extra ? ", e foi ela que decidiu" : ""}. A análise olha só o xadrez comum: leia os erros com esse desconto. ` : "") + (redo.length ? `Precisão de ${sum.acc}%.${praise} O que mais pesou: ${MC.coach.TAGS[worst[0]].toLowerCase()}. Vamos lance a lance?` : `Precisão de ${sum.acc}% e nenhum erro grave.${praise} Suba o adversário na próxima.`),

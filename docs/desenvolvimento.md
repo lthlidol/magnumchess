@@ -115,6 +115,7 @@ node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
 node test/licao.js
 node test/cenas.js            # quando cada cena do Magno aparece
+node test/guiada.js           # onde a Revisão guiada para
 node test/explica.js         # mais rápido em três terminais: 0 3, 1 3 e 2 3
 npx eslint .                # nomes que não existem
 node test/design.js

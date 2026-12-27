@@ -173,6 +173,7 @@ Prepara para jogar com relógio em três ritmos: **Normal** (10 ou 5 minutos), *
 - **Relatório:** cada lance recebe um selo, de Brilhante a Capivarada, e o lance fraco aparece ao lado do melhor. O gráfico se desenha e para no lance que decidiu a partida. Dá para tentar de novo e refazer os erros em ordem.
 - **Análise:** avaliação, melhor lance, nome da abertura e comentário de cada lance em palavras. Aceita FEN e PGN.
 - **Revisão:** abre as suas partidas públicas do Lichess ou do Chess.com, só pelo nome de usuário. Os erros viram exercícios.
+- **Revisão guiada:** a partida se passa sozinha e para nos lances que importam. O Magno explica, e você volta à posição para achar um lance melhor.
 - **Raio-X:** lê até 20 dessas partidas e aponta por onde começar o Curso.
 
 <p align="center"><img src="docs/img/faixa.svg" width="800" alt=""></p>

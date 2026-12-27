@@ -21,6 +21,7 @@ run biblioteca-rapido node test/biblioteca.js rapido &
 run explica-amostra node test/explica.js 0 8 &
 run licao node test/licao.js &
 run cenas node test/cenas.js &
+run guiada node test/guiada.js &
 wait
 if [ "$1" = completo ]; then # few engines at once, for modest computers
   for i in 0 1 2; do run "academia-$i" node test/academia.js $i 3 & done; wait

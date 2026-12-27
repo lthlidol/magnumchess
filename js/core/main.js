@@ -25,6 +25,7 @@
     treino: { label: "Partida", init: () => MC.initPlay() },
     torre: { label: "Torre", init: () => MC.initTower() },
     campeonato: { label: "Campeonato", init: () => MC.initCup() },
+    guiada: { label: "Revisão guiada", under: "revisao", init: () => MC.initGuided() },
     relatorio: { label: "Relatório", under: "treino", init: () => MC.initReport() },
     lab: { label: "Laboratório", init: () => MC.initLab() },
     visao: { label: "Visualização", init: () => MC.initVision() },
@@ -81,7 +82,8 @@
     MC.effects.clear();
     MC.scenes.enter(id);
     MC.leaveReflex();
-    MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio", "licao"].includes(id)); // these speak for themselves
+    MC.leaveGuided();
+    MC.magno.enter(id, ["inicio", "chegada", "treino", "relatorio", "guiada", "licao"].includes(id)); // these speak for themselves
     SECTIONS[id].init();
     if (!$("tab-" + id).classList.contains("on")) return; // the screen sent the player somewhere else
     // one song for each area; none in Início and Progresso, where people only read
@@ -100,7 +102,7 @@
     if (id === "competencias" && concept) return "competencia";
     if (id === "faculdade" && concept) return "leitura";
     if (id === "pensar") return id;
-    if (id === "relatorio") return id;
+    if (id === "relatorio" || id === "guiada") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
     return Object.hasOwn(SECTIONS, id) && !SECTIONS[id].under && !concept ? id : null;
   };

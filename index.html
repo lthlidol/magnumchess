@@ -951,6 +951,29 @@
     </div>
     <div class="panel"><div class="block" id="ch-now"></div><div class="block" id="ch-tablebox"><h2>Classificação</h2><table class="standings" id="ch-table"></table></div></div>
   </section>
+  <section class="section" id="tab-guiada">
+    <h1 class="unseen">Revisão guiada</h1>
+    <div class="focus-top"><button class="icon-btn" id="gu-close" aria-label="Sair e abrir o relatório"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><span class="way" aria-hidden="true"><span class="meter proven"><i id="gu-prog"></i></span><span id="gu-dots"></span></span><b id="gu-count"></b></div>
+    <div class="talk"></div>
+    <div class="stage" id="gu-work">
+      <div class="edge" id="gu-edge"></div>
+      <p id="gu-text"></p>
+      <div class="board-stage"><div class="board" id="gu-board"></div><svg class="arrow-layer" id="gu-arrowLayer"></svg></div>
+      <div class="foot" id="gu-foot">
+        <div class="verdict" id="gu-verdict" role="status"></div>
+        <p id="gu-why"></p>
+        <div class="ctrl"><button class="turn-btn" id="gu-prev" aria-label="Lance anterior"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="gu-hint" hidden><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button class="primary" id="gu-go">Começar</button><button class="turn-btn" id="gu-next" aria-label="Próximo lance"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+      </div>
+    </div>
+    <div class="stage end" id="gu-end" hidden>
+      <h2>Revisão concluída</h2>
+      <dl class="stats"><div><dt>Precisão</dt><dd id="gu-acc"></dd></div><div><dt>Corrigidos por você</dt><dd id="gu-got"></dd></div></dl>
+      <button class="primary" id="gu-report">Ver o relatório completo</button>
+      <button id="gu-redo">Refazer os erros nos puzzles</button>
+      <button id="gu-again">Rever a partida</button>
+    </div>
+  </section>
+
   <section class="section study" id="tab-relatorio">
     <header class="intro"><h1>Relatório da partida</h1><p>Lance a lance, com o que cada um valeu.</p></header>
     <div class="board-col">
@@ -982,6 +1005,7 @@
         <button class="primary" id="rp-redo" hidden></button>
         <div class="ctrl"><button id="rp-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button><button id="rp-open">Abrir na Análise</button></div>
         <div class="ctrl"><button id="rp-again">Revanche daqui</button><button id="rp-keep">Guardar posição</button></div>
+        <button id="rp-guide">Revisão guiada</button>
         <button id="rp-back">Voltar</button>
       </div>
     </div>

@@ -689,6 +689,45 @@ body:has(#tab-licao.on), body:has(#tab-licao.on) main { padding-bottom: 0; }
 .end .three { justify-content: center; } .end .three .icon { width: 56px; height: 56px; }
 .end .primary { min-height: 56px; }
 
+/* Revisão guiada: the lesson screen with a game that plays by itself */
+body:has(#tab-guiada.on) :is(.top, .subnav, .pillars, .toast) { display: none; }
+body:has(#tab-guiada.on), body:has(#tab-guiada.on) main { padding-bottom: 0; }
+#tab-guiada { --board: min(100cqw - 2 * var(--px), 100dvh - 356px, 560px); grid-template: auto auto 1fr / minmax(0, 1fr); gap: var(--s2); min-height: 100dvh; overflow-x: clip; }
+#tab-guiada .talk { width: 100%; max-width: 560px; justify-self: center; padding: 0 var(--s3); }
+#tab-guiada .talk .bubble { height: 96px; max-height: 96px; overflow-y: auto; } /* the board stays in its place while he speaks */
+#gu-text { margin: 0; padding: 0 var(--s3); } #gu-text:empty { display: none; }
+.way { position: relative; flex: 1; }
+.way #gu-dots span { position: absolute; top: 50%; width: 10px; height: 18px; translate: -50% -50%; border: 2px solid var(--surface); }
+.edge { display: flex; align-items: center; gap: var(--s1); min-height: 22px; font: 700 var(--fs-small)/1.2 var(--font-mono); text-transform: uppercase; color: var(--text-2); }
+.edge i { width: 14px; height: 12px; background: currentColor; clip-path: polygon(50% 0, 100% 60%, 70% 60%, 70% 100%, 30% 100%, 30% 60%, 0 60%); }
+.edge i:last-of-type { margin-right: var(--s1); }
+.edge.up { color: var(--success); } .edge.down { color: var(--error); } .edge.down i { rotate: 180deg; }
+:is(.mv-ok, .mv-warn, .mv-err)::before { content: ""; position: absolute; inset: 0; opacity: .75; background: var(--tone); }
+.mv-ok { --tone: var(--cl-melhor); } .mv-warn { --tone: var(--cl-imprecisao); } .mv-err { --tone: var(--cl-capivarada); }
+.arrow-layer.threat { color: var(--hang); }
+#gu-foot { min-height: 148px; align-content: end; }
+#gu-foot.ok { border-top-color: var(--success); background: color-mix(in srgb, var(--success) 14%, var(--surface)); }
+#gu-foot.err { border-top-color: var(--error); background: color-mix(in srgb, var(--error) 14%, var(--surface)); }
+#gu-foot.warn { border-top-color: var(--warning); background: color-mix(in srgb, var(--warning) 14%, var(--surface)); }
+#gu-foot p { margin: 0; }
+#gu-foot .turn-btn { flex: 0 0 56px; }
+#gu-foot .verdict { font-weight: 700; }
+#gu-end .stats { flex-wrap: wrap; }
+@media (min-width: 960px) and (min-height: 501px) { /* a computer: the board at the left, everything else beside it, and nothing to scroll */
+  #tab-guiada { --board: min(100dvh - 88px, 100cqw - 460px, 860px); grid-template: auto auto auto 1fr / var(--board) minmax(0, 460px); justify-content: center; column-gap: var(--s5); height: 100dvh; overflow: hidden; }
+  #tab-guiada > .focus-top { grid-column: 1 / -1; margin: 0 -100vw; padding-inline: calc(100vw + var(--s4)); }
+  #gu-work:not([hidden]) { display: contents; }
+  #gu-work > .board-stage { grid-area: 2 / 1 / 5 / 2; align-self: start; width: var(--board); margin-top: var(--s2); }
+  #tab-guiada > .talk { grid-area: 2 / 2; margin-top: var(--s3); padding: 0; }
+  #tab-guiada .talk .face { width: 132px; height: 132px; }
+  #tab-guiada .talk .bubble { height: clamp(150px, 30dvh, 240px); max-height: none; font-size: var(--fs-h3); }
+  #tab-guiada:has(#gu-end:not([hidden])) > .talk { grid-area: 2 / 1 / 3 / -1; justify-self: center; }
+  #tab-guiada:has(#gu-end:not([hidden])) .talk .bubble { height: 132px; }
+  #gu-work > .edge { grid-area: 3 / 2; } #gu-text { grid-area: 2 / 2; }
+  #gu-foot { grid-area: 4 / 2; align-self: start; margin: 0; border: var(--px) solid var(--line); }
+  #gu-end { grid-area: 3 / 1 / 5 / -1; justify-content: start; }
+}
+
 /* Partida on a phone: X, who is on the other side and the clocks take the place of the header */
 @media (max-width: 860px) and (min-height: 501px) {
   body:has(#tab-treino.on.focus) :is(.top > :not(.pillars), .subnav) { display: none; }
@@ -713,6 +752,15 @@ body:has(#tab-licao.on), body:has(#tab-licao.on) main { padding-bottom: 0; }
 /* Phone lying down: the menu goes to the side, the board takes the whole height and stays, and the rest runs beside it */
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 500px) {
   body, .study, #tab-licao { --board: calc(100dvh - 16px); }
+  #tab-guiada { --board: calc(100dvh - 72px); grid-template: auto auto auto 1fr / var(--board) minmax(0, 1fr); gap: 0 var(--s3); padding: 0 var(--s2); }
+  #tab-guiada > .focus-top { grid-column: 1 / -1; min-height: 48px; }
+  #gu-work:not([hidden]) { display: contents; }
+  #gu-work > .board-stage { grid-area: 2 / 1 / 5 / 2; width: var(--board); margin-top: var(--s2); }
+  #tab-guiada > .talk, #gu-work > :is(.edge, .foot, #gu-text) { grid-column: 2; }
+  #tab-guiada .talk .bubble { height: 72px; }
+  #gu-foot { min-height: 0; }
+  #gu-end { grid-column: 1 / -1; }
+  body:has(#tab-guiada.on) { --side: 0px; padding-left: env(safe-area-inset-left); }
   body { --side: calc(72px + env(safe-area-inset-left)); padding: 0 env(safe-area-inset-right) 0 var(--side); }
   .top { display: contents; }
   .top > :not(.pillars) { display: none; }

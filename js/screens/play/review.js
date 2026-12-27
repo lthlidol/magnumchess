@@ -110,7 +110,7 @@
     $("r-list").inert = false;
     MC.profile.bump("gamesReviewed");
     say("Revisão concluída.");
-    MC.openReport({ ...seen, ...d, from: "revisao" });
+    MC.openGuided({ ...seen, ...d, from: "revisao" });
   }
 
   // ---------- Raio-X: twenty games, one after the other. Each is saved as soon as it is ready, so stopping loses nothing ----------
