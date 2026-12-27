@@ -6,6 +6,8 @@ run() { # name, command...
   local name=$1; shift
   if "$@" >"$out/$name" 2>&1; then echo "ok     $name"; else echo "FALHOU $name"; tail -15 "$out/$name"; touch "$out/bad"; fi
 }
+[ -x node_modules/.bin/eslint ] || { echo "Falta o ESLint: rode npm ci --ignore-scripts"; touch "$out/bad"; }
+run nomes node_modules/.bin/eslint . &
 run design node test/design.js &
 run progresso node test/progresso.js &
 run paginas node tools/paginas.js --conferir &

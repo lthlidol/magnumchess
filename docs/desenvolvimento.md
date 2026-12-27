@@ -92,6 +92,7 @@ Cada teste também roda sozinho. `academia.js` confere as aulas (posições, lan
 ```
 node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
+npx eslint .                # nomes que não existem
 node test/design.js
 node test/caderno.js
 node test/regressoes.js
@@ -100,6 +101,8 @@ node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam 
 ```
 
 `progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, se todos os arquivos do site estão na lista offline de `sw.js` e se cada dica do Magno tem a sua gravação.
+
+O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para conferir: o site continua sem pacotes. Antes da primeira conferência, rode `npm ci --ignore-scripts`. Uma função nova do navegador entra na lista de `eslint.config.js`.
 
 `regressoes.js` guarda as falhas já corrigidas: identidade dos erros, duas abas, backup, trocas, motor que não responde. Falha nova corrigida ganha uma linha ali.
 

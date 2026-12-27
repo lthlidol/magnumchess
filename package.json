@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Só para conferir o código. O site não usa nenhum pacote.",
+  "devDependencies": { "eslint": "10.17.0" }
+}

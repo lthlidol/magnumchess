@@ -2,7 +2,7 @@
 // Motion kit, no dependencies. Copy this file and css/motion.css into any project.
 // elastic button and liquid object are pure CSS; the rest is wired here.
 window.MC = window.MC || {};
-MC.motion = (function () {
+window.MC.motion = (function () {
   const root = document.documentElement;
   const on = () => root.dataset.motion !== "off";
 
