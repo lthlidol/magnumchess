@@ -244,7 +244,28 @@ CARDS = {
     "folego": ".......# ......#a ......#a .....#aa ..#..#aa .#a##aaa .#aaaaac #aaaaacc #aaaaacc #aaaaccw #baaccww #baaccww .#baccww .#bbaccw ..##bacc ....####",
     "embalo": ".......#######.. ......#cccccc#.. .....#cccccc#... .....#ccccc#.... ....#ccccc#..... ....#cccc######. ...#cccccccccc#. ...#aaaaaaacc#.. ...#####ccca#... .......#cca#.... ......#cca#..... ......#ca#...... .....#ca#....... .....#a#........ ....###......... ....#...........",
     "xeque": "........ .......# ......#c ##.....# #c#...#a #ac#.#aa #aac#aaa #aaaaaaa #aaaaa## #aaaaa#w #aaaaa#w #aaaaa## #bbbbbbb ######## ........ ........",
+    "estribo": "......## .....#cc .....#cc ......## .....#a# ....#aa# ...#aa#. ..#aa#.. ..#a#... .#aa#... .#a#.... .#a#.... .#a##### #aaaaaaa #bbbbbbb ########",
+    "corrente": "...##### ..#aaaaa .#aa#### .#a#.... .#a#..## .#a#.#cc .#aa##c# ..#aa#c# ...###c# ....#cc# .....#c# .....#c# .....#c# .....#cc ......## ........",
+    "sino": "......## .....#ww .....### ....#ccc ...#cccc ...#cwcc ..#ccwcc ..#ccccc ..#ccccc .#cccccc .#cccccc #aaaaaaa ######## .....#bb ......## ........",
+    "balanca": "......## .....#cc .####### #aaaaaaa .###.##a .#.#..#a #...#.#a #...#.#a #####.#a #ccc#.#a .###..#a ......#a ......#a ....###a ...#bbbb ...#####",
+    "ultimo": "######## #ccccccc ######## #aa#aa#w #aa#aa#w #aa#aa#w #aa#a#ww #aa#a#ww #aa#a#ww #aaa#www #aaa#www #ccc#www #aa#wwww #aa#wwww #bb#wwww ########",
+    "paciencia": "######## #aaaaaaa ######## .#wwwwww .#wccccc ..#wcccc ...#wccc ....#wcc ....#wwc ...#wwwc ..#wwwwc .#wwwccc .#wccccc ######## #bbbbbbb ########",
+    "colecionador": ".......# ......#c ......#c .....#cc ######cc #ccccccc .#cccccw ..#ccccw ..#ccccc ..#ccccc .#cccc#c .#cc##.# .###...# .#aaaaaa .#bbbbbb .#######",
+    "maratona": "......## .....#aa ......## ....#### ..##cccc .#ccwwww .#cwwwww #cwwwww# #cwwwww# #cwwwww# #cwwwwww #cwwwwww .#cwwwww .#ccwwww ..##cccc ....####",
+    "est-garfo": "######## #aaaaaaa #awwwwww #aww#ww# #aww#ww# #aww#ww# #aww#### #awwww## #awwwww# #awwwww# #awwwww# #awwwwww #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-cravada": "######## #aaaaaaa #awwwwww #aww#### #awww#cc #awww#cc #aww#ccc #aww#### #awwwww# #awwwww# #awwwww# #awwwwww #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-espeto": "######## #aaaaaaa #awwwww# #awww### #aww#bbb #awww### #awwwww# #awww### #aww#ccc #awww### #awwwww# #awwwww# #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-xeque": "######## #aaaaaaa #awwwwww #awwwww# #aww#w#c #aww#w#c #aww#c#c #aww#ccc #aww#ccc #aww#### #aww#ccc #aww#### #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-roque": "######## #aaaaaaa #awwwwww #aww##w# #aww#c#c #aww#ccc #awww#cc #awww#cc #awww#cc #aww#ccc #aww#### #awwwwww #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-promocao": "######## #aaaaaaa #awwwww# #awwww#c #awww#cc #aww#ccc #aww###c #awwww#c #awwww#c #awwww#c #awwww## #awwwwww #aaaaaaa #bbbbbbb #ccccccc ########",
+    "dourado": "....#### ..##cccc .#cccccc .#ccwwww #ccwcccc #ccwcccc #ccwcc## #ccwcc#a #ccwcc#a #ccwcc## #cccwccc #ccccwww .#cccccc .#bbbbbb ..##bbbb ....####",
+    "escolta": "######## #aaaaaaa #acccccc #accccww #accccww #accwwww #accwwww #accccww .#acccww .#acccww ..#acccc ..#aaccc ...#aacc ....#aac .....#aa ......##",
+    "veterano": ".#####.. .#aab#.. ..#aab#. ...#aab# ....#aab .....### ....#ccc ...#cccc ..#ccwcc ..#cwwcc ..#ccccc ..#ccccc ...#cccc ....#ccc .....### ........",
+    "promessa": ".####### #wwwwwww #wwwwwww ##wwwwww .#w##### .#wwwwww .#w##### .#wwwwww .#w##### .#wwwwww .#wwwwaa .#wwwaaa .#wwwabb ##wwwwaa #bbbbbbb ########",
+    "exposto": PIECES["k"].replace("o", "a").replace("=", "w"),
+    "penhor": PIECES["r"].replace("o", "a").replace("=", "w"),
 }
+CARDS["infantaria"] = CARDS["marcha"]  # the old name stays for climbs begun before
 # ---- icons: 12x12, same rule ----
 ICONS = {
     "search": "...####..... .##....##... .#......#... #........#.. #........#.. #........#.. #........#.. .#......##.. .##....####. ...####..### .........### ..........#.",

@@ -66,13 +66,17 @@ Em todas as telas dá para arrastar a peça, clicar na origem e no destino, ou u
 
 ## A Torre
 
-Chegar ao topo de cada torre libera peças, tabuleiro e fundo novos. Os adversários são apresentados só com uma piada: descobrir como cada um joga faz parte da luta.
+Dez torres, cada uma com um tema: princípios, tática, xadrez posicional, ataque ao rei, espaço, peões, finais, desenvolvimento, material e, na Coroa, tudo junto. Três começam abertas; cada topo alcançado abre mais uma.
 
-![A Torre: oito andares, cada um com um adversário e seu Elo](docs/img/torre.png)
+![A Torre do Formigueiro: cinco adversários, um chefe e a força de cada um](docs/img/torre.png)
 
-Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma entre três cartas, dadas na mesa: ajuda, pontos ou ritmo. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos valores de Elo: cada andar esconde um golpe, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
+São seis andares: cinco adversários em ordem sorteada e um chefe com regra própria. A Formiga-Rainha joga com dezesseis peões, a Neblina esconde o que as suas peças não alcançam, o Dom Glutão obriga a capturar. A força parte do seu nível e cresce a cada andar. Os adversários se apresentam só com uma piada; o jeito de jogar aparece depois da primeira derrota.
 
-![Três cartas da Torre: Pressão, Ficha extra e Embalo](docs/img/cartas.png)
+Capturas e golpes valem pontos, e o multiplicador cresce com lances que não deixam peça solta. Bater a meta do andar melhora o baú e rende moedas para a loja. São 26 cartas: estilos (o seu jeito de jogar), estudos (sobem de nível e levam à Biblioteca), reforços (marcam uma peça até o fim da subida), pactos (dão muito e cobram caro) e ajudas.
+
+![Baú com três cartas: Cavalaria, Estudo: garfo e Rei exposto](docs/img/cartas.png)
+
+Há cinco graus de dificuldade, medalhas por pontuação e a **Subida da Semana**: os mesmos adversários, baús e lojas para todo mundo, com um cartão para guardar ou mostrar. Perder gasta uma ficha, nunca as cartas. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH). Chegar ao topo também libera peças, tabuleiros e fundos.
 
 Os valores de Elo são do próprio site: ordenam os adversários e não equivalem a um Elo oficial.
 
@@ -96,7 +100,7 @@ Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lance
 
 - **Estudar:** Curso, Aulas, Biblioteca, Aberturas, Glossário e Faculdade.
 - **Praticar:** Puzzles, Desafios, Pensar, Reflexos, Visualização, Cálculo e Laboratório.
-- **Jogar:** Partida contra a máquina adaptável, o Stockfish com força manual ou sete finais com objetivo; duas Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
+- **Jogar:** Partida contra a máquina adaptável, o Stockfish com força manual ou sete finais com objetivo; dez Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
 - **Progresso:** Caderno do Magno, 15 competências com nota, Diagnóstico, Meu progresso, Diário e Configurações. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.

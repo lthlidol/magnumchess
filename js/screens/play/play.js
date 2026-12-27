@@ -8,8 +8,10 @@
     spent: [], turnAt: 0, at: 0, flagged: false, // thinking time by half-move, start of this turn, start of the game, lost on time
     bot: null, goal: null, test: false, coach: false, tower: false, fight: null, pace: null, warned: false, // pace: timed game of the campeonato, {mode, mins, cup}; warned: the last seconds were announced. opponent (null = Stockfish), endgame goal, level test, Magno comments on each move, which Torre and the counters of its fight
     paused: false, // an unfinished game is on the board, waiting for the player to go on
+    rule: null, extra: false, // Torre: what changes on this floor (MC.tower.rule), and whether that rule ended the fight
     wait: false, res: null, hint: null, lesson: null, // waiting for an answer to Magno, result, position of the last hint, position sent by a lesson
   };
+  const MOVES = P.game.moves; // of chess.js, before any rule of the Torre
   // kept, because the player may be on another screen or come back to it
   const tell = (text, opts) => { P.said = [text, opts]; if ($("tab-treino").classList.contains("on")) MC.magno.tell(text, opts); };
   // at the end of a game: his bubble must not cover the king that is falling
@@ -123,11 +125,14 @@
     if (timeUp()) $("p-undo").disabled = true;
     const adapted = !P.met && myMoves() >= 3 ? adapt(res) : "";
     if (!P.goal && myMoves() >= 3) P.met = true; // a goal is marked below, when it is reached
-    if (!P.goal && myMoves() >= 5) MC.effects.after(() => { if (P.at === at && P.over) notice(); });
+    if (!P.goal && myMoves() >= 5 && !strange()) MC.effects.after(() => { if (P.at === at && P.over) notice(); });
     if (P.tower) {
       count();
       P.run = MC.towerRun(P.tower);
-      const said = MC.towerEnd(res, P.fight, myMoves(), P.tower);
+      const spots = MC.tower.track(P.start, P.game.history({ verbose: true }), P.human);
+      P.board.render(); // the fog lifts
+      renderSheet();
+      const said = MC.towerEnd(res, P.fight, myMoves(), P.tower, Object.keys(spots).filter((k) => spots[k]));
       $("p-undo").disabled = $("p-hint").disabled = true;
       return tellLater(said.text, { mood: res === 1 ? "feliz" : "calmo", actions: [...said.actions, ["Analisar partida", analyzeGame]] });
     }
@@ -161,14 +166,17 @@
     MC.profile.bump("gamesPlayed");
   }
 
+  // floors where the engine's view of the game says little about how well it was played
+  const strange = () => !!P.rule && !!P.rule.kind && !["embaralhado", "relampago"].includes(P.rule.kind);
+  const foggy = () => !!P.rule && P.rule.kind === "nevoa" && !P.over;
   function renderSheet(marks) {
-    const sans = P.game.history();
+    const first = P.start.split(" ")[1] === P.human ? 0 : 1, sans = P.game.history().map((m, i) => (foggy() && i % 2 !== first ? "?" : m));
     MC.sheet($("p-sheet"), sans, { start: P.start, ply: sans.length, marks });
   }
 
   // draws the position; false when the game is over
   function refresh() {
-    P.board.setHanging(P.test || P.pace ? [] : MC.hangingSquares(P.game.fen()));
+    P.board.setHanging(P.test || P.pace || foggy() ? [] : MC.hangingSquares(P.game.fen()));
     P.board.render();
     renderClocks();
     renderSheet();
@@ -177,6 +185,8 @@
       const done = MC.coach.goalResult(P.goal, P.game, P.human, myMoves() - (P.game.turn() === P.human ? 0 : 1));
       if (done !== null) { finish(done ? 1 : 0, done ? "Objetivo cumprido." : "O objetivo não foi cumprido."); return false; }
     }
+    const end = P.rule && !P.game.in_checkmate() && MC.tower.ended(P.rule, P.game);
+    if (end) { P.extra = true; finish(!end.color ? .5 : end.color === P.human ? 1 : 0, end.text); return false; }
     if (!P.game.game_over()) { keep(); return true; }
     if (P.game.in_checkmate()) finish(P.game.turn() === P.human ? 0 : 1, "Xeque-mate.");
     else finish(.5, P.game.in_stalemate() ? "Empate por afogamento." : P.game.insufficient_material() ? "Empate: falta material para o mate." : P.game.in_threefold_repetition() ? "Empate por repetição." : "Empate pela regra dos 50 lances.");
@@ -186,14 +196,15 @@
 
   function onUserMove(from, to, promo) {
     if (P.thinking || P.over || P.game.turn() !== P.human) return false;
-    const before = P.game.fen(), mv = P.game.move({ from, to, promotion: promo || "q" });
+    if (P.rule && P.rule.must && !P.game.moves({ square: from, verbose: true }).some((m) => m.to === to)) { setStatus("Há uma captura possível, e aqui capturar é obrigatório.", "err"); return false; }
+    const before = P.game.fen(), past = P.tower ? P.game.history({ verbose: true }) : null, mv = P.game.move({ from, to, promotion: promo || "q" });
     if (!mv) return false;
     P.spent[P.game.history().length - 1] = Date.now() - P.turnAt;
     count();
     if (P.clockOn) P.time[P.human] += P.inc;
     clearHelp();
     P.board.setLastMove(mv);
-    if (P.tower) score(before, mv);
+    if (P.tower) score(before, mv, past);
     if (!refresh()) return true;
     if (P.coach) comment(before, mv);
     else { startTimer(); engineMove(); }
@@ -286,8 +297,9 @@
     const { at, bot } = P, fen = P.game.fen(), name = bot ? bot.name : "Stockfish";
     P.thinking = true;
     setStatus(`${name} pensa…`, "busy");
-    const pause = new Promise((ok) => setTimeout(ok, P.pace ? MC.cup.think(P.time[P.human === "w" ? "b" : "w"]) : 400 + Math.random() * 700)); // an instant answer feels like a machine
-    const uci = bot ? MC.coach.botMove(fen, (await ask(fen, { depth: bot.depth, movetime: Math.round(P.pace ? Math.max(100, Math.min(2000, P.time[P.human === "w" ? "b" : "w"] / 40)) : 2000), multipv: bot.depth <= 5 ? 40 : 8 })).lines, bot) : await stockfishMove(fen);
+    const only = P.rule ? MC.tower.allowed(P.rule, P.game) : null, timed = P.pace || (P.tower && P.clockOn), left = P.time[P.human === "w" ? "b" : "w"];
+    const pause = new Promise((ok) => setTimeout(ok, timed ? MC.cup.think(left) : 400 + Math.random() * 700)); // an instant answer feels like a machine
+    const uci = bot ? MC.coach.botMove(fen, (await ask(fen, { depth: bot.depth, movetime: Math.round(timed ? Math.max(100, Math.min(2000, left / 40)) : 2000), multipv: bot.depth <= 5 ? 40 : 8, only })).lines, bot, Math.random, only) : await stockfishMove(fen);
     await pause;
     if (P.at !== at || P.game.fen() !== fen) return; // a new game started meanwhile
     P.thinking = false;
@@ -299,11 +311,12 @@
     if (!refresh()) return;
     if (P.test && myMoves() >= MC.coach.MOVES) return decide();
     startTimer();
-    setStatus(`${name} jogou ${mv.san}. Seu lance.`, "busy");
+    const did = foggy() ? `${name} jogou na névoa${P.game.in_check() ? ", e é xeque" : ""}` : `${name} jogou ${mv.san}`;
+    setStatus(`${did}. Seu lance.`, "busy");
     const plan = P.board.takePlan();
     if (!plan) return;
     if (P.game.moves({ square: plan.from, verbose: true }).some((m) => m.to === plan.to)) onUserMove(plan.from, plan.to, "q");
-    else { setStatus(`${name} jogou ${mv.san}. O lance que você planejou não é mais possível.`, "busy"); P.board.render(); }
+    else { setStatus(`${did}. O lance que você planejou não é mais possível.`, "busy"); P.board.render(); }
   }
 
   // ---- level test ----
@@ -356,22 +369,30 @@
     $("p-resume").hidden = true;
     Object.assign(P, { over: false, counted: false, met: false, thinking: false, wait: false, res: null, spent: [], flagged: false, helped: !!(kept && kept.helped), test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
     const cup = pace && pace.cup && MC.profile.get().cup;
-    const run = tower && MC.towerRun(tower), rule = tower && MC.tower.rule(run);
+    const run = tower && MC.towerRun(tower), rule = tower && run && MC.tower.rule(run);
     if (kept && ((tower && (!run || run.floor !== kept.floor)) || (pace && pace.cup && !cup))) throw new Error("gone");
     if (tower) P.fight = kept ? kept.fight : MC.tower.fight(run);
+    P.rule = tower && !MC.tower.old(run) ? rule : null;
+    P.extra = false;
     P.at = kept ? kept.at : Math.max(Date.now(), P.at + 1); // also names the game: never the same twice
     P.turnAt = Date.now();
     P.game.load(kept ? kept.start : goal ? goal.fen : lesson ? lesson.fen : (rule && rule.fen) || START);
     P.start = P.game.fen();
+    // Captura obrigatória: the board, the marks and the promotion see only the moves that the rule allows
+    P.game.moves = P.rule && P.rule.must ? (o = {}) => {
+      const all = new Chess(P.game.fen()).moves({ verbose: true }), take = all.filter((m) => m.captured), list = (take.length ? take : all).filter((m) => !o.square || m.from === o.square);
+      return o.verbose ? list : list.map((m) => m.san);
+    } : MOVES;
     if (kept && !kept.moves.every((m) => P.game.move(m))) throw new Error("gone");
     const t = test && testNow();
     P.bot = tower ? MC.tower.bot(run) : cup ? MC.cup.bot(cup, MC.cup.rival(cup)) : test ? MC.coach.testBot(t) : goal || lesson || (!pace && $("p-bot").value === "stockfish") ? null : MC.coach.machine(kept ? kept.level : MC.coach.level(MC.profile.get()));
     if (kept && (P.bot ? P.bot.id : "stockfish") !== kept.bot) throw new Error("gone");
     P.coach = !test && !goal && !tower && !pace && $("p-coach").checked;
-    P.human = tower ? MC.tower.human(run) : cup ? MC.cup.color(cup) : pace ? (Math.random() < .5 ? "w" : "b") : test ? (t.games.length % 2 ? "b" : "w") : goal ? P.game.turn() : lesson ? lesson.color : $("p-color").value;
-    P.clockOn = !!pace || (!test && !goal && !tower && $("p-clockon").checked);
-    const mins = pace ? pace.mins : Math.max(1, Math.min(60, +$("p-clockmin").value || 5));
-    P.inc = pace ? 0 : Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
+    P.human = tower ? MC.tower.human(run, rule) : cup ? MC.cup.color(cup) : pace ? (Math.random() < .5 ? "w" : "b") : test ? (t.games.length % 2 ? "b" : "w") : goal ? P.game.turn() : lesson ? lesson.color : $("p-color").value;
+    const clock = P.rule && P.rule.clock;
+    P.clockOn = !!pace || !!clock || (!test && !goal && !tower && $("p-clockon").checked);
+    const mins = pace ? pace.mins : clock ? clock[0] : Math.max(1, Math.min(60, +$("p-clockmin").value || 5));
+    P.inc = pace ? 0 : clock ? clock[1] * 1000 : Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
     P.total = mins * 60000;
     P.time = { w: P.total, b: P.total };
     if (kept) Object.assign(P, { human: kept.human, coach: kept.coach, clockOn: kept.clockOn, inc: kept.inc, total: kept.total, time: { ...kept.time }, counted: kept.counted, met: !!kept.met, saved: kept.undo, spent: kept.spent.map((x) => x ?? undefined) });
@@ -388,10 +409,13 @@
     $("p-testbox").hidden = !test;
     $("p-hint").disabled = $("p-undo").disabled = $("p-analyze").disabled = !!(test || tower || pace); // analysing is help too
     if (tower) {
-      $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(tower)}, contra ${P.bot.name}, Elo ${P.bot.r}.${rule && rule.text ? ` ${rule.name}: ${rule.text}` : ""}`;
+      $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(run)}, contra ${P.bot.name}, ${P.rule ? "força" : "Elo"} ${P.bot.r}.`;
+      $("p-rule").textContent = rule && rule.text ? `${rule.name}. ${rule.text}` : "";
+      const g = MC.tower.goal(run);
+      if (g && !kept) P.reached = false;
       if (!kept) tell(rule && rule.text ? `Andar ${run.floor + 1}: ${P.bot.name}. ${rule.text}` : `Andar ${run.floor + 1}: ${P.bot.name}. ${MC.notes.rivalry(P.bot) || P.bot.bio}`, { mood: "alerta" });
       if (!kept) MC.sound.fx("fight");
-      if (!kept) callout(run.floor === MC.tower.size(tower) - 1 ? "Chefe final" : `Andar ${run.floor + 1}`);
+      if (!kept) callout(P.bot.boss || (!P.rule && run.floor === 7) ? "Chefe" : `Andar ${run.floor + 1}`);
     } else if (test) {
       $("p-testinfo").textContent = `Partida ${t.games.length + 1} de ${MC.coach.GAMES}, contra a máquina no nível ${P.bot.r}. Sem dica e sem voltar lance. Depois de ${MC.coach.MOVES} lances seus, a posição decide.`;
       if (!kept) tell("A máquina muda de nível conforme os seus resultados. Jogue como você joga sempre.", { mood: "pensa" });
@@ -445,7 +469,7 @@
       MC.sound.fx("card");
     }
     P.helped = true;
-    const fen = P.game.fen(), res = await ask(fen, { movetime: 400, multipv: 1 });
+    const fen = P.game.fen(), res = await ask(fen, { movetime: 400, multipv: 1, only: P.rule ? MC.tower.allowed(P.rule, P.game) : null });
     if (P.game.fen() !== fen || !res.bestmove) return;
     const again = P.hint && P.hint.fen === fen;
     if (again && P.hint.n > 1) { P.board.setArrow(P.hint.uci); tell(MC.coach.suggest(fen, P.hint.uci)); return; }
@@ -464,7 +488,7 @@
   // what anyone can see on the board: the music follows it
   MC.gameMood = function () {
     const lead = Object.values(MC.pieceMap(P.game.fen())).reduce((t, p) => t + (p.type === "k" ? 0 : MC.VALUE[p.type] * (p.color === P.human ? 1 : -1)), 0);
-    return { song: P.tower ? "torre" : "jogar", floor: P.tower ? MC.tower.TOWERS[P.tower].bots.indexOf(P.bot) : 0, phase: MC.phaseOf(P.game.fen(), P.game.history().length), check: P.game.in_check(), lead, hurry: P.clockOn && P.time[P.human] < Math.min(30000, P.total * .3) };
+    return { song: P.tower ? "torre" : "jogar", floor: P.tower && P.bot ? (P.bot.boss ? 7 : (P.over ? P.run : MC.towerRun(P.tower) || P.run).floor) : 0, phase: MC.phaseOf(P.game.fen(), P.game.history().length), check: P.game.in_check(), lead, hurry: P.clockOn && P.time[P.human] < Math.min(30000, P.total * .3) };
   };
 
   // ---- post-game analysis: Magno looks at every finished game by himself, says one thing and offers one training ----
@@ -474,7 +498,7 @@
     if (P.study && P.study.key === key) return P.study;
     const s = (P.study = { key, tick: null }), foe = bot ? bot.name : "Stockfish", me = MC.profile.get().name || "Você";
     s.run = MC.examine(from, verbose, 150, (n, of) => { if (P.at !== at && !s.tick) return false; if (s.tick) s.tick(n, of); })
-      .then((seen) => seen && { ...seen, start: from, verbose, human, spent, at, res, flag: flagged, mode: pace ? pace.mode : "", names: { [human]: me, [human === "w" ? "b" : "w"]: foe }, from: "treino" });
+      .then((seen) => seen && { ...seen, start: from, verbose, human, spent, at, res, flag: flagged, mode: pace ? pace.mode : "", rule: strange() ? P.rule.name : "", extra: P.extra, names: { [human]: me, [human === "w" ? "b" : "w"]: foe }, from: "treino" });
     return s;
   }
   async function notice() {
@@ -523,14 +547,39 @@
     }
     $("p-face").replaceChildren(MC.botFace(P.bot.id));
     $("p-points").textContent = `${P.fight.points} pontos`;
+    const goal = MC.tower.goal(run);
+    $("p-goal").textContent = goal ? `meta ${goal}` : "";
+    $("p-goal").classList.toggle("met", !!goal && P.fight.points >= goal);
+    $("p-state").textContent = P.rule ? MC.tower.state(P.rule, P.game, P.human) : "";
+    deck(run, P.by || []);
+    P.by = [];
     $("p-mult").textContent = `×${MC.tower.mult(run, P.fight)}`;
     $("p-undo").disabled = !MC.tower.canHelp(run, "volta");
     $("p-hint").disabled = !MC.tower.canHelp(run, "olho") && !(P.hint && P.hint.fen === P.game.fen());
   }
-  function score(before, mv) {
+  // the cards of the climb, beside the board; the ones that acted on the last move shine
+  function deck(run, by = []) {
+    const list = MC.tower.deck(run);
+    $("p-deck").hidden = !list.length;
+    $("p-deck").replaceChildren(...list.map((d) => {
+      const c = MC.towerCard(d, run), b = document.createElement("button"), n = d.n > 1 ? document.createElement("i") : "";
+      b.className = "tcard mini-card " + c.kind + (by.includes(d.id) ? " act" : "");
+      b.setAttribute("aria-label", `${c.name}${c.more ? ", " + c.more : ""}`);
+      b.title = c.name;
+      if (n) n.textContent = d.n;
+      b.append(MC.cardArt(d.id), n);
+      b.onclick = () => { $("p-source").textContent = `${c.name}${c.more ? ` (${c.more})` : ""}: ${c.text}`; };
+      return b;
+    }));
+  }
+  function score(before, mv, past) {
     P.saved = { fight: P.fight };
-    const r = MC.tower.move(MC.towerRun(P.tower), P.fight, before, mv);
+    const run = MC.towerRun(P.tower), r = MC.tower.move(run, P.fight, before, mv, MC.tower.track(P.start, past, P.human));
     P.fight = r.f;
+    P.by = r.by;
+    if (r.by.length) MC.sound.fx("card");
+    const goal = MC.tower.goal(run);
+    if (goal && !P.reached && r.f.points >= goal) { P.reached = true; callout("Meta!"); }
     $("p-source").textContent = r.text || (r.broke ? "Peça solta: o multiplicador voltou a ×1." : "");
     if (r.up) { MC.sound.fx("combo"); callout(`Combo ×${MC.tower.mult(MC.towerRun(P.tower), P.fight)}`); }
   }
@@ -589,6 +638,7 @@
       me: () => P.human,
       premove: () => (!P.over && P.game.turn() !== P.human ? P.human : null),
       heavy: () => P.tower,
+      fog: () => (foggy() ? MC.tower.seen(P.game.fen(), P.human) : null),
     });
     $("p-skillVal").textContent = $("p-skill").value;
     $("p-skill").addEventListener("input", () => ($("p-skillVal").textContent = $("p-skill").value));

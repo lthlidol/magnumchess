@@ -101,6 +101,10 @@
   --cd-ajuda: #6cc4ff; --cd-ajuda-2: #3a7fc4;
   --cd-pontos: #ff8fa8; --cd-pontos-2: #c9506f;
   --cd-ritmo: #ffa84a; --cd-ritmo-2: #d9702c;
+  --cd-estilo: #ff8fa8; --cd-estilo-2: #c9506f;
+  --cd-estudo: #7fe0a0; --cd-estudo-2: #3f9a68;
+  --cd-reforco: #ffa84a; --cd-reforco-2: #d9702c;
+  --cd-pacto: #cf9bff; --cd-pacto-2: #8a52cc;
   --crt: rgba(5, 8, 25, .1);      /* lines of an old screen, over the Torre */
   --shine: rgba(255, 246, 216, .3);
 

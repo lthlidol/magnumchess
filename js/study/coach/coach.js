@@ -76,7 +76,9 @@
     if (g.in_check() && "rq".includes(type) && king[1] === (me === "w" ? "8" : "1") && mv.to[1] === king[1]) out.push("corredor");
     return [...new Set(out)];
   }
-  // how much an opponent of the Torre da Tática likes a move, in centipawns
+  // How much an opponent of the Torre likes a move, in centipawns. likes = weights by idea (motifs), by piece moved (p n b r q k), or:
+  // captura, troca (equal values), xeque, rei (lands near the king), oferta (may be taken at a loss), centro, espaco (beyond the middle), calmo (no capture, no check),
+  // roque, final (queens off: king and pawns), solta (attacks something it can win), cerca (attacks the queen)
   function taste(fen, uci, likes) {
     const g = new Chess(fen), mv = g.move(parts(uci));
     if (!mv) return 0;
@@ -86,6 +88,18 @@
     if (g.in_check()) found.push("xeque");
     if (mv.piece !== "k" && Math.max(Math.abs(king[0] - f), Math.abs(king[1] - r)) <= 2) found.push("rei");
     if (MC.VALUE[mv.piece] - (mv.captured ? MC.VALUE[mv.captured] : 0) >= 2 && MC.attackers(map, f, r, g.turn()).length) found.push("oferta");
+    found.push(mv.piece);
+    if (CENTRE.includes(mv.to)) found.push("centro");
+    if (!mv.captured && (mv.color === "w" ? r > 3 : r < 4)) found.push("espaco");
+    if (mv.captured && MC.VALUE[mv.captured] === MC.VALUE[mv.piece]) found.push("troca");
+    if (!mv.captured && !g.in_check()) found.push("calmo");
+    if (/^O/.test(mv.san)) found.push("roque");
+    if ("kp".includes(mv.piece) && !Object.values(map).some((p) => p.type === "q")) found.push("final");
+    if (likes.solta || likes.cerca) {
+      const hit = targets(map, mv.to, mv.color);
+      if (hit.some((s) => map[s].type === "q")) found.push("cerca");
+      if (worth(map, hit, mv.piece).some((s) => map[s].type !== "k")) found.push("solta");
+    }
     return found.reduce((t, k) => t + (likes[k] || 0), 0);
   }
 
@@ -201,9 +215,10 @@
     },
 
     // the opponent's move from the engine lines (best first). Weak bots err like people: a loose move now and then, the rest close to good
-    botMove(fen, lines, bot, rnd = Math.random) {
-      const g = new Chess(fen), legal = g.moves({ verbose: true });
+    // only = moves it may choose from, when the rule of a floor asks for it (MC.tower.allowed)
+    botMove(fen, lines, bot, rnd = Math.random, only = null) {
       const uci = (m) => m.from + m.to + (m.promotion || "");
+      const g = new Chess(fen), legal = g.moves({ verbose: true }).filter((m) => !only || only.includes(uci(m)));
       if (!lines.length || rnd() < bot.casual) {
         const loose = legal.flatMap((m) => Array(m.captured ? 4 : m.san.includes("+") ? 2 : 1).fill(m)).filter((m) => !m.promotion || m.promotion === "q");
         return uci(pick(loose, rnd));

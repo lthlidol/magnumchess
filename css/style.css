@@ -237,6 +237,20 @@ html[data-theme="light"] .coins { color: var(--warning); }
 .life i { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--success); transition: width .3s; }
 .tally { display: grid; justify-items: center; font-size: var(--fs-small); }
 .tally b { font: 700 30px/1 var(--font-display); color: var(--primary); }
+.goal.met { color: var(--success); font-weight: 700; }
+/* the cards during the fight: a strip under the score */
+.deck { grid-column: 1 / -1; display: flex; gap: var(--s1); overflow-x: auto; }
+.mini-card { position: relative; flex: none; width: var(--tap); height: var(--tap); min-height: 0; padding: 0; border: var(--px) solid var(--kind); clip-path: none; background: var(--mg-ink); }
+.mini-card .card-art { padding: 2px; }
+.mini-card i { position: absolute; right: 0; bottom: 0; padding: 0 4px; background: var(--mg-ink); color: var(--mg-lens); font: 700 12px/1.3 var(--font-mono); }
+.rule { padding: var(--s2) var(--s3); border-left: 6px solid var(--accent); background: var(--surface-2); }
+.rule:empty, #p-state:empty { display: none; }
+.purse { display: flex; gap: var(--s2); align-items: center; }
+.block:has(> #to-say:empty) { display: none; }
+#to-now small { color: var(--text-2); font-size: var(--fs-small); }
+/* Névoa: what no piece of the player reaches */
+.sq.fog { background: repeating-conic-gradient(var(--mg-shade) 0 25%, var(--mg-ink) 0 50%) 0 0 / 12px 12px; }
+.sq.fog .coord { color: var(--mg-lens); }
 .callout { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; opacity: 0; font: 700 clamp(30px, 12cqw, 60px)/1 var(--font-display); text-align: center; color: var(--pc-white); text-shadow: 3px 3px 0 var(--pc-black), -3px -3px 0 var(--pc-black), 3px -3px 0 var(--pc-black), -3px 3px 0 var(--pc-black); }
 
 /* What js/world/effects.js draws: over a board, or over the page. It never takes a click */
@@ -352,6 +366,12 @@ html[data-theme="light"] .coins { color: var(--warning); }
 .tcard { --kind: var(--cd-ajuda); --kind-2: var(--cd-ajuda-2); }
 .tcard.pontos { --kind: var(--cd-pontos); --kind-2: var(--cd-pontos-2); }
 .tcard.ritmo { --kind: var(--cd-ritmo); --kind-2: var(--cd-ritmo-2); }
+.tcard.estilo { --kind: var(--cd-estilo); --kind-2: var(--cd-estilo-2); }
+.tcard.estudo { --kind: var(--cd-estudo); --kind-2: var(--cd-estudo-2); }
+.tcard.reforco { --kind: var(--cd-reforco); --kind-2: var(--cd-reforco-2); }
+.tcard.pacto { --kind: var(--cd-pacto); --kind-2: var(--cd-pacto-2); }
+.hand .tcard.cant > * { opacity: .45; }
+.hand .tcard.cant > :is(b, i) { opacity: 1; }
 .hand .tcard { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--s2); align-content: start; justify-items: center; min-height: 236px; padding: var(--s2); border: var(--px) solid var(--kind); background: var(--mg-ink); color: var(--mg-lens); text-align: center; white-space: normal; }
 .hand .tcard:hover:not(:disabled), .hand .tcard:focus-visible { background: var(--mg-ink); border-color: var(--mg-scarf); }
 .hand .tcard:disabled { opacity: 1; }
@@ -359,7 +379,8 @@ html[data-theme="light"] .coins { color: var(--warning); }
 .hand .tcard b { font: 700 var(--fs-h3)/1.15 var(--font-display); }
 .hand .tcard small { font: 400 var(--fs-small)/1.3 var(--font-ui); hyphens: auto; }
 .hand .tcard i { font: 700 12px/1.2 var(--font-mono); color: var(--kind); }
-.tcard-row { display: flex; gap: var(--s3); align-items: center; }
+.tcard-row { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; }
+.tcard-row > span { flex: 1 1 160px; }
 .tcard-row .card-art { flex: none; width: 44px; padding: 4px; }
 #tab-torre.on::after { content: ""; position: fixed; inset: 0; z-index: 21; pointer-events: none; background: repeating-linear-gradient(var(--crt) 0 2px, transparent 2px 5px); }
 
