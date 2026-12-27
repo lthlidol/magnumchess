@@ -57,7 +57,7 @@
         box.append(chips);
       }
       const fresh = s.concepts.every((x) => L.state(x, srs) === "novo");
-      box.append(button("primary", !todo ? "Rever a parada" : fresh ? "Começar a parada" : "Continuar a parada", () => MC.openConcept((todo || s.concepts[0]).id)));
+      box.append(button("primary", !todo ? "Rever" : fresh ? "Começar" : "Continuar", () => MC.openConcept((todo || s.concepts[0]).id)));
     } else if (s.kind === "revisao") {
       const due = K.due(c), n = due.length, bad = L.errors().filter((x) => due.includes(x)).length;
       box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever${bad ? `, ${bad} que você errou` : ""}.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));
@@ -139,7 +139,7 @@
   function walker(from) {
     const now = $("cu-trail").querySelector(".node[aria-current]"), old = $("cu-trail").querySelector(".walker");
     if (old) old.remove();
-    if (!now) return;
+    if (!now || planned()) return;
     const pawn = el("span", "walker"), land = now.closest(".land"), at = land.way.nodes[[...land.querySelectorAll(".node")].indexOf(now)];
     pawn.append(MC.piece("p", "w"));
     pawn.style.left = at[0] + "px";
@@ -149,6 +149,45 @@
     const start = from.closest(".land") === land ? land.way.nodes[[...land.querySelectorAll(".node")].indexOf(from)][2] : 0; // from another course: it comes in by the top
     const way = land.way.pts.filter((p) => p[2] >= start && p[2] <= at[2]).filter((p, i) => i % 6 === 0);
     if (way.length > 1) pawn.animate([...way, at].map((p, i) => ({ transform: `translate(${p[0] - at[0]}px, ${p[1] - at[1] - (i % 2 ? 6 : 0)}px)` })), { duration: Math.min(2600, 500 + (at[2] - start) * 5), easing: "linear" });
+  }
+
+  // ---- the plan of studies: the same stops, by name, with the time each one takes
+  const planned = () => MC.profile.get().settings.trail !== "mapa";
+  // minutes for what is left, at the pace of the player once there are 20 answers; before that, 40 seconds for each exercise
+  function minutes(s, srs) {
+    const all = Object.values(MC.profile.get().library), n = all.reduce((t, x) => t + x.n, 0), each = n >= 20 ? Math.min(120000, Math.max(15000, all.reduce((t, x) => t + x.ms, 0) / n)) : 40000;
+    const left = s.kind === "topicos" ? s.concepts.reduce((t, c) => { const d = L.done(c, srs); return t + d.of - d.n; }, 0) : s.kind === "revisao" ? K.due(s.course).length : K.passed(s.course) ? 0 : K.exam(s.course).length;
+    return left ? Math.max(1, Math.round((left * each) / 60000)) : 0;
+  }
+  function row(s, srs, now) {
+    const state = K.stopState(s, srs, now), li = el("li"), b = button("node-row " + state, "", () => unfold(s, b)), min = minutes(s, srs), text = el("span", "", stopName(s)), mark = el("span", "row-mark");
+    if (state === "feita" && s.kind !== "revisao") mark.append(MC.icon("check")); else if (s.kind !== "topicos") mark.append(MC.icon(ICONS[s.kind])); else mark.append(el("span", "dot-todo"));
+    if (state === "atual") { b.setAttribute("aria-current", "step"); text.append(el("small", "", "Próximo passo")); }
+    b.append(mark, text, el("span", "count", min ? `${min} min` : s.kind === "revisao" ? "em dia" : "feito"));
+    b.setAttribute("aria-expanded", false);
+    b.stop = s;
+    li.append(b);
+    return li;
+  }
+  function unfold(s, b) {
+    const was = M.open && M.open.b === b;
+    close();
+    if (was) return;
+    const srs = MC.srs.all(), box = card(s, K.stopState(s, srs), srs);
+    b.setAttribute("aria-expanded", true);
+    b.after(box);
+    M.open = { b, box };
+    box.scrollIntoView({ block: "nearest" });
+  }
+  function plan(y, srs, now) {
+    $("cu-trail").replaceChildren(...y.courses.map((c) => {
+      const part = el("div", "study-plan"), list = el("ol"), head = el("div", "study-head"), t = el("div");
+      t.append(el("h2", "", c.name), el("p", "note", c.goal));
+      head.append(t, el("span", "count", K.passed(c) ? "Aprovada" : `${K.started(c, srs)} de ${c.concepts.length} tópicos`));
+      list.append(...c.stops.map((s) => row(s, srs, now)));
+      part.append(head, list);
+      return part;
+    }));
   }
 
   function trail(srs) {
@@ -162,10 +201,14 @@
       b.setAttribute("aria-pressed", i === M.stage);
       return b;
     }));
-    $("cu-land").textContent = `${MC.map.LANDS[M.stage].name}: ${y.courses.filter(K.passed).length} de ${y.courses.length} disciplinas aprovadas.`;
+    $("cu-land").textContent = `${planned() ? y.title.split(": ")[1] : MC.map.LANDS[M.stage].name}: ${y.courses.filter(K.passed).length} de ${y.courses.length} disciplinas aprovadas.`;
     $("cu-skip").hidden = K.passed(y.exam);
     $("cu-skip").onclick = () => exam(y.exam);
-    $("cu-trail").replaceChildren(...y.courses.map((c) => {
+    $("cu-view").textContent = planned() ? "Ver como mapa" : "Ver como plano";
+    $("cu-view").onclick = () => { MC.profile.set("settings.trail", planned() ? "mapa" : "plano"); trail(MC.srs.all()); };
+    $("cu-trail").classList.toggle("map", !planned());
+    $("cu-all").hidden = planned();
+    if (planned()) plan(y, srs, now); else $("cu-trail").replaceChildren(...y.courses.map((c) => {
       const land = el("div", "land"), sign = el("div", "ribbon"), canvas = el("canvas"), list = el("ol");
       canvas.setAttribute("aria-hidden", "true");
       sign.append(el("h2", "", c.name), el("p", "", c.goal));
@@ -194,7 +237,7 @@
       M.watch = new ResizeObserver(() => { if ($("cu-trail").clientWidth !== M.width) layout(); });
       M.watch.observe($("cu-trail"));
       $("cu-trail").addEventListener("keydown", (e) => { if (e.key === "Escape" && M.open) { e.stopPropagation(); close(true); } });
-      $("cu-trail").addEventListener("click", (e) => { if (M.open && !e.target.closest(".stop-card, .node")) close(); });
+      $("cu-trail").addEventListener("click", (e) => { if (M.open && !e.target.closest(".stop-card, .node, .node-row")) close(); });
     }
     $("cu-next").textContent = next.text;
     $("cu-go").textContent = next.label;
@@ -209,10 +252,10 @@
     if (T.came) {
       if (K.stopState(T.came) === "feita") {
         const { text, missed, ok, n, min } = K.gain(T.came);
-        MC.effects.scene("done", "Parada fechada", T.came.course.name);
+        if (!planned()) MC.effects.scene("done", "Parada fechada", T.came.course.name);
         MC.magno.tell(`Agora você já sabe ${text}. Acertos de primeira: ${ok} de ${n}, em ${min} min.${missed ? ` ${missed === 1 ? "Um exercício volta" : missed + " exercícios voltam"} na revisão, para firmar.` : ""}`, { mood: "feliz" });
       } else MC.magno.tell("Quase lá: resolva ao menos um exercício de cada tópico para fechar a parada.");
-      const nodes = [...$("cu-trail").querySelectorAll(".node")], from = nodes.find((x) => x.stop === T.came), to = nodes.find((x) => x.hasAttribute("aria-current")) || from;
+      const nodes = [...$("cu-trail").querySelectorAll(".node, .node-row")], from = nodes.find((x) => x.stop === T.came), to = nodes.find((x) => x.hasAttribute("aria-current")) || from;
       T.came = null;
       if (to) { to.scrollIntoView({ block: "center" }); to.focus({ preventScroll: true }); }
       if (from !== to) walker(from || to);

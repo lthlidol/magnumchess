@@ -71,7 +71,8 @@
     worker.postMessage("setoption name Skill Level value " + (req.skill ?? 20));
     worker.postMessage("ucinewgame");
     worker.postMessage("position fen " + req.fen);
-    worker.postMessage("go " + (req.movetime ? "movetime " + req.movetime : "depth " + (req.depth || 16)));
+    // with both, it stops at what comes first
+    worker.postMessage("go" + (req.depth || !req.movetime ? " depth " + (req.depth || 16) : "") + (req.movetime ? " movetime " + req.movetime : ""));
   }
 
   MC.engine = {

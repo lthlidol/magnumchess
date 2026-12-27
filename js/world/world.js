@@ -150,6 +150,13 @@
   const M = { face: null, last: null, tips: {}, screen: "", nth: {}, seen: new Set(), timer: null, leaving: null };
   // quiet: no exit to watch, the whole screen is changing
   function open(on, quiet) {
+    if (M.dock) { // his place is fixed: the last words stay, only the buttons leave
+      clearTimeout(M.timer);
+      $("mg-bubble").hidden = false;
+      if (!on) $("mg-actions").replaceChildren();
+      if (!$("mg-text").textContent) $("mg-text").textContent = "Antes de mover: xeques, capturas e ameaças.";
+      return;
+    }
     const bubble = $("mg-bubble"), was = !bubble.hidden && !M.leaving, whole = !set().mentor, node = whole ? $("mentor") : bubble;
     clearTimeout(M.timer);
     if (on) news(false);
@@ -185,11 +192,11 @@
     M.face.classList.toggle("points", !!opts.actions);
     $("mg-text").textContent = text;
     $("mg-actions").replaceChildren(...buttons(opts.actions || [], () => open(false)));
-    if (opts.quiet && small() && set().mentor) { open(false); news(true); return; } // on a phone only what was asked for, or needs an answer, opens by itself
+    if (opts.quiet && small() && set().mentor && !M.dock) { open(false); news(true); return; } // on a phone only what was asked for, or needs an answer, opens by itself
     open(true);
     // without a question he goes quiet again after time to read twice; touching him brings the words back
-    if (!opts.actions && !opts.stay) M.timer = setTimeout(() => open(false), small() ? 3000 + text.length * 60 : 5000 + text.length * 90);
-    if (opts.actions && small()) clear();
+    if (!opts.actions && !opts.stay && !M.dock) M.timer = setTimeout(() => open(false), small() ? 3000 + text.length * 60 : 5000 + text.length * 90);
+    if (opts.actions && small() && !M.dock) clear();
     $("mg-face").classList.remove("bob");
     void $("mg-face").offsetWidth; // restart the animation
     $("mg-face").classList.add("bob");
@@ -202,7 +209,7 @@
   MC.magno = {
     portrait, tell,
     // he has a column of his own (style.css): what he says covers nothing
-    wide: () => matchMedia("(min-width: 1180px)").matches && set().mentor,
+    wide: () => !!M.dock || (matchMedia("(min-width: 1180px)").matches && set().mentor),
     close: () => open(false),
     // a new screen: he introduces it once a visit, and then waits to be called
     enter(screen, silent) {
@@ -211,6 +218,9 @@
       const away = $("mentor").hidden || !M.last && !M.seen.size;
       $("mentor").hidden = screen === "chegada"; // there he is already on the page
       M.last = null;
+      M.dock = set().mentor && document.querySelector(`#tab-${screen} .talk`); // a screen may keep a place for him, beside the board
+      (M.dock || document.body).append($("mentor"));
+      $("mg-text").textContent = "";
       news(false);
       open(false, true);
       if (away && screen !== "chegada" && set().mentor) MC.effects.magno($("mentor"), true, true);
@@ -244,6 +254,7 @@
       $("mg-face").append(M.face);
       $("mg-face").onclick = () => {
         const shown = !$("mg-bubble").hidden, l = M.last;
+        if (M.dock) return l ? tell(l.text, { ...l.opts, quiet: false }) : tip();
         if (!shown && l && (l.opts.actions || M.news)) return tell(l.text, { ...l.opts, quiet: false });
         if (shown && l && l.opts.quiet) { l.opts.quiet = false; return tell(l.text, l.opts); } // written only: now he says it
         if (shown && l && l.opts.actions) return open(false);

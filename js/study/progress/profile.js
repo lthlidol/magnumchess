@@ -5,7 +5,7 @@
   const DEFAULT = {
     name: "",
     // motion: true/false = chosen, null = follow the system. Sound stays off until the player accepts it
-    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho" },
+    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho", trail: "plano" },
     intro: null, // {at, exp}: first visit finished
     goal: 30, // XP wanted per day
     day: null, // {d: day, ...counters when it began}: what was done today is the difference
@@ -28,6 +28,7 @@
     retired: {}, // kind of mistake -> when five games in a row were free of it
     week: null, // {d: Monday, tags: three kinds of mistake to train}
     task: null, // homework: {tag, at}
+    machine: null, // {r: level of the machine that follows the player, n: free games that shaped it}
     foes: {}, // opponent -> {w, d, l, last: results for the player, newest first}
     album: [], // best moves in own games: {at, fen, uci, label, foe}, up to 60
     spots: [], // positions of own games to play again: {at, fen, color, kind: revanche | ganha | dificil, foe}, up to 40
@@ -56,6 +57,7 @@
       if (saved && !saved.evid) p.evid = p.libLog.map((e) => ({ at: e.at, id: e.ex, ok: e.ok, by: "lib" })).reverse();
       p.settings = Object.assign({}, DEFAULT.settings, p.settings);
       p.stats = Object.assign({}, DEFAULT.stats, p.stats);
+      if (p.cup && p.cup.players.some((x) => x.id !== "voce" && !/^m[1-7]$/.test(x.id))) p.cup = null; // campeonato against the opponents of the Torre, from before the machines
       return p;
     } catch (e) {
       return structuredClone(DEFAULT);

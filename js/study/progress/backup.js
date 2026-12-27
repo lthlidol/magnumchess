@@ -32,7 +32,7 @@
 
   function cleanCup(c) {
     const C = MC.cup, mode = c && Object.hasOwn(C.MODES, c.mode) && C.MODES[c.mode], ids = arr(obj(c).players).map((x) => obj(x).id);
-    if (!mode || !mode.mins.includes(c.mins) || !Number.isInteger(c.round) || c.round < 0 || c.round > C.ROUNDS || ids.length !== 8 || new Set(ids).size !== 8 || !ids.includes(C.YOU) || !ids.every((id) => id === C.YOU || MC.coach.bot(id))) return null;
+    if (!mode || !mode.mins.includes(c.mins) || !Number.isInteger(c.round) || c.round < 0 || c.round > C.ROUNDS || ids.length !== 8 || new Set(ids).size !== 8 || !ids.includes(C.YOU) || !ids.every((id) => id === C.YOU || /^m[1-7]$/.test(id))) return null;
     return { mode: c.mode, mins: c.mins, round: c.round, live: c.live === true, first: c.first === "b" ? "b" : "w", met: arr(c.met).filter((m) => typeof m === "string" && m.split("-").length === 2 && m.split("-").every((id) => ids.includes(id))).slice(0, 40),
       players: c.players.map((x) => ({ id: x.id, r: num(x.r), pts: Math.min(C.ROUNDS, num(x.pts)) })) };
   }
@@ -42,14 +42,14 @@
     return {
       name: typeof p.name === "string" ? p.name : "",
       settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark", motion: typeof obj(p.settings).motion === "boolean" ? p.settings.motion : null,
-        ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)), mentor: obj(p.settings).mentor !== false,
+        ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)), mentor: obj(p.settings).mentor !== false, trail: obj(p.settings).trail === "mapa" ? "mapa" : "plano",
         ...Object.fromEntries(Object.entries(MC.LOOKS).map(([k, list]) => [k, (list.find((x) => x.id === obj(p.settings)[k]) || list[0]).id])) },
       intro: p.intro && Number.isFinite(p.intro.at) ? { at: p.intro.at, exp: Object.keys(MC.coach.START).includes(p.intro.exp) ? p.intro.exp : "basico" } : null,
       goal: [20, 30, 60].includes(p.goal) ? p.goal : 30,
       day: p.day && /^\d{4}-\d\d-\d\d$/.test(p.day.d) ? { d: p.day.d, ...Object.fromEntries(["xp", "puzzles", "study", "games", "drills", "missions"].map((k) => [k, num(p.day[k])])) } : null,
       hits: mapObj(p.hits, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
       test: p.test && Number.isFinite(p.test.r) ? { r: Math.min(1700, Math.max(50, p.test.r)), end: num(p.test.end),
-        games: arr(p.test.games).filter((g) => g && MC.coach.bot(g.b) && [0, .5, 1].includes(g.s)).slice(0, MC.coach.GAMES).map((g) => ({ b: g.b, s: g.s })) } : null,
+        games: arr(p.test.games).filter((g) => g && (g.b === "maquina" || MC.coach.bot(g.b)) && [0, .5, 1].includes(g.s)).slice(0, MC.coach.GAMES).map((g) => ({ b: g.b, s: g.s })) } : null,
       tower: cleanTower(p.tower, "classica"),
       towers: { tatica: cleanTower(obj(p.towers).tatica, "tatica") },
       freed: Array.isArray(p.freed) ? p.freed.filter((x) => typeof x === "string" && /^[a-z]+:[a-z]+$/.test(x)).slice(0, 50) : null,
@@ -70,6 +70,7 @@
       retired: mapObj(p.retired, (k, v) => Object.hasOwn(MC.notes.KIND, k) && num(v) > 0, (v) => v),
       week: p.week && /^\d{4}-\d\d-\d\d$/.test(p.week.d) ? { d: p.week.d, tags: arr(p.week.tags).filter((t) => Object.hasOwn(MC.notes.KIND, t)).slice(0, 3) } : null,
       task: p.task && Object.hasOwn(MC.notes.KIND, p.task.tag) && Number.isFinite(p.task.at) ? { tag: p.task.tag, at: p.task.at } : null,
+      machine: p.machine && Number.isFinite(p.machine.r) ? { r: Math.min(2000, Math.max(50, Math.round(p.machine.r))), n: Math.round(num(p.machine.n)) } : null,
       foes: mapObj(p.foes, (k) => /^[a-z]+$/.test(k), (v) => ({ w: num(obj(v).w), d: num(obj(v).d), l: num(obj(v).l), last: arr(obj(v).last).filter((r) => [0, .5, 1].includes(r)).slice(0, 5) })),
       album: arr(p.album).filter((a) => a && Number.isFinite(a.at) && isFen(a.fen) && isUci(a.uci) && Object.hasOwn(MC.coach.LABELS, a.label)).slice(0, 60).map((a) => ({ at: a.at, fen: a.fen, uci: a.uci, label: a.label, foe: str(a.foe) })),
       spots: arr(p.spots).filter((a) => a && Number.isFinite(a.at) && isFen(a.fen) && ["revanche", "ganha", "dificil"].includes(a.kind)).slice(0, 40).map((a) => ({ at: a.at, fen: a.fen, color: a.color === "b" ? "b" : "w", kind: a.kind, foe: str(a.foe) })),

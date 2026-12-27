@@ -43,12 +43,13 @@
     MODES, ROUNDS, YOU,
     // {mode, mins, round, live, first, met, players: [{id, r, pts}]}. live: a game of the current round has begun
     start(mode, mins, r, rnd = Math.random) {
-      const field = [...MC.coach.BOTS].sort((a, b) => Math.abs(a.r - r) - Math.abs(b.r - r)).slice(0, FIELD - 1);
+      const from = Math.max(50, Math.min(2000 - 100 * (FIELD - 2), Math.round(r) - 300)), field = Array.from({ length: FIELD - 1 }, (_, i) => ({ id: "m" + (i + 1), r: from + 100 * i })); // seven machines around the player
       return { mode, mins, round: 0, live: false, first: rnd() < .5 ? "w" : "b", met: [], players: [{ id: YOU, r: Math.round(r), pts: 0 }, ...field.map((b) => ({ id: b.id, r: b.r, pts: 0 }))] };
     },
     over: (c) => c.round >= ROUNDS,
     color: (c) => ((c.first === "w") === (c.round % 2 === 0) ? "w" : "b"),
     pairs(c) { const list = [...c.players].sort((a, b) => b.pts - a.pts || b.r - a.r); return pair(list, c.met) || pair(list, []); },
+    bot: (c, id) => ({ ...MC.coach.machine(c.players.find((p) => p.id === id).r, id), name: "Máquina " + id.slice(1) }),
     rival(c) { const [a, b] = C.pairs(c).find((p) => p.includes(YOU)); return a === YOU ? b : a; },
     // your result (1, .5, 0) closes the round: the other games are drawn by lot, following the ratings
     close(c, res, rnd = Math.random) {

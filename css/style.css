@@ -171,7 +171,7 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
 .mentor.away:has(> .bubble[hidden]) { display: none; }
 main { padding-bottom: 104px; }
 @media (min-width: 1180px) {
-  body:has(.mentor:not([hidden], .away)) main { padding: 0 236px 0 0; }
+  body:has(> .mentor:not([hidden], .away)) main { padding: 0 236px 0 0; }
   .mentor { flex-direction: column; }
   .mentor .face { width: 112px; height: 112px; }
   .mentor .bubble { width: 212px; }
@@ -582,3 +582,43 @@ html[data-motion="off"] .node.atual::before, html.still .node.atual::before { an
 .item .count { white-space: nowrap; }
 #tab-leitura.on:has(> .board-col[hidden]) { display: block; max-width: 760px; }
 #tab-leitura:has(> .board-col[hidden]) .panel { margin-top: var(--s4); }
+
+/* Partida: Magno has a fixed place, above the board on a phone and beside it on a computer */
+.talk .mentor { position: static; flex-direction: row-reverse; align-items: flex-start; gap: var(--s3); }
+.talk .mentor .face { width: 72px; height: 72px; }
+.talk .mentor .bubble { flex: 1; width: auto; min-width: 0; min-height: 72px; max-height: 168px; border-color: var(--line); }
+.talk .mentor .bubble p { padding-right: 0; }
+.talk .icon-btn { display: none; }
+#p-more { display: none; }
+@media (max-width: 860px) {
+  #tab-treino { gap: var(--s2); padding-top: var(--s2); }
+  #tab-treino .intro h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #tab-treino .intro > p { display: none; }
+  .talk .mentor { gap: var(--s2); }
+  .talk .mentor .face { width: 60px; height: 60px; }
+  .talk .mentor .bubble { min-height: 60px; max-height: 148px; }
+  .talk .mentor .bubble .row { flex-wrap: nowrap; overflow-x: auto; }
+  .talk .mentor .bubble .row button { flex: none; white-space: nowrap; padding: var(--s1) var(--s3); }
+  #p-more { display: flex; }
+  .ctrl:not(.all) > :is(#p-flip, #p-resign) { display: none; }
+}
+
+/* Curso as a plan of studies: names, time and the next step. The map is still there for who prefers it */
+.cu-view { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.cu-view button { flex: none; }
+.study-plan + .study-plan { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+.study-head { display: flex; align-items: start; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s3); }
+.study-head h2 { margin: 0; }
+.study-head .count, .node-row .count { flex: none; font-size: var(--fs-small); color: var(--text-2); }
+.study-plan ol { margin: 0; padding: 0; list-style: none; }
+.study-plan li + li { border-top: 1px solid var(--line); }
+.node-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: var(--s3); align-items: center; width: 100%; min-height: 52px; padding: var(--s2) var(--s3); border: 0; clip-path: none; background: none; text-align: left; font: 600 var(--fs-body)/1.35 var(--font-ui); }
+.node-row small { display: block; font-weight: 400; color: var(--text-2); }
+.node-row.atual { background: var(--surface-2); box-shadow: inset 4px 0 0 var(--accent); }
+.node-row.feita { color: var(--text-2); }
+.row-mark { display: grid; place-items: center; height: 28px; }
+.row-mark .icon { width: 18px; height: 18px; }
+.node-row.feita .row-mark { color: var(--success); }
+.study-plan .stop-card { margin: var(--s2) 0 var(--s3); }
+.dot-todo { width: 12px; height: 12px; border: 2px solid var(--control); }
+.node-row.atual .dot-todo { background: var(--accent); border-color: var(--accent); }

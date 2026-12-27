@@ -28,7 +28,7 @@ js/
     util.js            FEN/SAN, aberturas, peças penduradas
     motion.js          animações (lógica)
   world/               aparência e som
-    world.js           fundo, estilos escolhidos, Magno flutuante e rosto dos adversários
+    world.js           fundo, estilos escolhidos, Magno (flutuante, ou no lugar que a tela guarda em `.talk`) e rosto dos adversários
     sound.js           voz, efeitos e músicas (Web Audio)
     effects.js         efeitos do tabuleiro (deslizar, captura, ameaça, xeque, mate) e faixas de início e fim
     sprites.js         desenho das peças e do Magno (gerado)
@@ -41,7 +41,7 @@ js/
       lessons.js       texto das aulas, ideias de abertura e glossário
       drills.js        perguntas de Reflexos
     coach/             o professor
-      coach.js         adversários, selos e motivo dos erros, desafio de nível, finais com objetivo
+      coach.js         adversários da Torre, máquina adaptável, selos e motivo dos erros, desafio de nível, finais com objetivo
       notebook.js      Caderno do Magno: defeitos, semana, tarefa, boletim, sessões e Raio-X
       tower.js         as duas Torres: adversários, pontos, cartas, fichas e regras dos andares
       cup.js           Campeonato: ritmos, preparação, rodadas, classificação e uso do relógio
@@ -96,6 +96,7 @@ npx eslint .                # nomes que não existem
 node test/design.js
 node test/caderno.js
 node test/regressoes.js
+node test/maquina.js
 node test/biblioteca.js
 node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam entre si
 ```
@@ -105,6 +106,8 @@ node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam 
 O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para conferir: o site continua sem pacotes. Antes da primeira conferência, rode `npm ci --ignore-scripts`. Uma função nova do navegador entra na lista de `eslint.config.js`.
 
 `regressoes.js` guarda as falhas já corrigidas: identidade dos erros, duas abas, backup, trocas, motor que não responde. Falha nova corrigida ganha uma linha ali.
+
+`maquina.js` confere os níveis da máquina adaptável, o campeonato e que nenhum adversário da Torre aparece fora dela.
 
 `caderno.js` confere as regras do Caderno, o backup dos dados novos, as posições de Pensar, as partidas e perguntas da Faculdade e a solução única de cada problema.
 
@@ -151,7 +154,7 @@ A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta a
 
 - Cores, tamanhos e recortes só por `var()` de `css/tokens.css`.
 - Contorno forte (`--control`) quer dizer que dá para clicar. Painel não tem borda, e os blocos dele se separam por espaço.
-- Três palavras, três coisas: "Nível" é só o de XP; "Elo" é força de jogador ou adversário ("Elo de treino" é o seu); "Dificuldade" é de puzzle ou exercício.
+- Três palavras, três coisas: "Nível" é o de XP ou, sempre com a palavra "máquina" por perto, o da máquina adaptável (50 a 2000); "Elo" é força de jogador ou adversário ("Elo de treino" é o seu); "Dificuldade" é de puzzle ou exercício.
 - Erro de preenchimento usa `MC.fieldError(campo, texto)`: mensagem com ícone logo abaixo, ligada ao campo. Ajuda que custa algo avisa no próprio botão.
 - O que fica pela metade ou pode ser desfeito passa por `MC.keep` (`backup.js`), fora do backup, e some em "Apagar todos os meus dados".
 - Botão é contornado por padrão. `.primary` só para a ação principal da tela, e só quando ela é o próximo passo: "Novo puzzle" fica amarelo depois da resposta; `.danger` para o que não tem volta.

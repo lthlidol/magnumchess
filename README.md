@@ -11,7 +11,7 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, passo a passo, vários exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
 
-O Curso é um mapa de jogo, com um mundo por etapa: Campo do Peão, Bosque do Cavalo, Vale das Torres e Montanha do Rei. A estrada passa por paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, um acampamento para rever o que você errou e um castelo com a prova. Cada parada vale até três estrelas: uma por começar todos os tópicos, duas por fazer mais da metade dos exercícios, três por fazer todos sem erro pendente. Ao fechar uma parada, o peão anda pela estrada e o Magno conta seus acertos, o tempo e o que volta na revisão.
+O Curso abre como um plano de estudos: os temas pelo nome, o tempo estimado e o próximo passo. Um botão troca o plano por um mapa de jogo, com um mundo por etapa: Campo do Peão, Bosque do Cavalo, Vale das Torres e Montanha do Rei. A estrada passa por paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, um acampamento para rever o que você errou e um castelo com a prova. Cada parada vale até três estrelas: uma por começar todos os tópicos, duas por fazer mais da metade dos exercícios, três por fazer todos sem erro pendente. Ao fechar uma parada, o peão anda pela estrada e o Magno conta seus acertos, o tempo e o que volta na revisão.
 
 O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante, ir direto à prova da disciplina ou fazer a prova da etapa inteira, com 20 questões e aprovação com 16. "Ver tudo em lista" mostra as disciplinas como antes.
 
@@ -36,7 +36,7 @@ No total: 218 conceitos, 1944 exercícios, 4881 puzzles, 31 aulas e 3865 linhas 
 
 Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele pergunta o nome, a experiência e a meta por dia, e propõe um desafio: cinco partidas curtas que estimam a sua força. Dá para recusar, parar no meio e voltar depois.
 
-Ele flutua em todas as telas: toque nele para ouvir uma dica do lugar onde você está. No celular, uma marca no rosto avisa que há algo novo. Em Configurações dá para deixá-lo aparecer só quando tem algo a dizer.
+Na Partida ele tem lugar fixo, junto do tabuleiro; nas outras telas, flutua. Toque nele para ouvir uma dica do lugar onde você está. No celular, uma marca no rosto avisa que há algo novo. Em Configurações dá para deixá-lo aparecer só quando tem algo a dizer.
 
 Na partida ele ensina: diz para que serve o seu lance e o que jogaria no lugar, com o motivo. Num erro sério, primeiro pergunta o que você queria. Depois diz se o lance fazia isso, o que dá errado e qual é a sugestão dele, e você escolhe entre voltar e seguir. A dica vem em duas partes, primeiro a peça, depois o lance. No fim, um relatório lance a lance mostra onde a partida virou, e os erros são refeitos na ordem em que aconteceram.
 
@@ -96,7 +96,7 @@ Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lance
 
 - **Estudar:** Curso, Aulas, Biblioteca, Aberturas, Glossário e Faculdade.
 - **Praticar:** Puzzles, Desafios, Pensar, Reflexos, Visualização, Cálculo e Laboratório.
-- **Jogar:** Partida contra oito adversários, o Stockfish ou sete finais com objetivo; duas Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
+- **Jogar:** Partida contra a máquina adaptável, o Stockfish com força manual ou sete finais com objetivo; duas Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
 - **Progresso:** Caderno do Magno, 15 competências com nota, Diagnóstico, Meu progresso, Diário e Configurações. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.

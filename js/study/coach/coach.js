@@ -19,6 +19,15 @@
     { id: "muralha", name: "Muralha", r: 1500, casual: 0, temp: 25, depth: 9, bio: "Tentaram puxar conversa. Ela ganhou a conversa." },
   ];
 
+  // The machine that follows the player: any level from 50 to 2000, between the strengths of the list above and a little beyond.
+  // It has no name or face of its own: those opponents live in the Torre only.
+  const LADDER = [...BOTS.map(({ r, casual, temp, depth }) => ({ r, casual, temp, depth })), { r: 2000, casual: 0, temp: 5, depth: 14 }];
+  function machine(level, id = "maquina") {
+    const r = Math.round(Math.min(2000, Math.max(50, level))), hi = LADDER.find((x) => x.r >= r), lo = [...LADDER].reverse().find((x) => x.r <= r) || hi;
+    const k = hi === lo ? 0 : (r - lo.r) / (hi.r - lo.r), mix = (key) => lo[key] + k * (hi[key] - lo[key]);
+    return { id, name: "Máquina", r, casual: mix("casual"), temp: mix("temp"), depth: Math.round(mix("depth")) };
+  }
+
   // ---------- why a move was bad ----------
   // Squares holding enemy pieces that the piece on `sq` attacks.
   function targets(map, sq, color) {
@@ -182,6 +191,14 @@
       return `${z.did(x) ? z.yes : z.no} ${wrong} ${suggest(before, best)}`;
     },
     bot: (id) => BOTS.find((b) => b.id === id),
+    machine,
+    // where the machine starts: the level test, or what the player said on arrival
+    level: (p) => (p.machine ? p.machine.r : p.test ? p.test.r : T.START[(p.intro || {}).exp] || 250),
+    // after a free game. Big steps in the first five, smaller later; a win with help does not make it stronger
+    adapt(p, res, helped) {
+      const r = T.level(p), n = p.machine ? p.machine.n : 0, step = n < 5 ? 100 : n < 15 ? 50 : 30;
+      return { r: Math.min(2000, Math.max(50, r + (res === 1 ? (helped ? 0 : step) : res === 0 ? -step : 0))), n: n + 1 };
+    },
 
     // the opponent's move from the engine lines (best first). Weak bots err like people: a loose move now and then, the rest close to good
     botMove(fen, lines, bot, rnd = Math.random) {
@@ -293,10 +310,10 @@
     GAMES: 5, MOVES: 30, // after 30 moves of the player the engine decides the game, so the test stays short
     START: { nunca: 100, basico: 250, casual: 600, serio: 1000 },
     newTest: (exp) => ({ r: T.START[exp] || 250, games: [], end: 0 }),
-    testBot: (t) => BOTS.reduce((a, b) => (Math.abs(b.r - t.r) < Math.abs(a.r - t.r) ? b : a)),
+    testBot: (t) => machine(t.r),
     // big steps first, smaller ones as the estimate settles
     scoreTest(t, bot, s) {
-      const k = [340, 270, 210, 160, 120][t.games.length], e = 1 / (1 + Math.pow(10, (bot.r - t.r) / 400));
+      const k = [440, 340, 250, 180, 130][t.games.length], e = 1 / (1 + Math.pow(10, (bot.r - t.r) / 400));
       const games = [...t.games, { b: bot.id, s }];
       return { r: Math.min(1700, Math.max(50, Math.round(t.r + k * (s - e)))), games, end: games.length === T.GAMES ? Date.now() : 0 };
     },

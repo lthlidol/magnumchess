@@ -5,8 +5,8 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const S = { mode: "normal", mins: 10 };
   const get = () => MC.profile.get(), save = (c) => MC.profile.set("cup", c);
-  const nameOf = (id) => (id === C.YOU ? get().name || "Você" : MC.coach.bot(id).name);
-  const rating = () => { const p = get(); return p.test ? p.test.r : p.elo.n ? p.elo.r : 400; };
+  const nameOf = (id) => (id === C.YOU ? get().name || "Você" : "Máquina " + id.slice(1));
+  const rating = () => MC.coach.level(get());
   const points = (n) => String(n).replace(".5", ",5");
   const chip = (box, text, icon, on, go) => {
     const b = el("button", "chip" + (on ? " on" : ""));
@@ -46,14 +46,15 @@
       const place = C.place(c);
       box.replaceChildren(el("h2", "", place === 1 ? "Campeão" : `${place}º lugar`), el("p", "", `${title}. Você fez ${points(table[place - 1].pts)} de ${C.ROUNDS} pontos.`), Object.assign(fresh, { textContent: `Novo campeonato de ${mode.name}` }), train);
     } else {
-      const bot = MC.coach.bot(C.rival(c)), vs = el("div", "versus"), you = el("div"), it = el("div"), king = el("span", "you");
+      const bot = C.bot(c, C.rival(c)), vs = el("div", "versus"), you = el("div"), it = el("div"), king = el("span", "you"), rook = el("span", "you");
       king.append(MC.piece("k", C.color(c)));
+      rook.append(MC.piece("k", C.color(c) === "w" ? "b" : "w"));
       you.append(king, el("b", "", nameOf(C.YOU)), el("small", "", C.color(c) === "w" ? "brancas" : "pretas"));
-      it.append(MC.botFace(bot.id), el("b", "", bot.name), el("small", "", "Elo " + bot.r));
+      it.append(rook, el("b", "", bot.name), el("small", "", "nível " + bot.r));
       vs.append(you, el("span", "vs", "VS"), it);
       const quit = el("button", "danger");
       MC.motion.hold(quit, "Abandonar campeonato", () => { save(null); render(); });
-      box.replaceChildren(el("h2", "", `${title}: rodada ${c.round + 1} de ${C.ROUNDS}`), vs, el("p", "", bot.bio),
+      box.replaceChildren(el("h2", "", `${title}: rodada ${c.round + 1} de ${C.ROUNDS}`), vs,
         Object.assign(el("button", "primary", MC.paceOn() ? "Voltar à partida" : c.live && held() ? "Continuar a rodada" : "Jogar a rodada"), { onclick: () => (MC.paceOn() ? MC.goTo("treino") : MC.startPace({ mode: c.mode, mins: c.mins, cup: true })) }), quit);
     }
     const head = el("thead"), tr = el("tr"), body = el("tbody");
