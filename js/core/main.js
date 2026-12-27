@@ -106,7 +106,7 @@
   // address = a screen ("puzzles"), a concept ("biblioteca/garfo"), a course ("curso/peoes") or a competency ("competencias/visao")
   MC.goTo = function (address) {
     const hash = "#" + address;
-    if ((location.hash || "#inicio") !== hash) { history.pushState(null, "", hash); scrollTo(0, 0); }
+    if ((location.hash || "#inicio") !== hash) { history[history.state && history.state.layer ? "replaceState" : "pushState"](null, "", hash); scrollTo(0, 0); }
     show(screenOf(hash) || "perdida");
   };
 
@@ -220,7 +220,7 @@
     MC.engine.init();
     const p = MC.profile.get(), fresh = !p.intro && !MC.profile.xp() && !location.hash;
     if (fresh) MC.goTo("chegada"); else show(fromAddress());
-    addEventListener("popstate", () => show(fromAddress()));
+    addEventListener("popstate", () => { if (!MC.motion.layerBack()) show(fromAddress()); });
     $("skip").onclick = (e) => { e.preventDefault(); $("conteudo").focus(); };
     const net = () => ($("offline").hidden = navigator.onLine);
     document.addEventListener("motor", (e) => ($("motor").hidden = !e.detail));

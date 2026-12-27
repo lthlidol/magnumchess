@@ -156,6 +156,7 @@
         <button class="primary" id="hm-play"><svg class="icon" aria-hidden="true"><use href="#i-pawn"/></svg><span>Jogar<small id="hm-playnote">Uma partida, sem interrupções</small></span></button>
         <button class="primary" id="hm-go" disabled><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Estudar<small id="hm-gonote">Carregando…</small></span></button>
       </div>
+      <div class="talk"></div>
     </header>
     <div class="board-col">
       <h2 class="ask" id="hm-ask"></h2>
@@ -266,7 +267,7 @@
 
   <!-- ============ PUZZLES ============ -->
   <section class="section study" id="tab-puzzles">
-    <header class="intro"><h1>Puzzles</h1><p>Ache o melhor lance. Quem joga fica na parte de baixo do tabuleiro.</p></header>
+    <header class="intro"><h1>Puzzles</h1><p>Ache o melhor lance. Quem joga fica na parte de baixo do tabuleiro.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="pz-board"></div><svg class="arrow-layer" id="pz-arrowLayer"></svg></div>
       <div class="ctrl"><button id="pz-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg><span>Dica<small>conta como erro</small></span></button><button id="pz-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span>Ver solução<small>conta como erro</small></span></button><button id="pz-new">Novo puzzle</button></div>
@@ -339,7 +340,8 @@
       </div>
       <div class="clocks" id="p-clocks" hidden><span class="clock" id="p-clock-b">Pretas <b></b></span><span class="clock" id="p-clock-w">Brancas <b></b></span></div>
       <div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg><div class="callout" id="p-callout" aria-hidden="true"></div><div class="resume" id="p-resume" hidden><h2>Partida em pausa</h2><p id="p-resumetext"></p><button class="primary" id="p-continue">Continuar de onde parou</button><button id="p-other">Começar outra</button></div></div>
-      <div class="ctrl"><button id="p-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button id="p-undo"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Desfazer</button><button id="p-more" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Mais</button><button id="p-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button><button id="p-resign"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Desistir</button></div>
+      <div class="ctrl" id="p-ctrl"><button id="p-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button id="p-undo"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Desfazer</button><button id="p-more" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Mais</button><button id="p-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button><button id="p-resign"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Desistir</button></div>
+      <div class="ends" id="p-ends" hidden></div>
       <div class="status" role="status"><span class="dot" id="p-dot"></span><span id="p-status">—</span></div>
     </div>
     <div class="panel">
@@ -516,7 +518,7 @@
     </div>
   </section>
   <section class="section study" id="tab-aulas">
-    <header class="intro"><h1>Aulas</h1><p>Leia, faça o lance no tabuleiro e avance.</p></header>
+    <header class="intro"><h1>Aulas</h1><p>Leia, faça o lance no tabuleiro e avance.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="ac-board"></div><svg class="arrow-layer" id="ac-arrowLayer"></svg></div>
       <div class="ctrl"><button id="ac-prev">Anterior</button><button id="ac-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>Dica</button><button class="primary" id="ac-next">Próximo</button></div>
@@ -605,7 +607,7 @@
     </div>
   </section>
   <section class="section study" id="tab-conceito">
-    <header class="intro"><button class="chip" id="co-course" hidden></button><h1 id="co-name">Conceito</h1><p id="co-def"></p><div class="row" id="co-listen" hidden></div></header>
+    <header class="intro"><button class="chip" id="co-course" hidden></button><h1 id="co-name">Conceito</h1><p id="co-def"></p><div class="row" id="co-listen" hidden></div><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="co-board"></div><svg class="arrow-layer" id="co-arrowLayer"></svg></div>
       <div class="ctrl"><button id="co-first">Início</button><button id="co-prev">Anterior</button><button id="co-next">Próximo</button><button id="co-last">Fim</button></div>

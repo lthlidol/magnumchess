@@ -187,6 +187,7 @@
   }
   function tell(text, opts = {}) {
     const mood = opts.mood || "calmo";
+    clearTimeout(M.back); // a look from before must not undo this one
     M.last = { text, opts };
     M.face.mood(mood);
     M.face.classList.toggle("points", !!opts.actions);
@@ -247,10 +248,10 @@
       M.nth[screen] = 0;
       tell(list[0], { quiet: true });
     },
-    // news on top of what he is already saying, so its buttons are not lost
+    // news on top of what he is already saying, so its buttons and his face are not lost
     add(text, action) {
-      const l = !$("mg-bubble").hidden && M.last && M.last.opts.actions ? M.last : null;
-      tell(l ? l.text + " " + text : text, { mood: "feliz", actions: [...(l ? l.opts.actions : []), action] });
+      const l = !$("mg-bubble").hidden && M.last && (M.last.opts.actions || M.last.opts.stay) ? M.last : null, actions = [...(l && l.opts.actions || []), ...(action ? [action] : [])];
+      tell(l ? l.text + " " + text : text, { mood: "feliz", ...(l && l.opts), actions: actions.length ? actions : null });
     },
     // a look, without words
     react(ok) {

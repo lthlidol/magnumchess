@@ -145,10 +145,31 @@ window.MC.motion = (function () {
     };
   }
 
+  // an open menu or search is one step of the history: Back closes it, and the screen stays
+  let openLayer = null, leaving = false;
+  function layerOn(close) {
+    if (!openLayer) history.pushState({ layer: true }, "");
+    openLayer = close;
+  }
+  function layerOff() {
+    if (!openLayer) return;
+    openLayer = null;
+    // closed by a touch or a key: its step leaves too, unless a new screen took its place (MC.goTo)
+    setTimeout(() => { if (!openLayer && history.state && history.state.layer) { leaving = true; history.back(); } });
+  }
+  // for popstate. true = the step was only about a layer
+  function layerBack() {
+    const close = openLayer, own = leaving || !!close || !!(history.state && history.state.layer);
+    openLayer = null;
+    leaving = false;
+    if (close) close();
+    return own;
+  }
+
   // 7. menu born from its button. items: [[label, action], ...]
   function menu(btn, box, items) {
     const set = (open) => { box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
-    const close = (focus) => { set(false); if (focus) btn.focus(); };
+    const close = (focus) => { if (!box.classList.contains("open")) return; set(false); layerOff(); if (focus) btn.focus(); };
     box.setAttribute("role", "menu");
     btn.setAttribute("aria-haspopup", "menu");
     set(false);
@@ -162,6 +183,7 @@ window.MC.motion = (function () {
         return b;
       }));
       set(true);
+      layerOn(close);
       box.firstChild.focus({ preventScroll: true });
     };
     box.onkeydown = (e) => {
@@ -179,10 +201,10 @@ window.MC.motion = (function () {
   function search(box, find, empty) {
     const [btn, input, list] = box.children;
     const set = (open) => { box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
-    const close = () => { input.value = ""; list.replaceChildren(); set(false); };
+    const close = () => { if (!box.classList.contains("open")) return; input.value = ""; list.replaceChildren(); set(false); layerOff(); };
     const pick = (hit) => { close(); hit.open(); };
     set(false);
-    btn.onclick = () => { if (box.classList.contains("open")) return close(); set(true); input.focus(); };
+    btn.onclick = () => { if (box.classList.contains("open")) return close(); set(true); layerOn(close); input.focus(); };
     input.oninput = () => {
       const q = input.value.trim(), hits = q ? find(q).slice(0, 7) : [];
       list.replaceChildren(...hits.map((h) => {
@@ -270,5 +292,5 @@ window.MC.motion = (function () {
     addEventListener("scroll", hide, { passive: true, capture: true });
   }
 
-  return { on, apply, hold, magnet, tabs, skeleton, reveal, veil, unveil, progress, menu, search, balloons };
+  return { on, apply, hold, magnet, tabs, skeleton, reveal, veil, unveil, progress, menu, search, layerBack, balloons };
 })();
