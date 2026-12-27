@@ -11,9 +11,9 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, passo a passo, vários exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
 
-O Curso abre como um plano de estudos: os temas pelo nome, o tempo estimado e o próximo passo. Um botão troca o plano por um mapa de jogo, com um mundo por etapa: Campo do Peão, Bosque do Cavalo, Vale das Torres e Montanha do Rei. A estrada passa por paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, um acampamento para rever o que você errou e um castelo com a prova. Cada parada vale até três estrelas: uma por começar todos os tópicos, duas por fazer mais da metade dos exercícios, três por fazer todos sem erro pendente. Ao fechar uma parada, o peão anda pela estrada e o Magno conta seus acertos, o tempo e o que volta na revisão.
+O Curso é uma trilha só, da primeira à última disciplina. A faixa no topo diz em qual você está e abre os tópicos dela. O caminho faz curvas, e cada disco é uma parte com dois ou três tópicos; o ícone conta o que ela treina. Nas curvas esperam o Magno, com as três estrelas da disciplina, e uma peça da etapa. Antes da prova há uma caixa de peças, que guarda os erros para rever.
 
-O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante, ir direto à prova da disciplina ou fazer a prova da etapa inteira, com 20 questões e aprovação com 16. "Ver tudo em lista" mostra as disciplinas como antes.
+O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em um disco adiante, ir direto à prova da disciplina ou fazer a prova da etapa inteira, com 20 questões e aprovação com 16. "Ver tudo em lista" mostra as disciplinas como antes.
 
 Cada tópico tem de 5 a 15 exercícios, quase sempre 8: lances no tabuleiro, casas para clicar, perguntas sobre a ideia, lances para pôr em ordem e o exemplo repetido de memória. No exemplo, cada lance vem com o que ele faz. As teclas 1 a 9 respondem e Enter continua. No fim da prova dá para rever cada resposta, com a certa e o porquê.
 
@@ -28,7 +28,7 @@ No total: 218 conceitos, 1944 exercícios, 4881 puzzles, 31 aulas e 3865 linhas 
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |
-| ![O mapa do curso, com as paradas de uma disciplina](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
+| ![A trilha do curso, com a faixa da disciplina, os discos e o Magno](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
 
 ## O professor
 
@@ -66,13 +66,17 @@ Em todas as telas dá para arrastar a peça, clicar na origem e no destino, ou u
 
 ## A Torre
 
-Chegar ao topo de cada torre libera peças, tabuleiro e fundo novos. Os adversários são apresentados só com uma piada: descobrir como cada um joga faz parte da luta.
+Dez torres, cada uma com um tema: princípios, tática, xadrez posicional, ataque ao rei, espaço, peões, finais, desenvolvimento, material e, na Coroa, tudo junto. Três começam abertas; cada topo alcançado abre mais uma.
 
-![A Torre: oito andares, cada um com um adversário e seu Elo](docs/img/torre.png)
+![A Torre do Formigueiro: cinco adversários, um chefe e a força de cada um](docs/img/torre.png)
 
-Oito andares, um adversário em cada, do Pingo (100) à Muralha (1500). Vencer sobe; perder gasta uma das três fichas. A cada andar vencido você escolhe uma entre três cartas, dadas na mesa: ajuda, pontos ou ritmo. As capturas valem pontos, e o multiplicador cresce com lances que não deixam peça solta. A **Torre da Tática** tem outros oito adversários nos mesmos valores de Elo: cada andar esconde um golpe, a partida já começa no meio da ação e criar o golpe vale pontos. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH).
+São seis andares: cinco adversários em ordem sorteada e um chefe com regra própria. A Formiga-Rainha joga com dezesseis peões, a Neblina esconde o que as suas peças não alcançam, o Dom Glutão obriga a capturar. A força parte do seu nível e cresce a cada andar. Os adversários se apresentam só com uma piada; o jeito de jogar aparece depois da primeira derrota.
 
-![Três cartas da Torre: Pressão, Ficha extra e Embalo](docs/img/cartas.png)
+Capturas e golpes valem pontos, e o multiplicador cresce com lances que não deixam peça solta. Bater a meta do andar melhora o baú e rende moedas para a loja. São 26 cartas: estilos (o seu jeito de jogar), estudos (sobem de nível e levam à Biblioteca), reforços (marcam uma peça até o fim da subida), pactos (dão muito e cobram caro) e ajudas.
+
+![Baú com três cartas: Cavalaria, Estudo: garfo e Rei exposto](docs/img/cartas.png)
+
+Há cinco graus de dificuldade, medalhas por pontuação e a **Subida da Semana**: os mesmos adversários, baús e lojas para todo mundo, com um cartão para guardar ou mostrar. Perder gasta uma ficha, nunca as cartas. Parte das ideias vem do [CHECKMUNCH](https://github.com/lthlidol/CHECKMUNCH). Chegar ao topo também libera peças, tabuleiros e fundos.
 
 Os valores de Elo são do próprio site: ordenam os adversários e não equivalem a um Elo oficial.
 
@@ -96,7 +100,7 @@ Cada lance recebe um selo, de Brilhante a Capivarada. Dá para andar pelos lance
 
 - **Estudar:** Curso, Aulas, Biblioteca, Aberturas, Glossário e Faculdade.
 - **Praticar:** Puzzles, Desafios, Pensar, Reflexos, Visualização, Cálculo e Laboratório.
-- **Jogar:** Partida contra a máquina adaptável, o Stockfish com força manual ou sete finais com objetivo; duas Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
+- **Jogar:** Partida contra a máquina adaptável, o Stockfish com força manual ou sete finais com objetivo; dez Torres; Campeonato em três ritmos; Análise e Revisão das suas partidas públicas.
 - **Progresso:** Caderno do Magno, 15 competências com nota, Diagnóstico, Meu progresso, Diário e Configurações. Meta do dia, três missões e sequência de dias ficam no Início.
 
 O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.

@@ -52,11 +52,59 @@
   --bt-tunel-a: #5aa0a8; --bt-tunel-b: #3a6f7a; --bt-tunel-c: #ffd24a;
   --bt-oferta-a: #f0a0c8; --bt-oferta-b: #c86a9c; --bt-oferta-c: #6cc4ff;
   --bt-tormenta-a: #8f9cc8; --bt-tormenta-b: #5f6ca0; --bt-tormenta-c: #ffe066;
+  --bt-estaca-a: #b9804a; --bt-estaca-b: #8a5a34; --bt-estaca-c: #7ccf7a;
+  --bt-mirante-a: #7c8bc8; --bt-mirante-b: #4a5690; --bt-mirante-c: #6cc4ff;
+  --bt-cabrito-a: #e8dcc8; --bt-cabrito-b: #b8a68c; --bt-cabrito-c: #8a6a4a;
+  --bt-toco-a: #9a6b42; --bt-toco-b: #6d4729; --bt-toco-c: #d9b27c;
+  --bt-bussola-a: #d9dcea; --bt-bussola-b: #8596d6; --bt-bussola-c: #d1495b;
+  --bt-colina-a: #7ccf7a; --bt-colina-b: #4a9a55; --bt-colina-c: #ffd24a;
+  --bt-martelo-a: #9aa3c4; --bt-martelo-b: #6b7399; --bt-martelo-c: #b9804a;
+  --bt-vespa-a: #ffd24a; --bt-vespa-b: #4a5690; --bt-vespa-c: #c3cdf0;
+  --bt-carrilhao-a: #ffc24a; --bt-carrilhao-b: #c98420; --bt-carrilhao-c: #d1495b;
+  --bt-lanterna-a: #ffe08a; --bt-lanterna-b: #e0a82c; --bt-lanterna-c: #6b7399;
+  --bt-morcego-a: #9a78cc; --bt-morcego-b: #5f4790; --bt-morcego-c: #d98ad0;
+  --bt-arapuca-a: #9aa3c4; --bt-arapuca-b: #b9804a; --bt-arapuca-c: #ffd24a;
+  --bt-assombro-a: #dfe4f4; --bt-assombro-b: #a5afd2; --bt-assombro-c: #8596d6;
+  --bt-neblina-a: #c3cdf0; --bt-neblina-b: #8596d6; --bt-neblina-c: #6cc4ff;
+  --bt-broto-a: #7ccf7a; --bt-broto-b: #4a9a55; --bt-broto-c: #c98a56;
+  --bt-tijolo-a: #d1694b; --bt-tijolo-b: #9a4632; --bt-tijolo-c: #dfe4f4;
+  --bt-lagarta-a: #9bd05a; --bt-lagarta-b: #5f9a3a; --bt-lagarta-c: #ffd24a;
+  --bt-cupim-a: #f0d7a2; --bt-cupim-b: #c98a56; --bt-cupim-c: #b06a3a;
+  --bt-casulo-a: #e8dcc8; --bt-casulo-b: #b8a68c; --bt-casulo-c: #7ccf7a;
+  --bt-rainha-a: #d1495b; --bt-rainha-b: #8f2c3e; --bt-rainha-c: #ffd24a;
+  --bt-vela-a: #fff0cc; --bt-vela-b: #e0b878; --bt-vela-c: #ff9a3a;
+  --bt-jabuti-a: #9bd05a; --bt-jabuti-b: #5f7a3a; --bt-jabuti-c: #c9a04a;
+  --bt-farol-a: #fff6e8; --bt-farol-b: #d1495b; --bt-farol-c: #ffd24a;
+  --bt-ancora-a: #8596d6; --bt-ancora-b: #5a68a8; --bt-ancora-c: #c3cdf0;
+  --bt-abaco-a: #c98a56; --bt-abaco-b: #d1495b; --bt-abaco-c: #6cc4ff;
+  --bt-ampulheta-a: #fff0cc; --bt-ampulheta-b: #c98420; --bt-ampulheta-c: #e8923e;
+  --bt-mascara-a: #fff6e8; --bt-mascara-b: #8f6ad0; --bt-mascara-c: #ffd24a;
+  --bt-vitrola-a: #ffc24a; --bt-vitrola-b: #c98420; --bt-vitrola-c: #a85a48;
+  --bt-espelho-a: #bfe6f5; --bt-espelho-b: #ffd24a; --bt-espelho-c: #8fc4dc;
+  --bt-candelabro-a: #ffd24a; --bt-candelabro-b: #c98420; --bt-candelabro-c: #ff9a3a;
+  --bt-luva-a: #dfe4f4; --bt-luva-b: #a5afd2; --bt-luva-c: #d1495b;
+  --bt-leque-a: #e06aa0; --bt-leque-b: #a83c72; --bt-leque-c: #ffe0c0;
+  --bt-migalha-a: #e8b878; --bt-migalha-b: #b9804a; --bt-migalha-c: #6d4729;
+  --bt-pimenta-a: #e0453a; --bt-pimenta-b: #a82a2a; --bt-pimenta-c: #5fa84a;
+  --bt-queijo-a: #ffd24a; --bt-queijo-b: #e0a82c; --bt-queijo-c: #fff0b0;
+  --bt-panela-a: #7c86b0; --bt-panela-b: #4a5278; --bt-panela-c: #dfe4f4;
+  --bt-cutelo-a: #c3cdf0; --bt-cutelo-b: #8596d6; --bt-cutelo-c: #8a5a34;
+  --bt-glutao-a: #f0b08a; --bt-glutao-b: #c97a5a; --bt-glutao-c: #d1495b;
+  --bt-arauto-a: #ffc24a; --bt-arauto-b: #c98420; --bt-arauto-c: #d1495b;
+  --bt-estandarte-a: #9a5fd0; --bt-estandarte-b: #65389a; --bt-estandarte-c: #ffd24a;
+  --bt-escudeiro-a: #9aa3c4; --bt-escudeiro-b: #6b7399; --bt-escudeiro-c: #d1495b;
+  --bt-alquimista-a: #5fd0a0; --bt-alquimista-b: #2f9a72; --bt-alquimista-c: #dfe4f4;
+  --bt-carcereiro-a: #ffc24a; --bt-carcereiro-b: #c98420; --bt-carcereiro-c: #9aa3c4;
+  --bt-monarca-a: #f0c8a0; --bt-monarca-b: #7a3fb0; --bt-monarca-c: #ffd24a;
 
   /* cards of the Torre by kind: the colour of the drawing and of the frame, and its shade */
   --cd-ajuda: #6cc4ff; --cd-ajuda-2: #3a7fc4;
   --cd-pontos: #ff8fa8; --cd-pontos-2: #c9506f;
   --cd-ritmo: #ffa84a; --cd-ritmo-2: #d9702c;
+  --cd-estilo: #ff8fa8; --cd-estilo-2: #c9506f;
+  --cd-estudo: #7fe0a0; --cd-estudo-2: #3f9a68;
+  --cd-reforco: #ffa84a; --cd-reforco-2: #d9702c;
+  --cd-pacto: #cf9bff; --cd-pacto-2: #8a52cc;
   --crt: rgba(5, 8, 25, .1);      /* lines of an old screen, over the Torre */
   --shine: rgba(255, 246, 216, .3);
 
@@ -73,12 +121,8 @@
   --cl-capivarada: #ff8fa6;
 
   /* map of the course, the same in both themes. One land for each stage: ground, its darker squares, road, its stripes, its edge, leaves, their shade, trunk, water, flowers */
-  --mp-1-ground: #6cb86a; --mp-1-ground-2: #61ad60; --mp-1-road: #f5e2ae; --mp-1-road-2: #e6c987; --mp-1-edge: #7a5a3a; --mp-1-leaf: #3f9a55; --mp-1-leaf-2: #2e7a45; --mp-1-trunk: #7a4f2e; --mp-1-water: #5fb7e8; --mp-1-petal: #ffe066;
-  --mp-2-ground: #5a9a86; --mp-2-ground-2: #50907c; --mp-2-road: #ead8b4; --mp-2-road-2: #d6bd8e; --mp-2-edge: #4f4038; --mp-2-leaf: #e8923e; --mp-2-leaf-2: #c0642c; --mp-2-trunk: #5a3a2a; --mp-2-water: #4a9fd0; --mp-2-petal: #ffb0c4;
-  --mp-3-ground: #e2b06e; --mp-3-ground-2: #d8a461; --mp-3-road: #fff0cc; --mp-3-road-2: #f0d7a2; --mp-3-edge: #8a5a34; --mp-3-leaf: #64a356; --mp-3-leaf-2: #478040; --mp-3-trunk: #8a5a34; --mp-3-water: #52b6bf; --mp-3-petal: #ff7a5c;
-  --mp-4-ground: #cddaf6; --mp-4-ground-2: #c0cff0; --mp-4-road: #a99be0; --mp-4-road-2: #9686d2; --mp-4-edge: #4a3f86; --mp-4-leaf: #7fb0b4; --mp-4-leaf-2: #5a8892; --mp-4-trunk: #4f4463; --mp-4-water: #8fd0f0; --mp-4-petal: #ffffff;
-  --mp-stone: #dfe4f4; --mp-stone-2: #a5afd2; --mp-roof: #d1495b; --mp-light: #fff2b0;
-  --mp-done: #7be3a8; --mp-done-2: #45b878; --mp-now: #ffd24a; --mp-now-2: #e0a82c; --mp-next: #c3cdf0; --mp-next-2: #93a0d4;
+ --mp-light: #fff2b0;
+  --mp-now: #ffd24a; --mp-now-2: #e0a82c; --mp-next-2: #93a0d4;
 
   /* the board looks the same in both themes */
   --sq-light: #e6eaf9;

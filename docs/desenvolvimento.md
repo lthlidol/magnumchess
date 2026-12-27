@@ -43,7 +43,8 @@ js/
     coach/             o professor
       coach.js         adversários da Torre, máquina adaptável, selos e motivo dos erros, desafio de nível, finais com objetivo
       notebook.js      Caderno do Magno: defeitos, semana, tarefa, boletim, sessões e Raio-X
-      tower.js         as duas Torres: adversários, pontos, cartas, fichas e regras dos andares
+      tower.js         as dez Torres: adversários, chefes, pontos, cartas, loja, graus e Subida da Semana
+      tower-old.js     regras das duas Torres de antes, só para terminar subidas já começadas
       cup.js           Campeonato: ritmos, preparação, rodadas, classificação e uso do relógio
       habit.js         meta do dia, missões e o que se ganha
     progress/          o que o jogador já fez
@@ -53,7 +54,7 @@ js/
       backup.js        exportar e restaurar
   screens/             telas, nas mesmas áreas do menu
     home/              Início e primeira visita
-    learn/             Estudar: aulas, curso (map.js desenha o mapa), Biblioteca, aberturas, glossário e Faculdade (college.js)
+    learn/             Estudar: aulas, curso (trilha em course-ui.js), Biblioteca, aberturas, glossário e Faculdade (college.js)
     practice/          Praticar: puzzles, desafios, Pensar (mind.js), reflexos, visualização, cálculo e laboratório
     play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
     progress/          Progresso: Caderno (notebook-ui.js), competências, diagnóstico, perfil e diário
@@ -97,6 +98,7 @@ node test/design.js
 node test/caderno.js
 node test/regressoes.js
 node test/maquina.js
+node test/torre.js           # com "motor sino nevoa", as lutas com esses chefes
 node test/biblioteca.js
 node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam entre si
 ```
@@ -108,6 +110,8 @@ O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para 
 `regressoes.js` guarda as falhas já corrigidas: identidade dos erros, duas abas, backup, trocas, motor que não responde. Falha nova corrigida ganha uma linha ali.
 
 `maquina.js` confere os níveis da máquina adaptável, o campeonato e que nenhum adversário da Torre aparece fora dela.
+
+`torre.js` confere os 60 adversários, as 26 cartas, a loja, os graus e as regras dos chefes. Também refaz as 36 lutas de `lutas.json`, gravadas entre máquinas, e mede quanto cada conjunto de cartas rende: o melhor não pode passar de três vezes a pontuação sem cartas.
 
 `caderno.js` confere as regras do Caderno, o backup dos dados novos, as posições de Pensar, as partidas e perguntas da Faculdade e a solução única de cada problema.
 

@@ -27,8 +27,8 @@ for (const [name, t] of [["escuro", dark], ["claro", light], ...looks.trim().spl
 
 for (const [k, v] of Object.entries(dark)) if (k.startsWith("cl-") || /^cd-[a-z]+$/.test(k)) assert(ratio(v, dark["mg-ink"]) >= 4.5, k);
 
-// map: numbers on the stops, and the ink of outlines and focus on every ground and road
-for (const [k, v] of Object.entries(dark)) if (/^mp-(done|now|next)$/.test(k) || /^mp-\d-(ground|road)$/.test(k)) assert(ratio(v, dark["mg-ink"]) >= 4.5, k);
+// trail: the ink of the icons on every disc
+for (const [k, v] of Object.entries(dark)) if (/^mp-(done|now|next-2|light)$/.test(k)) assert(ratio(v, dark["mg-ink"]) >= 4.5, k);
 
 // colours live in tokens.css only, and every var() exists
 const defined = new Set([...(tokens + read("css/style.css") + read("css/motion.css") + js.map((x) => x.code).join()).matchAll(/["'\s{;](--[\w-]+)["']?\s*[:,]/g)].map((m) => m[1]));
@@ -41,6 +41,9 @@ for (const { f, code } of js) assert(!/["'][^"']*#[0-9a-f]{6}\b/i.test(code), f 
 
 // what is typed or loaded is shown as text: no markup may be built from a value, except the board's own drawing
 for (const { f, code } of js) if (f !== "core/board.js") assert(!/(?:inner|outer)HTML\s*=(?!\s*"")|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(code), f + ": use textContent");
+const tags = [...html.matchAll(/<script src="([^"]+)" defer><\/script>/g)].map((m) => m[1]);
+for (const { f } of js) if (!/^(world\/listen)/.test(f)) assert(tags.includes("js/" + f), `js/${f} não é carregado pela página`);
+for (const f of tags) assert(fs.existsSync(__dirname + "/../" + f) && read("sw.js").includes(`"${f}"`), f + ": falta o arquivo ou o lugar em sw.js");
 assert(/Content-Security-Policy/.test(html) && !/<script(?![^>]*\bsrc=)/.test(html) && !/\son\w+=/.test(html), "script solto na página");
 
 // markup

@@ -8,7 +8,7 @@ global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { s
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
 const SOURCES = require("fs").readdirSync(__dirname + "/../js", { recursive: true }).sort((a, b) => a.startsWith("screens") - b.startsWith("screens")); // tower.js: the rules, not the screen
-for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "coach", "tower", "cup", "habit", "notebook", "library", "skills", "course", "compose", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
+for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "coach", "tower-old", "tower", "cup", "habit", "notebook", "library", "skills", "course", "compose", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -123,10 +123,21 @@ assert.throws(() => MC.parseBackup("oi"));
 const evil = MC.parseBackup(JSON.stringify({ app: "magnumchess", profile: { stats: { gamesPlayed: "<img>" }, lessons: { nope: true, valor: true }, elo: { r: "9" }, diary: [{ at: 1 }, null], diag: 3 },
   srs: { x: null }, mistakes: [{ id: "m", fen: "lixo", solution: ["e2e4"] }, { id: "n", fen: new Chess().fen(), solution: ["<b>"] }] }));
 // Torre in a backup: a climb is kept, and impossible values are not
-P.set("tower", { run: { t: "classica", floor: 3, fichas: 2, score: 900, cards: ["olho"], offer: null }, best: 3, score: 900, tops: 0 });
+P.set("tower", { run: { t: "classica", floor: 3, fichas: 2, score: 900, cards: ["olho"], offer: null }, best: 3, score: 900, tops: 0, grade: 1, medals: {} });
 assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, P.get().tower);
 P.set("tower", { run: { floor: 99 }, best: 99, score: -1, tops: "x" });
-assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, { run: null, best: 8, score: 0, tops: 0 });
+assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, { run: null, best: 5, score: 0, tops: 0, grade: 1, medals: {} });
+{ // a climb with the new rules, with everything it can hold, comes back whole; nonsense in it does not
+  const W = MC.tower, run = { ...W.newRun("baile", { base: 900, grade: 3, seed: "z" }), floor: 2, coins: 12, score: 1500, cards: ["cavalaria", "folego"], items: ["volta", "volta"], studies: { garfo: 2 }, marks: { n0: "dourado" }, pacts: { exposto: 2 }, pact: true, vet: 15, shop: { list: ["sino"], rolls: 1 } };
+  const week = { ...W.weekRun("2026-12-21"), offer: ["olho", "balanca"] }, box = (r, more) => ({ run: r, best: 2, score: 1500, tops: 0, grade: 3, medals: { 1: "Prata" }, ...more });
+  P.set("towers.baile", box(run)); P.set("towers.semana", box(week, { week: "2026-12-21", last: { week: "2026-12-14", at: "sino", score: 10, floor: 1, top: false, level: 500 } })); P.set("towerAt", "semana");
+  const back = () => MC.parseBackup(MC.makeBackup()).profile;
+  assert.deepEqual(back().towers, P.get().towers); assert.equal(back().towerAt, "semana");
+  P.set("towers.baile", box({ ...run, cards: ["x", "sino", "sino"], coins: -4, marks: { z9: "dourado", b0: "volta" }, studies: { nada: 3 }, fichas: 50, pacts: { volta: 1 } }));
+  const r = back().towers.baile.run; assert.deepEqual([r.cards, r.coins, r.marks, r.studies, r.fichas, r.pacts], [["sino"], 0, {}, {}, 3, {}]);
+  P.set("towers.baile", box({ ...run, order: [0, 0, 1, 2, 3] })); assert.equal(back().towers.baile.run, null);
+  P.set("towers", { tatica: P.get().towers.tatica }); P.set("towerAt", "classica");
+}
 P.reset();
 // near the player's rating, in every theme
 P.set("elo", { r: 800, n: 5 });

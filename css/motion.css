@@ -122,6 +122,8 @@ html.still :is(.mg-face, .mg-tail) { animation-play-state: paused; }
 /* Magno bows a little when he speaks; the words of a fight hit the board and leave */
 .bob .magno { animation: bob .3s steps(3); }
 @keyframes bob { 50% { translate: 0 -9px; } }
+.mini-card.act { animation: act 1.1s steps(8); z-index: 1; }
+@keyframes act { 0%, 60% { background: var(--mg-scarf); box-shadow: 0 0 0 3px var(--mg-scarf); } 20% { translate: 0 -5px; } }
 .callout.go { animation: slam 1.1s steps(8) both; }
 @keyframes slam { 0% { opacity: 1; scale: 2.2; } 18%, 75% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1; } }
 .floor.now .bot-face { animation: bob .4s steps(3) 2; }

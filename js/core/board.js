@@ -153,25 +153,25 @@
         else game.moves({ square: this.sel, verbose: true }).forEach((m) => targets.add(m.to));
       }
       const hang = new Set(this.hanging.map((h) => h.square));
+      const fog = this.opts.fog ? this.opts.fog() : null; // squares the player sees, when the rest is hidden
       const inCheck = this.lastMove && /[+#]$/.test(this.lastMove.san) ? game.turn() : ""; // only after a move: an exercise may ask who is in check
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const dr = this.flip ? 7 - r : r;
           const dc = this.flip ? 7 - c : c;
-          const cell = b[dr][dc];
-          const sq = MC.FILES[dc] + (8 - dr);
+          const sq = MC.FILES[dc] + (8 - dr), hidden = !!fog && !fog.has(sq), cell = hidden ? null : b[dr][dc];
           const d = document.createElement("div");
-          d.className = "sq " + ((dr + dc) % 2 === 0 ? "l" : "d");
+          d.className = "sq " + ((dr + dc) % 2 === 0 ? "l" : "d") + (hidden ? " fog" : "");
           d.dataset.sq = sq;
           const checked = !!cell && cell.type === "k" && cell.color === inCheck;
           if (checked) d.classList.add("incheck");
-          d.setAttribute("aria-label", MC.squareLabel(sq, cell) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (targets.has(sq) ? ", lance possível" : "") + (this.pre && this.pre.to === sq ? ", lance planejado" : ""));
+          d.setAttribute("aria-label", (hidden ? sq + ", na névoa" : MC.squareLabel(sq, cell)) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (targets.has(sq) ? ", lance possível" : "") + (this.pre && this.pre.to === sq ? ", lance planejado" : ""));
           if (this.pre && (this.pre.from === sq || this.pre.to === sq)) d.classList.add("pre");
           if (cell && this.movable(sq)) d.classList.add("mine");
           if (this.grab && this.grab.ghost && this.grab.sq === sq) d.classList.add("lifted");
           d.setAttribute("aria-pressed", this.sel === sq);
           if (this.sel === sq) d.classList.add("sel");
-          if (this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
+          if (!hidden && this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
           if (hang.has(sq)) d.classList.add("hang");
           if (this.hint === sq) d.classList.add("hintsq");
           if (this.marks.includes(sq)) d.classList.add("marked");
@@ -188,6 +188,7 @@
         }
       }
       MC.gridRestore(el, hadFocus);
+      if (fog) this.queue = []; // a move seen sliding would show what the fog hides
       MC.effects.watch(this);
     }
 

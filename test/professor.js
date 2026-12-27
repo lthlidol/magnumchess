@@ -4,7 +4,7 @@ const assert = require("assert");
 const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/cup", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sprites", "world/sound", "world/effects"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower", "study/coach/cup", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sprites", "world/sound", "world/effects"]) require(`../js/${f}.js`);
 const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles/puzzles-offline.json");
 MC.library = MC.library || { exById: {} };
 let seed = 7;
@@ -185,8 +185,8 @@ assert.equal(sum.all.length, 7);
 assert.deepEqual([sum.all[6].label, sum.all[5].label, sum.both.w.count[sum.all[6].label] >= 1], [sum.all[6].label, "capivarada", true]);
 assert(sum.both.w.acc > sum.both.b.acc);
 
-// Torre
-const W = MC.tower, start = new Chess().fen();
+// Torre with the rules of before (the new ones: test/torre.js)
+const W = MC.towerOld, start = new Chess().fen();
 let run = W.newRun(), f = W.fight(run);
 const play = (fen, san) => { const y = new Chess(fen), mv = y.move(san); assert(mv, san); const r = W.move(run, f, fen, mv); f = r.f; return r; };
 for (const m of ["e4", "d4", "Nf3"]) play(start, m);
@@ -232,7 +232,7 @@ assert.deepEqual(idea("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1", "O-O"), []);
   // the taste shows: with two equal moves, Tridente prefers the fork
   let n = 0; for (let i = 0; i < 500; i++) if (T.botMove(fen, [{ move: "d5f4", cp: 0 }, { move: "d5c7", cp: 0 }], { ...bots[1], casual: 0 }, rnd) === "d5c7") n++;
   assert(n > 350, "garfos: " + n);
-  P.set("towers.tatica", { run: { ...run, floor: 2 }, best: 2, score: 10, tops: 0 }); P.set("towerAt", "tatica");
+  P.set("towers.tatica", { run: { ...run, floor: 2 }, best: 2, score: 10, tops: 0, grade: 1, medals: {} }); P.set("towerAt", "tatica");
   const back = MC.parseBackup(MC.makeBackup()).profile;
   assert.deepEqual([back.towers, back.towerAt], [P.get().towers, "tatica"]);
 }

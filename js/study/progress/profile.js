@@ -5,14 +5,14 @@
   const DEFAULT = {
     name: "",
     // motion: true/false = chosen, null = follow the system. Sound stays off until the player accepts it
-    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho", trail: "plano" },
+    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho" },
     intro: null, // {at, exp}: first visit finished
     goal: 30, // XP wanted per day
     day: null, // {d: day, ...counters when it began}: what was done today is the difference
     hits: {}, // day -> true when the daily goal was reached
     test: null, // level test: {r, games: [{b: bot, s: score}], end}
-    tower: { run: null, best: 0, score: 0, tops: 0 }, // Torre: the climb going on (MC.tower.newRun), highest floor beaten, best score, times at the top
-    towers: { tatica: { run: null, best: 0, score: 0, tops: 0 } }, // the same for the other Torre
+    tower: { run: null, best: 0, score: 0, tops: 0, grade: 1, medals: {} }, // Torre Clássica: the climb going on (MC.tower.newRun), highest floor beaten, best score, times at the top, highest degree open, degree -> medal
+    towers: { tatica: { run: null, best: 0, score: 0, tops: 0, grade: 1, medals: {} } }, // the same for the others, once climbed; "semana" also has {week, last}
     freed: null, // looks whose opening was already announced: "board:feltro"
     cup: null, // campeonato going on or just finished (MC.cup.start)
     pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, { n: 0, w: 0, d: 0, l: 0, flag: 0, cups: 0, best: 0 }])), // games by time control: lost on time, campeonatos won, best place
@@ -57,6 +57,8 @@
       if (saved && !saved.evid) p.evid = p.libLog.map((e) => ({ at: e.at, id: e.ex, ok: e.ok, by: "lib" })).reverse();
       p.settings = Object.assign({}, DEFAULT.settings, p.settings);
       p.stats = Object.assign({}, DEFAULT.stats, p.stats);
+      // records of the Torres from when they had eight floors and no degrees
+      for (const t of [p.tower, ...Object.values(p.towers)]) if (!t.grade) Object.assign(t, { grade: t.tops ? 2 : 1, medals: {}, best: t.tops ? 6 : Math.min(5, t.best) });
       if (p.cup && p.cup.players.some((x) => x.id !== "voce" && !/^m[1-7]$/.test(x.id))) p.cup = null; // campeonato against the opponents of the Torre, from before the machines
       return p;
     } catch (e) {

@@ -236,7 +236,7 @@
     if (sum.all.length >= 20 && R.d.from === "revisao") { story(); MC.magno.close(); return; }
     const worst = Object.entries(sum.tags).sort((a, b) => b[1] - a[1])[0], shine = sum.both[human].count;
     const praise = shine.brilhante ? " Houve lance brilhante." : shine.otimo ? " Houve lance que só um atento acha." : "";
-    MC.magno.tell(redo.length ? `Precisão de ${sum.acc}%.${praise} O que mais pesou: ${MC.coach.TAGS[worst[0]].toLowerCase()}. Vamos lance a lance?` : `Precisão de ${sum.acc}% e nenhum erro grave.${praise} Suba o adversário na próxima.`,
+    MC.magno.tell((R.d.rule ? `Nesta luta valia a regra "${R.d.rule}"${R.d.extra ? ", e foi ela que decidiu" : ""}. A análise olha só o xadrez comum: leia os erros com esse desconto. ` : "") + (redo.length ? `Precisão de ${sum.acc}%.${praise} O que mais pesou: ${MC.coach.TAGS[worst[0]].toLowerCase()}. Vamos lance a lance?` : `Precisão de ${sum.acc}% e nenhum erro grave.${praise} Suba o adversário na próxima.`),
       { mood: redo.length ? "calmo" : "feliz", actions: [[keys().length ? "Ir aos momentos decisivos" : "Ver do começo", () => (keys().length ? nextKey() : go(1)), "primary"]] });
   };
 })(window.MC);

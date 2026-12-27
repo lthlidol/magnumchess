@@ -2,7 +2,7 @@
 const assert = require("assert"), fs = require("fs"), { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, document: { getElementById: () => null, documentElement: { setAttribute() {} } }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } } });
-for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower", "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/content/lessons", "study/progress/backup", "study/content/library", "study/content/course", "study/content/compose"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower", "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/content/lessons", "study/progress/backup", "study/content/library", "study/content/course", "study/content/compose"]) require(`../js/${f}.js`);
 const MC = window.MC, P = MC.profile, N = MC.notes, DAY = 86400000, NOW = new Date(2026, 5, 17, 12).getTime(); // a Wednesday
 const uci = (g, u) => g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" });
 const game = (at, tags = {}, more = {}) => ({ at, acc: 80, n: 30, ms: 1000, bad: 1, fast: 0, again: 0, flag: false, tags, phases: {}, res: 1, ...more });

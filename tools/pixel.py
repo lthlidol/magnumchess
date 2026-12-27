@@ -171,7 +171,7 @@ def magno_layers():
             "blink": {"s": path_dots(lens + moved(lens)), "#": path_dots(row(9) + moved(row(9)))}, "moods": moods}
 
 
-# ---- the opponents of the two Torres: left half of a 16x16 face, mirrored. # outline, a b c own colours, w white ----
+# ---- the opponents of the Torres (the 16 in play, then 44 still without a floor): left half of a 16x16 face, mirrored. # outline, a b c own colours, w white ----
 FACES = {
     "pingo": ".......# ......#a .....#aa ....#aaa ...#aaaa ..#aaaaa ..#aaaaa .#aaaaaa .#aawwaa .#aaw#aa .#aaaaaa .#abaaa# .#bbaaaa ..#bbbaa ...#bbbb ....####",
     "trote": "..##.... ..#a#... ..#aa### ..#aaacc ..#aaacc .#aaaacc .#aw#aac .#aw#aaa .#aaaaaa ..#aaaaa ..#aabbb ...#bbbb ...#b#bb ...#bbbb ....#b## .....###",
@@ -189,6 +189,50 @@ FACES = {
     "tunel": "...##### ..#aaaaa .#aaaaaa .#a##### .#a#wwww .#a#w##w .#a#w##w .#a#wwww .#a##### .#aaaaaa .#acca#b .#acca#b .#aaaaaa .####### ..#b#b#b .#######",
     "oferta": "..###... .#ccc#.. .#c##c#. ..#ccc#c ...####c ######## #aaaaa#c #aaaaa#c ######## .#aaaa#c .#a##a#c .#aw#a#c .#aaaa#c .#aa###c .#bbbb#c .#######",
     "tormenta": "....###. ...#aaa# ..#aaaaa .##aaaaa #aaaaaaa #aa##aaa #aaa##aa #aaaw#aa #aaaaaaa #bbaa### .#bbbbbb ..###### ...#cc#. ..#cc##. ..##c#.. ...##...",
+    "estaca": ".......# ......#a .....#aa ....#aaa ...#aaaa ..#aaaaa ..#a##aa ..#aw#aa ..#aaaaa ..#aaa## ..#aaaaa ..#bbbbb .####### #ccccccc #ccccccc ########",
+    "mirante": ".####... .#bb#... #aaaa### #aaaa#bb #aaaa#bb #aaaaaaa #aaaaaaa ######## #cccc### #cw#c#bb #cw#c#aa #cccc#aa ######aa ...#aa## ...#aaaa ...#####",
+    "cabrito": "..##.... .#cc#... .#c##... ..#cc### ..#ccaaa ##.#aaaa #a#aaaaa #aaa##aa .##aw#aa ..#aaaaa ..#aaaaa ...#abbb ...#ab#b ...#bbbb ....#aaa .....###",
+    "toco": "........ ..###### .#cccccc #cc###cc #cc#cc## #ccccccc ######## .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .#aaa### .#abaaaa #aabaaba #abbabba ########",
+    "bussola": "......## ......#b .....### ...##aaa ..#aaaac .#aaaaac .#a##aac .#aw#aac #aaaaaac #aaaaabb .#aaaabb .#aaaaab .#aa#### ..#aaaaa ...##aaa .....###",
+    "colina": ".......# ..#..#.c ..##.##c ..#cc#cc ..#ccccc ..###### ...#aaaa ..#aaaaa .#aa##aa .#aaaw#a .#aaaaaa #aaaaa## #abbaaaa #bbbbbaa #bbbbbbb ########",
+    "martelo": "........ ######## #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #aaa#### #bbbbbbb ######## .....#cc .....#cc .....#cc .....#cc .....#cc .....#cc .....###",
+    "vespa": "..#..... ...#.... ....#### ...#aaaa ..#a##aa ..#aw#aa ..#aaaaa ###aa### #cc#aaaa #cc#bbbb #cc#aaaa ###bbbbb ..#aaaaa ...#bbbb ....##aa ......##",
+    "carrilhao": "......## .....#cc .....#cc ....#### ...#aaaa ..#aaaaa ..#aaaaa .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .#aa#### .#aaaaaa #bbbbbbb ######## ......#c",
+    "lanterna": "....#### ...#.... ...#.### ....#ccc ...#cccc ..###### .#aaaaaa .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .#aaa### .#abbbbb ..###### ..#ccccc ..######",
+    "morcego": "........ ...#.... ...##... ...#c#.. ...#cc## ...#aaaa #..#aaaa ##.#a##a #b##aw#a #bb#aaaa #bbb#a## #bbb#aaw #b#b#aaa #..#b#aa ....#b## ......##",
+    "arapuca": ".#.#.#.# .#a#a#a# #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa ######## #w#w#w#w ##..#### ...#cccc ##.#cccc #w#w#### ######## #aaaaaaa #bbbbbbb ########",
+    "assombro": "....#### ..##aaaa .#aaaaaa .#aaaaaa #aaaaaaa #aa##aaa #aa##aaa #aaw#aaa #aaaaaaa #aaaaa## #aaaaa## #aaaaaaa #baaabaa #bb#abb# #b#.#b#. ##...#..",
+    "neblina": "........ .....### ....#aaa ..###aaa .#aaaaaa .#aaaaaa #aaaaaaa #aa##aaa #aaaw#aa #aaaaaaa #baaaaa# .#bbaaaa ..###### ........ ..bb.bbb .bbb..bb",
+    "broto": "..###... .#aaa#.. .#baaa#. ..#bbaa# ...###b# ......#b ..###### .#cccccc .#c##ccc .#cw#ccc .#cccccc ..#cc### ..#ccccc ...#cccc ...##### ........",
+    "tijolo": "........ ........ ######## #aaaaaaa #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #aaa#### #bbbbbbb ######## #aaa#aaa #aaa#aaa #bbb#bbb ######## ........",
+    "lagarta": ".#...... ..#..... ..#.#### ...#aaaa ..#aaaaa ..#a##aa ..#aw#aa ..#aaaaa ..#aaa## ...#aaaa .##bbbbb #bb##### #aaaaaaa #bbaabba #aaaaaaa ##.##.##",
+    "cupim": ".#...... ..#..#.. ...#.#.. ....#### ...#cccc ..#ccccc ..#c##cc ..#cw#cc #.#ccccc .##ccc## ..###### #.#aaaaa .##aaaaa ..#bbbbb #.#aaaaa .#######",
+    "casulo": "......## ......#c ......#c .....### ....#aaa ...#aabb ..#aaaaa ..#abbbb ..#a##aa ..#aw#aa ..#aaaaa ..#bbbaa ..#aaa## ...#abbb ....#aaa .....###",
+    "rainha": ".#....#. ..#....# ...#.#c# ...##cc# ...#cccc ...##### ..#aaaaa .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa ..#aa### ...#aaaa .##bbbbb #..#bbbb ..#.####",
+    "vela": ".......# ......#c .....#cc .....#cw .....#cc ......## ...##### ..#aaaaa ..#a##aa ..#aw#aa ..#aaaaa ..#aaa## ..#abaaa ..#bbaaa .####### #bbbbbbb",
+    "jabuti": "........ .....### ...##bbb ..#bbccb .#bbcccb .#bcccbb #bbccbbc ######## .#aaaaaa ..#aaaaa ..#a##aa ..#aw#aa ..#aaaaa ..#aaa## ##.#aaaa #a######",
+    "farol": ".....### ....#bbb ....#### c.c.#ccc ...##cww c.c.#ccc ....#### ...#aaaa ...##aaa ...#w#aa ...#aaaa ...#aa## ..#bbbbb ..#aaaaa ..#bbbbb .#######",
+    "ancora": "......## .....#c# ......## .####### .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .####### .....#aa ##...#aa #a#..#aa #aa#.#bb #baa##bb .#bbbbbb ..######",
+    "abaco": "######## #aaaaaaa #a#bb#bb #a#bb#bb ######## #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #aaaa### ######## #a#cc#cc #a#cc#cc ######## #aaaaaaa ########",
+    "ampulheta": "######## #bbbbbbb .####### .#aaaaaa .#a##aaa .#aw#aaa .#accccc ..#acccc ...#accc ....#acc ...#aaac ..#aaaac .#aaaccc .#aacccc ######## #bbbbbbb",
+    "mascara": "........ .#...#.. #b#.#b#. #bb##bb# .#bbbbbb ######## #aaaaaaa #aa###aa #aaw##aa #aaaaaaa .#aaaaaa .#aaaaaa ..#aaa## ...#aaaa ....#### ........",
+    "vitrola": "..###### .#aaaaaa #aabbbbb #aab#### #aabbbbb .#aaaaaa ..###### ......#b ######## #ccccccc #cc##ccc #ccw#ccc #ccccccc #cccc### #ccccccc ########",
+    "espelho": "....#### ..##bbbb .#bb#### .#b#aaaa #b#aaaaa #b#aaaac #b##aaaa #b#w#aaa #b#aaaaa #b#aaa## .#b#aaaa .#bb#### ..##bbbb ....#### ....#bbb ...#####",
+    "candelabro": ".#.....# #c#...#c #c#...#c #w#...#w #w#...#w #a####aa #aaaaaaa .####### ...#aaaa ..#aaaaa ..#a##aa ..#aw#aa ..#aaaaa ...#aa## ..#bbbbb .#######",
+    "luva": "......## ..##..#a .#aa#.#a .#aa#.#a .#aa###a ##.#aaaa #a##aaaa #aaaaaaa #aa##aaa #aaw#aaa .#aaaaaa .#aaaa## ..#aaaaa ..###### ..#ccccc ..######",
+    "leque": "....#### ..##abaa .#abaaba #abaabaa #baabaab ######## ..#ccccc ..#c##cc ..#cw#cc ..#ccccc ..#ccc## ...#cccc ....#### ...#bbbb ..#aaaaa ..######",
+    "migalha": "....##.. ..##aa#. .#aaaca# .#acaaaa #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #caaa### #aaaaaaa #baacaaa .#baaaac .#bbaaaa ..##bbbb ....#### ........",
+    "pimenta": ".......# ......#c .....#cc ...##ccc ..#ccccc .#acaaca .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .#aaa### ..#aaaaa ..#baaaa ...#baaa ....#bba .....###",
+    "queijo": ".......# .....##c ...##ccc .##ccccc #ccccccc ######## #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #bbaa### #bbaaaaa #aaaaabb #aaaaabb ######## ........",
+    "panela": "..c..c.. ...c..c. ..c..c.. ......## .####### .#bbbbbb ######## ###aaaaa #b#aaaaa #b#a##aa ###aw#aa ..#aaaaa ..#aaa## ..#aaaaa ..#bbbbb ...#####",
+    "cutelo": "######## #aaaaaaa #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #aaa#### #aaaaaaa #wwwwwww ######## .....#cc .....#cc .....#cc .....#cc .....#cc .....###",
+    "glutao": "....#### ..##aaaa .#aaaaaa #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #baa#### #aa#wwww #aa#cccc #aaa#### .#baaaaa .##wwwww ..#wwcww ...#wwww ....####",
+    "arauto": "....#### ..##aaaa .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .#aab### .#aaaaaa ..##aaaa ....#### .....#bb ..####aa .#ccc#aa .#ccc#aa .#cc##aa .##..###",
+    "estandarte": "......## ......#c ######## #ccccccc #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #aaaa### #aaaaaaa #baaaaaa #bbaaaa# #bbaa##. #bb##... ###..... ........",
+    "escudeiro": ".......# ......#c ......#c ...##### ..#aaaaa .#aaaaaa .#aaaaaa .####### .###w##a .####### .#aaa#a# .#aaa#a# .#aaaaaa ..#bbbbb ...#bbbb ....####",
+    "alquimista": "....#### ....#ccc ....#### .....#cc .....#cc ....#ccc ...#cccc ..#aaaaa .#aaaaaa #aa##aaa #aaw#aaa #aaaaaaa #aaaa### #baaaaaa .#bbbbbb ..######",
+    "carcereiro": "....#### ...#cccc ..#cc### ..#c#... ..#c#... ######## #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa #aaaaa## #aaaaa## #aaaaaa# #baaaaa# #bbbbbbb ########",
+    "monarca": "#..#...# #c#c#.#c #ccccccc #ccwcccb ######## .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .#wwwwww .#ww#### .#wwwwww #b#wwwww #bb#wwww #bbbb#ww ########",
 }
 # ---- the cards of the Torre: same rule as the faces. a colour of the kind of card, b its shade, c yellow, w light ----
 CARDS = {
@@ -200,7 +244,28 @@ CARDS = {
     "folego": ".......# ......#a ......#a .....#aa ..#..#aa .#a##aaa .#aaaaac #aaaaacc #aaaaacc #aaaaccw #baaccww #baaccww .#baccww .#bbaccw ..##bacc ....####",
     "embalo": ".......#######.. ......#cccccc#.. .....#cccccc#... .....#ccccc#.... ....#ccccc#..... ....#cccc######. ...#cccccccccc#. ...#aaaaaaacc#.. ...#####ccca#... .......#cca#.... ......#cca#..... ......#ca#...... .....#ca#....... .....#a#........ ....###......... ....#...........",
     "xeque": "........ .......# ......#c ##.....# #c#...#a #ac#.#aa #aac#aaa #aaaaaaa #aaaaa## #aaaaa#w #aaaaa#w #aaaaa## #bbbbbbb ######## ........ ........",
+    "estribo": "......## .....#cc .....#cc ......## .....#a# ....#aa# ...#aa#. ..#aa#.. ..#a#... .#aa#... .#a#.... .#a#.... .#a##### #aaaaaaa #bbbbbbb ########",
+    "corrente": "...##### ..#aaaaa .#aa#### .#a#.... .#a#..## .#a#.#cc .#aa##c# ..#aa#c# ...###c# ....#cc# .....#c# .....#c# .....#c# .....#cc ......## ........",
+    "sino": "......## .....#ww .....### ....#ccc ...#cccc ...#cwcc ..#ccwcc ..#ccccc ..#ccccc .#cccccc .#cccccc #aaaaaaa ######## .....#bb ......## ........",
+    "balanca": "......## .....#cc .####### #aaaaaaa .###.##a .#.#..#a #...#.#a #...#.#a #####.#a #ccc#.#a .###..#a ......#a ......#a ....###a ...#bbbb ...#####",
+    "ultimo": "######## #ccccccc ######## #aa#aa#w #aa#aa#w #aa#aa#w #aa#a#ww #aa#a#ww #aa#a#ww #aaa#www #aaa#www #ccc#www #aa#wwww #aa#wwww #bb#wwww ########",
+    "paciencia": "######## #aaaaaaa ######## .#wwwwww .#wccccc ..#wcccc ...#wccc ....#wcc ....#wwc ...#wwwc ..#wwwwc .#wwwccc .#wccccc ######## #bbbbbbb ########",
+    "colecionador": ".......# ......#c ......#c .....#cc ######cc #ccccccc .#cccccw ..#ccccw ..#ccccc ..#ccccc .#cccc#c .#cc##.# .###...# .#aaaaaa .#bbbbbb .#######",
+    "maratona": "......## .....#aa ......## ....#### ..##cccc .#ccwwww .#cwwwww #cwwwww# #cwwwww# #cwwwww# #cwwwwww #cwwwwww .#cwwwww .#ccwwww ..##cccc ....####",
+    "est-garfo": "######## #aaaaaaa #awwwwww #aww#ww# #aww#ww# #aww#ww# #aww#### #awwww## #awwwww# #awwwww# #awwwww# #awwwwww #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-cravada": "######## #aaaaaaa #awwwwww #aww#### #awww#cc #awww#cc #aww#ccc #aww#### #awwwww# #awwwww# #awwwww# #awwwwww #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-espeto": "######## #aaaaaaa #awwwww# #awww### #aww#bbb #awww### #awwwww# #awww### #aww#ccc #awww### #awwwww# #awwwww# #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-xeque": "######## #aaaaaaa #awwwwww #awwwww# #aww#w#c #aww#w#c #aww#c#c #aww#ccc #aww#ccc #aww#### #aww#ccc #aww#### #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-roque": "######## #aaaaaaa #awwwwww #aww##w# #aww#c#c #aww#ccc #awww#cc #awww#cc #awww#cc #aww#ccc #aww#### #awwwwww #aaaaaaa #bbbbbbb #ccccccc ########",
+    "est-promocao": "######## #aaaaaaa #awwwww# #awwww#c #awww#cc #aww#ccc #aww###c #awwww#c #awwww#c #awwww#c #awwww## #awwwwww #aaaaaaa #bbbbbbb #ccccccc ########",
+    "dourado": "....#### ..##cccc .#cccccc .#ccwwww #ccwcccc #ccwcccc #ccwcc## #ccwcc#a #ccwcc#a #ccwcc## #cccwccc #ccccwww .#cccccc .#bbbbbb ..##bbbb ....####",
+    "escolta": "######## #aaaaaaa #acccccc #accccww #accccww #accwwww #accwwww #accccww .#acccww .#acccww ..#acccc ..#aaccc ...#aacc ....#aac .....#aa ......##",
+    "veterano": ".#####.. .#aab#.. ..#aab#. ...#aab# ....#aab .....### ....#ccc ...#cccc ..#ccwcc ..#cwwcc ..#ccccc ..#ccccc ...#cccc ....#ccc .....### ........",
+    "promessa": ".####### #wwwwwww #wwwwwww ##wwwwww .#w##### .#wwwwww .#w##### .#wwwwww .#w##### .#wwwwww .#wwwwaa .#wwwaaa .#wwwabb ##wwwwaa #bbbbbbb ########",
+    "exposto": PIECES["k"].replace("o", "a").replace("=", "w"),
+    "penhor": PIECES["r"].replace("o", "a").replace("=", "w"),
 }
+CARDS["infantaria"] = CARDS["marcha"]  # the old name stays for climbs begun before
 # ---- icons: 12x12, same rule ----
 ICONS = {
     "search": "...####..... .##....##... .#......#... #........#.. #........#.. #........#.. #........#.. .#......##.. .##....####. ...####..### .........### ..........#.",
@@ -241,21 +306,11 @@ ICONS = {
 }
 
 
-# scenery of the course map, left half (the right one mirrors it): # outline, a main, b shade, c detail, w light. The last row is the ground
+# the box of pieces on the trail of the course, left half (the right one mirrors it): # outline, a body, b shade, c dark square, w light square
 SCENE = {
-    "arvore": "......## ....##aa ...#aaaa ..#aaaaa ..#aaaaa ..#aaabb ..#aabbb ...#bbbb ....#### .....#cc .....#cc ....#ccc ....####",
-    "pinheiro": ".......# ......#a .....#aa .....#a# ....#aab ...#aabb ..#aabbb ...##aab ...#aaab ..#aaabb .#aaabbb ..###### ......#c ......#c ......##",
-    "torre": "..##.##. ..#a##a# ..#aaaaa ..##aaaa ...#aaaa ...#aabb ...#abww ...#abww ...#aaaa ...#aaaa ...#aaa# ...#aa#c ...#aa#c ..##aa#c ..#bbb#c ..######",
-    "casa": ".......# ......#c .....#cc ....#ccc ...#cccc ..#ccccc .####### ..#aaaaa ..#aw#aa ..#aw#a# ..#aaa#b ..#bbb#b ..######",
-    "tenda": ".......# ......#a ......#a .....#aa .....#ab ....#aab ....#ab# ...#aab# ...#ab## ..#aab## ..#ab### .#aab### .#ab#### .#######",
-    "arbusto": ".....### ...##aaa ..#aaaaa .#aaaabb .#aabbbb ..######",
-    "pedra": "......## ....##aa ...#aaab ..#aaabb ..#abbbb ..######",
-    "cacto": "......## ......#a ...#..#a ..#a#.#a ..#a#.#a ..#aa##a ...#aaaa ....###a ......#b ......#b ......##",
-    "lampiao": "......## .....#ww .....#ww .....#ww ......## .......# .......# .......# .......# .......# ......#a .....###",
-    "cogumelo": ".....### ...##cwc ..#ccccc ..#cwccc ..###### .....#aa .....#ab .....###",
+    "caixa": ".######### #wwccwwccw #wwccwwccw #ccwwccwwc #ccwwccwwc ########## #aaaaaaaa# #aaaaaaaaw #aaaaaaaa# #aaaaaaaaa #bbbbbbbbb .#########",
+    "caixa-aberta": ".######### #wwccwwccw #ccwwccwwc ########## .###w##### .##www##ww ..##w##www .##www##ww ########## #aaaaaaaaa #aaaaaaaaa #aaaaaaaaa #bbbbbbbbb .#########",
 }
-CASTLE = """...........# ..........#c .........#cc ........#ccc .......#cccc .#.#.#..#aaa .#a#a#..#aaa .#aaa#..#aww .#aaa#..#aww .#aaa####aaa .#aaa#a#a#a#
-.#awa#aaaaaa .#awa#aaaaaa .#aaabaaaaaa .#aaabaawaaa .#aaabaawaaa .#aaabaaaaa# .#awabaaaa## .#awabaaaa## .#aaabaaaa## .#aaabaaaa## .#bbbbbbbb## .###########"""
 
 
 def scene(text):
@@ -305,7 +360,7 @@ def write_sprites():
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
                                         f"window.MC.MAGNO = {json.dumps(magno)};\n"
                                         f"window.MC.FACES = {json.dumps(faces)};\nwindow.MC.CARD_ART = {json.dumps(cards)};\n"
-                                        f"window.MC.SCENE = {json.dumps({k: scene(v) for k, v in {**SCENE, 'castelo': CASTLE}.items()})};\n")
+                                        f"window.MC.SCENE = {json.dumps({k: scene(v) for k, v in SCENE.items()})};\n")
     page = ROOT / "index.html"
     symbols = "".join(f'    <symbol id="i-{k}" viewBox="0 0 12 12"><path d="{path_of(grid(v, 12), "#")}"/></symbol>\n' for k, v in ICONS.items())
     page.write_text(re.sub(r"(  <svg hidden>\n).*?(  </svg>)", lambda m: m[1] + symbols + m[2], page.read_text(), count=1, flags=re.S))

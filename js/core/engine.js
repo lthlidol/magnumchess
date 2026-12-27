@@ -72,7 +72,7 @@
     worker.postMessage("ucinewgame");
     worker.postMessage("position fen " + req.fen);
     // with both, it stops at what comes first
-    worker.postMessage("go" + (req.depth || !req.movetime ? " depth " + (req.depth || 16) : "") + (req.movetime ? " movetime " + req.movetime : ""));
+    worker.postMessage("go" + (req.depth || !req.movetime ? " depth " + (req.depth || 16) : "") + (req.movetime ? " movetime " + req.movetime : "") + (req.only ? " searchmoves " + req.only.join(" ") : ""));
   }
 
   MC.engine = {

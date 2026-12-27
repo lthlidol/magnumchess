@@ -196,7 +196,7 @@
       [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],
     ]);
     MC.motion.balloons();
-    MC.motion.magnet(["hm-go", "cu-go", "cd-go", "ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "cp-train", "rx-go", "themeBtn", "menuBtn"].map($));
+    MC.motion.magnet(["hm-go", "cd-go", "ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "cp-train", "rx-go", "themeBtn", "menuBtn"].map($));
   }
 
   window.addEventListener("DOMContentLoaded", () => {

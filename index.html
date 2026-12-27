@@ -36,6 +36,7 @@
   <script src="js/study/progress/profile.js" defer></script>
   <script src="js/study/progress/srs.js" defer></script>
   <script src="js/study/coach/coach.js" defer></script>
+  <script src="js/study/coach/tower-old.js" defer></script>
   <script src="js/study/coach/tower.js" defer></script>
   <script src="js/study/coach/cup.js" defer></script>
   <script src="js/study/coach/habit.js" defer></script>
@@ -69,7 +70,6 @@
   <script src="js/screens/learn/listen.js" defer></script>
   <script src="js/screens/learn/library-ui.js" defer></script>
   <script src="js/screens/progress/skills-ui.js" defer></script>
-  <script src="js/screens/learn/map.js" defer></script>
   <script src="js/screens/learn/course-ui.js" defer></script>
   <script src="js/screens/learn/college.js" defer></script>
   <script src="js/screens/home/home.js" defer></script>
@@ -331,8 +331,9 @@
     <div class="board-col">
       <div class="hud" id="p-hud" hidden>
         <div class="side"><b id="p-name-me"></b><div class="life" role="img"><i id="p-life-me"></i></div></div>
-        <div class="tally"><b id="p-mult"></b><span id="p-points"></span></div>
+        <div class="tally"><b id="p-mult"></b><span id="p-points"></span><span class="goal" id="p-goal"></span></div>
         <div class="side foe"><span id="p-face"></span><b id="p-name-foe"></b><div class="life" role="img"><i id="p-life-foe"></i></div></div>
+        <div class="deck" id="p-deck" role="group" aria-label="Suas cartas" hidden></div>
       </div>
       <div class="clocks" id="p-clocks" hidden><span class="clock" id="p-clock-b">Pretas <b></b></span><span class="clock" id="p-clock-w">Brancas <b></b></span></div>
       <div class="board-stage"><div class="board" id="p-board"></div><svg class="arrow-layer" id="p-arrowLayer"></svg><div class="callout" id="p-callout" aria-hidden="true"></div><div class="resume" id="p-resume" hidden><h2>Partida em pausa</h2><p id="p-resumetext"></p><button class="primary" id="p-continue">Continuar de onde parou</button><button id="p-other">Começar outra</button></div></div>
@@ -343,9 +344,11 @@
       <div class="block" id="p-towerbox" hidden>
         <h2>Torre</h2>
         <p id="p-towerinfo"></p>
+        <p class="rule" id="p-rule"></p>
+        <p id="p-state" role="status"></p>
         <p class="gain" id="p-source" role="status"></p>
         <button id="p-towerout">Ver a torre</button>
-        <p class="note">Pontos = (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador. Na Torre da Tática, garfo, cravada, espeto, ataque descoberto e corredor também valem. Sair não perde a luta; desistir perde.</p>
+        <p class="note">Pontos = (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador. Garfo, cravada, espeto, ataque descoberto, corredor, xeque, roque e promoção valem bônus. Com peça solta, nenhuma carta pontua. Toque numa carta para ler o que ela faz. Sair não perde a luta; desistir perde.</p>
       </div>
       <div class="block" id="p-pacebox" hidden>
         <h2 id="p-pacename"></h2>
@@ -468,16 +471,17 @@
 
   <!-- ============ AULAS ============ -->
   <section class="section doc" id="tab-curso">
-    <header class="intro"><h1>Curso</h1><p id="cu-next"></p><button class="primary" id="cu-go">Continuar</button></header>
-    <div class="panel">
-      <div class="block trail">
-        <div class="lands" id="cu-tabs" role="group" aria-label="Etapas do curso"></div>
-        <div class="cu-view"><p class="note" id="cu-land"></p><button id="cu-view"></button></div>
-        <div class="map" id="cu-trail"></div>
-        <div class="ctrl"><button id="cu-skip" hidden>Já sei esta etapa: fazer a prova</button><button id="cu-more" hidden>Ir para a próxima etapa</button></div>
+    <h1 class="unseen">Curso</h1>
+    <div class="trilha">
+      <div class="trilha-top">
+        <select id="cu-stage" aria-label="Ir para a etapa"></select>
+        <span class="tally-item" id="cu-streak"></span><span class="tally-item" id="cu-stars"></span><span class="tally-item" id="cu-done"></span>
       </div>
-      <div class="block"><details id="cu-all"><summary>Ver tudo em lista</summary><div class="library" id="cu-stages"></div></details><p class="note" id="cu-end"></p></div>
+      <div id="cu-trail"></div>
+      <p class="note" id="cu-end"></p>
+      <details><summary>Ver tudo em lista</summary><div class="library" id="cu-stages"></div></details>
     </div>
+    <button class="icon-btn" id="cu-here" aria-label="Voltar para onde você está" hidden><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
   </section>
   <section class="section doc" id="tab-disciplina">
     <header class="intro"><h1 id="cd-name">Disciplina</h1><p id="cd-goal"></p></header>
@@ -931,11 +935,12 @@
 
   <!-- ============ TORRE ============ -->
   <section class="section doc two" id="tab-torre">
-    <header class="intro"><h1>Torre</h1><p>Oito adversários, um por andar, do mais fraco ao mais forte. Vença todos para chegar ao topo.</p></header>
+    <header class="intro"><h1>Torre</h1><p>Dez torres, cada uma com cinco adversários e um chefe de regra própria. Monte seu exército de cartas e chegue ao topo.</p></header>
     <div class="panel">
       <div class="block"><div class="chips" id="to-pick" role="group" aria-label="Qual Torre"></div><p class="note" id="to-about"></p></div>
       <div class="block" id="to-now"></div>
-      <div class="block" id="to-cardbox"><h2>Suas cartas</h2><ul class="tips" id="to-cards"></ul></div>
+      <div class="block"><p class="gain" id="to-say" role="status"></p></div>
+      <div class="block" id="to-cardbox"><h2>Suas cartas</h2><p class="note" id="to-slots"></p><ul class="tips" id="to-cards"></ul></div>
       <div class="block"><h2>Recordes</h2><p id="to-best"></p><button class="danger" id="to-quit">Desistir da subida</button></div>
     </div>
     <ol class="tower" id="to-floors" reversed aria-label="Andares, do topo à base"></ol>
