@@ -1,83 +1,147 @@
 # Funcionalidades
 
+O que cada tela faz, na ordem do menu. Para uma visita com imagens, veja o [README](../README.md).
+
+- [Início](#início): a porta de entrada, com o que fazer hoje.
+- [Estudar](#estudar): aprender uma ideia nova, com exemplo e exercício.
+- [Praticar](#praticar): repetir até reconhecer sozinho.
+- [Partida](#partida): jogar com o Magno ao lado.
+- [Torre](#torre): dez subidas com regras próprias.
+- [Campeonato](#campeonato): jogar com relógio.
+- [Análise, relatório e revisão](#análise-relatório-e-revisão): entender o que aconteceu na partida.
+- [Progresso](#progresso): ver onde você está e o que falta.
+- [Magno, som e aparência](#magno-som-e-aparência): o que dá vida às telas.
+- [Tabuleiro, teclado e endereços](#tabuleiro-teclado-e-endereços): vale em qualquer tela.
+- [Seus dados e funcionamento](#seus-dados-e-funcionamento): nada sai do seu aparelho.
+
+## Início
+
+A porta de entrada, com o que fazer hoje.
+
 - **Início:** duas entradas, Jogar (uma partida em um toque) e Estudar (o próximo passo do curso); uma sessão pronta de 5, 15 ou 30 minutos; o que volta para rever amanhã; uma posição de mate em 1 por dia, o caminho das disciplinas e o que rever.
+- **Hoje:** meta de XP, três missões e sequência de dias, no Início. Não há vidas nem castigo por faltar.
+- **Continuar de onde parou:** partida, luta da Torre, desafio do Magno e prova ficam guardados a cada lance ou resposta. Ao voltar, a tela oferece continuar, e o Início também. No Campeonato o relógio não para com a página fechada.
+
+## Estudar
+
+Aprender uma ideia nova, com exemplo e exercício.
+
 - **Curso:** uma trilha só, com 4 etapas, 16 disciplinas e todos os conceitos da Biblioteca em ordem: o que um tópico exige vem sempre antes dele. Cada disciplina termina em uma prova de até 10 questões, com uma tentativa em cada e aprovação com 70%. Nada fica trancado: quem já sabe a matéria pode ir direto à prova. O que for errado volta na revisão. Com as 16 aprovações, o diploma. A trilha abre onde o jogador está; a faixa fixa diz a disciplina, o menu do topo pula de etapa e a caixa de peças guarda os erros para rever. Uma linha de pontos dourados mostra o caminho feito e um peão marca o lugar do jogador; ao fechar uma parte ou passar numa prova, ele pula para o próximo disco. Cada etapa tem cor própria e, em telas largas, desenhos dos lados.
-- **Estudo de caso:** uma posição em 5 etapas, da visão ao plano (posições integradas de Desafios).
 - **Aulas:** 31 aulas interativas em trilha (Iniciante, Intermediário, Avançado, Estratégia e Finais). Os exercícios são resolvidos no tabuleiro, com dica em duas etapas; a maioria dos finais pode ser praticada contra o motor. O progresso fica em Configurações.
 - **Biblioteca:** 218 conceitos em seis módulos (Fundamentos, Táticas, Estratégia, Aberturas, Meio-jogo e finais, Pensamento e prática). Cada um traz definição, nome internacional, dificuldade, pré-requisitos, exemplo lance a lance no tabuleiro, erro comum, resumo e exercícios. Traz também o que cada livro estudado ensinou. Busca em português ou inglês e filtros por módulo, nível, tipo, peça e situação.
-- **Desafios:** 20 tipos de exercício (mate, garfo, cravada, melhor troca, único lance defensivo, padrão de final e outros), tirados da Biblioteca, dos exercícios de prática e dos puzzles offline.
-- **Posições integradas:** em Desafios, uma posição em 5 etapas (visão, padrão, decisão, cálculo e avaliação). No fim aparece em qual competência você travou.
-- **Contra o relógio:** opção em Desafios com 30 segundos a 2 minutos por exercício, conforme a dificuldade. Tempo esgotado conta como erro, e o resultado entra na nota de "Gestão de tempo".
+- **Exemplo seu:** um conceito da Biblioteca mostra uma posição sua em que ele faltou.
 - **Domínio de um conceito:** abrir a página não conta. É preciso acertar todos os exercícios dele de primeira em dois dias diferentes, e ele volta para revisão depois.
 - **Lance bom fora da resposta:** nos exercícios da Biblioteca o Stockfish confere o lance antes de marcar erro. Se ficar a até meio peão do melhor, você tenta de novo sem perder o acerto. Em "Meus erros", um lance assim resolve a posição.
-- **Caderno do Magno** (Progresso): o que se repete nas partidas analisadas (3 das últimas 10), plano da semana com três treinos, tarefa de casa conferida nas cinco partidas seguintes, erros aposentados (5 partidas sem o erro), boletim do mês contra o anterior, intenção e resultado dos lances, certeza e acerto, melhores jogadas e um cartão em imagem, feito no próprio aparelho.
-- **Fim de partida:** o motor analisa sozinho e o Magno diz uma observação e faz um convite. Sem erro grave, o convite é a revanche.
-- **Pensar** (Praticar): Pense em voz alta (ameaça, dois candidatos, resposta esperada), Tem golpe ou não?, Qual é o plano?, Agora você ensina, Aula particular, Você de antes (erros de um mês ou mais), Converter e resistir, Lance do mestre e Meu repertório (até 5 linhas de cada cor, com revisão espaçada).
-- **Quanta certeza você tem?:** aparece em cerca de um terço dos exercícios, é opcional e não muda a nota.
-- **Dica em três passos:** na Partida e nos Puzzles, primeiro uma pergunta, depois a peça, depois o lance.
-- **Raio-X** (Revisão): até 20 partidas públicas encerradas de xadrez comum, uma por vez. Dá para parar e continuar; as prontas não se repetem. Cada partida deixa no máximo dois exercícios. No fim, a etapa sugerida do Curso.
-- **Preparação para um rival** (Revisão): só as aberturas das últimas 50 partidas públicas de alguém.
-- **Relatório:** nas partidas da Revisão, você aponta onde acha que o jogo virou antes de ver o motor. Mostra o lance que saiu das aberturas conhecidas, permite jogar de novo dali e guardar a posição.
-- **Exemplo seu:** um conceito da Biblioteca mostra uma posição sua em que ele faltou.
-- **Adversários da Torre:** cada um lembra o retrospecto contra você. Só aparecem na Torre.
-- **Faculdade** (Estudar): 43 textos com pergunta (aulas magnas, jogadores, história, experimentos, perguntas abertas, computador e torneio), 16 problemas de mate em 2, mapa do conhecimento, caderno de estudos, reciclagem (seis questões dois meses depois da aprovação), especialização em finais de torre e mestrado. No mestrado o motor confere os lances; o texto, quem confere é o aluno.
-- **Laboratório:** além de montar posições, experimentos (mude um detalhe, preveja o efeito, o motor mede) e teste de problemas de mate em 1 ou 2, com aviso quando há mais de uma solução.
 - **Aberturas:** árvore navegável com 3865 linhas nomeadas e a ideia das 10 principais.
 - **Glossário:** termos de xadrez em português, com busca.
-- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Excelente/Bom/Imprecisão/Erro/Capivarada), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.
-- **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e abre o relatório da partida escolhida. Os seus erros viram puzzles.
+- **Faculdade** (Estudar): 43 textos com pergunta (aulas magnas, jogadores, história, experimentos, perguntas abertas, computador e torneio), 16 problemas de mate em 2, mapa do conhecimento, caderno de estudos, reciclagem (seis questões dois meses depois da aprovação), especialização em finais de torre e mestrado. No mestrado o motor confere os lances; o texto, quem confere é o aluno.
+
+## Praticar
+
+Repetir até reconhecer sozinho.
+
 - **Puzzles:** 4881 offline, 1146 deles abaixo de 800, em 20 temas (mates, garfo, cravada, desvio, atração, sacrifício, peça sem saída, zugzwang, finais e outros), com dificuldade de 400 a 2700. Por padrão vêm perto do seu Elo de treino e os ainda não vistos primeiro; a dificuldade também pode ser escolhida. Mais Online (lichess), Puzzles que errei, Erros das minhas partidas e Revisão espaçada (Leitner). Na revisão, um puzzle volta uma vez com as cores trocadas e outra como era: assim é preciso reconhecer a ideia, não lembrar o lance. Dicas graduais (casa → seta → solução).
-- **Magno, o professor:** recebe o jogador na primeira visita (nome, experiência, meta por dia e som). Na Partida e na luta da Torre tem lugar fixo: acima do tabuleiro no celular, ao lado dele no computador. Nas outras telas, flutua. Apresenta cada tela uma vez por visita e depois espera ser chamado: tocar nele traz uma dica do lugar ou repete a última pergunta. Em telas largas ele tem uma coluna só dele; nas outras, fica no canto. As dicas de cada tela têm voz gravada; as falas que mudam saem num murmúrio grave gerado na hora. Ler também essas em português é opcional e usa só vozes instaladas no aparelho.
-- **Desafio do Magno:** cinco partidas para estimar a força, sem dica e sem voltar lance. O adversário muda conforme o resultado; depois de 30 lances seus o motor decide pela posição. O Elo parcial aparece desde a primeira partida. É uma estimativa, não um Elo oficial.
+- **Temas explicados:** ao escolher um tema de puzzle, aparece uma frase sobre ele e o caminho para o Glossário.
+- **Puzzles e desafios feitos:** em Meu progresso, quantos você já fez, a porcentagem de acertos de primeira e os erros, separados em puzzles, desafios (com os exercícios da Biblioteca) e posições das suas partidas. Um puzzle feito em Desafios conta em Puzzles. Só é acerto o que sai de primeira e sem dica; sair no meio, depois de errar, conta como erro.
+- **Revisão dos erros:** o que você errou fica "a recuperar" até você acertar em outro dia; acertar no mesmo dia não basta. O botão "Rever erros" abre direto a fila. Puzzles online entram na contagem, mas não na fila, porque o site não guarda a posição.
+- **Desafios:** 20 tipos de exercício (mate, garfo, cravada, melhor troca, único lance defensivo, padrão de final e outros), tirados da Biblioteca, dos exercícios de prática e dos puzzles offline.
+- **Posições integradas (estudo de caso):** em Desafios, uma posição em 5 etapas (visão, padrão, decisão, cálculo e avaliação). No fim aparece em qual competência você travou.
+- **Contra o relógio:** opção em Desafios com 30 segundos a 2 minutos por exercício, conforme a dificuldade. Tempo esgotado conta como erro, e o resultado entra na nota de "Gestão de tempo".
+- **Treino por competência:** em Desafios, exercícios da competência escolhida na dificuldade em que você está.
+- **Pensar** (Praticar): Pense em voz alta (ameaça, dois candidatos, resposta esperada), Tem golpe ou não?, Qual é o plano?, Agora você ensina, Aula particular, Você de antes (erros de um mês ou mais), Converter e resistir, Lance do mestre e Meu repertório (até 5 linhas de cada cor, com revisão espaçada).
+- **Quanta certeza você tem?:** aparece em cerca de um terço dos exercícios, é opcional e não muda a nota.
+- **Reflexos:** cinco treinos curtos com recorde: Coordenadas, "Qual é a ameaça?", "Lance seguro?", Corrida (3 minutos) e Sem errar.
+- **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
+- **Cálculo:** resolva a linha inteira com o tabuleiro parado.
+- **Laboratório:** além de montar posições, experimentos (mude um detalhe, preveja o efeito, o motor mede) e teste de problemas de mate em 1 ou 2, com aviso quando há mais de uma solução.
+
+## Partida
+
+Jogar com o Magno ao lado.
+
 - **Partida:** a máquina adaptável, que sobe de nível quando você vence e desce quando você perde (vitória com dica ou lance desfeito não a deixa mais forte), ou o Stockfish com força (0 a 20) e estilo. O Campeonato e o Desafio do Magno usam a mesma máquina. Os mais fracos erram como gente: de vez em quando jogam sem pensar, e no resto escolhem lances próximos dos bons. Relógio opcional.
 - **Magno ensina durante a partida:** depois de cada lance ele diz para que o lance serve ou, se havia algo melhor, o que jogaria e por quê. Num erro sério ele para o relógio e pergunta o que você queria (ganhar uma peça, atacar o rei, se defender, melhorar uma peça ou "não sei dizer"). A resposta compara a sua intenção com o tabuleiro, mostra o que dá errado e dá a sugestão com o motivo. Voltar o lance marca a sugestão com uma seta, e outro lance bom também serve. Os motivos saem do que se vê no tabuleiro; quando nada explica o lance, ele diz isso. Só vale na partida livre: na Torre, no desafio de nível e no Campeonato ele não ajuda.
+- **Dica em três passos:** na Partida e nos Puzzles, primeiro uma pergunta, depois a peça, depois o lance.
+- **Fim de partida:** o motor analisa sozinho e o Magno diz uma observação e faz um convite. Sem erro grave, o convite é a revanche.
 - **Finais com objetivo:** sete posições (mates básicos, promoção, Lucena, oposição, Philidor) com meta e limite de lances, contra o Stockfish na força máxima.
-- **Relatório da partida:** precisão dos dois lados, gráfico clicável, tabela de selos, erros por fase e por tempo e o conceito para estudar. Serve às partidas daqui e às da Revisão. O gráfico se desenha aos poucos e para no lance que mais mudou a chance de vitória, também dito em texto. "Decisivo" pula para o próximo lance que mudou a partida, "Tentar de novo" volta à posição do erro e o motor confere a sua resposta, e "Refazer os erros" abre todos na ordem.
-- **Selos:** Brilhante (entrega material e a posição sustenta), Ótimo (único lance que mantinha a posição), Melhor, Excelente, Bom, Livro (abertura conhecida), Imprecisão, Chance perdida (o adversário tinha errado), Erro e Capivarada. São calculados aqui, com análise curta no aparelho; outros sites podem dar selos diferentes.
+- **Desafio do Magno:** cinco partidas para estimar a força, sem dica e sem voltar lance. O adversário muda conforme o resultado; depois de 30 lances seus o motor decide pela posição. O Elo parcial aparece desde a primeira partida. É uma estimativa, não um Elo oficial.
+- **Lance planejado:** na Partida e na Torre, durante a vez do adversário, faça o seu próximo lance; ele fica marcado e é jogado na sua vez. Se não for mais possível, é descartado e a tela avisa. Outro lance o substitui; Esc, ou um clique, cancela. Peão planejado até a última fileira vira dama. As casas oferecidas são as que a peça alcança agora, mais as diagonais do peão e as peças próprias que ela defende (arrastando até elas), sem opinião sobre o lance.
+
+## Torre
+
+Dez subidas com regras próprias.
+
 - **Torre:** dez torres de seis andares, com cinco adversários em ordem sorteada e um chefe. A força é o nível do jogador na máquina adaptável com -200, -100, 0, +75, +150 e +250, sem passar de 2000, e fica fixa durante a subida. Três torres começam abertas (todas, a partir do nível 1400) e cada topo abre mais uma. Empate não gasta ficha. A subida e a luta no meio ficam guardadas entre visitas. A tela mostra as torres no horizonte (escuras enquanto fechadas) e a escolhida como um prédio, com um adversário por janela; depois de uma vitória, a câmera sobe um andar.
+- **Adversários da Torre:** cada um lembra o retrospecto contra você. Só aparecem na Torre.
 - **Pontos da Torre:** (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador, e peça solta o zera. Golpes valem bônus em todas as torres. As metas são 500, 650, 800, 1000, 1300 e 1600.
 - **Chefes:** cada um muda uma regra: fundo embaralhado, relâmpago, rei no centro vence, terceiro xeque vence, névoa, dezesseis peões, corrida de peões, perder a dama perde, captura obrigatória (quem tem mais peças após 40 lances vence) e, na Coroa, um rodízio de três dessas regras a cada 10 lances. O relatório avisa quando a regra extra decidiu a luta. Na névoa, o leitor de tela diz quais casas estão escondidas, e o lance do adversário só aparece no fim.
 - **Cartas e loja:** 11 estilos (5 espaços), 6 estudos que sobem de nível, 3 reforços (um por peça), 3 pactos (um por subida, só no baú) e 3 ajudas (2 espaços). Bater a meta dá baú de três cartas; sem ela, duas. Moedas vêm da vitória, da meta, do chefe e do que foi guardado. A loja tem três ofertas, troca por 2 moedas (mais 1 a cada vez) e compra de volta pela metade. A cada lance que pontua, o placar conta a peça, cada carta na sua vez e o multiplicador, em até um segundo.
 - **Graus e medalhas:** do I ao V, cada grau soma força, relógio, menos fichas ou metas maiores. Chegar ao topo abre o seguinte. Bronze, prata e ouro saem com metade, a soma e uma vez e meia a soma das metas.
 - **Subida da Semana:** a torre, os adversários, os baús e as lojas saem da data de segunda-feira, iguais para todos, sem servidor. O cartão é desenhado no aparelho e salvo como imagem.
 - **Subidas antigas:** uma subida de oito andares começada antes termina com as regras de antes (`tower-old.js`).
-- **Como um lance é julgado:** pela chance de vitória que ele custou, não por peões. Cair de +9 para +7 não é erro; de +1 para -1 é.
+
+## Campeonato
+
+Jogar com relógio.
+
 - **Campeonato:** partidas com relógio em três ritmos, Normal (10 ou 5 minutos), Blitz (3) e Bullet (1), sem acréscimo. Cada ritmo tem conselhos, preparação com treinos do site, partida avulsa e histórico (resultados, derrotas no tempo, melhor colocação). O campeonato tem oito jogadores, você e sete máquinas de níveis próximos do seu, e cinco rodadas; ninguém enfrenta o mesmo rival duas vezes, e o desempate é a soma dos pontos dos rivais. As outras partidas da rodada são sorteadas conforme o Elo. O adversário divide o próprio tempo e também pode perder no relógio. Tempo esgotado vira empate se o outro lado só tem o rei, ou o rei e uma peça leve. Rodada abandonada conta como derrota. Os últimos segundos têm aviso sonoro, e no fim o Magno comenta o uso do tempo.
-- **Músicas:** quatro grooves da mesma família, em ré menor, gerados na hora. Cada um tem um motivo curto que volta, baixo fora do tempo e camadas que entram e saem a cada quatro compassos, para grudar sem cansar. Jogar é arrastada e maliciosa; Estudar, lenta e sem bateria; Praticar, leve, com acordes no contratempo; a Torre, insistente e mais rápida a cada andar. Na partida ela segue só o que se vê no tabuleiro: mais calma no final, sem melodia no xeque, outra harmonia para quem está com peças a mais ou a menos, mais rápida com pouco tempo. A avaliação do motor não entra, porque entregaria a resposta. Início e Progresso não têm música: são telas de leitura. As quatro soam no mesmo volume, medido como o ouvido percebe (norma BS.1770).
-- **Reflexos:** cinco treinos curtos com recorde: Coordenadas, "Qual é a ameaça?", "Lance seguro?", Corrida (3 minutos) e Sem errar.
-- **Hoje:** meta de XP, três missões e sequência de dias, no Início. Não há vidas nem castigo por faltar.
-- **Aparência:** sete estilos de peça, seis tabuleiros e sete fundos, em Configurações. Parte deles se ganha estudando, e cada torre vencida libera uma peça, um tabuleiro e um fundo. Quando algo é liberado, há faixa e som próprios, e o Magno aparece para contar. O fundo é desenhado em baixa resolução, pausa depois de 30 segundos sem uso e fica parado com as animações desligadas.
+
+## Análise, relatório e revisão
+
+Entender o que aconteceu na partida.
+
+- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, feedback de cada lance em palavras (Melhor/Excelente/Bom/Imprecisão/Erro/Capivarada), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.
+- **Relatório da partida:** precisão dos dois lados, gráfico clicável, tabela de selos, erros por fase e por tempo e o conceito para estudar. Serve às partidas daqui e às da Revisão. O gráfico se desenha aos poucos e para no lance que mais mudou a chance de vitória, também dito em texto. "Decisivo" pula para o próximo lance que mudou a partida, "Tentar de novo" volta à posição do erro e o motor confere a sua resposta, e "Refazer os erros" abre todos na ordem.
+- **Relatório na Revisão:** nas partidas da Revisão, você aponta onde acha que o jogo virou antes de ver o motor. Mostra o lance que saiu das aberturas conhecidas, permite jogar de novo dali e guardar a posição.
+- **Selos:** Brilhante (entrega material e a posição sustenta), Ótimo (único lance que mantinha a posição), Melhor, Excelente, Bom, Livro (abertura conhecida), Imprecisão, Chance perdida (o adversário tinha errado), Erro e Capivarada. São calculados aqui, com análise curta no aparelho; outros sites podem dar selos diferentes.
+- **Como um lance é julgado:** pela chance de vitória que ele custou, não por peões. Cair de +9 para +7 não é erro; de +1 para -1 é.
+- **Peça solta:** só é marcada quando a troca completa ganha material. Cravadas não entram na conta.
+- **Revisão:** busca suas partidas **públicas** por usuário (lichess ou chess.com, sem login) e abre o relatório da partida escolhida. Os seus erros viram puzzles.
 - **O que se repete:** em Revisão, o resumo das partidas analisadas: precisão média, fase e erro mais comuns, vitórias em posições ganhas, resistência nas perdidas e erros do adversário aproveitados.
-- **Diagnóstico:** cerca de 40 perguntas em 4 blocos medem as competências. A dificuldade se ajusta às respostas, dá para parar e continuar outro dia, e no fim saem pontos fortes, pontos a melhorar e por onde começar. Os hábitos de tempo e emoções entram como autoavaliação, sem mudar a nota.
-- **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
-- **Cálculo:** resolva a linha inteira com o tabuleiro parado.
-- **Puzzles e desafios feitos:** em Meu progresso, quantos você já fez, a porcentagem de acertos de primeira e os erros, separados em puzzles, desafios (com os exercícios da Biblioteca) e posições das suas partidas. Um puzzle feito em Desafios conta em Puzzles. Só é acerto o que sai de primeira e sem dica; sair no meio, depois de errar, conta como erro.
-- **Revisão dos erros:** o que você errou fica "a recuperar" até você acertar em outro dia; acertar no mesmo dia não basta. O botão "Rever erros" abre direto a fila. Puzzles online entram na contagem, mas não na fila, porque o site não guarda a posição.
-- **Meu progresso:** nível, sequência de dias, calendário com os dias de estudo e as folgas usadas, fraquezas por tema, Elo de treino (estimativa pelos exercícios, não é Elo oficial) e 20 conquistas, cada uma com o seu ícone e o quanto falta. Onde ainda não há nada feito, aparece um convite em vez de zeros.
-- **Configurações:** nome, meta, tema, animações, som, aparência, backup e apagar dados.
+- **Erros da Revisão:** a tela diz se o usuário não existe, se o site pediu uma pausa, se demorou demais ou se falta internet. O Chess.com esconde do navegador que o usuário não existe; nesse caso a mensagem pede para conferir o nome e a internet.
+- **Raio-X** (Revisão): até 20 partidas públicas encerradas de xadrez comum, uma por vez. Dá para parar e continuar; as prontas não se repetem. Cada partida deixa no máximo dois exercícios. No fim, a etapa sugerida do Curso.
+- **Preparação para um rival** (Revisão): só as aberturas das últimas 50 partidas públicas de alguém.
+
+## Progresso
+
+Ver onde você está e o que falta.
+
+- **Caderno do Magno** (Progresso): o que se repete nas partidas analisadas (3 das últimas 10), plano da semana com três treinos, tarefa de casa conferida nas cinco partidas seguintes, erros aposentados (5 partidas sem o erro), boletim do mês contra o anterior, intenção e resultado dos lances, certeza e acerto, melhores jogadas e um cartão em imagem, feito no próprio aparelho.
 - **Competências:** as 15 habilidades do xadrez em quatro níveis, com nota de 0 a 100, etapas (Aprender, Reconhecer, Aplicar, Dominar), gráfico de evolução, metas e a próxima atividade com o motivo dela. Em "Gestão de tempo" e "Psicologia" a nota mede decisões em exercícios, não o seu comportamento nas partidas nem o seu estado emocional. Ao lado da nota aparecem fatos das suas partidas analisadas (tempo médio, erros apressados, erros em sequência), que não entram nela.
-- **Treino por competência:** em Desafios, exercícios da competência escolhida na dificuldade em que você está.
+- **Diagnóstico:** cerca de 40 perguntas em 4 blocos medem as competências. A dificuldade se ajusta às respostas, dá para parar e continuar outro dia, e no fim saem pontos fortes, pontos a melhorar e por onde começar. Os hábitos de tempo e emoções entram como autoavaliação, sem mudar a nota.
+- **Meu progresso:** nível, sequência de dias, calendário com os dias de estudo e as folgas usadas, fraquezas por tema, Elo de treino (estimativa pelos exercícios, não é Elo oficial) e 20 conquistas, cada uma com o seu ícone e o quanto falta. Onde ainda não há nada feito, aparece um convite em vez de zeros.
 - **Diário:** anotações de estudo.
-- **Busca:** a lupa do topo encontra telas, aulas, conceitos, competências, aberturas e termos.
-- **Continuar de onde parou:** partida, luta da Torre, desafio do Magno e prova ficam guardados a cada lance ou resposta. Ao voltar, a tela oferece continuar, e o Início também. No Campeonato o relógio não para com a página fechada.
-- **Zerar com volta:** zerar o progresso ou restaurar um backup guarda uma cópia por 7 dias, que o botão Desfazer traz de volta.
-- **Temas explicados:** ao escolher um tema de puzzle, aparece uma frase sobre ele e o caminho para o Glossário.
-- **Backup:** baixa e restaura todo o progresso em um arquivo JSON (Configurações).
-- **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
-- **Mover:** arrastar, clicar ou teclado, em qualquer tabuleiro.
-- **Lance planejado:** na Partida e na Torre, durante a vez do adversário, faça o seu próximo lance; ele fica marcado e é jogado na sua vez. Se não for mais possível, é descartado e a tela avisa. Outro lance o substitui; Esc, ou um clique, cancela. Peão planejado até a última fileira vira dama. As casas oferecidas são as que a peça alcança agora, mais as diagonais do peão e as peças próprias que ela defende (arrastando até elas), sem opinião sobre o lance.
-- **Setas e círculos:** botão direito, arrastando ou parado. Somem no próximo lance.
-- **Teclado:** no tabuleiro, setas andam pelas casas e Enter escolhe a peça e o destino. Cada casa tem rótulo para leitor de tela.
-- **Endereços:** cada tela tem o seu (`#puzzles`, `#analise`), então links e o botão Voltar funcionam.
+- **Configurações:** nome, meta, tema, animações, som, aparência, backup e apagar dados.
+
+## Magno, som e aparência
+
+O que dá vida às telas.
+
+- **Magno, o professor:** recebe o jogador na primeira visita (nome, experiência, meta por dia e som). Na Partida e na luta da Torre tem lugar fixo: acima do tabuleiro no celular, ao lado dele no computador. Nas outras telas, flutua. Apresenta cada tela uma vez por visita e depois espera ser chamado: tocar nele traz uma dica do lugar ou repete a última pergunta. Em telas largas ele tem uma coluna só dele; nas outras, fica no canto. As dicas de cada tela têm voz gravada; as falas que mudam saem num murmúrio grave gerado na hora. Ler também essas em português é opcional e usa só vozes instaladas no aparelho.
+- **Magno no celular:** fica só o rosto; uma marca amarela avisa que ele tem algo a dizer, e o toque abre. Só abre sozinho o que você pediu ou o que precisa de resposta. A fala some no primeiro toque fora dela; uma pergunta sobe a tela para não cobrir o tabuleiro.
+- **Músicas:** quatro grooves da mesma família, em ré menor, gerados na hora. Cada um tem um motivo curto que volta, baixo fora do tempo e camadas que entram e saem a cada quatro compassos, para grudar sem cansar. Jogar é arrastada e maliciosa; Estudar, lenta e sem bateria; Praticar, leve, com acordes no contratempo; a Torre, insistente e mais rápida a cada andar. Na partida ela segue só o que se vê no tabuleiro: mais calma no final, sem melodia no xeque, outra harmonia para quem está com peças a mais ou a menos, mais rápida com pouco tempo. A avaliação do motor não entra, porque entregaria a resposta. Início e Progresso não têm música: são telas de leitura. As quatro soam no mesmo volume, medido como o ouvido percebe (norma BS.1770).
 - **Efeitos:** em qualquer tabuleiro a peça desliza, a capturada se parte, o rei em xeque fica marcado e, no mate, cai. Na Partida, na Torre e na Análise, a peça que passa a ficar ameaçada treme; o som de ameaça só toca, na Partida e na Torre, quando ela é sua. Início e fim de partida, aula, tópico, prova, etapa e bloco do diagnóstico têm uma faixa curta, com som, que não bloqueia o clique. A entrada do chefe da Torre, a contagem de pontos, a chegada ao próximo disco e o desenho do gráfico duram no máximo dois segundos, e um toque ou uma tecla pula. O Magno entra e sai com animação. Durante provas e no diagnóstico, o som é o mesmo para certo e errado. Os sons se ligam em "Voz do Magno e efeitos sonoros", em Configurações.
 - **Animações:** seguem a preferência do sistema ("reduzir movimento" começa desligado). Para mudar, use Ações rápidas (o raio do topo) ou Configurações.
-- **Ações sem volta** (zerar progresso, restaurar backup) exigem segurar o botão. Por leitor de tela, são dois cliques.
-- **Motor sem resposta:** se o Stockfish falhar ou ficar 15 segundos em silêncio, o relógio para e um aviso oferece "Tentar de novo".
-- **Duas abas:** o que uma aba salva passa a valer na outra.
-- **Peça solta:** só é marcada quando a troca completa ganha material. Cravadas não entram na conta.
-- **Endereços:** as áreas e seções do menu são links: abrem em nova aba e podem ser copiados. Endereço que não existe mostra "Página não encontrada". Aulas, aberturas, biblioteca, glossário e privacidade também têm uma página de texto com endereço próprio, para buscadores.
-- **Seus dados:** "Zerar progresso" mantém diário, nome e preferências; "Apagar todos os meus dados" remove tudo, também em outras abas abertas. O Início lembra do backup quando há 200 XP ou mais fora dele e já se passaram duas semanas do último.
-- **Magno no celular:** fica só o rosto; uma marca amarela avisa que ele tem algo a dizer, e o toque abre. Só abre sozinho o que você pediu ou o que precisa de resposta. A fala some no primeiro toque fora dela; uma pergunta sobe a tela para não cobrir o tabuleiro.
-- **Erros da Revisão:** a tela diz se o usuário não existe, se o site pediu uma pausa, se demorou demais ou se falta internet. O Chess.com esconde do navegador que o usuário não existe; nesse caso a mensagem pede para conferir o nome e a internet.
+- **Aparência:** sete estilos de peça, seis tabuleiros e sete fundos, em Configurações. Parte deles se ganha estudando, e cada torre vencida libera uma peça, um tabuleiro e um fundo. Quando algo é liberado, há faixa e som próprios, e o Magno aparece para contar. O fundo é desenhado em baixa resolução, pausa depois de 30 segundos sem uso e fica parado com as animações desligadas.
 
-Todo o progresso fica no `localStorage` do navegador: não sincroniza entre aparelhos e some se os dados do site forem apagados. Para levar a outro aparelho, use o backup.
+## Tabuleiro, teclado e endereços
+
+Vale em qualquer tela.
+
+- **Mover:** arrastar, clicar ou teclado, em qualquer tabuleiro.
+- **Setas e círculos:** botão direito, arrastando ou parado. Somem no próximo lance.
+- **Teclado:** no tabuleiro, setas andam pelas casas e Enter escolhe a peça e o destino. Cada casa tem rótulo para leitor de tela.
+- **Busca:** a lupa do topo encontra telas, aulas, conceitos, competências, aberturas e termos.
+- **Endereços:** cada tela tem o seu (`#puzzles`, `#analise`), então links e o botão Voltar funcionam. As áreas e seções do menu são links: abrem em nova aba e podem ser copiados. Endereço que não existe mostra "Página não encontrada". Aulas, aberturas, biblioteca, glossário e privacidade também têm uma página de texto com endereço próprio, para buscadores.
+
+## Seus dados e funcionamento
+
+Nada sai do seu aparelho.
+
+- **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
+- **Backup:** baixa e restaura todo o progresso em um arquivo JSON (Configurações).
+- **Seus dados:** "Zerar progresso" mantém diário, nome e preferências; "Apagar todos os meus dados" remove tudo, também em outras abas abertas. O Início lembra do backup quando há 200 XP ou mais fora dele e já se passaram duas semanas do último.
+- **Zerar com volta:** zerar o progresso ou restaurar um backup guarda uma cópia por 7 dias, que o botão Desfazer traz de volta.
+- **Ações sem volta** (zerar progresso, restaurar backup) exigem segurar o botão. Por leitor de tela, são dois cliques.
+- **Duas abas:** o que uma aba salva passa a valer na outra.
+- **Motor sem resposta:** se o Stockfish falhar ou ficar 15 segundos em silêncio, o relógio para e um aviso oferece "Tentar de novo".

@@ -2,6 +2,18 @@
 
 Sem etapa de build e sem dependências para instalar: HTML, CSS e JavaScript direto.
 
+## Regras do projeto
+
+- **Funciona sem internet, sem conta e sem custo.** Nada pago, nenhum rastreio, nenhum serviço que o estudo exija.
+- **Cada pasta tem um assunto.** Regra de estudo fica em `js/study`, tela em `js/screens`, na mesma área do menu.
+- **Toda mudança leva a documentação junto,** no mesmo commit: `README.md`, `docs/funcionalidades.md` e, se a tela mudou, a imagem dela.
+- **Nada vai para a `main` sem `tools/conferir.sh`.** Falha corrigida ganha uma linha em `test/regressoes.js`.
+- **Release** só quando combinada, com notas em português, separadas por assunto.
+- **O tom é de professor bem-humorado.** Sem culpa por faltar, sem vidas, sem ligas.
+- **Outros jogos e sites inspiram, mas não se copiam** código, arte nem texto. Livro estudado vira ideia com texto próprio; o arquivo dele nunca entra aqui.
+- **Efeito comum até um segundo, raro até dois,** sempre com pulo e desligado junto com as animações.
+- **Senhas, chaves e dados pessoais** não entram no repositório.
+
 ## Rodar
 
 Abrir o `index.html` por `file://` não carrega o WebAssembly. Sirva por HTTP e abra `http://localhost:8000`:
@@ -68,11 +80,13 @@ data/
 assets/
   audio/magno/         gravações das dicas (geradas por tools/voz.py)
   fonts/  icons/       gerados por tools/pixel.py
+  social.png           imagem de divulgação
 vendor/                código de terceiros, sem alteração: Stockfish (GPL) e chess.js (BSD-2-Clause)
 test/                  testes em Node
-tools/                 geradores (desenhos, voz e páginas), conferir.sh e bibliotecas.sh
+tools/                 geradores (desenhos, voz, exercícios e páginas), conferir.sh e bibliotecas.sh
 aulas/ aberturas/ biblioteca/ glossario/ privacidade/  sitemap.xml   gerados por tools/paginas.js
-docs/                  esta documentação e as imagens do README
+docs/                  esta documentação
+  img/                 telas (.png) e desenhos do README (.svg, gerados por tools/pixel.py)
 ```
 
 Arquivo novo do site precisa de uma linha em `sw.js` (lista offline) e, se for script, uma em `index.html`. As gravações entram sozinhas, por `vozes.json`.
@@ -165,6 +179,6 @@ A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta a
 - Botão é contornado por padrão. `.primary` só para a ação principal da tela, e só quando ela é o próximo passo: "Novo puzzle" fica amarelo depois da resposta; `.danger` para o que não tem volta.
 - Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. O lado do tabuleiro sai de uma conta só (`--board`, em `style.css`), igual para todas; acima de 960 px, o que não cabe rola dentro do painel, não a página; a exceção é o Início, que rola inteiro. O que fazer agora (`.status` ou `.ask`) fica acima do tabuleiro. Só a luta e a partida com relógio têm `--chrome` maior. Cada uma abre com `.intro` (título e propósito).
 - A letra de pontos (Magnum Pixel) fica em títulos curtos e números, nunca em frases, sempre em múltiplos de 10 px, senão borra. Botões e rótulos usam a letra monoespaçada do sistema; texto de leitura, a letra comum do sistema.
-- Letra, peças (16x16), Magno (24x24), adversários e ícones (16x16 e 12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Só o ícone do aplicativo precisa do Pillow.
+- Letra, peças (16x16), Magno (24x24), adversários e ícones (16x16 e 12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Os desenhos do README saem do mesmo lugar, com os nomes das torres e dos chefes lidos de `tower.js`. Só o ícone do aplicativo precisa do Pillow.
 - Ícones se usam pelos `<symbol>` no começo do `index.html`, só onde ajudam a achar a ação: áreas do banner, controles do tabuleiro e ritmos. Abas e textos ficam sem; peças, por `MC.piece`.
 - Até 860 px a navegação desce para o rodapé; a partir de 960 px o painel fica ao lado do tabuleiro.

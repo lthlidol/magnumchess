@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pixel art of the site: python3 tools/pixel.py (needs Pillow for the app icons).
-Writes assets/fonts/magnum-pixel.ttf, js/world/sprites.js, icons/*.png, docs/img/banner.svg and the <symbol> list of index.html."""
+Writes assets/fonts/magnum-pixel.ttf, js/world/sprites.js, assets/icons/*.png, the drawings of the README (docs/img/*.svg, docs/img/icones) and the <symbol> list of index.html."""
 import json, re, struct
 from pathlib import Path
 
@@ -412,6 +412,51 @@ def write_banner():
     (ROOT / "docs/img/banner.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" shape-rendering="crispEdges" role="img" aria-label="MagnumChess">' + "".join(out) + "</svg>\n")
 
 
+def write_docs():
+    """Drawings of the README: the ten Torres, their bosses, a strip between sections and one tile for each heading."""
+    css = (ROOT / "css/tokens.css").read_text()
+    tone = lambda name: re.search(rf"--{name}: (#\w{{6}})", css)[1]
+    letters, out = glyphs(), ROOT / "docs/img"
+    path = lambda d, fill, at="": f'<path fill="{tone(fill)}"{at and f" transform={chr(34)}{at}{chr(34)}"} d="{d}"/>'
+    save = lambda name, w, h, label, body, x=0: (out / name).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} 0 {w} {h}" shape-rendering="crispEdges" ' + (f'role="img" aria-label="{label}">' if label else 'aria-hidden="true">') + "".join(body) + "</svg>\n")
+
+    def word(text, middle, top, fill):
+        dots, x = set(), 0
+        for c in text:
+            shape, wide = letters[ord(c)]
+            dots |= {(x + a, 6 - b) for a, b in shape}
+            x += wide
+        return path(path_dots(dots), fill, f"translate({middle - (x - 1) // 2} {top})")
+
+    rules = (ROOT / "js/study/coach/tower.js").read_text()
+    towers = [(k, name, re.findall(r'who\("(\w+)", "([^"]+)"', rules[at:rules.index("\n    ] }", at)])[-1])
+              for at, k, name in [(m.start(), m[1], re.sub(r"Torre (d[aeo] )?", "", m[2])) for m in re.finditer(r'^    (\w+): \{ name: "(Torre [^"]+)"', rules, re.M)]]
+    assert len(towers) == 10
+    night, ground = [path("M-12 0h384v70H-12z", "bg")], path("M-12 45h384v2H-12z", "line")
+    stars = path(path_dots((x * 53 % 360, x * 17 % 24 + 2) for x in range(26)), "text-2")
+    row = [*night, stars]
+    for i, (k, name, _) in enumerate(towers):
+        art = scene(SKYLINE[k])
+        at = f"translate({36 * i + 2} {45 - 2 * art['size'][1]}) scale(2)"
+        row += [path(art[c], fill, at) for c, fill in (("a", "tw-" + k), ("b", "tw-" + k), ("c", "mg-scarf"), ("w", "tw-lit")) if art[c]]
+    # the names take two lines in turn, so that none touches the next
+    save("torres.svg", 384, 70, "As dez torres: " + ", ".join(n for _, n, _ in towers), [*row, ground] + [word(n, 36 * i + 18, 50 if i % 2 == 0 else 60, "text") for i, (_, n, _) in enumerate(towers)], -12)
+
+    row = night[:]
+    for i, (_, _, (who, name)) in enumerate(towers):
+        g = grid(" ".join(r + r[::-1] for r in FACES[who].split()), 16)
+        at = f"translate({36 * i + 2} 8) scale(2)"
+        row.append(path("M0 0h16v16H0z", "surface-2", at))
+        row += [path(path_of(g, c), {"#": "mg-ink", "w": "pc-white"}.get(c, f"bt-{who}-{c}"), at) for c in "#abcw" if path_of(g, c)]
+        row.append(word(name.split()[-1].split("-")[-1], 36 * i + 18, 46 if i % 2 == 0 else 57, "text"))
+    save("chefes.svg", 384, 70, "Os dez chefes: " + ", ".join(w[1] for _, _, w in towers), row, -12)
+
+    save("faixa.svg", 400, 8, "", [path("M0 0h400v8H0z", "sq-dark"), path("".join(f"M{x} {y}h4v4h-4z" for y in (0, 4) for x in range(y, 400, 8)), "sq-light")])
+    (out / "icones").mkdir(exist_ok=True)
+    for name, icon in {"estudar": "book", "praticar": "target", "jogar": "swords", "progresso": "chart", "torre": "tower", "campeonato": "trophy", "professor": "cap", "tabuleiro": "pawn", "dados": "lock", "computador": "bolt"}.items():
+        save(f"icones/{name}.svg", 16, 16, "", [path("M1 0h14v1h1v14h-1v1h-14v-1h-1v-14h1z", "bg"), path(path_of(grid(ICONS[icon], 12), "#"), "accent", "translate(2 2)")])
+
+
 def write_icons():
     from PIL import Image
     css = (ROOT / "css/tokens.css").read_text()
@@ -438,4 +483,5 @@ if __name__ == "__main__":
     write_font(ROOT / "assets/fonts/magnum-pixel.ttf")
     write_sprites()
     write_banner()
+    write_docs()
     write_icons()

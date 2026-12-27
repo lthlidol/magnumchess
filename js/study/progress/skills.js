@@ -1,6 +1,6 @@
 "use strict";
 // The 15 competencies: evidence, score, stages, goals and recommendations. No screen code here.
-// Every number comes from answers kept in the profile (`evid`); the method is described in the README.
+// Every number comes from answers kept in the profile (`evid`); the method is described in docs/competencias.md.
 (function (MC) {
   const DAY = 86400000;
   const MIN = 5, PROOF = { items: 12, days: 3, gap: 7, score: 70 };
