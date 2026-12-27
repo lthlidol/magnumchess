@@ -5,7 +5,7 @@
   const DEFAULT = {
     name: "",
     // motion: true/false = chosen, null = follow the system. Sound stays off until the player accepts it
-    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho", trail: "plano" },
+    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho" },
     intro: null, // {at, exp}: first visit finished
     goal: 30, // XP wanted per day
     day: null, // {d: day, ...counters when it began}: what was done today is the difference

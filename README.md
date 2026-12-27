@@ -11,9 +11,9 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 São 16 disciplinas em 4 etapas, no ritmo de cada um. Cada uma tem tópicos com exemplo no tabuleiro, passo a passo, vários exercícios e uma prova. O peão anda uma casa por aprovação, até virar dama.
 
-O Curso abre como um plano de estudos: os temas pelo nome, o tempo estimado e o próximo passo. Um botão troca o plano por um mapa de jogo, com um mundo por etapa: Campo do Peão, Bosque do Cavalo, Vale das Torres e Montanha do Rei. A estrada passa por paradas curtas, de dois ou três tópicos, com as aulas de tabuleiro no lugar certo, um acampamento para rever o que você errou e um castelo com a prova. Cada parada vale até três estrelas: uma por começar todos os tópicos, duas por fazer mais da metade dos exercícios, três por fazer todos sem erro pendente. Ao fechar uma parada, o peão anda pela estrada e o Magno conta seus acertos, o tempo e o que volta na revisão.
+O Curso é uma trilha só, da primeira à última disciplina. A faixa no topo diz em qual você está e abre os tópicos dela. O caminho faz curvas, e cada disco é uma parte com dois ou três tópicos; o ícone conta o que ela treina. Nas curvas esperam o Magno, com as três estrelas da disciplina, e uma peça da etapa. Antes da prova há uma caixa de peças, que guarda os erros para rever.
 
-O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em uma parada adiante, ir direto à prova da disciplina ou fazer a prova da etapa inteira, com 20 questões e aprovação com 16. "Ver tudo em lista" mostra as disciplinas como antes.
+O próximo passo está sempre marcado, mas nada fica trancado: dá para entrar em um disco adiante, ir direto à prova da disciplina ou fazer a prova da etapa inteira, com 20 questões e aprovação com 16. "Ver tudo em lista" mostra as disciplinas como antes.
 
 Cada tópico tem de 5 a 15 exercícios, quase sempre 8: lances no tabuleiro, casas para clicar, perguntas sobre a ideia, lances para pôr em ordem e o exemplo repetido de memória. No exemplo, cada lance vem com o que ele faz. As teclas 1 a 9 respondem e Enter continua. No fim da prova dá para rever cada resposta, com a certa e o porquê.
 
@@ -28,7 +28,7 @@ No total: 218 conceitos, 1944 exercícios, 4881 puzzles, 31 aulas e 3865 linhas 
 
 | Curso | Tópico | Celular |
 | --- | --- | --- |
-| ![O mapa do curso, com as paradas de uma disciplina](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
+| ![A trilha do curso, com a faixa da disciplina, os discos e o Magno](docs/img/curso.png) | ![Tópico com tabuleiro e exercícios](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
 
 ## O professor
 

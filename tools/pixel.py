@@ -306,21 +306,11 @@ ICONS = {
 }
 
 
-# scenery of the course map, left half (the right one mirrors it): # outline, a main, b shade, c detail, w light. The last row is the ground
+# the box of pieces on the trail of the course, left half (the right one mirrors it): # outline, a body, b shade, c dark square, w light square
 SCENE = {
-    "arvore": "......## ....##aa ...#aaaa ..#aaaaa ..#aaaaa ..#aaabb ..#aabbb ...#bbbb ....#### .....#cc .....#cc ....#ccc ....####",
-    "pinheiro": ".......# ......#a .....#aa .....#a# ....#aab ...#aabb ..#aabbb ...##aab ...#aaab ..#aaabb .#aaabbb ..###### ......#c ......#c ......##",
-    "torre": "..##.##. ..#a##a# ..#aaaaa ..##aaaa ...#aaaa ...#aabb ...#abww ...#abww ...#aaaa ...#aaaa ...#aaa# ...#aa#c ...#aa#c ..##aa#c ..#bbb#c ..######",
-    "casa": ".......# ......#c .....#cc ....#ccc ...#cccc ..#ccccc .####### ..#aaaaa ..#aw#aa ..#aw#a# ..#aaa#b ..#bbb#b ..######",
-    "tenda": ".......# ......#a ......#a .....#aa .....#ab ....#aab ....#ab# ...#aab# ...#ab## ..#aab## ..#ab### .#aab### .#ab#### .#######",
-    "arbusto": ".....### ...##aaa ..#aaaaa .#aaaabb .#aabbbb ..######",
-    "pedra": "......## ....##aa ...#aaab ..#aaabb ..#abbbb ..######",
-    "cacto": "......## ......#a ...#..#a ..#a#.#a ..#a#.#a ..#aa##a ...#aaaa ....###a ......#b ......#b ......##",
-    "lampiao": "......## .....#ww .....#ww .....#ww ......## .......# .......# .......# .......# .......# ......#a .....###",
-    "cogumelo": ".....### ...##cwc ..#ccccc ..#cwccc ..###### .....#aa .....#ab .....###",
+    "caixa": ".######### #wwccwwccw #wwccwwccw #ccwwccwwc #ccwwccwwc ########## #aaaaaaaa# #aaaaaaaaw #aaaaaaaa# #aaaaaaaaa #bbbbbbbbb .#########",
+    "caixa-aberta": ".######### #wwccwwccw #ccwwccwwc ########## .###w##### .##www##ww ..##w##www .##www##ww ########## #aaaaaaaaa #aaaaaaaaa #aaaaaaaaa #bbbbbbbbb .#########",
 }
-CASTLE = """...........# ..........#c .........#cc ........#ccc .......#cccc .#.#.#..#aaa .#a#a#..#aaa .#aaa#..#aww .#aaa#..#aww .#aaa####aaa .#aaa#a#a#a#
-.#awa#aaaaaa .#awa#aaaaaa .#aaabaaaaaa .#aaabaawaaa .#aaabaawaaa .#aaabaaaaa# .#awabaaaa## .#awabaaaa## .#aaabaaaa## .#aaabaaaa## .#bbbbbbbb## .###########"""
 
 
 def scene(text):
@@ -370,7 +360,7 @@ def write_sprites():
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
                                         f"window.MC.MAGNO = {json.dumps(magno)};\n"
                                         f"window.MC.FACES = {json.dumps(faces)};\nwindow.MC.CARD_ART = {json.dumps(cards)};\n"
-                                        f"window.MC.SCENE = {json.dumps({k: scene(v) for k, v in {**SCENE, 'castelo': CASTLE}.items()})};\n")
+                                        f"window.MC.SCENE = {json.dumps({k: scene(v) for k, v in SCENE.items()})};\n")
     page = ROOT / "index.html"
     symbols = "".join(f'    <symbol id="i-{k}" viewBox="0 0 12 12"><path d="{path_of(grid(v, 12), "#")}"/></symbol>\n' for k, v in ICONS.items())
     page.write_text(re.sub(r"(  <svg hidden>\n).*?(  </svg>)", lambda m: m[1] + symbols + m[2], page.read_text(), count=1, flags=re.S))

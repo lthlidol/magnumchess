@@ -39,7 +39,7 @@
     return b;
   }
 
-  // ---------- The trail: every stop of the course, in order, on a map ----------
+  // ---------- The trail: every stop of the course, in order, on one winding path ----------
   const T = { came: null }; // the stop just closed: the trail opens where it is
   const NAMES = { revisao: "Meus erros e revisão", prova: "Prova" }, ICONS = { topicos: "book", revisao: "repeat", prova: "cap" };
   const stopName = (s) => NAMES[s.kind] || new Intl.ListFormat("pt-BR").format(s.concepts.map((c) => c.name));
@@ -70,25 +70,43 @@
     return box;
   }
 
-  // ---- the map: one land for each stage, one stretch of road for each course
-  const M = { stage: 0, width: 0, ways: [], open: null };
-  const COMING = { topicos: "a fazer", revisao: "revisão", prova: "a fazer" };
+  const M = { open: null, seen: null };
+  const NS = "http://www.w3.org/2000/svg", COMING = { topicos: "a fazer", revisao: "revisão", prova: "a fazer" };
+  // what each stop trains, told by its icon
+  const KIND = { "padrão": "target", "técnica": "swords", final: "flag", abertura: "steps", regra: "pawn", "princípio": "star", conceito: "hint", pensamento: "eye" };
+  const draw = (cls, size, layers) => { const e = document.createElementNS(NS, "svg"); e.setAttribute("class", cls); e.setAttribute("viewBox", `0 0 ${size[0]} ${size[1]}`); e.setAttribute("aria-hidden", "true"); layers.forEach(([c, d]) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", c); p.setAttribute("d", d); e.append(p); }); return e; };
+  // an ellipse of big dots, w by h, with its corner at (x, y)
+  const oval = (x, y, w, h) => Array.from({ length: h }, (_, k) => { const n = Math.round((w / 2) * Math.sqrt(1 - ((k + .5 - h / 2) / (h / 2)) ** 2)); return `M${x + w / 2 - n} ${y + k}h${2 * n}v1h${-2 * n}z`; }).join("");
+  const DISC = [["ink", oval(0, 0, 22, 18) + oval(0, 3, 22, 18)], ["side", oval(1, 4, 20, 16)], ["face", oval(1, 1, 20, 16)], ["shine", "M6 3h5v1h-5zM4 4h3v1h-3zM3 6h2v2h-2z"]];
+  const scene = (name) => { const a = MC.SCENE[name]; return draw("box", a.size, [..."#abcw"].map((c) => ["s-" + (c === "#" ? "ink" : c), a[c]])); };
+  // three stars of a course: the average of its stops, all three only when every stop has them
+  const courseStars = (c, srs) => { const all = c.stops.filter((s) => s.kind === "topicos").map((s) => K.stars(s, srs)); return Math.floor(all.reduce((a, b) => a + b, 0) / all.length); };
+  const starRow = (n) => { const r = el("span", "three"); for (let i = 0; i < 3; i++) { const x = MC.icon("star"); if (i < n) x.classList.add("got"); r.append(x); } return r; };
 
-  function node(s, n, srs, now) {
-    const state = K.stopState(s, srs, now), li = el("li"), b = button("node " + state, "", () => toggle(s, b)), face = el("span", "node-face"), due = s.kind === "revisao" ? K.due(s.course).length : 0;
-    if (s.kind === "topicos") face.textContent = n; else face.append(MC.icon(ICONS[s.kind]));
-    const stars = s.kind === "topicos" ? K.stars(s, srs) : s.kind === "prova" && K.passed(s.course) ? 3 : 0;
-    b.append(face);
-    if (state === "atual") { b.setAttribute("aria-current", "step"); b.append(el("span", "node-here", "Você está aqui")); }
-    if (due) b.append(el("span", "node-due", due));
-    if (s.kind !== "revisao" && (stars || state === "feita")) { const row = el("span", "stars"); for (let i = 0; i < 3; i++) { const x = MC.icon("star"); if (i < stars) x.classList.add("got"); row.append(x); } b.append(row); }
+  function node(s, i, srs, now) {
+    const state = K.stopState(s, srs, now), li = el("li"), box = s.kind === "revisao", b = button(`stop ${state}${box ? " chest" : ""}`, "", () => toggle(s, b)), due = box ? K.due(s.course).length : 0;
+    const ready = box && s.course.stops.every((x) => x.kind !== "topicos" || K.stopState(x, srs, now) === "feita");
+    if (box) b.append(scene(ready ? "caixa-aberta" : "caixa")); else b.append(draw("coin", [22, 21], DISC), MC.icon(s.kind === "prova" ? "trophy" : (s.lessons.length ? "book" : KIND[s.concepts[0].type] || "hint")));
+    if (state === "atual") { b.setAttribute("aria-current", "step"); b.append(el("span", "stop-here", s.kind === "prova" ? "Fazer a prova" : s.concepts.some((c) => L.state(c, srs) !== "novo") ? "Continuar" : "Começar")); }
+    if (due) b.append(el("span", "stop-due", due));
     b.dataset.tip = stopName(s);
-    b.setAttribute("aria-label", `${s.kind === "topicos" ? `Parada ${n}: ` : ""}${stopName(s)}. ${state === "atual" ? "Você está aqui" : due ? `${due} para rever` : state === "feita" && s.kind !== "revisao" ? "Feita" : COMING[s.kind]}${s.kind === "topicos" && stars ? `, ${stars} de 3 estrelas` : ""}.`);
+    b.setAttribute("aria-label", `${stopName(s)}. ${state === "atual" ? "Você está aqui" : due ? `${due} para rever` : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
     b.setAttribute("aria-expanded", false);
+    li.style.setProperty("--bend", Math.cos((i * Math.PI) / 4).toFixed(3)); // the path swings from side to side, without a break between courses
     li.append(b);
     b.stop = s;
     return li;
   }
+  // who waits in the curves: Magno with the stars of the course, and then a piece of the stage
+  function company(c, i, k, srs) {
+    const side = i % 8 ? "right" : "left";
+    if (k) { const p = el("span", "company piece " + side); p.append(MC.piece("nbrq"[K.stages.findIndex((y) => y.courses.includes(c))], "w")); p.setAttribute("aria-hidden", "true"); return p; }
+    const n = courseStars(c, srs), b = button("company " + side, "", () => MC.magno.tell(`${c.name}. ${c.goal} ${n === 3 ? "Três estrelas: nada pendente aqui." : `${n} de 3 estrelas: elas vêm com os exercícios feitos, sem erro pendente.`}`, { mood: n === 3 ? "feliz" : "calmo" }));
+    b.append(MC.magno.portrait(n === 3 ? "feliz" : "calmo"), starRow(n));
+    b.setAttribute("aria-label", `Magno: ${c.name}, ${n} de 3 estrelas`);
+    return b;
+  }
+
   function close(back) {
     if (!M.open) return;
     const { b, box } = M.open;
@@ -97,12 +115,12 @@
     M.open = null;
     if (back) b.focus();
   }
-  // the card of a stop opens next to it, over the map
+  // the card of a stop opens right under it, over the path
   function toggle(s, b) {
     const was = M.open && M.open.b === b;
     close();
     if (was) return;
-    const srs = MC.srs.all(), box = card(s, K.stopState(s, srs), srs), head = el("div", "card-head"), title = el("h3", "", stopName(s)), x = button("chip", "", () => close(true)), land = b.closest(".land");
+    const srs = MC.srs.all(), box = card(s, K.stopState(s, srs), srs), head = el("div", "card-head"), title = el("h3", "", stopName(s)), x = button("chip", "", () => close(true));
     title.tabIndex = -1;
     x.append(MC.icon("close"));
     x.setAttribute("aria-label", "Fechar");
@@ -110,118 +128,58 @@
     box.prepend(head);
     if (s.kind === "topicos" && K.stars(s, srs)) {
       const { ok, n, min, missed } = K.gain(s);
-      head.after(el("p", "note", `Acertos de primeira: ${ok} de ${n}. Tempo: ${min} min.${missed ? ` ${missed} na revisão.` : ""} Três estrelas: todos os exercícios feitos, sem erro pendente.`));
+      head.after(el("p", "note", `Acertos de primeira: ${ok} de ${n}. Tempo: ${min} min.${missed ? ` ${missed} na revisão.` : ""}`));
     }
     b.setAttribute("aria-expanded", true);
     M.open = { b, box };
-    b.after(box); // read right after its stop
-    const y = b.offsetTop + b.offsetHeight + 14;
-    if (land === land.parentNode.lastElementChild && y + box.offsetHeight > land.offsetHeight) box.style.bottom = `${land.offsetHeight - b.offsetTop + 14}px`; else box.style.top = `${y}px`;
+    b.after(box);
     title.focus({ preventScroll: true });
     box.scrollIntoView({ block: "nearest", behavior: MC.motion.on() ? "smooth" : "auto" });
   }
 
-  function layout() {
-    const box = $("cu-trail"), w = box.clientWidth;
-    if (!w || !box.querySelector(".land")) return;
-    M.width = w;
-    close();
-    box.querySelectorAll(".land").forEach((land, i) => {
-      const nodes = [...land.querySelectorAll(".node")], way = MC.map.road(w, nodes.length, i % 2 ? -1 : 1), canvas = land.querySelector("canvas");
-      land.way = way;
-      land.style.height = way.height + "px";
-      nodes.forEach((b, k) => { b.style.left = way.nodes[k][0] + "px"; b.style.top = way.nodes[k][1] + "px"; });
-      MC.map.draw(canvas, way, M.stage, M.stage * 10 + i + 1, [[nodes.length - 1, "castelo"], [nodes.length - 2, "tenda"]]);
-    });
-    walker();
-  }
-  // the pawn stands on the current stop. After a stop is closed it walks there along the road
-  function walker(from) {
-    const now = $("cu-trail").querySelector(".node[aria-current]"), old = $("cu-trail").querySelector(".walker");
-    if (old) old.remove();
-    if (!now || planned()) return;
-    const pawn = el("span", "walker"), land = now.closest(".land"), at = land.way.nodes[[...land.querySelectorAll(".node")].indexOf(now)];
-    pawn.append(MC.piece("p", "w"));
-    pawn.style.left = at[0] + "px";
-    pawn.style.top = at[1] + "px";
-    land.append(pawn);
-    if (!from || !MC.motion.on()) return;
-    const start = from.closest(".land") === land ? land.way.nodes[[...land.querySelectorAll(".node")].indexOf(from)][2] : 0; // from another course: it comes in by the top
-    const way = land.way.pts.filter((p) => p[2] >= start && p[2] <= at[2]).filter((p, i) => i % 6 === 0);
-    if (way.length > 1) pawn.animate([...way, at].map((p, i) => ({ transform: `translate(${p[0] - at[0]}px, ${p[1] - at[1] - (i % 2 ? 6 : 0)}px)` })), { duration: Math.min(2600, 500 + (at[2] - start) * 5), easing: "linear" });
-  }
-
-  // ---- the plan of studies: the same stops, by name, with the time each one takes
-  const planned = () => MC.profile.get().settings.trail !== "mapa";
-  // minutes for what is left, at the pace of the player once there are 20 answers; before that, 40 seconds for each exercise
-  function minutes(s, srs) {
-    const all = Object.values(MC.profile.get().library), n = all.reduce((t, x) => t + x.n, 0), each = n >= 20 ? Math.min(120000, Math.max(15000, all.reduce((t, x) => t + x.ms, 0) / n)) : 40000;
-    const left = s.kind === "topicos" ? s.concepts.reduce((t, c) => { const d = L.done(c, srs); return t + d.of - d.n; }, 0) : s.kind === "revisao" ? K.due(s.course).length : K.passed(s.course) ? 0 : K.exam(s.course).length;
-    return left ? Math.max(1, Math.round((left * each) / 60000)) : 0;
-  }
-  function row(s, srs, now) {
-    const state = K.stopState(s, srs, now), li = el("li"), b = button("node-row " + state, "", () => unfold(s, b)), min = minutes(s, srs), text = el("span", "", stopName(s)), mark = el("span", "row-mark");
-    if (state === "feita" && s.kind !== "revisao") mark.append(MC.icon("check")); else if (s.kind !== "topicos") mark.append(MC.icon(ICONS[s.kind])); else mark.append(el("span", "dot-todo"));
-    if (state === "atual") { b.setAttribute("aria-current", "step"); text.append(el("small", "", "Próximo passo")); }
-    b.append(mark, text, el("span", "count", min ? `${min} min` : s.kind === "revisao" ? "em dia" : "feito"));
-    b.setAttribute("aria-expanded", false);
-    b.stop = s;
-    li.append(b);
-    return li;
-  }
-  function unfold(s, b) {
-    const was = M.open && M.open.b === b;
-    close();
-    if (was) return;
-    const srs = MC.srs.all(), box = card(s, K.stopState(s, srs), srs);
-    b.setAttribute("aria-expanded", true);
-    b.after(box);
-    M.open = { b, box };
-    box.scrollIntoView({ block: "nearest" });
-  }
-  function plan(y, srs, now) {
-    $("cu-trail").replaceChildren(...y.courses.map((c) => {
-      const part = el("div", "study-plan"), list = el("ol"), head = el("div", "study-head"), t = el("div");
-      t.append(el("h2", "", c.name), el("p", "note", c.goal));
-      head.append(t, el("span", "count", K.passed(c) ? "Aprovada" : `${K.started(c, srs)} de ${c.concepts.length} tópicos`));
-      list.append(...c.stops.map((s) => row(s, srs, now)));
-      part.append(head, list);
-      return part;
-    }));
-  }
-
+  const current = () => $("cu-trail").querySelector(".stop[aria-current]");
+  const goCurrent = (smooth) => { const b = current(); if (b) b.scrollIntoView({ block: "center", behavior: smooth && MC.motion.on() ? "smooth" : "auto" }); };
   function trail(srs) {
-    const now = K.next(), y = K.stages[M.stage]; // once: each call reads the whole progress
-    let n = 0;
+    const now = K.next(), parts = [];
+    let i = 0;
     close();
-    $("cu-tabs").replaceChildren(...K.stages.map((x, i) => {
-      const [stage, name] = x.title.split(": "), b = button("", "", () => { M.stage = i; trail(MC.srs.all()); });
-      b.append(el("small", "", stage), name);
-      if (x.courses.every(K.passed)) b.append(MC.icon("check"));
-      b.setAttribute("aria-pressed", i === M.stage);
-      return b;
-    }));
-    $("cu-land").textContent = `${planned() ? y.title.split(": ")[1] : MC.map.LANDS[M.stage].name}: ${y.courses.filter(K.passed).length} de ${y.courses.length} disciplinas aprovadas.`;
-    $("cu-skip").hidden = K.passed(y.exam);
-    $("cu-skip").onclick = () => exam(y.exam);
-    $("cu-view").textContent = planned() ? "Ver como mapa" : "Ver como plano";
-    $("cu-view").onclick = () => { MC.profile.set("settings.trail", planned() ? "mapa" : "plano"); trail(MC.srs.all()); };
-    $("cu-trail").classList.toggle("map", !planned());
-    $("cu-all").hidden = planned();
-    if (planned()) plan(y, srs, now); else $("cu-trail").replaceChildren(...y.courses.map((c) => {
-      const land = el("div", "land"), sign = el("div", "ribbon"), canvas = el("canvas"), list = el("ol");
-      canvas.setAttribute("aria-hidden", "true");
-      sign.append(el("h2", "", c.name), el("p", "", c.goal));
-      list.append(...c.stops.map((s) => node(s, s.kind === "topicos" ? ++n : 0, srs, now)));
-      land.append(canvas, sign, list);
-      return land;
-    }));
-    $("cu-more").hidden = M.stage === K.stages.length - 1;
-    $("cu-more").onclick = () => { M.stage++; trail(MC.srs.all()); $("cu-tabs").children[M.stage].focus(); $("cu-tabs").scrollIntoView({ block: "start" }); };
-    layout();
+    K.stages.forEach((y, k) => {
+      const [stage, name] = y.title.split(": "), gate = el("div", "gate");
+      gate.id = "cu-gate-" + k;
+      gate.append(el("h2", "", `${stage}: ${name}`));
+      if (!K.passed(y.exam)) gate.append(button("", "Já sei: fazer a prova da etapa", () => exam(y.exam)));
+      parts.push(gate);
+      y.courses.forEach((c, n) => {
+        const leg = el("section", "leg"), head = el("div", "leg-head"), t = el("div"), book = button("leg-book", "", () => open(c)), list = el("ol");
+        let met = 0;
+        t.append(el("small", "", `Etapa ${k + 1}, disciplina ${n + 1}`), el("h3", "", c.name));
+        book.append(MC.icon("book"));
+        book.setAttribute("aria-label", "Abrir a disciplina " + c.name);
+        book.dataset.tip = "Tópicos e prova";
+        head.append(t, book);
+        c.stops.forEach((s) => { const li = node(s, i, srs, now); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
+        leg.append(head, list);
+        parts.push(leg);
+      });
+    });
+    $("cu-trail").replaceChildren(...parts);
+    if (M.seen) M.seen.disconnect();
+    const b = current();
+    $("cu-here").hidden = true;
+    if (!b) return;
+    M.seen = new IntersectionObserver(([e]) => { $("cu-here").hidden = e.isIntersecting; $("cu-here").classList.toggle("up", e.boundingClientRect.top < 0); });
+    M.seen.observe(b);
+  }
+  function tally(srs) {
+    const item = (id, icon, n, label) => { $(id).replaceChildren(MC.icon(icon), String(n)); $(id).setAttribute("role", "img"); $(id).setAttribute("aria-label", label); $(id).dataset.tip = label; };
+    const stars = K.list.flatMap((c) => c.stops).filter((s) => s.kind === "topicos").reduce((t, s) => t + K.stars(s, srs), 0), done = K.list.filter(K.passed).length, days = MC.profile.streak();
+    item("cu-streak", "flame", days, `${days} ${days === 1 ? "dia" : "dias"} de estudo em sequência`);
+    item("cu-stars", "star", stars, `${stars} estrelas no curso`);
+    item("cu-done", "cap", `${done}/${K.list.length}`, `${done} de ${K.list.length} disciplinas aprovadas`);
   }
 
-  MC.openStage = async function (i) { MC.goTo("curso"); await MC.initCourse(); M.stage = i; trail(MC.srs.all()); $("cu-tabs").scrollIntoView({ block: "start" }); };
+  const gate = (i) => $("cu-gate-" + i).scrollIntoView({ block: "start" });
+  MC.openStage = async function (i) { MC.goTo("curso"); await MC.initCourse(); $("cu-stage").value = i; gate(i); };
   // the last topic of a stop leads back to the trail, to the place where the pawn stands now
   MC.closeStop = function (s) { T.came = s; MC.goTo("curso"); };
 
@@ -229,19 +187,19 @@
     if (!L.index) MC.motion.skeleton($("cu-trail"), 4);
     $("cu-trail").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("cu-trail").replaceChildren(el("p", "note", FAIL)); return; }
-    const next = MC.nextStep(), srs = MC.srs.all(), done = K.list.filter(K.passed).length;
-    M.stage = Math.max(0, K.stages.findIndex((y) => y.courses.includes(T.came ? T.came.course : next.course)));
-    if (T.came && K.stopState(T.came, srs) === "feita" && next.course) M.stage = K.stages.findIndex((y) => y.courses.includes(next.course));
+    const srs = MC.srs.all(), done = K.list.filter(K.passed).length, now = K.next();
     trail(srs);
+    tally(srs);
+    $("cu-stage").replaceChildren(...K.stages.map((y, i) => new Option(y.title.split(":")[0], i)));
+    $("cu-stage").value = Math.max(0, now ? K.stages.findIndex((y) => y.courses.includes(now.course)) : 0);
+    $("cu-stage").onchange = () => gate($("cu-stage").value);
+    $("cu-here").onclick = () => { goCurrent(true); current().focus({ preventScroll: true }); };
     if (!M.watch) {
-      M.watch = new ResizeObserver(() => { if ($("cu-trail").clientWidth !== M.width) layout(); });
-      M.watch.observe($("cu-trail"));
+      M.watch = true;
       $("cu-trail").addEventListener("keydown", (e) => { if (e.key === "Escape" && M.open) { e.stopPropagation(); close(true); } });
-      $("cu-trail").addEventListener("click", (e) => { if (M.open && !e.target.closest(".stop-card, .node, .node-row")) close(); });
+      $("cu-trail").addEventListener("click", (e) => { if (M.open && !e.target.closest(".stop-card, .stop")) close(); });
     }
-    $("cu-next").textContent = next.text;
-    $("cu-go").textContent = next.label;
-    $("cu-go").onclick = next.go;
+    if (now && (now.course !== K.list[0] || K.started(now.course, srs))) goCurrent(); // opens where the player is
     $("cu-stages").replaceChildren(...K.stages.map((y) => {
       const d = el("details"), s = el("summary", "", y.title), box = el("div");
       s.append(el("span", "note", `${y.courses.filter(K.passed).length} de ${y.courses.length}`));
@@ -252,13 +210,11 @@
     if (T.came) {
       if (K.stopState(T.came) === "feita") {
         const { text, missed, ok, n, min } = K.gain(T.came);
-        if (!planned()) MC.effects.scene("done", "Parada fechada", T.came.course.name);
         MC.magno.tell(`Agora você já sabe ${text}. Acertos de primeira: ${ok} de ${n}, em ${min} min.${missed ? ` ${missed === 1 ? "Um exercício volta" : missed + " exercícios voltam"} na revisão, para firmar.` : ""}`, { mood: "feliz" });
-      } else MC.magno.tell("Quase lá: resolva ao menos um exercício de cada tópico para fechar a parada.");
-      const nodes = [...$("cu-trail").querySelectorAll(".node, .node-row")], from = nodes.find((x) => x.stop === T.came), to = nodes.find((x) => x.hasAttribute("aria-current")) || from;
+      } else MC.magno.tell("Quase lá: resolva ao menos um exercício de cada tópico para fechar esta parte.");
       T.came = null;
-      if (to) { to.scrollIntoView({ block: "center" }); to.focus({ preventScroll: true }); }
-      if (from !== to) walker(from || to);
+      const to = current();
+      if (to) { goCurrent(); to.focus({ preventScroll: true }); }
     }
     $("cu-end").textContent = done === K.list.length
       ? `Diploma conquistado em ${new Date(Math.max(...K.list.map((c) => K.result(c).at))).toLocaleDateString("pt-BR")}: as ${done} disciplinas aprovadas.`

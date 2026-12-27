@@ -54,7 +54,7 @@ js/
       backup.js        exportar e restaurar
   screens/             telas, nas mesmas áreas do menu
     home/              Início e primeira visita
-    learn/             Estudar: aulas, curso (map.js desenha o mapa), Biblioteca, aberturas, glossário e Faculdade (college.js)
+    learn/             Estudar: aulas, curso (trilha em course-ui.js), Biblioteca, aberturas, glossário e Faculdade (college.js)
     practice/          Praticar: puzzles, desafios, Pensar (mind.js), reflexos, visualização, cálculo e laboratório
     play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
     progress/          Progresso: Caderno (notebook-ui.js), competências, diagnóstico, perfil e diário

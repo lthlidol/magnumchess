@@ -121,12 +121,8 @@
   --cl-capivarada: #ff8fa6;
 
   /* map of the course, the same in both themes. One land for each stage: ground, its darker squares, road, its stripes, its edge, leaves, their shade, trunk, water, flowers */
-  --mp-1-ground: #6cb86a; --mp-1-ground-2: #61ad60; --mp-1-road: #f5e2ae; --mp-1-road-2: #e6c987; --mp-1-edge: #7a5a3a; --mp-1-leaf: #3f9a55; --mp-1-leaf-2: #2e7a45; --mp-1-trunk: #7a4f2e; --mp-1-water: #5fb7e8; --mp-1-petal: #ffe066;
-  --mp-2-ground: #5a9a86; --mp-2-ground-2: #50907c; --mp-2-road: #ead8b4; --mp-2-road-2: #d6bd8e; --mp-2-edge: #4f4038; --mp-2-leaf: #e8923e; --mp-2-leaf-2: #c0642c; --mp-2-trunk: #5a3a2a; --mp-2-water: #4a9fd0; --mp-2-petal: #ffb0c4;
-  --mp-3-ground: #e2b06e; --mp-3-ground-2: #d8a461; --mp-3-road: #fff0cc; --mp-3-road-2: #f0d7a2; --mp-3-edge: #8a5a34; --mp-3-leaf: #64a356; --mp-3-leaf-2: #478040; --mp-3-trunk: #8a5a34; --mp-3-water: #52b6bf; --mp-3-petal: #ff7a5c;
-  --mp-4-ground: #cddaf6; --mp-4-ground-2: #c0cff0; --mp-4-road: #a99be0; --mp-4-road-2: #9686d2; --mp-4-edge: #4a3f86; --mp-4-leaf: #7fb0b4; --mp-4-leaf-2: #5a8892; --mp-4-trunk: #4f4463; --mp-4-water: #8fd0f0; --mp-4-petal: #ffffff;
-  --mp-stone: #dfe4f4; --mp-stone-2: #a5afd2; --mp-roof: #d1495b; --mp-light: #fff2b0;
-  --mp-done: #7be3a8; --mp-done-2: #45b878; --mp-now: #ffd24a; --mp-now-2: #e0a82c; --mp-next: #c3cdf0; --mp-next-2: #93a0d4;
+ --mp-light: #fff2b0;
+  --mp-now: #ffd24a; --mp-now-2: #e0a82c; --mp-next-2: #93a0d4;
 
   /* the board looks the same in both themes */
   --sq-light: #e6eaf9;

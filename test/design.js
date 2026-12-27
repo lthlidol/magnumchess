@@ -27,8 +27,8 @@ for (const [name, t] of [["escuro", dark], ["claro", light], ...looks.trim().spl
 
 for (const [k, v] of Object.entries(dark)) if (k.startsWith("cl-") || /^cd-[a-z]+$/.test(k)) assert(ratio(v, dark["mg-ink"]) >= 4.5, k);
 
-// map: numbers on the stops, and the ink of outlines and focus on every ground and road
-for (const [k, v] of Object.entries(dark)) if (/^mp-(done|now|next)$/.test(k) || /^mp-\d-(ground|road)$/.test(k)) assert(ratio(v, dark["mg-ink"]) >= 4.5, k);
+// trail: the ink of the icons on every disc
+for (const [k, v] of Object.entries(dark)) if (/^mp-(done|now|next-2|light)$/.test(k)) assert(ratio(v, dark["mg-ink"]) >= 4.5, k);
 
 // colours live in tokens.css only, and every var() exists
 const defined = new Set([...(tokens + read("css/style.css") + read("css/motion.css") + js.map((x) => x.code).join()).matchAll(/["'\s{;](--[\w-]+)["']?\s*[:,]/g)].map((m) => m[1]));
