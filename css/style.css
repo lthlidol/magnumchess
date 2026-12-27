@@ -724,7 +724,7 @@ body:has(#tab-licao.on), body:has(#tab-licao.on) main { padding-bottom: 0; }
   #tab-licao > *, #li-work > * { grid-column: 2; }
   #li-work:not([hidden]) { display: contents; }
   #li-end { grid-column: 1 / -1; }
-  .foot { align-self: end; padding: var(--s2) 0; }
+  .foot { align-self: end; padding: var(--s3); }
   body:has(#tab-licao.on) { --side: 0px; padding-left: env(safe-area-inset-left); }
 }
 
