@@ -44,7 +44,7 @@
     if (ok) M.right++;
     MC.effects.answer(M.board, ok);
     MC.profile.evidence({ id, ok, by: "pen", d: level, t: ["pensar", theme] });
-    if (ok) MC.profile.bump("drills");
+    if (ok) MC.profile.bump("think");
     $("pe-score").textContent = `${M.right} de ${M.n} nesta visita.`;
   }
   // options with one right answer; done(ok) runs once

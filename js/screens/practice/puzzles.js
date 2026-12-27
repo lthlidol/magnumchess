@@ -132,7 +132,7 @@
       p = MC.srs.dueQueue(m)[0] || MC.pickOne(m);
       meta = "Posição de uma partida sua, em que você errou.";
     } else if (src === "srs") {
-      p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes()))[0];
+      p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes()), true)[0];
       meta = "Revisão espaçada";
       if (p) [p, meta] = again(p, meta);
     } else if (src === "erros") {

@@ -67,6 +67,9 @@
 - **Efeitos:** em qualquer tabuleiro a peça desliza, a capturada se parte, o rei em xeque fica marcado e, no mate, cai. Na Partida, na Torre e na Análise, a peça que passa a ficar ameaçada treme; o som de ameaça só toca, na Partida e na Torre, quando ela é sua. Início e fim de partida, aula, tópico, prova, etapa e bloco do diagnóstico têm uma faixa curta, com som, que não bloqueia o clique. O Magno entra e sai com animação. Durante provas e no diagnóstico, o som é o mesmo para certo e errado. Os sons se ligam em "Voz do Magno e efeitos sonoros", em Configurações.
 - **Animações:** seguem a preferência do sistema ("reduzir movimento" começa desligado). Para mudar, use Ações rápidas (o raio do topo) ou Configurações.
 - **Ações sem volta** (zerar progresso, restaurar backup) exigem segurar o botão. Por leitor de tela, são dois cliques.
+- **Motor sem resposta:** se o Stockfish falhar ou ficar 15 segundos em silêncio, o relógio para e um aviso oferece "Tentar de novo".
+- **Duas abas:** o que uma aba salva passa a valer na outra.
+- **Peça solta:** só é marcada quando a troca completa ganha material. Cravadas não entram na conta.
 - **Endereços:** as áreas e seções do menu são links: abrem em nova aba e podem ser copiados. Endereço que não existe mostra "Página não encontrada". Aulas, aberturas, biblioteca, glossário e privacidade também têm uma página de texto com endereço próprio, para buscadores.
 - **Seus dados:** "Zerar progresso" mantém diário, nome e preferências; "Apagar todos os meus dados" remove tudo, também em outras abas abertas. O Início lembra do backup quando há 200 XP ou mais fora dele e já se passaram duas semanas do último.
 - **Magno no celular:** fica só o rosto; uma marca amarela avisa que ele tem algo a dizer, e o toque abre. Só abre sozinho o que você pediu ou o que precisa de resposta. A fala some no primeiro toque fora dela; uma pergunta sobe a tela para não cobrir o tabuleiro.

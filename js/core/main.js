@@ -223,6 +223,8 @@
     addEventListener("popstate", () => show(fromAddress()));
     $("skip").onclick = (e) => { e.preventDefault(); $("conteudo").focus(); };
     const net = () => ($("offline").hidden = navigator.onLine);
+    document.addEventListener("motor", (e) => ($("motor").hidden = !e.detail));
+    $("motor-retry").onclick = MC.engine.retry;
     addEventListener("online", net);
     addEventListener("offline", net);
     net();

@@ -18,7 +18,7 @@
     pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, { n: 0, w: 0, d: 0, l: 0, flag: 0, cups: 0, best: 0 }])), // games by time control: lost on time, campeonatos won, best place
     towerAt: "classica", // the one on the screen
     best: {}, // records of Reflexos by mode
-    stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0, drills: 0, goals: 0, missions: 0 },
+    stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0, drills: 0, think: 0, goals: 0, missions: 0 }, // drills: Reflexos; think: Pensar and Faculdade
     lessons: {}, // lesson id -> true when finished
     library: {}, // concept id -> {ok, n, ms, last}: answers that counted
     libLog: [], // {at, ex, ok}, newest first, up to 200
@@ -159,9 +159,11 @@
     xp() {
       const s = data.stats;
       return Object.keys(data.lessons).length * 20 + s.puzzlesSolved * 10 + s.calcSolved * 15 +
-        s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30 + s.drills * 3 + s.goals * 25 + s.missions * 15 + Object.values(data.library).reduce((t, c) => t + c.ok * 5, 0);
+        s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30 + (s.drills + s.think) * 3 + s.goals * 25 + s.missions * 15 + Object.values(data.library).reduce((t, c) => t + c.ok * 5, 0);
     },
     level: (xp) => Math.floor(Math.sqrt(xp / 50)) + 1, // level L starts at 50·(L-1)² XP
+    // another tab saved: its numbers are the good ones, and what this one kept in memory is old
+    reload() { if (wiped) return; data = load(); applyTheme(); },
     wipe() { wiped = true; },
     wiped: () => wiped,
     // worth a backup: 200 XP not saved anywhere else, and two weeks since the last one

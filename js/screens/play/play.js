@@ -38,10 +38,12 @@
     $("p-clock-w").classList.toggle("active", P.clockOn && !P.over && P.game.turn() === "w");
     $("p-clock-b").classList.toggle("active", P.clockOn && !P.over && P.game.turn() === "b");
   }
-  function stopTimer() { if (P.timer) { clearInterval(P.timer); P.timer = null; } }
+  function stopTimer() { P.held = false; if (P.timer) { clearInterval(P.timer); P.timer = null; } }
+  const timeUp = () => P.clockOn && Math.min(P.time.w, P.time.b) <= 0;
   function startTimer() {
     stopTimer();
     if (!P.clockOn || P.over) return;
+    if (MC.engine.down) { P.held = true; return; } // nobody loses on time because the engine stopped
     let last = Date.now();
     P.timer = setInterval(() => {
       const now = Date.now(), d = now - last; last = now;
@@ -64,7 +66,7 @@
     const moves = P.game.history();
     if (P.over || (!moves.length && !P.pace)) return MC.keep.drop("play");
     MC.keep.set("play", { savedAt: Date.now(), at: P.at, start: P.start, moves, human: P.human, bot: P.bot ? P.bot.id : "stockfish", foe: P.bot ? P.bot.name : "Stockfish", mine: myMoves(), coach: P.coach,
-      test: P.test, goal: P.goal && P.goal.id, lesson: P.lesson, tower: P.tower, floor: P.tower ? MC.towerRun(P.tower).floor : 0, pace: P.pace, fight: P.fight, undo: P.saved, counted: P.counted,
+      test: P.test, goal: P.goal && P.goal.id, lesson: P.lesson, tower: P.tower, floor: P.tower ? MC.towerRun(P.tower).floor : 0, pace: P.pace, fight: P.fight, undo: P.saved, counted: P.counted, met: P.met,
       clockOn: P.clockOn, time: P.time, inc: P.inc, total: P.total, spent: P.spent, skill: $("p-skill").value, style: $("p-style").value });
   }
   MC.gameLength = (s) => (!s.mine ? "logo no começo" : s.mine === 1 ? "1 lance seu" : `${s.mine} lances seus`);
@@ -111,7 +113,8 @@
     if (P.tower) MC.effects.after(() => { if (P.at !== at) return; MC.sound.fx({ win: "ko", lose: "fall", draw: "draw" }[kind]); MC.effects.party(kind); callout({ win: "K.O.", lose: "Fim da luta", draw: "Empate" }[kind]); });
     else MC.effects.scene(kind, P.goal ? (res ? "Objetivo cumprido" : "Ainda não foi") : { win: "Vitória", lose: "Derrota", draw: "Empate" }[kind], P.goal ? P.goal.name : text);
     $("p-analyze").disabled = false;
-    if (P.bot && !P.goal && myMoves() >= 3) MC.notes.met(P.bot.id, res);
+    if (timeUp()) $("p-undo").disabled = true;
+    if (!P.met && P.bot && !P.goal && myMoves() >= 3) { P.met = true; MC.notes.met(P.bot.id, res); }
     if (!P.goal && myMoves() >= 5) MC.effects.after(() => { if (P.at === at && P.over) notice(); });
     if (P.tower) {
       count();
@@ -127,7 +130,7 @@
       return tellLater(said.text, { mood: res === 1 ? "feliz" : "calmo", actions: [...said.actions, ["Analisar partida", analyzeGame]] });
     }
     if (P.goal) {
-      if (res) MC.profile.bump("goals");
+      if (res && !P.met) { P.met = true; MC.profile.bump("goals"); }
       const again = ["Tentar de novo", start, "primary"], study = ["Estudar o tema", () => MC.openConcept(P.goal.concept)];
       return tellLater(res ? "Objetivo cumprido. Repita amanhã, até fazer sem pensar." : "Ainda não foi. Olhe a técnica no tema e volte: a posição é a mesma.", { mood: res ? "feliz" : "calmo", actions: [again, study] });
     }
@@ -254,8 +257,8 @@
     });
     let uci = res.bestmove;
     if (style !== "equilibrado" && res.lines.length > 1) {
-      const bestCp = res.lines[0].cp !== undefined ? res.lines[0].cp : 10000;
-      const near = res.lines.filter((l) => l.cp === undefined || bestCp - l.cp <= 70); // within 0.7
+      const worth = (l) => (l.mate === undefined ? l.cp : l.mate > 0 ? 10000 : -10000);
+      const near = res.lines.filter((l) => worth(res.lines[0]) - worth(l) <= 70); // within 0.7
       let best = -Infinity;
       near.forEach((l) => { const s = styleScore(fen, l.move, style); if (s > best) { best = s; uci = l.move; } });
     }
@@ -335,7 +338,7 @@
     }
     stopTimer();
     $("p-resume").hidden = true;
-    Object.assign(P, { over: false, counted: false, thinking: false, wait: false, res: null, spent: [], flagged: false, test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
+    Object.assign(P, { over: false, counted: false, met: false, thinking: false, wait: false, res: null, spent: [], flagged: false, test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
     const cup = pace && pace.cup && MC.profile.get().cup;
     const run = tower && MC.towerRun(tower), rule = tower && MC.tower.rule(run);
     if (kept && ((tower && (!run || run.floor !== kept.floor)) || (pace && pace.cup && !cup))) throw new Error("gone");
@@ -355,7 +358,7 @@
     P.inc = pace ? 0 : Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
     P.total = mins * 60000;
     P.time = { w: P.total, b: P.total };
-    if (kept) Object.assign(P, { human: kept.human, coach: kept.coach, clockOn: kept.clockOn, inc: kept.inc, total: kept.total, time: { ...kept.time }, counted: kept.counted, saved: kept.undo, spent: kept.spent.map((x) => x ?? undefined) });
+    if (kept) Object.assign(P, { human: kept.human, coach: kept.coach, clockOn: kept.clockOn, inc: kept.inc, total: kept.total, time: { ...kept.time }, counted: kept.counted, met: !!kept.met, saved: kept.undo, spent: kept.spent.map((x) => x ?? undefined) });
     if (cup) MC.profile.set("cup.live", true);
     P.board.flip = P.human === "b";
     P.board.sel = P.board.pre = null;
@@ -392,7 +395,7 @@
   }
 
   function undo() {
-    if ((P.thinking && !P.wait) || P.test || P.pace || !P.game.history().length) return;
+    if ((P.thinking && !P.wait) || P.test || P.pace || timeUp() || !P.game.history().length) return;
     if (P.tower) {
       if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(P.tower), "volta")) return;
       MC.saveTowerRun(MC.tower.spend(MC.towerRun(P.tower), "volta"), P.tower);
@@ -429,6 +432,7 @@
     const again = P.hint && P.hint.fen === fen;
     if (again && P.hint.n > 1) { P.board.setArrow(P.hint.uci); tell(MC.coach.suggest(fen, P.hint.uci)); return; }
     if (again) {
+      const from = P.hint.uci.slice(0, 2);
       P.hint.n++;
       P.board.setHint(from);
       tell(`Olhe para ${MC.coach.NAME[P.game.get(from).type]} em ${from}. O que essa peça pode fazer? Peça outra dica para ver o lance.`, { mood: "pensa" });
@@ -585,6 +589,14 @@
     $("p-paceout").onclick = () => MC.goTo("campeonato");
     $("p-towerout").onclick = () => MC.goTo("torre");
     MC.motion.hold($("p-resign"), "Desistir", () => { if (!P.over && P.game.history().length) { P.wait = false; finish(0, "Você desistiu."); } });
+    // the engine stopped answering, or came back
+    document.addEventListener("motor", (e) => {
+      if (P.over || P.paused) return;
+      const running = !!P.timer || P.held;
+      stopTimer();
+      if (e.detail) P.held = running; else if (running) startTimer();
+      if (P.thinking && !P.wait) setStatus(e.detail ? "O motor não respondeu. A partida espera." : `${P.bot ? P.bot.name : "Stockfish"} pensa…`, e.detail ? "err" : "busy");
+    });
     showSetup();
   }
 })(window.MC);

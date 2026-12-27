@@ -27,11 +27,11 @@
     },
     games: () => (C.data ? C.data.games : {}),
     // the lecture of the week: the same one for everybody, from Monday to Sunday
-    weekly(items, now = Date.now()) { const all = items.filter((x) => x.area === "magna"); return all[Math.floor((now / 86400000 + 3) / 7) % all.length]; }, // day 0 was a Thursday
+    weekly(items, now = Date.now()) { const all = items.filter((x) => x.area === "magna"); return all[Math.floor(((now - new Date(now).getTimezoneOffset() * 60000) / 86400000 + 3) / 7) % all.length]; }, // day 0 was a Thursday; midnight is the one of the player
   };
   const seen = (id) => MC.profile.get().texts[id];
   function done(id, ok, n) {
-    if (!seen(id)) MC.profile.bump("drills");
+    if (!seen(id)) MC.profile.bump("think");
     MC.profile.set("texts", { ...MC.profile.get().texts, [id]: { ok, n, at: Date.now() } });
   }
 
@@ -272,7 +272,7 @@
       play(null);
       $("le-field").hidden = true;
       MC.profile.set("thesis", [{ at: Date.now(), items: items.map(({ fen, text, best }) => ({ fen, text, best })) }, ...MC.profile.get().thesis].slice(0, 20));
-      if (!seen("mestrado")) MC.profile.bump("drills");
+      if (!seen("mestrado")) MC.profile.bump("think");
       const ok = items.filter((x) => x.mine === x.best || x.good.includes(x.mine)).length;
       done("mestrado", ok, 3);
       $("le-ask").textContent = "Trabalho entregue";

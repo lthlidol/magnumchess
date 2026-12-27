@@ -193,6 +193,7 @@
       ["Partidas jogadas", s.gamesPlayed],
       ["Finais com objetivo cumprido", s.goals],
       ["Acertos em Reflexos", s.drills],
+      ["Acertos em Pensar e textos da Faculdade", s.think],
       ["Dias com a meta cumprida", Object.keys(p.hits).length],
     ].filter(([, v]) => v);
     $("pf-stats").replaceChildren(...rows.map(([k, v, of = ""]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v + of)); return d; }));

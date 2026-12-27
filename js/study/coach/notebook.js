@@ -75,7 +75,7 @@
     file(d) {
       const sum = (d.sum = MC.coach.game(d)), p = P().get();
       const bad = sum.moves.filter((m) => m.bad && m.best).sort((a, b) => b.drop - a.drop).slice(0, d.few || Infinity).sort((a, b) => a.i - b.i);
-      d.redo = bad.map((m) => MC.srs.addGameMistake(m.fen, m.best, m.i, { at: d.at || Date.now(), tag: m.why.tag, played: sum.all[m.i].uci, reply: d.best[m.i + 1] || "", concept: m.why.concept }));
+      d.redo = bad.map((m) => MC.srs.addGameMistake(m.fen, m.best, { at: d.at || Date.now(), tag: m.why.tag, played: sum.all[m.i].uci, reply: d.best[m.i + 1] || "", concept: m.why.concept }));
       d.left = N.leave(d);
       if (sum.moves.length < 5 || !d.at) return sum; // fewer moves say nothing
       P().game({ at: d.at, flag: !!d.flag, ...MC.coach.record(sum, d.res), color: d.human, foe: d.names[d.human === "w" ? "b" : "w"], src: d.src || "site", mode: d.mode || "", open: d.left.name, out: d.left.i });

@@ -57,13 +57,13 @@
       pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, Object.fromEntries(["n", "w", "d", "l", "flag", "cups", "best"].map((k) => [k, Math.round(num(obj(obj(p.pace)[m])[k]))]))])),
       towerAt: p.towerAt === "tatica" ? "tatica" : "classica",
       best: mapObj(p.best, (k, v) => /^[a-z]+$/.test(k) && num(v) > 0, (v) => num(v)),
-      stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "goals", "missions"].map((k) => [k, num(stats[k])])),
+      stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "think", "goals", "missions"].map((k) => [k, num(stats[k])])),
       lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),
-      library: mapObj(p.library, (k, v) => /^[a-z-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), ms: num(v.ms), last: num(v.last) })),
+      library: mapObj(p.library, (k, v) => /^[a-z0-9-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), ms: num(v.ms), last: num(v.last) })),
       libLog: arr(p.libLog).filter((e) => e && typeof e.ex === "string" && Number.isFinite(e.at)).slice(0, 200).map((e) => ({ at: e.at, ex: e.ex, ok: e.ok === true })),
       // absent in backups older than the competencies: then the profile rebuilds it from libLog
       ...(Array.isArray(p.evid) ? { evid: cleanAnswers(p.evid).slice(-2000) } : {}),
-      seen: mapObj(p.seen, (k, v) => v === true && /^[a-z-]+$/.test(k), () => true),
+      seen: mapObj(p.seen, (k, v) => v === true && /^[a-z0-9-]+$/.test(k), () => true),
       games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 200).map((g) => ({ ...cleanWhere(g), at: g.at, flag: g.flag === true, ...cleanGame(g), ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),
         phases: mapObj(g.phases, (k) => ["abertura", "meio-jogo", "final"].includes(k), (v) => ({ n: num(obj(v).n), bad: num(obj(v).bad) })) })),
       wants: arr(p.wants).filter((w) => w && Number.isFinite(w.at) && MC.coach.REASONS.some((r) => r.id === w.r)).slice(0, 200).map((w) => ({ at: w.at, r: w.r, did: w.did === true })),
@@ -78,7 +78,7 @@
       studies: arr(p.studies).filter((a) => a && Number.isFinite(a.at) && isFen(a.fen)).slice(0, 200).map((a) => ({ at: a.at, fen: a.fen, text: str(a.text, 2000) })),
       thesis: arr(p.thesis).filter((a) => a && Number.isFinite(a.at)).slice(0, 20).map((a) => ({ at: a.at, items: arr(a.items).filter((x) => x && isFen(x.fen)).slice(0, 3).map((x) => ({ fen: x.fen, text: str(x.text, 2000), best: isUci(x.best) ? x.best : "" })) })),
       texts: mapObj(p.texts, (k, v) => /^[a-z0-9-]+$/.test(k) && num(obj(v).at) > 0, (v) => ({ ...score(v), at: v.at })),
-      exams: mapObj(p.exams, (k, v) => /^[a-z-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), pass: v.pass === true, at: num(v.at) })),
+      exams: mapObj(p.exams, (k, v) => /^[a-z0-9-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), pass: v.pass === true, at: num(v.at) })),
       goals: arr(p.goals).filter((g) => g && typeof g.c === "string" && Number.isInteger(g.i) && Number.isFinite(g.at)).map((g) => ({ c: g.c, i: g.i, at: g.at, done: num(g.done) })),
       elo: { r: num(elo.r, 800), n: num(elo.n) },
       themes: mapObj(p.themes, (k, v) => themes.has(k) && num(obj(v).n) > 0, score),
@@ -155,8 +155,14 @@
     MC.profile.wipe();
     return true;
   };
-  // deleted or restored in another tab: this one must not write its old copy back
-  if (window.addEventListener) addEventListener("storage", (e) => { if (e.key === null || (e.key === KEYS.profile && e.newValue === null)) { MC.profile.wipe(); location.reload(); } });
+  // deleted, restored or changed in another tab: this one must not write its old copy back
+  if (window.addEventListener) {
+    addEventListener("storage", (e) => {
+      if (e.key === null || (e.key === KEYS.profile && e.newValue === null)) { MC.profile.wipe(); location.reload(); }
+      else if (e.key === KEYS.profile) MC.profile.reload();
+    });
+    addEventListener("pageshow", (e) => { if (e.persisted) MC.profile.reload(); }); // back button: the page slept and heard nothing
+  }
 
   MC.saveBackup = function () {
     MC.profile.set("backup", { at: Date.now(), xp: MC.profile.xp() });

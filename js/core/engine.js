@@ -3,28 +3,34 @@
 // on bestmove. Sequential awaited calls run in order; a new call issued while
 // one is running supersedes any *pending* (not yet started) request.
 (function (MC) {
-  let worker = null, ready = null, busy = false, pending = null, current = null;
+  const QUIET = 15000; // ms without a word from the worker, while someone waits, before the player is told
+  let worker = null, ready = null, pending = null, current = null, timer = null;
 
   function init() {
     if (ready) return ready;
-    const wasm = new URL("vendor/stockfish/stockfish.wasm", location.href).href;
-    worker = new Worker("vendor/stockfish/stockfish.js#" + wasm);
-    worker.onmessage = onMsg;
     ready = new Promise((resolve) => {
-      const r = (e) => {
-        if (String(e.data).trim() === "uciok") {
-          worker.removeEventListener("message", r);
-          resolve();
-        }
-      };
-      worker.addEventListener("message", r);
+      worker = new Worker("vendor/stockfish/stockfish.js#" + new URL("vendor/stockfish/stockfish.wasm", location.href).href);
+      worker.onmessage = (e) => { if (String(e.data).trim() === "uciok") resolve(); onMsg(e); };
+      worker.onerror = broken;
       worker.postMessage("uci");
     });
     return ready;
   }
 
+  // While it is down the question stays open: "Tentar de novo" asks it again, so no screen has to deal with a missing answer
+  function setDown(down) {
+    if (MC.engine.down === down) return;
+    MC.engine.down = down;
+    document.dispatchEvent(new CustomEvent("motor", { detail: down }));
+  }
+  function drop() { if (worker) worker.terminate(); worker = ready = null; clearTimeout(timer); }
+  function broken() { drop(); if (current) setDown(true); } // with nobody waiting, the next question starts a new one
+  function listen() { clearTimeout(timer); if (current) timer = setTimeout(() => setDown(true), QUIET); }
+
   function onMsg(e) {
     const line = String(e.data);
+    setDown(false); // a slow start can still arrive
+    listen();
     if (!current) return;
     if (line.startsWith("info")) {
       // checkmated position: Stockfish reports "mate 0" with no pv
@@ -42,20 +48,24 @@
       };
     } else if (line.startsWith("bestmove")) {
       const bm = line.split(/\s+/)[1];
-      const job = current; current = null; busy = false;
+      const job = current; current = null; clearTimeout(timer);
       const lines = Object.keys(job.lines).map(Number).sort((a, b) => a - b).map((i) => job.lines[i]);
       job.resolve({ bestmove: bm && bm !== "(none)" ? bm : null, lines, top: lines[0] || job.mated || null });
       pump();
     }
   }
 
-  async function pump() {
-    if (busy || !pending) return;
-    const { req, resolve } = pending;
+  function pump() {
+    if (current || !pending) return;
+    current = pending;
     pending = null;
-    busy = true;
-    await init();
-    current = { lines: {}, resolve };
+    run();
+  }
+  async function run() {
+    const { req } = current;
+    current.lines = {};
+    listen();
+    try { await init(); } catch (e) { return broken(); }
     worker.postMessage("setoption name MultiPV value " + (req.multipv || 1));
     // the option sticks between searches, so a weak bot game must not weaken later analysis
     worker.postMessage("setoption name Skill Level value " + (req.skill ?? 20));
@@ -65,13 +75,14 @@
   }
 
   MC.engine = {
-    init,
+    init, down: false,
+    retry() { drop(); setDown(false); if (current) run(); },
     analyze(fen, opts) {
       opts = opts || {};
       return new Promise((resolve) => {
         if (pending) pending.resolve({ bestmove: null, lines: [], top: null, superseded: true });
         pending = { req: Object.assign({ fen }, opts), resolve };
-        if (busy) { try { worker.postMessage("stop"); } catch (e) {} }
+        if (current) { try { worker.postMessage("stop"); } catch (e) {} }
         else pump();
       });
     },

@@ -37,6 +37,7 @@
       const miss = !success ? now : old.miss && day(old.miss) === day(now) ? old.miss : 0;
       all[id] = { box, due: now + S.intervalDays(box) * DAY, seen: (cur.seen || 0) + 1, first: all[id] ? old.first : success };
       if (miss) all[id].miss = miss;
+      if (cur.past) all[id].past = true;
       if (old.won || (old.miss && !miss)) all[id].won = true;
       write(SRS_KEY, all);
       return all[id];
@@ -88,12 +89,21 @@
     },
     // a mistake or blunder becomes a "find the best move" puzzle
     // more = {at, tag, played, reply, concept}: when it happened, what was played and why it was bad
-    addGameMistake(fen, best, ply, more) {
-      const p = { id: "mis_" + fen.split(" ")[0].replace(/\//g, "").slice(0, 16) + "_" + ply, fen, solution: [best], themes: ["meusErros"], theme: "meusErros", rating: null, ...more };
+    addGameMistake(fen, best, more) {
+      const p = { id: "mis_" + fen, fen, solution: [best], themes: ["meusErros"], theme: "meusErros", rating: null, ...more };
       S.addMistake(p);
       return p;
     },
     clearMistakes() { write(MIS_KEY, []); },
   };
+  // Until v1.5.0 the id had only the start of the position, and two mistakes could share one record: each takes a copy of it
+  const kept = S.mistakes(), old = kept.filter((m) => m.id !== "mis_" + m.fen);
+  if (old.length) {
+    const all = S.all();
+    old.forEach((m) => { if (all[m.id]) all["mis_" + m.fen] = all[m.id]; });
+    old.forEach((m) => { delete all[m.id]; m.id = "mis_" + m.fen; });
+    write(SRS_KEY, all);
+    write(MIS_KEY, kept);
+  }
   MC.srs = S;
 })(window.MC);

@@ -376,7 +376,7 @@ assert.equal(MC.phaseOf("4k3/8/8/8/8/8/8/4K2R w K - 0 1", 0), "final");
 P.game({ at: 5, flag: true, ...rep }); P.game({ at: 5, flag: false, ...rep });
 assert.deepEqual(P.get().games, [{ at: 5, flag: false, ...rep }], "analisar de novo não duplica");
 assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.games, P.get().games);
-MC.srs.addGameMistake("4k3/8/8/8/8/8/8/4K2R w K - 0 1", "h1h8", 0);
+MC.srs.addGameMistake("4k3/8/8/8/8/8/8/4K2R w K - 0 1", "h1h8");
 assert.equal(MC.parseBackup(MC.makeBackup()).mistakes.length, 1);
 MC.srs.clearMistakes();
 // integrated: each step is evidence for its own competency only, and stays out of the review

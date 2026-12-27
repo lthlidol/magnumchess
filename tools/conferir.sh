@@ -11,6 +11,7 @@ run progresso node test/progresso.js &
 run paginas node tools/paginas.js --conferir &
 run professor node test/professor.js &
 run caderno node test/caderno.js &
+run regressoes node test/regressoes.js &
 run biblioteca-rapido node test/biblioteca.js rapido &
 wait
 if [ "$1" = completo ]; then # few engines at once, for modest computers

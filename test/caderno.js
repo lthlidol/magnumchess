@@ -48,7 +48,7 @@ assert.match(N.rivalry({ id: "pingo", name: "Pingo" }), /últimas 2.*1 vitória 
 assert.equal(N.rivalry({ id: "outro", name: "x" }), "");
 
 // "você de antes": a month later, once
-MC.srs.addGameMistake("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", "d1d8", 10, { at: NOW - 31 * DAY, tag: "mate", played: "g1f1", reply: "", concept: "x" });
+MC.srs.addGameMistake("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", "d1d8", { at: NOW - 31 * DAY, tag: "mate", played: "g1f1", reply: "", concept: "x" });
 assert.equal(N.past(NOW).list.length, 1);
 assert.equal(N.past(NOW - 5 * DAY).list.length, 0);
 MC.srs.record(N.past(NOW).list[0].id, true); MC.srs.past(MC.srs.mistakes()[0].id);

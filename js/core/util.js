@@ -170,27 +170,20 @@ window.MC = window.MC || {};
   }
   MC.attackers = attackers;
 
-  // Pieces that are "en prise": attacked by the enemy and either under-defended
-  // or attacked by something cheaper. Heuristic (not full SEE). Returns
-  // [{square,color}] for both sides.
+  // What `color` wins, in points, by capturing on a square, with both sides free to stop at any moment.
+  // shortcut: pins do not count, a pinned defender still defends; use MC.drills.exchange when it is that side's turn
+  function exchange(map, s, color) {
+    const f = MC.FILES.indexOf(s[0]), r = +s[1] - 1, a = attackers(map, f, r, color).sort((x, y) => MC.VALUE[x.type] - MC.VALUE[y.type])[0];
+    if (!a) return 0;
+    const next = { ...map, [s]: { type: a.type, color } }, other = color === "w" ? "b" : "w";
+    delete next[sq(a.f, a.r)];
+    if (a.type === "k" && attackers(next, f, r, other).length) return 0; // the king cannot capture what is defended
+    return Math.max(0, MC.VALUE[map[s].type] - exchange(next, s, other));
+  }
+  // Loose pieces of both sides, [{square,color}]: capturing them wins something after the whole exchange.
   MC.hangingSquares = function (fen) {
     const map = pieceMap(fen);
-    const res = [];
-    for (const s in map) {
-      const p = map[s];
-      if (p.type === "k") continue;
-      const tf = MC.FILES.indexOf(s[0]);
-      const tr = +s[1] - 1;
-      const enemy = p.color === "w" ? "b" : "w";
-      const atk = attackers(map, tf, tr, enemy);
-      if (!atk.length) continue;
-      const def = attackers(map, tf, tr, p.color);
-      const minAtkVal = Math.min(...atk.map((a) => MC.VALUE[a.type]));
-      if (def.length < atk.length || minAtkVal < MC.VALUE[p.type]) {
-        res.push({ square: s, color: p.color });
-      }
-    }
-    return res;
+    return Object.keys(map).filter((s) => map[s].type !== "k" && exchange(map, s, map[s].color === "w" ? "b" : "w") > 0).map((s) => ({ square: s, color: map[s].color }));
   };
 
   // ---- move classification by lost winning chance ----
@@ -216,7 +209,7 @@ window.MC = window.MC || {};
     const pieceMoveCount = {};
     mine.forEach((m, i) => {
       if (m.flags && (m.flags.includes("k") || m.flags.includes("q"))) castled = true;
-      if ((m.piece === "n" || m.piece === "b") && "12345678".includes(m.from[1]))
+      if ((m.piece === "n" || m.piece === "b") && m.from[1] === (color === "w" ? "1" : "8"))
         developed.add(m.piece + m.from);
       if (m.piece === "q" && i < 4) queenEarly = true;
       if (m.piece === "p" && (m.to === "e4" || m.to === "d4" || m.to === "e5" || m.to === "d5"))
