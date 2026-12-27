@@ -73,3 +73,8 @@
 ? Material igual, reis seguros. O que olhar em seguida? = Peões e colunas ; O relógio ; O nome da abertura # Siga a lista.
 ? Você achou três fatos. Qual vira plano? = O mais importante e que você consegue explorar ; O primeiro ; Todos ao mesmo tempo # Um alvo por vez.
 ? Dizer "estou melhor" basta? = Não, diga por quê ; Sim ; Só com motor # É o motivo que aponta o plano.
+@ritmo-posicao
+- Há ameaça imediata? | Se há, calcule | Se não, melhore uma peça
+? Uma troca abriu a coluna do seu rei. O que muda? = O ritmo: confira as ameaças já ; Nada ; O resultado # Trocas e lances de peão mudam a posição.
+? Posição fechada, sem alvos. Qual pressa faz sentido? = Nenhuma: manobre ; Sacrificar para abrir ; Oferecer empate # A calma também é um lance forte.
+? Você tem a iniciativa e joga um lance lento. O que costuma acontecer? = Ela desaparece ; Ela cresce ; Vira material # Iniciativa precisa de ameaça nova.

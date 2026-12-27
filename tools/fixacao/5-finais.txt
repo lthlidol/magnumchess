@@ -278,3 +278,28 @@
 ? Por que h5 é tão útil para quem defende com as pretas? = Dificulta g4 ; Dá xeque ; Cria um passado # Ele perde a chance de ganhar espaço.
 ? Com boa defesa, o resultado normal é... = Empate ; Vitória de quem tem mais ; Vitória de quem tem menos # Todos os peões estão na mesma ala.
 ? Você tem o peão a mais. O que manter? = Os peões no tabuleiro ; O rei no canto ; As torres trocadas à força # Cada par trocado aproxima o empate.
+@infiltracao-rei
+- Ache a casa de entrada | Leve o rei por ela | Ataque os peões por trás
+? Por que atacar peões por trás? = Eles não protegem o que ficou atrás ; Eles andam para trás ; O rei fica em xeque # Peão só guarda para a frente.
+? Há um peão solto na borda e uma entrada aberta no centro. O que olhar? = Quem chega primeiro na entrada ; Só o peão solto ; O relógio # A porta pode se fechar.
+? O rei adversário guarda a única entrada. O que ajuda? = Ganhar a oposição ou criar outro alvo ; Repetir lances ; Avançar todos os peões # Ele não consegue guardar dois lugares.
+@uma-diagonal
+- Liste as tarefas do bispo | Procure a linha que passa por todas | Fique nela
+? O bispo defende um peão e segura outro em linhas diferentes. Qual o risco? = Uma das tarefas cai ; Nenhum ; Afogamento # Ele não está em dois lugares.
+? O rei dele se aproxima do seu bispo. O que fazer? = Andar na mesma diagonal ; Trocar de diagonal ; Entregar o bispo # As tarefas continuam cumpridas.
+? O que o adversário vai tentar contra um bispo assim? = Fechar a diagonal ; Trocar os reis ; Pedir empate # Um obstáculo separa as duas tarefas.
+@xeque-antes
+- Veja o lance que você quer fazer | Teste os xeques antes dele | Escolha o que afasta o rei
+? Por que o xeque não gasta tempo? = O adversário precisa responder ; A torre volta sozinha ; O peão para de valer # Depois do xeque a vez é sua de novo.
+? Para onde você quer mandar o rei adversário? = Para longe ou para a frente do próprio peão ; Para trás do seu rei ; Para o centro # Ele deixa de ajudar o peão.
+? Dois xeques possíveis. Como decidir? = Ver em qual o seu rei chega antes ; Dar o mais longe ; Dar os dois # O que vale é a corrida depois.
+@afogamento-defesa
+- Seu rei tem casas? | Seus peões se movem? | Entregue o que ainda pode mover
+? Seu rei está preso, mas um peão seu ainda anda. O plano funciona? = Ainda não ; Sim ; Só com dama # Enquanto houver lance legal, não é afogamento.
+? Você tem dama e rei contra rei. Como evitar o acidente? = Conferir se o rei dele tem lance ; Dar qualquer xeque ; Correr com o relógio # É a pergunta de antes de soltar a peça.
+? Quando procurar o afogamento? = Quando a posição está perdida ; Na abertura ; Com vantagem # É um recurso de quem não tem nada a perder.
+@torre-louca
+- Rei sem casas e peões travados | Xeque colado ao rei dele | Continue até ele aceitar
+? O rei adversário toma a torre. Resultado? = Empate ; Vitória dele ; Vitória sua # Você ficou sem lances e sem xeque.
+? Como o adversário pode escapar dos xeques? = Dando um lance ao seu rei ou a um peão ; Andando em círculos ; Avançando um peão # Aí a captura deixa de afogar.
+? A torre pode tomar um peão no caminho. O que conferir? = Se o rei continua sem lances ; Se o peão vale um ponto ; Nada # Abrir uma casa acaba com o truque.

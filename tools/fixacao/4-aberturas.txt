@@ -118,3 +118,18 @@
 ? Que casa o peão de e5 tira do cavalo rival? = f6 ; c6 ; h5 # É a melhor casa de defesa do roque.
 ? Que avanço preto costuma atacar a cunha de lado? = f6 ; a6 ; h6 # Ele encosta no peão de e5.
 ? O peão foi a e5 e está atacado três vezes e defendido uma. O que houve? = Avanço prematuro ; Vantagem de espaço ; Cunha perfeita # Sem apoio, ele cai.
+@escandinava
+- Jogue d5 no primeiro lance | Recue a dama sem passear | Saia com as peças
+? Por que Cc3 é a resposta natural à dama em d5? = Desenvolve atacando ; Defende o rei ; Prepara o roque longo # Ganha um tempo.
+? As pretas recapturaram e recuaram a dama. O que fazer agora? = Desenvolver as peças menores ; Mover a dama de novo ; Avançar h5 # A dama já gastou dois lances.
+? Que alternativa evita expor a dama? = Jogar Cf6 no segundo lance ; Jogar f6 ; Jogar a6 # O cavalo recupera o peão depois.
+@alekhine
+- Provoque com Cf6 | Recue para d5 | Ataque o centro com d6
+? O que as pretas querem com Cf6? = Que os peões avancem e virem alvo ; Um mate rápido ; Trocar as damas # O centro precisa de quem o defenda.
+? Você está com as brancas e quer pouco risco. O que jogar depois de d4? = Cf3 ; c4, f4 e e6 em seguida ; Dh5 # Espaço com peças atrás.
+? Que bispo preto costuma pressionar d4 e e5? = O de c8, por g4 ; O de f8, por a3 ; Nenhum # Ele prende o cavalo de f3.
+@pirc
+- Monte d6, Cf6 e g6 | Bispo em g7 e roque | Rompa com e5 ou c5
+? As pretas deixaram as brancas ocupar o centro. Isso é um erro? = Não, se elas o atacarem depois ; Sim, sempre ; Só com as damas trocadas # É a ideia de controlar de longe.
+? O bispo de g7 mira que casas? = d4 e e5 ; a7 e b8 ; h7 e g8 # É a grande diagonal.
+? Com que abertura contra d4 a Pirc se parece? = Índia do Rei ; Gambito da Dama ; Londres # O desenho das peças pretas é o mesmo.

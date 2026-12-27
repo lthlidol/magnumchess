@@ -293,3 +293,28 @@
 ? Você está apertado e pode trocar um cavalo. O que fazer? = Trocar ; Recuar ; Esperar # Uma peça a menos para acomodar.
 ? Você tem espaço, mas a troca tiraria a melhor peça dele. E agora? = A troca pode valer ; Recuse sempre ; Ofereça empate # A regra cede à posição.
 ? Depois de muitas trocas, o que acontece com a vantagem de espaço? = Costuma diminuir ; Dobra ; Vira material # Com poucas peças, sobra lugar para todos.
+@fixar-peoes
+- Ache o peão fraco | Impeça o avanço dele | Só então ataque
+? O peão fraco dele pode avançar e se trocar. O que vem antes do ataque? = Impedir o avanço ; Atacar com a dama ; Trocar as torres # Alvo solto foge.
+? Seu bispo é de casas escuras. Em que casas você quer os peões dele parados? = Escuras ; Claras ; Tanto faz # O bispo só ataca a própria cor.
+? Que peça sua costuma fixar um peão sem se cansar? = Outro peão ; A dama ; O rei no canto # É a peça mais barata para esse serviço.
+@peca-por-peoes
+- Conte os peões que você recebe | Olhe a segurança dos reis | Decida se quer atacar ou simplificar
+? Você tem três peões por uma peça. Como eles rendem mais? = Avançando juntos ; Parados na base ; Trocados um a um # Unidos, eles tomam casas e ameaçam promover.
+? Você tem a peça a mais, e o rei dele está exposto. O que buscar? = Ataque, com as peças no tabuleiro ; Troca geral ; Repetição de lances # A peça extra conta mais no ataque.
+? Seu rei ficou aberto, mas você tem os peões. O que vem primeiro? = Proteger o rei ; Promover já ; Trocar os peões # Os peões só valem se você chegar ao final.
+@provocacao
+- Escolha o lance que estragaria a posição dele | Crie a ameaça que o exige | Ocupe a casa que ficou fraca
+? Qual lance vale mais a pena provocar? = Um avanço de peão ; Um lance de rei no canto ; Um xeque dele # Peão não volta atrás.
+? Você provocou g6. Que casas ficam mais fracas? = f6 e h6 ; a6 e b6 ; g8 e h8 # Eram as casas guardadas por g7.
+? Qual a diferença entre restringir e provocar? = Restringir impede, provocar força ; Nenhuma ; Provocar é só dar xeque # Um tira opções, o outro obriga a uma opção ruim.
+@falange
+- Ponha os peões lado a lado | Defenda-os com peças | Avance quando um for desafiado
+? Seus peões de d4 e e4 não estão atacados. Qual a melhor atitude? = Mantê-los e desenvolver ; Avançar os dois ; Trocar um deles # Parados, eles controlam c5, d5, e5 e f5.
+? Ele joga d5 e oferece a troca. O que verificar primeiro? = Se e5 ganha tempo ; Se dá para rocar longo ; Se há perpétuo # Passar pela troca preserva o centro.
+? Um peão da falange avançou cedo demais. Que problema aparece? = Um buraco ao lado dele ; O rei fica em xeque ; Perde-se o roque # A casa que ele guardava fica livre para o adversário.
+@estrutura-francesa
+- Veja quem controla d4 | Cada lado joga na sua ala | Ataque a cadeia com um peão
+? Você está com as pretas. Que avanço ataca a base? = c5 ; a5 ; h5 # Ele encosta em d4.
+? Você está com as brancas. Em que ala há mais espaço? = Na do rei ; Na da dama ; Nas duas igual # O peão de e5 aponta para lá.
+? O que o avanço f6 faz? = Ataca e5, a ponta da cadeia ; Defende d5 ; Abre a coluna a # É a segunda ruptura das pretas.

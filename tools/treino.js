@@ -337,12 +337,14 @@ for (const [turn, yes] of [["w", true], ["w", false], ["b", true], ["b", false]]
 
 // ---------- openings ----------
 const op = all.filter((c) => c.opening && c.opening.split(" ").length >= 2);
-const special = op.filter((c) => !["abertas", "fechadas", "semifechadas"].includes(c.id)), numbered = (m) => m.map((s, i) => (i % 2 ? s : `${i / 2 + 1}. ${s}`)).join(" ");
-for (const c of special) {
+// topics that came later are made last: the exercises that already exist keep their ids, and the reader's record stays true
+const LATE = ["escandinava", "alekhine", "pirc"], special = op.filter((c) => !["abertas", "fechadas", "semifechadas", ...LATE].includes(c.id)), numbered = (m) => m.map((s, i) => (i % 2 ? s : `${i / 2 + 1}. ${s}`)).join(" ");
+function quiz(c) {
   const foes = mix(special.filter((x) => x !== c && !c.opening.startsWith(x.opening) && !x.opening.startsWith(c.opening))).slice(0, 2);
   add(c.id, { start: c.opening, rule: true, ...choice("Que abertura é esta?", c.name, foes.map((x) => x.name), `${numbered(c.opening.split(" "))}.`) });
   const m = c.opening.split(" "); if (m.length > 1) add(c.id, { start: "", rule: true, kind: "line", ask: `Jogue os primeiros lances: ${c.name}.`, line: m, why: `${numbered(m)}.` });
 }
+special.forEach(quiz);
 const FAM = { abertas: ["e4 e5", "e4 e5 Nf3 Nc6", "e4 e5 f4"], semiabertas: ["e4 c5", "e4 e6 d4 d5", "e4 d5"], fechadas: ["d4 d5", "d4 d5 c4 c6", "d4 d5 Nf3 Nf6"], semifechadas: ["d4 Nf6 c4 g6", "d4 f5", "d4 Nf6 c4 e6 Nc3 Bb4"], irregulares: ["b3 e5", "f4 d5", "Nf3 d5 g3"] };
 for (const [id, list_] of Object.entries(FAM)) for (const s of list_) { const o = mix(Object.keys(FAM).filter((x) => x !== id)).slice(0, 2); add(id, { start: s, rule: true, ...choice("A que família pertence esta partida?", byId[id].name, o.map((x) => byId[x].name), `${numbered(s.split(" "))}. ${byId[id].def}`) }); }
 for (const [a, b] of [["Nf3 d5 d4", "d4 d5 Nf3"], ["c4 e6 Nc3 d5 d4", "d4 d5 c4 e6 Nc3"], ["d4 e6 e4", "e4 e6 d4"], ["Nf3 Nc6 e4 e5", "e4 e5 Nf3 Nc6"]]) { const f = (s) => { const g = new Chess(); s.split(" ").forEach((m) => g.move(m)); return g.fen().split(" ").slice(0, 3).join(" "); }; if (f(a) !== f(b)) throw new Error(a + " / " + b); add("transposicao", { start: "", rule: true, kind: "line", ask: `Chegue à posição de ${numbered(b.split(" "))} por outra ordem: ${numbered(a.split(" "))}.`, line: a.split(" "), why: "Outra ordem, mesma posição." }); }
@@ -386,6 +388,13 @@ const pw = (P, c, squares, none) => squares.every((s) => pawns(P, c).includes(s)
 const STR = { "estrutura-caro": (P) => pw(P, "w", ["d4"], "e") && pw(P, "b", ["c6", "e6"], "d"), "estrutura-maroczy": (P) => pw(P, "w", ["c4", "e4"], "d") && (pw(P, "b", ["d6"], "c") || pw(P, "b", ["d7"], "c")), "estrutura-scheveningen": (P) => pw(P, "w", ["e4"], "d") && pw(P, "b", ["d6", "e6"], "c"), "estrutura-boleslavski": (P) => pw(P, "w", ["e4"], "d") && pw(P, "b", ["d6", "e5"], "c"), "estrutura-carlsbad": (P) => pw(P, "w", ["d4", "e3"], "c") && pw(P, "b", ["c6", "d5"], "e"), "estrutura-india-rei": (P) => pw(P, "w", ["c4", "d5", "e4"], "") && pw(P, "b", ["d6", "e5"], ""), "estrutura-stonewall": (P) => pw(P, "w", ["d4", "e3", "f4"], "") || pw(P, "b", ["d5", "e6", "f5"], "") };
 for (const [id, f] of Object.entries(STR)) { let got = 0; for (const P of boards.concat(puzzles.map((p) => p.P))) { if (got === 3) break; if (!f(P) || used.has("str" + P.fen) || Object.keys(STR).some((k) => k !== id && STR[k](P))) continue; used.add("str" + P.fen); got++; add(id, { start: P.fen, rule: true, ...choice("Olhe só os peões do centro. Que estrutura é esta?", byId[id].name, mix(Object.keys(STR).filter((x) => x !== id)).slice(0, 2).map((x) => byId[x].name), byId[id].def) }); } if (got < 3) console.log(`aviso: ${id} tem só ${got} de 3 posições`); }
 
+// ---------- the puzzles of the later topics ----------
+const reachesBack = (p) => { const m = p.moves.find((x, i) => i % 2 === 0 && x.piece === "k" && (x.color === "w" ? R(x.to) >= 5 : R(x.to) <= 4)); return !!m; };
+say("infiltracao-rei", (p) => has("pawnEndgame")(p) && first(p).piece === "k" && reachesBack(p) && p.moves.some((m, i) => i % 2 === 0 && m.piece === "k" && m.captured === "p"), 3, "Entre com o rei e ataque os peões.");
+say("xeque-antes", (p) => has("rookEndgame")(p) && first(p).piece === "r" && /\+/.test(first(p).san) && !first(p).captured && p.moves.length >= 3 && p.moves[2].piece !== "r", 3, "Um xeque de torre prepara o lance seguinte.");
+say("uma-diagonal", (p) => first(p).piece === "b" && !first(p).captured && [kit(p.P, "w"), kit(p.P, "b")].every((k) => k.length < 2), 3, "Ache a diagonal em que o bispo faz duas coisas.");
+say("ritmo-posicao", (p) => first(p).piece === "p" && p.moves.length >= 3 && passed(p.P, p.P.turn).some((s) => (p.P.turn === "w" ? R(s) >= 6 : R(s) <= 3)) && !mate(p), 3, "Há um peão perto da promoção: a posição pede rapidez.");
+
 // ---------- the puzzles, spread over the levels up to the one of the concept ----------
 const taken = new Set();
 for (const [id, rules] of Object.entries(T)) for (const [ok, n, hint] of rules) {
@@ -401,6 +410,19 @@ for (const [id, rules] of Object.entries(T)) for (const [ok, n, hint] of rules) 
     const ends = mate(p) && p.moves.length === 1 ? mateNow(p.P) : [p.sans[0]];
     add(id, { start: p.fen, rule: true, kind: "move", ask: `${p.P.turn === "w" ? "Brancas" : "Pretas"} jogam. ${hint}`, accept: ends, then: p.sans.slice(1), why: `${MC.tellMove(p.P.g, p.sans[0])}${m}` });
   }
+}
+// ---------- board exercises of the later topics ----------
+op.filter((c) => LATE.includes(c.id)).forEach(quiz);
+scan("falange", 3, click((P, c) => pawns(P, c).filter((s) => "cdef".includes(s[0]) && R(s) === (c === "w" ? 4 : 5) && [-1, 1].some((d) => { const x = sq(F(s) + d, R(s)); return "cdef".includes(x[0]) && pawns(P, c).includes(x); })), "num dos peões da falange central", "num dos peões da falange central", (a) => `${names(a)}: lado a lado na mesma fileira.`, 2, 2), [16, 32]);
+scan("fixar-peoes", 3, (P) => { for (const c of COLORS) { const b = list(P, c, "b"); if (b.length !== 1) continue; const a = pawns(P, other(c)).filter((s) => { const x = sq(F(s), R(s) - up(c)); return dark(s) === dark(b[0]) && P.at[x] && P.at[x].type === "p" && P.at[x].color === c; }); if (a.length === 1) return square(`As ${COLOR[c]} têm um só bispo. Clique no peão adversário que está parado por um peão e na cor desse bispo.`, a, `${a[0]}: não pode avançar e está ao alcance da cor do bispo de ${b[0]}.`); } return null; }, [8, 28]);
+scan("provocacao", 3, (P) => { for (const c of COLORS) { const h = c === "w" ? 1 : 8, u = up(c), g = (f, n) => f + (h + n * u), has_ = (s) => P.at[s] && P.at[s].type === "p" && P.at[s].color === c; if (king(P, c) !== g("g", 0) || ![g("f", 1), g("g", 2), g("h", 1)].every(has_) || P.at[g("g", 1)]) continue; const a = [g("f", 2), g("h", 2)].filter((s) => !guardedByPawn(P, s, c)); if (a.length === 2) return square(`O peão das ${COLOR[c]} saiu de ${g("g", 1)} para ${g("g", 2)}. Clique numa casa que ele deixou de guardar.`, a, `O peão guardava ${names(a)}. Nenhum outro peão cobre essas casas.`); } return null; }, [12, 32]);
+scan("peca-por-peoes", 3, (P) => { const q = COLORS.map((c) => list(P, c, "nb").length), n = COLORS.map((c) => pawns(P, c).length), rest = (c) => list(P, c, "rq").map((s) => P.at[s].type).sort().join(""), i = q[0] > q[1] ? 0 : 1; const more = n[1 - i] - n[i]; return Math.abs(q[0] - q[1]) === 1 && rest("w") === rest("b") && more >= 2 && more <= 4 ? { ...count(`As ${COLOR[COLORS[i]]} têm uma peça menor a mais. Quantos peões a mais têm as ${COLOR[COLORS[1 - i]]}?`, more, `São ${n[1 - i]} contra ${n[i]}. Em pontos, uma peça menor vale cerca de três peões.`), vary: P.fen } : null; }, [8, 30]);
+scan("estrutura-francesa", 3, (P) => (pw(P, "w", ["d4", "e5"], "") && pw(P, "b", ["d5", "e6"], "") ? { ...choice("Olhe só os peões do centro. Que estrutura é esta?", byId["estrutura-francesa"].name, mix(Object.keys(STR)).slice(0, 2).map((x) => byId[x].name), byId["estrutura-francesa"].def), vary: P.fen } : null));
+// the side to move has one piece left that can move, and every answer to the right check is a capture that stalemates
+for (const [id, ask, places] of [["afogamento-defesa", "As brancas estão perdidas. Ache o lance que força o empate por afogamento.", ["8/q7/7k/p7/8/3Q3p/7P/7K", "8/6q1/7k/8/4p3/7p/4Q2P/7K", "8/1Q6/6q1/8/8/k6p/3p3P/7K"]], ["torre-louca", "Dê o xeque de torre que não pode ser capturado sem afogar o rei branco.", ["8/6R1/8/7r/7k/7p/5q1P/7K", "8/q7/8/1R6/6rk/7p/7P/7K", "8/8/8/2R5/1q4rk/7p/7P/7K"]]]) for (const s of places) {
+  const fen = s + " w - - 0 1", accept = new Chess(fen).moves().filter((m) => { const g = new Chess(fen); g.move(m); const back = g.moves(); return g.in_check() && back.length && back.every((y) => { const k = new Chess(g.fen()); k.move(y); return k.in_stalemate(); }); });
+  if (!accept.length) throw new Error("no stalemate: " + s);
+  add(id, { start: fen, rule: true, kind: "move", ask, accept, then: [], why: "O rei preto precisa capturar. Depois disso, as brancas não têm lance e não estão em xeque: empate." });
 }
 const lines_ = Object.entries(out).map(([id, l]) => { if (!byId[id]) throw new Error("concept " + id); return l.map((x) => JSON.stringify({ concept: id, ...x, id: x.id })).join(",\n"); });
 fs.writeFileSync(path.join(root, "data/library/treino.json"), "[\n" + lines_.join(",\n") + "\n]\n");

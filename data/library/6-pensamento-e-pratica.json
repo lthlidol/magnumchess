@@ -950,7 +950,8 @@
     ],
     "right": 0,
     "why": "Adivinhar obriga a pensar e mostra a diferença entre as ideias."
-   }
+   },
+   {"task": 0, "start": "", "ask": "Você errou o lance do mestre ao adivinhar. O que fazer antes de seguir?", "kind": "choice", "options": ["Escrever o que o lance dele faz que o seu não faz", "Voltar ao começo da partida", "Decorar o lance"], "right": 0, "why": "A diferença entre os dois lances é a lição. Um bom lance pode ter mais de um caminho.", "id": "partida-classica-3"}
   ]
  },
 {
@@ -999,6 +1000,30 @@
   "exercises": [
    {"task": 18, "start": "r4rk1/pp3ppp/8/3p4/8/4P3/PP3PPP/2R2RK1 w - - 0 1", "ask": "Clique no peão preto que é um alvo fixo.", "kind": "square", "squares": ["d5"], "why": "Não há peões pretos em c ou e para defendê-lo.", "id": "avaliar-posicao-1"},
    {"task": 18, "start": "r4rk1/pp3ppp/8/3p4/8/4P3/PP3PPP/2R2RK1 w - - 0 1", "ask": "Qual fato favorece as brancas nesta posição?", "kind": "choice", "options": ["A torre na coluna aberta", "Um peão a mais", "O par de bispos", "O rei preto no centro"], "right": 0, "why": "A coluna c está aberta, e a torre branca chegou primeiro.", "id": "avaliar-posicao-2"}
+  ]
+ },
+ {
+  "id": "ritmo-posicao",
+  "name": "Ritmo da posição",
+  "intl": "Rhythm of the position",
+  "aka": ["posição calma e posição aguda"],
+  "sub": "decisao",
+  "level": 3,
+  "type": "pensamento",
+  "pieces": [],
+  "def": "Perceber se a posição pede cálculo rápido ou melhora lenta das peças, e jogar de acordo.",
+  "why": "Muita partida se perde por jogar devagar no fogo ou por atacar onde nada acontece.",
+  "how": "Rei exposto, peão perto de promover ou peças penduradas: calcule e ache o lance que cria ameaça. Nada disso: melhore a pior peça e corte o plano dele.",
+  "mistakes": "Perder a paciência na posição calma e lançar um ataque sem motivo.",
+  "summary": ["Aguda: calcule", "Calma: melhore", "Confira a cada lance de peão ou troca"],
+  "requires": ["avaliar-posicao"],
+  "related": ["momento-critico", "pior-peca", "iniciativa", "dividir-tempo"],
+  "examples": [
+   {"start": "6k1/5ppp/8/1P6/8/8/r4PPP/1R4K1 w - - 0 1", "line": ["b6", "Kf8", "b7"], "marks": ["b5", "b1"], "text": "Um peão passado com a torre atrás muda o ritmo: cada lance conta, e melhorar uma peça sem pressa seria tarde."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "6k1/5ppp/8/1P6/8/8/r4PPP/1R4K1 w - - 0 1", "ask": "Que ritmo esta posição pede?", "kind": "choice", "options": ["Rápido: o peão passado corre", "Lento: melhorar o rei primeiro", "Nenhum: a posição é um empate morto"], "right": 0, "why": "O peão está a três passos da promoção. Quem perde um lance perde a corrida.", "id": "ritmo-posicao-1"},
+   {"task": 18, "start": "r1bq1rk1/pp1n1ppp/2pbpn2/3p4/2PP4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 0 1", "ask": "Os dois rocaram, nada está pendurado e o centro está firme. Como jogar?", "kind": "choice", "options": ["Melhorar as peças e preparar uma ruptura", "Sacrificar logo contra o rei", "Trocar todas as peças depressa"], "right": 0, "why": "Sem ameaças no ar, o tempo serve para melhorar as peças e preparar a ruptura.", "id": "ritmo-posicao-2"}
   ]
  }
 ]

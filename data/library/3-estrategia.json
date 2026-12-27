@@ -19,7 +19,8 @@
   {"start":"r1bq1rk1/pp3ppp/2n1pn2/8/1b1P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 1","line":[],"marks":["d4","d5","e5"],"text":"O peão de d4 apoia um cavalo em e5, mas d5 é um ótimo posto para as pretas."}
  ],
  "exercises": [
-  {"id":"isolado-1","task":18,"start":"6k1/pp3ppp/4p3/8/3P4/8/PP3PPP/6K1 w - - 0 1","ask":"Clique no peão isolado das brancas.","kind":"square","squares":["d4"],"why":"Não há peões brancos nas colunas c e e."}
+  {"id":"isolado-1","task":18,"start":"6k1/pp3ppp/4p3/8/3P4/8/PP3PPP/6K1 w - - 0 1","ask":"Clique no peão isolado das brancas.","kind":"square","squares":["d4"],"why":"Não há peões brancos nas colunas c e e."},
+   {"task": 18, "start": "r2q1rk1/pp2bppp/2n2n2/3p4/6b1/2P2N2/PP1NBPPP/R1BQ1RK1 w - - 0 1", "ask": "O peão isolado das pretas está em d5. Clique na casa em que as brancas querem uma peça parada.", "kind": "square", "squares": ["d4"], "why": "Em d4 a peça bloqueia o peão, e nenhum peão preto consegue expulsá-la.", "id": "isolado-2"}
  ]
 },
 {
@@ -666,7 +667,8 @@
   {"start":"e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6","line":[],"marks":[],"text":"As pretas têm os peões dobrados e, em troca, os dois bispos."}
  ],
  "exercises": [
-  {"id":"par-bispos-1","task":18,"start":"e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6","ask":"Em que posições o par de bispos rende mais?","kind":"choice","options":["Abertas","Fechadas","Tanto faz"],"right":0,"why":"Diagonais livres são o combustível deles."}
+  {"id":"par-bispos-1","task":18,"start":"e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6","ask":"Em que posições o par de bispos rende mais?","kind":"choice","options":["Abertas","Fechadas","Tanto faz"],"right":0,"why":"Diagonais livres são o combustível deles."},
+   {"task": 13, "start": "", "ask": "O adversário tem o par de bispos e a iniciativa. Que troca mais alivia?", "kind": "choice", "options": ["Um cavalo por um dos bispos", "Torre por torre", "Um peão da borda por outro"], "right": 0, "why": "Sem um dos bispos, o par perde a cobertura das duas cores.", "id": "par-bispos-2"}
  ]
 },
 {
@@ -1374,6 +1376,126 @@
   "exercises": [
    {"task": 13, "start": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Bg4", "ask": "Quem ganha mais com trocas de peças nesta posição?", "kind": "choice", "options": ["As pretas, que têm menos espaço", "As brancas, que têm menos espaço", "Ninguém, o espaço é igual", "As brancas, que têm peças a mais"], "right": 0, "why": "Os peões de c4, d4 e e4 dão mais espaço às brancas.", "id": "espaco-trocas-1"},
    {"task": 18, "start": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 Bg4", "ask": "Você tem mais espaço e o adversário oferece uma troca comum. Qual é a resposta usual?", "kind": "choice", "options": ["Recuar e manter as peças", "Trocar sempre", "Trocar as damas primeiro", "Entregar um peão"], "right": 0, "why": "Com as peças no tabuleiro, o aperto dele continua.", "id": "espaco-trocas-2"}
+  ]
+ },
+ {
+  "id": "fixar-peoes",
+  "name": "Fixar peões",
+  "intl": "Fixing pawns",
+  "aka": ["fixar fraquezas"],
+  "sub": "peoes",
+  "level": 3,
+  "type": "técnica",
+  "pieces": ["P", "B"],
+  "def": "Impedir que um peão adversário avance, para que ele continue sendo alvo na casa onde está.",
+  "why": "Alvo que anda não é alvo. Um peão parado na cor do seu bispo pode ser atacado até o fim da partida.",
+  "how": "Avance o seu peão até encostar na casa da frente do peão adversário. Só depois traga as peças para atacá-lo.",
+  "mistakes": "Atacar logo e deixar o peão fraco escapar com um avanço.",
+  "summary": ["Primeiro pare o alvo", "Na cor do seu bispo", "Depois ataque"],
+  "requires": ["peao-fraco"],
+  "related": ["bloqueio-peao", "cor-dos-peoes", "bispo-vs-cavalo", "fraquezas"],
+  "examples": [
+   {"start": "6n1/1p1k4/p5p1/5p2/P2K1P2/6P1/4B3/8 w - - 0 1", "line": ["a5"], "marks": ["a6", "b7"], "text": "Com a5, os peões de a6 e b7 ficam parados em casas claras, as do bispo branco. Se b7 avançar, as brancas podem tomá-lo de passagem."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "6n1/1p1k4/p5p1/5p2/P2K1P2/6P1/4B3/8 w - - 0 1", "ask": "O bispo branco anda nas casas claras. Fixe os peões pretos de a6 e b7 com um lance.", "kind": "move", "accept": ["a5"], "then": [], "why": "Com a5, os dois peões param em casas que o bispo pode atacar.", "rule": true, "id": "fixar-peoes-1"},
+   {"task": 18, "start": "8/1p6/p2k2p1/P4p2/3K1P2/6P1/4B3/8 b - - 0 1", "ask": "As brancas têm um bispo de casas claras. Clique num peão preto que o peão de a5 mantém parado.", "kind": "square", "squares": ["a6", "b7"], "why": "O peão de a5 ocupa a frente de a6 e pune o avanço de b7.", "id": "fixar-peoes-2"}
+  ]
+ },
+ {
+  "id": "peca-por-peoes",
+  "name": "Peça por peões",
+  "intl": "Piece for pawns",
+  "aka": ["cavalo por três peões"],
+  "sub": "planos",
+  "level": 4,
+  "type": "conceito",
+  "pieces": ["N", "B", "P"],
+  "def": "Entregar um cavalo ou bispo por dois ou três peões, contando com a posição que sobra.",
+  "why": "Nos pontos a conta parece fechar, mas a peça e os peões rendem em momentos diferentes da partida.",
+  "how": "Com os peões: ganhe espaço e avance juntos, com o rei seguro. Com a peça: ataque antes que os peões andem e use a peça a mais contra o rei.",
+  "mistakes": "Contar só os pontos e esquecer quem está com o rei exposto.",
+  "summary": ["Peões precisam andar juntos", "A peça rende no ataque", "Conte também o rei"],
+  "requires": ["compensacao", "valor"],
+  "related": ["sacrificio-posicional", "trocas-desiguais", "conectados", "par-bispos"],
+  "examples": [
+   {"start": "e4 e5 Nf3 Nf6 Nxe5 d6", "line": ["Nxf7", "Kxf7", "d4"], "marks": ["f7", "d4", "e4"], "text": "Gambito Cochrane: um cavalo por dois peões. As brancas ficam com o centro, e o rei preto perde o roque. É uma aposta, não uma vantagem garantida."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "e4 e5 Nf3 Nf6 Nxe5 d6 Nxf7 Kxf7 d4", "ask": "As brancas deram um cavalo. O que elas têm em troca?", "kind": "choice", "options": ["Dois peões, centro e rei preto exposto", "Uma torre", "Um mate forçado"], "right": 0, "why": "São dois peões, o centro e um rei que não pode mais rocar.", "id": "peca-por-peoes-1"},
+   {"task": 18, "start": "6k1/5ppp/4n3/8/PPP5/8/5PPP/6K1 w - - 0 1", "ask": "Sobraram um cavalo contra três peões ligados. Qual é o plano das brancas?", "kind": "choice", "options": ["Avançar os três peões juntos", "Trocar os peões da outra ala e esperar", "Avançar só o peão de a, o mais rápido possível"], "right": 0, "why": "Peões ligados se protegem enquanto avançam. Um cavalo sozinho tem dificuldade para parar três.", "id": "peca-por-peoes-2"}
+  ]
+ },
+ {
+  "id": "provocacao",
+  "name": "Provocação",
+  "intl": "Provocation",
+  "aka": ["provocar fraquezas"],
+  "sub": "planos",
+  "level": 4,
+  "type": "conceito",
+  "pieces": [],
+  "def": "Usar uma ameaça para obrigar o adversário a fazer um lance que ele não queria, quase sempre de peão.",
+  "why": "Peão não volta. O buraco que ele deixa fica no tabuleiro depois que a ameaça já passou.",
+  "how": "Pergunte qual lance de peão estragaria a posição dele e crie a ameaça que o exige. Restringir impede o plano, prevenir se prepara para ele, provocar força um erro.",
+  "mistakes": "Fazer a ameaça e não aproveitar a casa que ficou fraca.",
+  "summary": ["Ameaça que cobra um preço", "O peão não volta", "Use o buraco"],
+  "requires": ["casa-fraca"],
+  "related": ["profilaxia", "restricao", "peoes-roque", "alekhine"],
+  "examples": [
+   {"start": "r1bq1rk1/p3bppp/1pn1pn2/8/3P4/P1N2N2/1PB2PPP/R1BQ1RK1 w - - 0 1", "line": ["Qd3", "g6", "Bh6"], "marks": ["h7", "g6", "f6", "h6"], "text": "Dama e bispo miram h7. As pretas respondem g6, e as casas f6 e h6 ficam sem a guarda de um peão. O bispo entra em h6 na hora."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "r1bq1rk1/p3bp1p/1pn1pnp1/8/3P4/P1NQ1N2/1PB2PPP/R1B2RK1 w - - 0 1", "ask": "As pretas jogaram g6 para tapar a diagonal. Clique numa casa perto do rei que perdeu a guarda do peão.", "kind": "square", "squares": ["f6", "h6"], "why": "O peão de g7 guardava f6 e h6. De g6 ele não guarda mais.", "id": "provocacao-1"},
+   {"task": 18, "start": "e4", "ask": "Convide os peões brancos a avançar: ataque e4 com uma peça.", "kind": "move", "accept": ["Nf6"], "then": [], "why": "O cavalo provoca e5. É a ideia da Defesa Alekhine.", "rule": true, "id": "provocacao-2"}
+  ]
+ },
+ {
+  "id": "falange",
+  "name": "Falange de peões",
+  "intl": "Pawn phalanx",
+  "aka": ["peões lado a lado"],
+  "sub": "centro",
+  "level": 3,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Dois ou mais peões lado a lado na mesma fileira, como c4 e d4 ou d4 e e4.",
+  "why": "Lado a lado, eles controlam todas as casas à frente. Quando um avança sem motivo, surgem buracos.",
+  "how": "Mantenha o par parado enquanto ninguém o ataca. Quando um peão adversário encostar para trocar, avance ganhando tempo ou espaço.",
+  "mistakes": "Avançar um dos peões cedo e deixar o vizinho atrasado.",
+  "summary": ["Lado a lado é mais forte", "Espere o desafio", "Avance com ganho"],
+  "requires": ["centro"],
+  "related": ["conectados", "pendentes", "centro-dinamico", "cadeia"],
+  "examples": [
+   {"start": "e4 e5 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb6 Nc3 O-O Nge2 c6 Bd3 d5", "line": ["e5"], "marks": ["d4", "e4", "d5", "f6"], "text": "Ideia da primeira partida do livro de Philidor, de 1749. As pretas oferecem a troca com d5. As brancas passam por ela com e5 e atacam o cavalo."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "e4 e5 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb6 Nc3 O-O Nge2 c6 Bd3 d5", "ask": "As pretas querem trocar um dos seus peões centrais. Avance e ganhe tempo.", "kind": "move", "accept": ["e5"], "then": [], "why": "O peão passa pela troca, ataca o cavalo e continua defendido por d4.", "id": "falange-1"},
+   {"task": 0, "start": "6k1/pp3ppp/8/8/2PP4/8/P4PPP/6K1 w - - 0 1", "ask": "Clique num dos peões que formam uma falange no centro.", "kind": "square", "squares": ["c4", "d4"], "why": "c4 e d4 estão lado a lado e guardam b5, c5, d5 e e5.", "id": "falange-2"}
+  ]
+ },
+ {
+  "id": "estrutura-francesa",
+  "name": "Estrutura da Francesa",
+  "intl": "French structure",
+  "aka": ["cadeia da Francesa"],
+  "sub": "estruturas",
+  "level": 3,
+  "type": "conceito",
+  "pieces": ["P"],
+  "def": "Brancas com peões em d4 e e5, pretas com peões em d5 e e6. O centro fica travado.",
+  "why": "Cada lado joga em uma ala. As brancas têm espaço perto do rei preto, e as pretas atacam a base em d4.",
+  "how": "Brancas: segurem d4 e joguem na ala do rei. Pretas: ataquem com c5, Cc6 e Db6, e depois f6. Quem está com as pretas também procura um futuro para o bispo de c8.",
+  "mistakes": "Com as pretas, esperar parado: sem c5 ou f6, a falta de espaço sufoca.",
+  "summary": ["Centro travado", "Brancas na ala do rei", "Pretas contra d4 e e5"],
+  "requires": ["cadeia"],
+  "related": ["francesa", "isolado", "bispo-bom-mau", "ruptura"],
+  "examples": [
+   {"start": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3", "line": ["Qb6", "a3", "Bd7"], "marks": ["d4", "e5", "c8"], "text": "Peão, cavalo e dama miram d4. O bispo preto de c8 está preso atrás de e6 e tenta sair por d7."}
+  ],
+  "exercises": [
+   {"task": 18, "start": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3", "ask": "Some a dama ao ataque contra a base da cadeia.", "kind": "move", "accept": ["Qb6"], "then": [], "why": "De b6, a dama ataca d4 e também b2.", "rule": true, "id": "estrutura-francesa-1"},
+   {"task": 18, "start": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3", "ask": "Clique na peça preta que mais sofre com esta estrutura.", "kind": "square", "squares": ["c8"], "why": "Os peões de e6 e d5 estão nas casas claras, as mesmas do bispo de c8.", "id": "estrutura-francesa-2"}
   ]
  }
 ]

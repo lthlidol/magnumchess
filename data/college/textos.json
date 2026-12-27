@@ -318,6 +318,10 @@
     {
      "h": "Os hipermodernos",
      "p": "Nos anos 1920, Réti e Nimzowitsch mostraram que dá para controlar o centro de longe, com peças, sem ocupar com peões. Fianchetos e pressão no lugar de muralhas."
+    },
+    {
+     "h": "A síntese",
+     "p": "A geração seguinte juntou as duas coisas: a base firme de Steinitz e a ousadia de Alekhine. Desde então, aceita-se uma fraqueza quando ela vem com peças ativas."
     }
    ],
    "ask": [
@@ -395,6 +399,37 @@
       "Miguel Najdorf"
      ],
      "why": "Capablanca era cubano. Najdorf nasceu na Polônia e viveu na Argentina."
+    }
+   ]
+  },
+  {
+   "id": "jog-philidor",
+   "area": "jogadores",
+   "title": "Philidor",
+   "lead": "O compositor que deu importância aos peões.",
+   "parts": [
+    {
+     "h": "1726 a 1795, França",
+     "p": "François-André Danican Philidor vivia da música: escreveu óperas cômicas de sucesso. No xadrez, foi o mais forte do seu tempo e publicou, em 1749, um livro que se leu por mais de um século."
+    },
+    {
+     "h": "A ideia",
+     "p": "Até ele, os livros falavam quase só de ataques. Philidor explicou o porquê dos lances e mostrou que o avanço dos peões decide a partida."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Com dois peões lado a lado no centro, não tenha pressa. Espere o desafio e avance ganhando tempo."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que havia de novo no livro de Philidor?",
+     "options": [
+      "Explicar os planos e o papel dos peões",
+      "Ensinar o roque pela primeira vez",
+      "Trazer só problemas de mate"
+     ],
+     "why": "Ele comentava a razão dos lances. A posição de torre que leva o nome dele também se estuda até hoje."
     }
    ]
   },
@@ -589,6 +624,37 @@
    "game": "botvinnik"
   },
   {
+   "id": "jog-smyslov",
+   "area": "jogadores",
+   "title": "Vasily Smyslov",
+   "lead": "Harmonia no tabuleiro e no canto.",
+   "parts": [
+    {
+     "h": "1921 a 2010, Rússia",
+     "p": "Campeão em 1957, ao vencer Botvinnik, e derrotado na revanche do ano seguinte. Era também barítono. Em 1984, aos 62 anos, ainda disputou a final dos candidatos."
+    },
+    {
+     "h": "A ideia",
+     "p": "Cada peça na casa em que ajuda as outras. O final de torres foi a sua especialidade."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Antes de calcular um golpe, pergunte qual peça não está ajudando. Melhore essa."
+    }
+   ],
+   "ask": [
+    {
+     "q": "O que marcava o jogo de Smyslov?",
+     "options": [
+      "Peças em harmonia e técnica de final",
+      "Sacrifícios sem cálculo",
+      "Aberturas nunca vistas"
+     ],
+     "why": "Ele buscava posições em que as peças trabalhavam juntas, e o final confirmava a vantagem."
+    }
+   ]
+  },
+  {
    "id": "jog-tal",
    "area": "jogadores",
    "title": "Mikhail Tal",
@@ -744,6 +810,37 @@
     }
    ],
    "game": "kasparov"
+  },
+  {
+   "id": "jog-rudenko",
+   "area": "jogadores",
+   "title": "Rudenko, Bykova e Rubtsova",
+   "lead": "Três campeãs depois da guerra.",
+   "parts": [
+    {
+     "h": "De 1950 a 1962",
+     "p": "Vera Menchik, a primeira campeã, morreu em um bombardeio em Londres, em 1944. O título ficou vago até o torneio de Moscou, vencido por Lyudmila Rudenko. Depois dela vieram Elisaveta Bykova e Olga Rubtsova."
+    },
+    {
+     "h": "A ideia",
+     "p": "As três chegaram ao topo pelos campeonatos e clubes do país. Bykova perdeu o título para Rubtsova em 1956 e o recuperou em 1958."
+    },
+    {
+     "h": "Para copiar hoje",
+     "p": "Perdeu? Estude as partidas da derrota. Bykova voltou e venceu a mesma adversária."
+    }
+   ],
+   "ask": [
+    {
+     "q": "Por que o título feminino estava vago em 1949?",
+     "options": [
+      "A campeã Vera Menchik tinha morrido na guerra",
+      "Ninguém queria disputar",
+      "O torneio foi proibido"
+     ],
+     "why": "Menchik foi campeã de 1927 até a morte, em 1944."
+    }
+   ]
   },
   {
    "id": "jog-polgar",

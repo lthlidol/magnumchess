@@ -19,7 +19,7 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 | Conceitos | Exercícios | Puzzles | Aulas | Linhas de abertura | Torres |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **218** | **1944** | **4881** | **31** | **3865** | **10** |
+| **232** | **2077** | **4881** | **31** | **3865** | **10** |
 
 ## O que dá para fazer
 
@@ -65,10 +65,10 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 | Tela | Para que serve |
 | --- | --- |
 | **Aulas** | 31 aulas interativas, do valor das peças aos finais, com dica em duas etapas |
-| **Biblioteca** | 218 conceitos com definição, exemplo, erro comum e exercícios. Busca em português ou inglês |
+| **Biblioteca** | 232 conceitos com definição, exemplo, erro comum e exercícios. Busca em português ou inglês |
 | **Aberturas** | Árvore com 3865 linhas nomeadas e a ideia das 10 principais |
 | **Glossário** | 53 termos em português simples |
-| **Faculdade** | Aula magna da semana, 14 grandes jogadores, história, experimentos, problemas para resolver e criar, mapa dos conceitos, especialização em finais de torre e um trabalho final |
+| **Faculdade** | Aula magna da semana, 19 grandes jogadores, história, experimentos, problemas para resolver e criar, mapa dos conceitos, especialização em finais de torre e um trabalho final |
 
 ![Faculdade: aula magna da semana e as áreas de leitura](docs/img/faculdade.png)
 

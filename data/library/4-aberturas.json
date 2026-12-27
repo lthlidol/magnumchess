@@ -571,5 +571,80 @@
   {"id":"cunha-e5-1","task":18,"start":"r1bq1rk1/ppp1bppp/2n1pn2/3p4/3PP3/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1","ask":"Ganhe espaço e afaste o defensor do roque.","kind":"move","accept":["e5"],"then":[],"why":"e5 ataca o cavalo de f6, que precisa sair da defesa de h7."},
   {"id":"cunha-e5-2","task":12,"start":"","ask":"Quando o avanço e4-e5 costuma ser um erro?","kind":"choice","options":["Quando o cavalo de f6 defende o roque","Quando o peão não pode ser sustentado e o adversário está mais desenvolvido","Quando as brancas têm o bispo em d3"],"right":1,"why":"Sem apoio, o peão será atacado por peças e pelos peões vizinhos."}
  ]
-}
+},
+ {
+  "id": "escandinava",
+  "name": "Defesa Escandinava",
+  "intl": "Scandinavian Defence",
+  "aka": ["defesa centro-contragolpe"],
+  "sub": "principais",
+  "level": 2,
+  "type": "abertura",
+  "pieces": [],
+  "def": "As pretas respondem e4 com d5 e atacam o peão central já no primeiro lance.",
+  "why": "Tem poucas linhas para aprender e tira o adversário do caminho habitual.",
+  "how": "Depois da troca em d5, o cavalo de c3 ataca a dama, e ela sai, em geral para a5. As pretas montam c6, Cf6 e bispo para fora. Outra opção é jogar Cf6 no segundo lance e recuperar o peão depois.",
+  "mistakes": "Passear com a dama e atrasar as outras peças.",
+  "summary": ["d5 no primeiro lance", "A dama perde um tempo", "Depois, posição sólida"],
+  "requires": ["semiabertas"],
+  "related": ["semiabertas", "caro-kann", "dama-cedo"],
+  "examples": [
+   {"start": "e4 d5 exd5 Qxd5", "line": ["Nc3", "Qa5", "d4", "Nf6"], "marks": ["d5", "a5"], "text": "As brancas ganham um tempo com Cc3. Em troca, as pretas não têm mais o problema do centro."}
+  ],
+  "exercises": [
+   {"task": 2, "start": "e4 d5 exd5 Qxd5", "ask": "Desenvolva uma peça e ganhe tempo com a dama.", "kind": "move", "accept": ["Nc3"], "then": [], "why": "O cavalo sai e ataca a dama ao mesmo tempo.", "id": "escandinava-1"},
+   {"task": 0, "start": "e4", "ask": "Jogue o lance da Defesa Escandinava.", "kind": "move", "accept": ["d5"], "then": [], "why": "d5 desafia o peão de e4 na hora.", "rule": true, "id": "escandinava-2"}
+  ],
+  "opening": "e4 d5"
+ },
+ {
+  "id": "alekhine",
+  "name": "Defesa Alekhine",
+  "intl": "Alekhine's Defence",
+  "aka": [],
+  "sub": "principais",
+  "level": 3,
+  "type": "abertura",
+  "pieces": [],
+  "def": "As pretas respondem e4 com Cf6. Elas convidam os peões brancos a avançar para atacá-los depois.",
+  "why": "Mostra que um centro grande pode ser força ou alvo. Depende de quem o sustenta.",
+  "how": "O peão avança para e5, o cavalo vai para d5, e as pretas jogam d6 para atacar o peão avançado. As brancas podem manter o espaço com calma ou avançar também c4 e f4, com mais risco.",
+  "mistakes": "Com as brancas, avançar muitos peões e não ter peças para defendê-los.",
+  "summary": ["Provoca o avanço", "Centro como alvo", "Ataque com d6 e bispo em g4"],
+  "requires": ["semiabertas"],
+  "related": ["provocacao", "centro-dinamico", "cunha-e5", "espaco"],
+  "examples": [
+   {"start": "e4 Nf6 e5", "line": ["Nd5", "d4", "d6", "Nf3", "Bg4"], "marks": ["e5", "d4", "g4"], "text": "O cavalo fez os peões andarem. Agora d6 e Bg4 atacam o centro que eles formaram."}
+  ],
+  "exercises": [
+   {"task": 2, "start": "e4 Nf6 e5", "ask": "O cavalo está atacado. Leve-o à casa central.", "kind": "move", "accept": ["Nd5"], "then": [], "why": "Em d5 ele fica ativo e espera o próximo avanço.", "id": "alekhine-1"},
+   {"task": 18, "start": "e4 Nf6 e5 Nd5 d4", "ask": "Ataque o peão mais avançado do centro branco.", "kind": "move", "accept": ["d6"], "then": [], "why": "d6 desafia e5 e abre o bispo de c8.", "rule": true, "id": "alekhine-2"}
+  ],
+  "opening": "e4 Nf6"
+ },
+ {
+  "id": "pirc",
+  "name": "Defesa Pirc",
+  "intl": "Pirc Defence",
+  "aka": ["defesa Pirc-Ufimtsev"],
+  "sub": "principais",
+  "level": 3,
+  "type": "abertura",
+  "pieces": [],
+  "def": "As pretas jogam d6, Cf6 e g6, entregam o centro e o atacam de longe.",
+  "why": "Serve a quem gosta de jogo desequilibrado contra e4. Lembra a Índia do Rei.",
+  "how": "Bispo em g7, roque curto e depois a ruptura e5 ou c5. As brancas escolhem entre desenvolver com calma ou atacar com f4 ou Be3 e Dd2.",
+  "mistakes": "Rocar e esquecer a ruptura: o centro branco cresce sem ninguém contestar.",
+  "summary": ["d6, Cf6 e g6", "Bispo em g7", "Rompa com e5 ou c5"],
+  "requires": ["semiabertas", "fianqueto"],
+  "related": ["india-rei", "fianqueto", "centro-dinamico"],
+  "examples": [
+   {"start": "e4 d6 d4 Nf6 Nc3", "line": ["g6", "Nf3", "Bg7", "Be2", "O-O"], "marks": ["g7", "d4", "e5"], "text": "O bispo de g7 olha para d4 e e5. As pretas vão atacar essas casas com e5 ou c5."}
+  ],
+  "exercises": [
+   {"task": 0, "start": "e4 d6 d4 Nf6 Nc3", "ask": "Prepare o fianqueto da Defesa Pirc.", "kind": "move", "accept": ["g6"], "then": [], "why": "g6 abre a casa g7 para o bispo.", "rule": true, "id": "pirc-1"},
+   {"task": 18, "start": "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O", "ask": "As pretas terminaram de rocar. O que não pode faltar no plano?", "kind": "choice", "options": ["Uma ruptura no centro, com e5 ou c5", "Levar o rei de volta ao centro", "Trocar o bispo de g7 logo"], "right": 0, "why": "Sem e5 ou c5, as brancas ficam com o centro de graça.", "id": "pirc-2"}
+  ],
+  "opening": "e4 d6"
+ }
 ]
