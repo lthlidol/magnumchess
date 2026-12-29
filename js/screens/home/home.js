@@ -53,7 +53,7 @@
     } catch (e) { greet("Não foi possível carregar o curso. Verifique a internet e recarregue a página."); } // the other suggestions still show
     const box = $("hm-todo"), p = MC.profile.get();
     const all = await MC.puzzlesReady; // what is due needs the whole set; everything above is already on the screen
-    const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
+    const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true).length;
     const todo = [], g = MC.savedGame(), ex = MC.keep.get("exam"), of = ex && MC.course.byId[ex.c];
     if (MC.notes.past().list.length) todo.push(["repeat", "Você de antes", "Uma posição que venceu você há um mês", () => MC.goTo("pensar/antes")]);
     if (g) todo.push(["pawn", g.tower ? "Continuar a luta da Torre" : "Continuar a partida", `Contra ${g.foe}, ${MC.gameLength(g)}`, () => MC.goTo("treino")]);

@@ -115,6 +115,11 @@
       diag: !p.diag || !Number.isFinite(p.diag.at) ? null
         : Array.isArray(p.diag.answers) ? { at: p.diag.at, end: num(p.diag.end), answers: cleanAnswers(p.diag.answers).slice(0, 100) }
         : arr(p.diag.areas).length ? { at: p.diag.at, areas: p.diag.areas.map((a) => Object.assign({ title: String(obj(a).title) }, score(a))) } : null,
+      marks: arr(p.marks).filter(okMark).slice(0, 30).map(cleanMark),
+      seenReview: cleanLook(obj(p.seenReview).cur) ? { prev: cleanLook(p.seenReview.prev), cur: cleanLook(p.seenReview.cur) } : null,
+      studied: mapObj(p.studied, (k, v) => Object.hasOwn(MC.notes.KIND, k) && num(v) > 0, (v) => v),
+      meta: p.meta && Object.hasOwn(MC.notes.KIND, p.meta.tag) && Number.isFinite(p.meta.at) ? { tag: p.meta.tag, at: p.meta.at, done: num(p.meta.done) } : null,
+      lines: arr(p.lines).filter(okLine).slice(0, 20).map((l) => ({ rival: str(l.rival), name: str(l.name, 120), color: l.color, moves: l.moves })),
       habits: mapObj(p.habits, (k, v) => /^[a-z-]+$/.test(k) && Array.isArray(v), (v) => v.slice(0, 10).map((x) => ([0, 1, 2].includes(x) ? x : null))),
     };
   }
@@ -126,6 +131,11 @@
     .slice(0, 200)
     .map((m) => ({ id: m.id, fen: m.fen, solution: m.solution, themes: ["meusErros"], theme: "meusErros", rating: null,
       ...(Number.isFinite(m.at) && isUci(m.played) ? { at: m.at, tag: Object.hasOwn(MC.notes.KIND, m.tag) ? m.tag : "plano", played: m.played, reply: isUci(m.reply) ? m.reply : "", concept: str(m.concept) } : {}) }));
+
+  const cleanMark = (g) => ({ label: str(g.label, 120), pgn: g.pgn, whiteName: str(g.whiteName), blackName: str(g.blackName), user: str(g.user), mode: str(g.mode, 20), src: g.src });
+  const okMark = (g) => g && ["lichess", "chesscom"].includes(g.src) && typeof g.pgn === "string" && g.pgn.length <= 30000 && new Chess().load_pgn(g.pgn) && typeof g.whiteName === "string" && typeof g.blackName === "string";
+  const cleanLook = (l) => (!l || !Number.isFinite(l.at) ? null : { at: l.at, ids: arr(l.ids).filter(Number.isFinite).slice(0, MC.reviewPlan.WINDOW), acc: Math.min(100, num(l.acc)), bad: num(l.bad), tags: mapObj(l.tags, (k, v) => Object.hasOwn(MC.notes.KIND, k) && num(v) > 0, (v) => v) });
+  const okLine = (l) => l && typeof l.rival === "string" && typeof l.name === "string" && ["w", "b"].includes(l.color) && typeof l.moves === "string" && l.moves.length <= 300 && ((g) => l.moves.split(" ").every((m) => g.move(m)))(new Chess());
 
   // text -> {profile, srs, mistakes}; throws if it is not a MagnumChess backup
   MC.parseBackup = function (text) {

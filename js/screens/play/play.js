@@ -399,6 +399,8 @@
   function start() {
     const id = $("p-preset").value;
     begin({ goal: MC.coach.goal(id), lesson: id === "aula" ? P.aula : null });
+    const goal = MC.reviewPlan.meta();
+    if (goal && !goal.done) MC.toast(`Sua meta: ${MC.notes.KIND[goal.tag].focus}`);
   }
   // opens the screen already on a chosen game
   function enter(what) { P.next = what; MC.goTo("treino"); }

@@ -1,7 +1,8 @@
 "use strict";
 // Spaced repetition (Leitner) + mistake-puzzle store, in localStorage.
 (function (MC) {
-  const SRS_KEY = "mc_srs_v1";       // id -> {box:1..5, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
+  const SRS_KEY = "mc_srs_v1";       // ids "riv:<position>" are the lines against rivals.
+  // id -> {box:1..5, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
   const MIS_KEY = "mc_mistakes_v1";  // array of generated puzzles
   const INTERVAL_DAYS = [0, 1, 3, 7, 16]; // box 1..5 -> days until due
   const DAY = 86400000;
@@ -16,7 +17,7 @@
     const first = st.first ?? (st.box === st.seen + 1 ? true : st.box === 1 && st.seen === 1 ? false : undefined);
     return { first, miss: st.miss || (st.box === 1 ? 1 : 0), won: st.won };
   }
-  const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : id.startsWith("rep:") ? "rep" : "puzzle");
+  const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : id.startsWith("rep:") ? "rep" : id.startsWith("riv:") ? "rival" : "puzzle");
 
   const S = {
     intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(5, box)) - 1],

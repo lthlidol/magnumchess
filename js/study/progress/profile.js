@@ -53,6 +53,11 @@
     moves: {}, // blow landed in a real game (MC.golpes) -> {n, at, fen: after the first one, san}
     fav: { type: "", xp: {} }, // favourite piece on the board, and what each kind has lived: {n: 40}
     shows: {}, // show of Magno that plays once a day -> last day
+    marks: [], // games of the Revisão kept to see again: {label, pgn, whiteName, blackName, user, mode, src}, up to 30
+    seenReview: null, // {prev, cur}: pictures of the analysed games at the last two looks at the patterns
+    studied: {}, // kind of mistake -> when its lesson was opened from the Revisão
+    meta: null, // goal of the Raio-X: {tag, at, done: when reached}
+    lines: [], // openings of rivals kept to study: {rival, name, color of the player, moves}, up to 20
     habits: {}, // competency -> answers of the self-report, 0 to 2 or null
   };
 

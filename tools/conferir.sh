@@ -18,6 +18,7 @@ run maquina node test/maquina.js &
 run torre node test/torre.js &
 run colecao node test/colecao.js &
 run efeitos node test/efeitos.js &
+run revisao node test/revisao.js &
 run regressoes node test/regressoes.js &
 run biblioteca-rapido node test/biblioteca.js rapido &
 run explica-amostra node test/explica.js 0 8 &

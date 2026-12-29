@@ -104,7 +104,7 @@
     if (id === "competencias" && concept) return "competencia";
     if (id === "faculdade" && concept) return "leitura";
     if (id === "puzzles" && concept) return "puzzles"; // a puzzle sent by a friend
-    if (id === "pensar" || id === "arena") return id;
+    if (id === "pensar" || id === "arena" || id === "revisao") return id;
     if (id === "relatorio" || id === "guiada") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
     return Object.hasOwn(SECTIONS, id) && !SECTIONS[id].under && !concept ? id : null;

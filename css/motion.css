@@ -168,6 +168,8 @@ html[data-motion="on"] :is(#li-think, #li-take) li { animation: comes .32s steps
 /* the report of the Raio-X: its lines fall one after the other */
 .fall { animation: fall .25s steps(3) backwards; animation-delay: var(--d, 0ms); }
 @keyframes fall { from { opacity: 0; translate: 0 -10px; } }
-/* a note kept in the Caderno: it pops in */
-.note-pop.pop { animation: pop .5s steps(5) both; }
+/* something kept or done: it pops in */
+.pop { animation: pop .5s steps(5) both; }
 @keyframes pop { 0% { scale: .2; opacity: 0; } 60% { scale: 1.12; opacity: 1; } 100% { scale: 1; opacity: 1; } }
+/* the last games of a pattern fill one after the other */
+.games-dots i { animation: pop .2s steps(3) backwards; animation-delay: var(--d, 0ms); }

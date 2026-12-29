@@ -8,7 +8,7 @@ global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { s
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
 const SOURCES = require("fs").readdirSync(__dirname + "/../js", { recursive: true }).sort((a, b) => a.startsWith("screens") - b.startsWith("screens")); // tower.js: the rules, not the screen
-for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "coach", "tower-old", "tower-extra", "tower", "golpes", "arena", "cup", "habit", "notebook", "library", "skills", "course", "compose", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
+for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "coach", "tower-old", "tower-extra", "tower", "golpes", "arena", "cup", "habit", "notebook", "review-plan", "library", "skills", "course", "compose", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -416,8 +416,14 @@ for (const strong of [true, false]) {
   assert(S.ranking().every((r) => (strong ? r.st.score > 40 : r.st.score === 0)), "nota não acompanha o resultado");
   P.set("diag", { at: 1, end: 2, answers: given });
   P.set("habits", { tempo: [0, null, 2] });
+  // what the Revisão keeps goes and comes back; a mark that is not a game is left out
+  const mark = { label: "a vs b", pgn: "1. e4 e5 *", whiteName: "a", blackName: "b", user: "a", mode: "blitz", src: "lichess" }, look = { at: 5, ids: [1, 2], acc: 70, bad: 1, tags: { garfo: 2 } };
+  const review = { marks: [mark], seenReview: { prev: null, cur: look }, studied: { garfo: 9 }, meta: { tag: "garfo", at: 7, done: 0 }, lines: [{ rival: "Rui", name: "Siciliana", color: "b", moves: "e4 c5" }] };
+  for (const [k, v] of Object.entries(review)) P.set(k, v);
+  P.set("marks", [mark, { ...mark, pgn: "nada" }, { ...mark, src: "outro" }]);
   const b = MC.parseBackup(MC.makeBackup()).profile;
   assert.deepEqual([b.diag, b.habits], [P.get().diag, { tempo: [0, null, 2] }]);
+  for (const [k, v] of Object.entries(review)) assert.deepEqual(b[k], v, "backup: " + k);
 }
 clean();
 L.record(firstConcept.exercises[0], true, 10);
