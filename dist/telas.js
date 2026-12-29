@@ -1873,7 +1873,9 @@
       return b;
     }));
     const row = (k, v) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; };
-    $("ch-record").replaceChildren(...(!rec.n ? [el("p", "note", `Nenhuma partida de ${mode.name} ainda. A primeira serve só para sentir o relógio.`)] : [row("Partidas", rec.n), row("Vitórias, empates e derrotas", `${rec.w}, ${rec.d} e ${rec.l}`), row("Derrotas no tempo", rec.flag), row("Campeonatos vencidos", rec.cups), row("Melhor colocação", rec.best ? rec.best + "º" : "nenhuma")]));
+    const record = el("dl", "figures");
+    if (rec.n) record.append(row("Partidas", rec.n), row("Vitórias, empates e derrotas", `${rec.w}, ${rec.d} e ${rec.l}`), row("Derrotas no tempo", rec.flag), row("Campeonatos vencidos", rec.cups), row("Melhor colocação", rec.best ? rec.best + "º" : "nenhuma"));
+    $("ch-record").replaceChildren(rec.n ? record : el("p", "note", `Nenhuma partida de ${mode.name} ainda. A primeira serve só para sentir o relógio.`));
 
     const box = $("ch-now"), train = Object.assign(el("button", "", "Treinar uma partida"), { onclick: () => MC.startPace({ mode: S.mode, mins: S.mins }) });
     const fresh = Object.assign(el("button", "primary", "Começar campeonato"), { onclick: () => { save(C.start(S.mode, S.mins, rating())); render(); $("ch-now").querySelector("button").focus(); } });
@@ -3823,6 +3825,8 @@
   const button = (cls, text, onclick) => Object.assign(el("button", cls, text), { onclick });
   const date = (at) => new Date(at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
   const note = (t) => el("p", "note", t);
+  // the rows of a list, or a note while there is none
+  const figures = (rows, empty) => { if (!rows.length) return note(empty); const dl = el("dl", "figures"); dl.append(...rows); return dl; };
   // opens what trains one kind of mistake
   const train = (k) => (k.theme ? MC.openPuzzles(k.theme) : MC.goTo("pensar/" + k.mode));
   const item = (title, small, go, count) => { const b = button("item", "", go), t = el("span", "", title); t.append(el("small", "", small)); b.append(t); if (count) b.append(el("span", "count", count)); return b; };
@@ -3861,7 +3865,7 @@
 
   function retired() {
     const r = Object.entries(MC.profile.get().retired).sort((a, b) => b[1] - a[1]);
-    $("cm-retired").replaceChildren(...(r.length ? r.map(([t, at]) => { const d = el("div"); d.append(el("dt", "", N.KIND[t].name), el("dd", "", `desde ${date(at)}`)); return d; }) : [note(`Um defeito do caderno se aposenta depois de ${N.CLEAN} partidas seguidas sem ele.`)]));
+    $("cm-retired").replaceChildren(figures(r.map(([t, at]) => { const d = el("div"); d.append(el("dt", "", N.KIND[t].name), el("dd", "", `desde ${date(at)}`)); return d; }), `Um defeito do caderno se aposenta depois de ${N.CLEAN} partidas seguidas sem ele.`));
   }
 
   function homework() {
@@ -3877,9 +3881,9 @@
 
   function wants() {
     const all = N.intents(), sure = MC.profile.get().sure, row = (k, v) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; };
-    $("cm-intents").replaceChildren(...(all.length ? all.map((x) => row(x.r.label, `${x.did} de ${x.n}`)) : [note("Com o Magno ensinando durante a partida, ele pergunta o que você queria com um lance. Aqui fica quantas vezes o lance fez isso.")]));
+    $("cm-intents").replaceChildren(figures(all.map((x) => row(x.r.label, `${x.did} de ${x.n}`)), "Com o Magno ensinando durante a partida, ele pergunta o que você queria com um lance. Aqui fica quantas vezes o lance fez isso."));
     const names = { certeza: "Com certeza", acho: "Achando que sabia", chute: "No chute" }, rows = Object.keys(names).filter((k) => sure[k]).map((k) => row(names[k], `${sure[k].ok} de ${sure[k].n} certas`));
-    $("cm-sure").replaceChildren(...(rows.length ? rows : [note("Em alguns exercícios aparece a pergunta \"Quanta certeza você tem?\". Responder separa o que você sabe do que deu sorte.")]));
+    $("cm-sure").replaceChildren(figures(rows, "Em alguns exercícios aparece a pergunta \"Quanta certeza você tem?\". Responder separa o que você sabe do que deu sorte."));
     const c = sure.certeza, g = sure.chute;
     $("cm-surenote").textContent = c && c.n >= 8 && c.ok / c.n < .6 ? "Você tem certeza em respostas que erra. Confira o adversário antes de fechar." : g && g.n >= 8 && g.ok / g.n > .6 ? "Seus chutes acertam bastante: você sabe mais do que pensa." : "";
   }
@@ -4891,10 +4895,11 @@
     const state = K.stopState(s, srs, now), li = el("li"), box = s.kind === "revisao", b = button(`stop ${state}${box ? " chest" : ""}`, "", () => toggle(s, b)), due = box ? K.due(s.course).length : 0;
     const ready = box && s.course.stops.every((x) => x.kind !== "topicos" || K.stopState(x, srs, now) === "feita");
     if (box) b.append(scene(ready ? "caixa-aberta" : "caixa")); else b.append(draw("coin", [22, 21], DISC), MC.icon(s.kind === "prova" ? "trophy" : (s.lessons.length ? "book" : KIND[s.concepts[0].type] || "hint")));
-    if (state === "atual") { b.setAttribute("aria-current", "step"); b.append(el("span", "stop-here", s.kind === "prova" ? "Fazer a prova" : s.concepts.some((c) => L.state(c, srs) !== "novo") ? "Continuar" : "Começar")); }
+    const here = state !== "atual" ? "" : s.kind === "prova" ? "Fazer a prova" : s.concepts.some((c) => L.state(c, srs) !== "novo") ? "Continuar" : "Começar";
+    if (here) { b.setAttribute("aria-current", "step"); b.append(el("span", "stop-here", here)); }
     if (due) b.append(el("span", "stop-due", due));
     b.dataset.tip = stopName(s);
-    b.setAttribute("aria-label", `${stopName(s)}. ${state === "atual" ? "Você está aqui" : due ? `${due} para rever` : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
+    b.setAttribute("aria-label", `${stopName(s)}. ${here ? `${here}. Você está aqui` : due ? `${due} para rever` : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
     b.setAttribute("aria-expanded", false);
     li.style.setProperty("--bend", bend(i).toFixed(3));
     li.append(b);

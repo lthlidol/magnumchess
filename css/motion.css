@@ -50,7 +50,7 @@ button.progress { background: var(--surface-2); color: transparent; opacity: 1; 
 .search.open { width: min(300px, 66vw); }
 /* beside the menu it opens to the left, over the header: its neighbours never move */
 @media (min-width: 861px) { .search.open { z-index: 26; margin-left: calc(48px - 300px); } }
-.search > button { position: relative; flex: none; width: 42px; clip-path: none; min-height: 0; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; display: grid; place-items: center; }
+.search > button { position: relative; flex: none; width: 48px; margin: calc(-1 * var(--px)); /* the border answers too */ clip-path: none; min-height: 0; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; display: grid; place-items: center; }
 .search > input:not([type="file"]) { flex: 1; min-width: 0; min-height: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; padding: 0 12px 0 2px; opacity: 0; visibility: hidden; transition: opacity .2s .1s; }
 .search.open > input:not([type="file"]) { opacity: 1; visibility: visible; }
 .search:focus-within { border-color: var(--accent); }

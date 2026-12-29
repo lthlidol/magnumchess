@@ -61,6 +61,7 @@ output { align-self: center; min-width: 2ch; font-weight: 700; }
 .subtab.on { color: var(--primary); }
 .subtab-ind { border-bottom: 3px solid var(--primary); }
 .tools { margin-left: auto; display: flex; gap: var(--s2); }
+.tools .icon-btn { width: 48px; height: 48px; } /* as tall as the search beside them */
 html[data-theme="light"] .i-sun, html:not([data-theme="light"]) .i-moon { display: none; }
 .notice { padding: var(--s2) var(--s5); background: var(--surface-2); font-size: var(--fs-small); }
 
@@ -398,6 +399,7 @@ html[data-theme="light"] .count b { color: var(--primary); }
 .chip.on { border-color: var(--accent); background: var(--surface-2); font-weight: 600; }
 .library, .library details > div { display: grid; gap: var(--s2); }
 .library:empty, .chips:empty, .row:empty { display: none; }
+summary .note { flex: none; white-space: nowrap; }
 .library summary .note { margin-left: auto; font-weight: 400; }
 .item:disabled .icon { opacity: 1; }
 .list-title { padding-top: var(--s2); }
@@ -568,7 +570,8 @@ html[data-theme="light"] .count b { color: var(--primary); }
   .track .step.step.step[aria-current] { background: var(--sq-last-dark); }
   .subnav { padding: var(--s1) var(--s4) 0; }
   .subtab { padding: 0 var(--s2); font: 600 15px/1.2 var(--font-ui); }
-  .board-col > .status { min-height: 48px; align-items: end; }
+  .board-col > .status { min-height: 48px; flex-wrap: wrap; align-content: end; } /* one line sits by the board; the mark stays on the first of two */
+  .board-col > .status > span:last-child { flex: 1 1 0; }
   .ask ~ .status.status { min-height: 24px; }
   .ctrl button { padding: var(--s1); font-size: 13px; }
   .ctrl button:has(.icon) { flex-direction: column; gap: 2px; }
@@ -580,7 +583,7 @@ html[data-theme="light"] .count b { color: var(--primary); }
   .mentor .bubble { width: min(420px, 100vw - 88px); min-height: 64px; max-height: 45dvh; padding: var(--s2) var(--s3); font-size: var(--fs-small); }
   .mentor .bubble .row button { flex-basis: calc(50% - var(--s2)); padding: var(--s1); font-size: 13px; white-space: normal; } /* pairs: the board stays in sight */
   main { padding-bottom: 80px; }
-  .search.open { position: absolute; left: var(--s4); right: var(--s4); width: auto; z-index: 26; }
+  .tools .search.open { position: absolute; left: var(--s4); right: var(--s4); width: auto; z-index: 26; }
 }
 @media (min-width: 861px) and (max-width: 1100px) {
   .top { gap: var(--s3); }
@@ -936,7 +939,7 @@ html[data-motion="off"] .stop-here, html.still .stop-here { animation: none; }
 .three { display: flex; gap: var(--s1); }
 .three .icon { width: 22px; height: 22px; color: var(--control); opacity: .55; }
 .three .icon.got { color: var(--accent); opacity: 1; }
-.leg .stop-card { position: absolute; z-index: 1; top: calc(100% + 10px); left: 0; right: 0; box-shadow: var(--shadow); }
+.leg .stop-card { position: absolute; z-index: 1; scroll-margin-top: 72px; /* .leg-head stays above it */ top: calc(100% + 10px); left: 0; right: 0; box-shadow: var(--shadow); }
 .leg .stop-card .library { grid-template-columns: minmax(0, 1fr); }
 #cu-here { position: fixed; z-index: 21; right: var(--s4); bottom: var(--s4); width: 56px; height: 56px; background: var(--surface); }
 #cu-here .icon { rotate: 90deg; } #cu-here.up .icon { rotate: -90deg; }

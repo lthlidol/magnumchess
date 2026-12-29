@@ -114,10 +114,11 @@
     const state = K.stopState(s, srs, now), li = el("li"), box = s.kind === "revisao", b = button(`stop ${state}${box ? " chest" : ""}`, "", () => toggle(s, b)), due = box ? K.due(s.course).length : 0;
     const ready = box && s.course.stops.every((x) => x.kind !== "topicos" || K.stopState(x, srs, now) === "feita");
     if (box) b.append(scene(ready ? "caixa-aberta" : "caixa")); else b.append(draw("coin", [22, 21], DISC), MC.icon(s.kind === "prova" ? "trophy" : (s.lessons.length ? "book" : KIND[s.concepts[0].type] || "hint")));
-    if (state === "atual") { b.setAttribute("aria-current", "step"); b.append(el("span", "stop-here", s.kind === "prova" ? "Fazer a prova" : s.concepts.some((c) => L.state(c, srs) !== "novo") ? "Continuar" : "Começar")); }
+    const here = state !== "atual" ? "" : s.kind === "prova" ? "Fazer a prova" : s.concepts.some((c) => L.state(c, srs) !== "novo") ? "Continuar" : "Começar";
+    if (here) { b.setAttribute("aria-current", "step"); b.append(el("span", "stop-here", here)); }
     if (due) b.append(el("span", "stop-due", due));
     b.dataset.tip = stopName(s);
-    b.setAttribute("aria-label", `${stopName(s)}. ${state === "atual" ? "Você está aqui" : due ? `${due} para rever` : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
+    b.setAttribute("aria-label", `${stopName(s)}. ${here ? `${here}. Você está aqui` : due ? `${due} para rever` : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
     b.setAttribute("aria-expanded", false);
     li.style.setProperty("--bend", bend(i).toFixed(3));
     li.append(b);
