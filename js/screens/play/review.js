@@ -67,40 +67,83 @@
       flag: res === 0 && /time/i.test(head.Termination || ""), at: Date.parse(`${(head.UTCDate || head.Date || "").replace(/\./g, "-")}T${head.UTCTime || "00:00:00"}Z`) || 0 };
   }
 
+  // what a game was for the one who is looking: result, opening, date
+  const RESULT = { 1: ["ok", "check", "Vitória"], 0.5: ["warn", "repeat", "Empate"], 0: ["err", "close", "Derrota"] };
+  const FILTERS = [["all", "Todas"], ["w", "Vitórias"], ["d", "Empates"], ["l", "Derrotas"], ["marked", "Marcadas"]];
+  let filter = "all";
+  const facts = new Map(); // game -> what was read from its moves: reading a PGN is not free
+  function about(g) {
+    const key = MC.reviewPlan.gameKey(g);
+    if (!facts.has(key)) {
+      const d = open(g, g.user), board = new Chess();
+      let opening = "";
+      if (!d.why) d.verbose.slice(0, 16).forEach((m) => { board.move(m); const o = MC.openingFor(board.fen()); if (o) opening = o.name; });
+      facts.set(key, d.why ? { res: null, opening: "", at: 0 } : { res: d.res, opening, at: d.at, color: d.human, foe: d.names[d.human === "w" ? "b" : "w"] });
+    }
+    return facts.get(key);
+  }
+  const fits = (g) => filter === "all" || (filter === "marked" ? MC.reviewPlan.marked(g) : about(g).res === { w: 1, d: .5, l: 0 }[filter]);
+  const MODE = { bullet: "Bullet", ultraBullet: "UltraBullet", blitz: "Blitz", rapid: "Rápida", classical: "Clássica", correspondence: "Por correspondência", daily: "Diária" };
+
+  function row(g) {
+    const a = about(g), li = el("li", "game"), btn = button("item", "", () => reviewGame(g, btn)), text = el("span"), kept = MC.reviewPlan.marked(g);
+    const [cls, icon, word] = RESULT[a.res] || ["", "repeat", "Sem resultado"], chip = el("span", "tag-state " + cls), had = MC.profile.get().games.find((x) => x.at === a.at && Number.isFinite(x.acc));
+    chip.append(MC.icon(icon), word);
+    text.append(el("b", "", a.foe ? `contra ${a.foe}` : g.label), el("small", "", [a.color && (a.color === "w" ? "de brancas" : "de pretas"), a.opening || "abertura fora do livro", a.at ? new Date(a.at).toLocaleDateString("pt-BR") : "", MODE[g.mode] || g.mode, had ? `analisada, ${had.acc}%` : ""].filter(Boolean).join(" · ")));
+    btn.append(chip, text);
+    const mark = button("mark" + (kept ? " on" : ""), "", () => {
+      const on = MC.reviewPlan.mark(g);
+      drawList();
+      const again = [...$("r-list").querySelectorAll(".mark")].find((b) => b.dataset.key === MC.reviewPlan.gameKey(g));
+      MC.effects.pop(again, on ? "glint" : "back");
+      if (again) again.focus();
+    });
+    mark.dataset.key = MC.reviewPlan.gameKey(g);
+    mark.setAttribute("aria-pressed", kept);
+    mark.setAttribute("aria-label", `${kept ? "Tirar a marca da" : "Marcar a"} partida contra ${a.foe || g.label}`);
+    mark.append(MC.icon("star"));
+    li.append(btn, mark);
+    return li;
+  }
+  function drawList(animate) {
+    const marks = MC.profile.get().marks, pool = filter === "marked" ? marks : games, box = $("r-filter"), ul = $("r-list");
+    box.hidden = !games.length && !marks.length;
+    box.replaceChildren(...FILTERS.map(([k, name]) => {
+      const n = k === "marked" ? marks.length : games.filter((g) => k === "all" || about(g).res === { w: 1, d: .5, l: 0 }[k]).length;
+      const b = button("chip" + (filter === k ? " on" : ""), `${name} ${n}`, () => { filter = k; drawList(true); $("r-filter").querySelector(".on").focus(); });
+      b.setAttribute("aria-pressed", filter === k);
+      return b;
+    }));
+    const shown = pool.filter(fits);
+    ul.replaceChildren(...shown.map(row));
+    if (!shown.length && !box.hidden) ul.append(el("li", "note", filter === "marked" ? "Nenhuma partida marcada. Toque na estrela de uma partida." : "Nenhuma partida assim nesta busca."));
+    if (animate) MC.effects.cascade(ul, 60);
+  }
+
   async function search() {
     const u = $("r-user").value.trim();
-    if (!u) { MC.fieldError($("r-user"), "Digite o nome de usuário."); return; }
+    if (!u) { MC.fieldError($("r-user"), "Digite o nome de usuário."); $("r-user").focus(); return; }
     MC.fieldError($("r-user"));
     const site = $("r-site").value;
     MC.motion.skeleton($("r-list"), 6);
     say("Buscando partidas…");
     try {
       games = await fetchGames(site, u, 12);
-      $("r-list").innerHTML = "";
-      if (!games.length) { say("Nenhuma partida encontrada."); return; }
-      const ul = $("r-list");
-      games.forEach((g, i) => {
-        g.user = u.toLowerCase();
-        const li = document.createElement("li");
-        const btn = document.createElement("button");
-        btn.textContent = g.label;
-        btn.onclick = () => reviewGame(i, btn);
-        li.appendChild(btn);
-        ul.appendChild(li);
-      });
-      MC.motion.reveal(ul);
-      say(`${games.length} ${games.length === 1 ? "partida" : "partidas"}. Escolha uma para revisar.`);
+      games.forEach((g) => (g.user = u.toLowerCase()));
+      filter = "all";
+      drawList(games.length > 0);
+      say(games.length ? `${games.length} ${games.length === 1 ? "partida" : "partidas"}. Escolha uma para revisar.` : "Nenhuma partida encontrada.");
     } catch (e) {
-      $("r-list").innerHTML = "";
       games = [];
+      drawList();
       if (e.user) { MC.fieldError($("r-user"), e.why); say(""); return; }
       say(!navigator.onLine ? "Sem internet. A Revisão precisa de rede para buscar as partidas."
         : e.why || (e.name === "TimeoutError" ? "O site demorou demais para responder. Tente de novo." : "Não foi possível buscar as partidas. Confira o nome de usuário e a internet, ou tente daqui a pouco."), true);
     }
   }
 
-  async function reviewGame(idx, btn) {
-    const d = open(games[idx], games[idx].user);
+  async function reviewGame(g, btn) {
+    const d = open(g, g.user);
     if (d.why) { say(d.why, true); return; }
     X.stop = true; // two reviews at once would mix engine answers
     const bar = MC.motion.progress(btn);
@@ -146,6 +189,7 @@
     $("r-xray").textContent = "Fazer o Raio-X";
     MC.notes.retire();
     renderXray(fresh > 0);
+    MC.reviewPanels.goal(true); // new games count for the goal
     if (fresh) MC.effects.note($("r-xpop"), `Anotado no Caderno: os erros de ${MC.notes.times(fresh, "partida", "partidas")}. Ver o Caderno.`);
     renderHabits();
   }
@@ -174,22 +218,38 @@
   }
 
   // ---------- a rival: only the openings of public games ----------
+  // color = the rival's in these games, so the player studies the other side
+  function lineRow(rival, color, o) {
+    const wrap = el("div", "line-row"), b = button("item", "", () => (o.moves ? MC.openOpening(o.moves) : null)), t = el("span", "", o.name);
+    b.disabled = !o.moves;
+    t.append(el("small", "", `${MC.notes.times(o.n, "vez", "vezes")}, ${Math.round((100 * o.pts) / o.n)}% dos pontos para ele`));
+    b.append(t);
+    wrap.append(b);
+    const line = { rival, name: o.name, color: color === "w" ? "b" : "w", moves: o.moves };
+    if (!o.moves || !MC.reviewPlan.items(line).length) return wrap;
+    const keep = button("", "", () => {
+      if (!MC.reviewPlan.saveLine(line)) return;
+      set(true);
+      MC.effects.note($("r-lpop"), `Anotado no Caderno: a linha "${o.name}" contra ${rival}. Ver o Caderno.`);
+    });
+    const set = (kept) => { keep.textContent = kept ? "Guardada" : "Guardar para estudar"; keep.disabled = kept; };
+    set(MC.reviewPlan.hasLine(line));
+    wrap.append(keep);
+    return wrap;
+  }
   async function prepare() {
     const u = $("r-rival").value.trim(), box = $("r-lines");
     if (!u) { MC.fieldError($("r-rival"), "Digite o nome do rival."); return; }
     MC.fieldError($("r-rival"));
+    $("r-lpop").hidden = true;
     box.replaceChildren(el("p", "note", "Buscando partidas…"));
     try {
       const all = (await fetchGames($("r-site").value, u, 50)).map((g) => open(g, u.toLowerCase())).filter((d) => !d.why);
       const rows = MC.notes.lines(all.map((d) => { const g = new Chess(); let name = "", moves = ""; d.verbose.slice(0, 16).forEach((m) => { g.move(m); const o = MC.openingFor(g.fen()); if (o) { name = o.name; moves = g.history().join(" "); } }); return { color: d.human, res: d.res, name, moves }; }));
       if (!all.length) throw fail("Nenhuma partida encerrada de xadrez comum foi encontrada.");
-      box.replaceChildren(...rows.filter((r) => r.n).flatMap((r) => [el("h3", "", `De ${r.color === "w" ? "brancas" : "pretas"}, ${MC.notes.times(r.n, "partida", "partidas")}`), ...r.list.map((o) => {
-        const b = button("item", "", () => (o.moves ? MC.openOpening(o.moves) : null)), t = el("span", "", o.name);
-        b.disabled = !o.moves;
-        t.append(el("small", "", `${MC.notes.times(o.n, "vez", "vezes")}, ${Math.round((100 * o.pts) / o.n)}% dos pontos para ele`));
-        b.append(t);
-        return b;
-      })]), el("p", "note", "Toque em uma abertura para estudar no livro. Para jogar contra ela, ponha a sua resposta em Pensar, Meu repertório."));
+      box.replaceChildren(...rows.filter((r) => r.n).flatMap((r) => [el("h3", "", `De ${r.color === "w" ? "brancas" : "pretas"}, ${MC.notes.times(r.n, "partida", "partidas")}`), ...r.list.map((o) => lineRow(u, r.color, o))]),
+        el("p", "note", "Toque em uma abertura para estudar no livro. \"Guardar para estudar\" leva a linha para o Caderno."));
+      MC.effects.cascade(box, 60);
     } catch (e) { box.replaceChildren(el("p", "note", why(e))); }
   }
 
@@ -210,15 +270,29 @@
     box.append(list);
   }
 
+  // ---------- the four parts: #revisao/<tab> ----------
+  const TABS = ["padroes", "partidas", "raiox", "rival"];
+  let tab = "padroes";
+  function showTab(name) {
+    tab = name;
+    $("r-tabs").querySelectorAll("a").forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.querySelectorAll("#tab-revisao .rpanel").forEach((p) => (p.hidden = p.dataset.panel !== tab));
+    if (tab === "padroes") { MC.reviewPanels.patterns(true); renderHabits(); }
+    if (tab === "partidas") drawList();
+    if (tab === "raiox") { MC.reviewPanels.goal(true); renderXray(); }
+  }
+
   MC.initReview = function () {
-    $("r-xpop").onclick = () => MC.goTo("caderno");
-    renderHabits();
-    renderXray();
-    if (MC._reviewInit) return;
-    MC._reviewInit = true;
-    $("r-search").onclick = search;
-    $("r-xray").onclick = xray;
-    $("r-prepare").onclick = prepare;
-    $("r-user").addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });
+    const want = location.hash.split("/")[1];
+    if (!MC._reviewInit) {
+      MC._reviewInit = true;
+      $("r-search").onclick = search;
+      $("r-xray").onclick = xray;
+      $("r-prepare").onclick = prepare;
+      $("r-xpop").onclick = () => MC.goTo("caderno");
+      $("r-lpop").onclick = () => MC.goTo("caderno");
+      $("r-user").addEventListener("keydown", (e) => { if (e.key === "Enter") { MC.goTo("revisao/partidas"); search(); } });
+    }
+    showTab(TABS.includes(want) ? want : tab);
   };
 })(window.MC);

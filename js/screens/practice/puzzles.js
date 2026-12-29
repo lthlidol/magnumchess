@@ -10,7 +10,7 @@
   function setStatus(t, cls) { $("pz-status").textContent = t; $("pz-dot").className = "dot" + (cls ? " " + cls : ""); }
   const card = (list, mood) => MC.magno.card($("pz-magno"), list, mood);
   // the whole line, and why the last wrong move did not work. A move as good as the solution is explained instead of it
-  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); cost(); };
+  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(P.puzzle.themes.includes("rival") ? [{ h: "O lance da linha", p: [`${P.game.history().join(" ")}. Guarde o que ele faz, não só onde a peça vai: assim você reconhece a ideia quando o rival desviar.`] }] : MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); cost(); };
   function playUci(uci) { return P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : "q" }); }
 
   function startFrom(p) {
@@ -24,7 +24,8 @@
     P.hintLevel = 0;
     P.failed = false;
     P.slip = null;
-    card(MC.explain.before(MC.explain.asExercise(p)), "pensa");
+    // a line against a rival is an opening move, not a tactic: it gets its own words
+    card(p.themes.includes("rival") ? [{ h: "A linha do rival", p: ["Esta posição sai das partidas dele. Jogue o lance que a linha faz aqui.", "Antes de jogar, diga o que o último lance dele quer: centro, desenvolvimento ou ameaça."] }] : MC.explain.before(MC.explain.asExercise(p)), "pensa");
     // only the first encounter counts for the rating; repeats would inflate it
     P.rated = !p.rating || !!MC.srs.state(p.id);
     P.logged = false; // evidence: the first result of this attempt
@@ -77,9 +78,9 @@
   function miss(san) {
     P.failed = true;
     P.slip = { missed: san, fen: P.game.fen(), want: MC.sanOf(P.game.fen(), P.solution[P.idx]) };
-    card(MC.explain.miss({ kind: "move" }, P.slip.fen, san, P.slip.want), "pensa");
+    card(P.puzzle.themes.includes("rival") ? [{ h: "Fora da linha", p: [`${san} não é o que a linha joga. Pode até ser um bom lance, mas aqui o treino é da linha. Peça a dica se precisar.`] }] : MC.explain.miss({ kind: "move" }, P.slip.fen, san, P.slip.want), "pensa");
     rate(false);
-    setStatus("Não é a melhor. Tente de novo.", "err");
+    setStatus(P.puzzle.themes.includes("rival") ? "Esse não é o lance da linha. Tente de novo." : "Não é a melhor. Tente de novo.", "err");
     MC.effects.answer(P.board, false);
   }
 
@@ -144,13 +145,13 @@
       meta = `Um amigo desafiou você. Dificuldade ${p.rating}`;
     } else if (redo) {
       p = redo;
-      meta = `Erro ${nth} de ${P.total} desta partida, na ordem em que aconteceram.`;
+      meta = redo.meta || `Erro ${nth} de ${P.total} desta partida, na ordem em que aconteceram.`;
     } else if (src === "mistakes") {
       const m = MC.srs.mistakes();
       p = MC.srs.dueQueue(m)[0] || MC.pickOne(m);
       meta = "Posição de uma partida sua, em que você errou.";
     } else if (src === "srs") {
-      p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes()), true)[0];
+      p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true)[0];
       meta = "Revisão espaçada";
       if (p) [p, meta] = again(p, meta);
     } else if (src === "erros") {
@@ -231,6 +232,9 @@
     P.total = list.length;
     MC.openPuzzles("", "mistakes", true);
   };
+
+  // exercises chosen elsewhere (a line against a rival, the mistakes of one kind), one after the other
+  MC.trainList = (list) => MC.redoMistakes(list);
 
   // open the tab on a theme or source (Início and Biblioteca link here)
   MC.openPuzzles = function (theme, source, keep) {

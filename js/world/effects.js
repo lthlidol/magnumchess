@@ -262,13 +262,14 @@
       if (still()) return;
       node.classList.remove("stamp"); void node.offsetWidth; node.classList.add("stamp");
     },
-    // the lines of a report fall one after the other; each part of it (a list, a title, a paragraph) plays one card sound
-    cascade(box) {
+    // the lines of a report fall one after the other; each part of it (a list, a title, a paragraph) plays one card sound.
+    // gap = ms between parts: short where there are many. Only the first five parts sound
+    cascade(box, gap = 250) {
       let part = 0;
       for (const block of [...box.children]) {
         const rows = block.matches("dl, ul") ? [...block.children] : [block];
-        rows.forEach((r, i) => { r.classList.add("fall"); r.style.setProperty("--d", part * 250 + i * 90 + "ms"); });
-        MC.sound.fx("card", part * .25);
+        rows.forEach((r, i) => { r.classList.add("fall"); r.style.setProperty("--d", part * gap + i * 90 + "ms"); });
+        if (part < 5) MC.sound.fx("card", (part * gap) / 1000);
         part++;
       }
     },
@@ -278,6 +279,12 @@
       node.hidden = false;
       MC.sound.fx("note");
       if (still()) return;
+      node.classList.remove("pop"); void node.offsetWidth; node.classList.add("pop");
+    },
+    // something changed state: it jumps into place, with its sound
+    pop(node, sound) {
+      if (sound) MC.sound.fx(sound);
+      if (still() || !node) return;
       node.classList.remove("pop"); void node.offsetWidth; node.classList.add("pop");
     },
     // called by every drawing of a board; one look per frame, when all is drawn

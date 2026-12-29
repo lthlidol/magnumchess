@@ -402,6 +402,137 @@
 })(window.MC);
 
 "use strict";
+// Revisão: the patterns (what changed, each pattern, Magno's remark) and the goal of the Raio-X. The logic is in study/coach/review-plan.js.
+(function (MC) {
+  const $ = MC.$;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const button = (cls, text, onclick) => Object.assign(el("button", cls, text), { onclick });
+  const date = (at) => new Date(at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  const note = (t) => el("p", "note", t);
+  const train = (k) => (k.theme ? MC.openPuzzles(k.theme) : MC.goTo("pensar/" + k.mode));
+  const lesson = (tag) => { MC.reviewPlan.study(tag); MC.openConcept(MC.notes.KIND[tag].concept); };
+  const STATE = { gone: ["ok", "check", "Sumiu"], down: ["ok", "check", "Diminuindo"], up: ["err", "alert", "Aumentando"], same: ["warn", "repeat", "Repete"], new: ["warn", "repeat", "Novo"] };
+  const seen = new Set(); // what was already celebrated in this visit
+  let said = "";
+
+  // the last games, oldest first: filled = the mistake was there
+  function dots(list, label) {
+    const d = el("div", "games-dots");
+    d.setAttribute("role", "img");
+    d.setAttribute("aria-label", label);
+    d.append(...list.map((hit, i) => { const x = el("i", hit ? "hit" : ""); x.style.setProperty("--d", i * 60 + "ms"); return x; }));
+    return d;
+  }
+  function state(key) {
+    const [cls, icon, text] = STATE[key], s = el("span", "tag-state " + cls);
+    s.append(MC.icon(icon), text);
+    return s;
+  }
+  function card(tag, t, demo) {
+    const k = MC.notes.KIND[tag], box = el("article", "entry pattern"), head = el("div", "pattern-head"), row = el("div", "ctrl");
+    head.append(el("b", "", k.name), state(t.state));
+    box.append(head, note(`Em ${t.n} das últimas ${t.of} partidas. ${t.state === "gone" ? "Fora das cinco mais recentes." : k.focus}`), dots(t.dots, `Partidas da mais antiga à mais nova: o erro apareceu em ${t.dots.filter(Boolean).length} de ${t.dots.length}.`));
+    if (t.studied) box.append(note(t.state === "gone" ? `Sumiu depois do estudo de ${date(t.studied)}.` : `Estudado em ${date(t.studied)}.`));
+    if (demo) return box;
+    row.append(button("", "Abrir a lição", () => lesson(tag)), button("", "Treinar", () => train(k)));
+    if (t.state !== "gone") row.append(button("", "Virar meta", () => { MC.reviewPlan.setMeta(tag); MC.goTo("revisao/raiox"); MC.effects.scene("begin", "Meta criada", k.name); }));
+    box.append(row);
+    return box;
+  }
+
+  function since(n) {
+    const box = $("r-since");
+    if (n < 3) return box.replaceChildren();
+    const look = MC.reviewPlan.look(), list = look ? MC.reviewPlan.changes(look) : [];
+    if (!look.prev) return box.replaceChildren(note("Primeira leitura. Daqui em diante mostro aqui o que mudou."));
+    if (!list.length) return box.replaceChildren(note(`Nada mudou desde ${date(look.prev.at)}.`));
+    const ul = el("ul", "tips changes");
+    ul.append(...list.map((c) => { const li = el("li", c.good ? "ok" : "err"); li.append(MC.icon(c.good ? "check" : "alert"), c.text); return li; }));
+    box.replaceChildren(el("h3", "", `Desde ${date(look.prev.at)}`), ul);
+  }
+
+  // nothing analysed yet: what the screen will show, clearly marked as made up
+  function example() {
+    const box = el("div", "example");
+    box.append(el("p", "example-tag", "Exemplo, não são os seus jogos"),
+      card("indefesa", { state: "down", n: 4, of: 10, studied: 0, dots: [1, 1, 0, 1, 0, 1, 0, 0, 0, 0].map(Boolean) }, true),
+      card("garfo", { state: "same", n: 3, of: 10, studied: 0, dots: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0].map(Boolean) }, true));
+    return box;
+  }
+
+  function patterns(animate) {
+    const games = MC.profile.get().games.filter((g) => Number.isFinite(g.acc)), box = $("r-patterns"), magno = $("r-magno");
+    since(games.length);
+    if (games.length < 3) {
+      magno.hidden = true;
+      box.replaceChildren(note(`Com ${3 - games.length === 1 ? "mais uma partida analisada" : `mais ${3 - games.length} partidas analisadas`} eu mostro os seus padrões. Veja como fica:`), example(),
+        button("primary", "Buscar minhas partidas", () => MC.goTo("revisao/partidas")));
+      return;
+    }
+    const list = MC.reviewPlan.trends(), top = list.find((t) => t.state !== "gone" && t.n >= 2), gone = list.filter((t) => t.state === "gone");
+    const words = top ? `O que mais aparece é ${MC.notes.KIND[top.tag].name.toLowerCase()}: ${top.n} das últimas ${top.of} partidas. ${MC.notes.KIND[top.tag].focus}`
+      : gone.length ? "Os defeitos antigos sumiram das últimas partidas. É assim que se sobe." : "Nada se repete nas últimas partidas.";
+    magno.hidden = false;
+    magno.replaceChildren(el("b", "", "Magno: "), words);
+    box.replaceChildren(...(list.length ? list.map((t) => card(t.tag, t)) : [note("Nenhum erro grave nas últimas partidas.")]));
+    if (!animate) return;
+    MC.effects.cascade(box, 120);
+    MC.effects.pop(magno);
+    if (words !== said && MC.magno.wide()) MC.magno.tell(words, { quiet: true, mood: top ? "pensa" : "feliz" });
+    said = words;
+    gone.filter((t) => !seen.has("gone:" + t.tag)).forEach((t) => { seen.add("gone:" + t.tag); MC.sound.fx("glint", .5); });
+  }
+
+  // ---------- the goal ----------
+  function step(done, title, text, actions, extra) {
+    const li = el("li", "goal-step" + (done ? " done" : "")), mark = el("span", "goal-mark"), body = el("div"), row = el("div", "ctrl");
+    mark.setAttribute("aria-hidden", "true");
+    if (done) mark.append(MC.icon("check"));
+    row.append(...actions);
+    body.append(el("b", "", title + (done ? " (feito)" : "")), note(text), ...(extra ? [extra] : []), row);
+    li.append(mark, body);
+    return li;
+  }
+  function choose(box) {
+    const top = MC.reviewPlan.trends().find((t) => t.state !== "gone"), field = el("div", "field"), label = el("label", "", "Qual erro você quer tirar do seu jogo?"), select = el("select");
+    label.htmlFor = select.id = "r-metatag";
+    select.append(...Object.entries(MC.notes.KIND).map(([t, k]) => new Option(k.name, t)));
+    select.value = top ? top.tag : "indefesa";
+    field.append(label, select);
+    box.replaceChildren(note("Escolha um erro. Eu ensino a rotina para evitá-lo, você treina, e as suas próximas partidas conferem."), field,
+      button("primary", "Criar meta", () => { MC.reviewPlan.setMeta(select.value); goal(true); MC.effects.scene("begin", "Meta criada", MC.notes.KIND[select.value].name); }));
+  }
+  function goal(animate) {
+    const R = MC.reviewPlan, m = R.meta(), box = $("r-meta");
+    if (!m) return choose(box);
+    const fresh = R.check(), k = MC.notes.KIND[m.tag], s = R.steps(m), done = !!(m.done || fresh), mine = R.mistakesOf(m.tag);
+    const routine = el("ol", "routine");
+    routine.append(...R.HOW[m.tag].map((q) => el("li", "", q)));
+    const list = el("ol", "goal-steps");
+    list.append(
+      step(done || s.lesson, "1. Aprender", "Abra a lição, veja o exemplo e responda pelo menos um exercício dela.", [button("", "Abrir a lição", () => lesson(m.tag))]),
+      step(done || s.practice >= R.NEED, "2. Treinar", `${done ? R.NEED : s.practice} de ${R.NEED} acertos nos puzzles do tema ou nos seus próprios erros.`,
+        [...(mine.length ? [button("", `Meus ${mine.length === 1 ? "1 erro" : mine.length + " erros"}`, () => MC.trainList(mine.slice(0, R.NEED)))] : []), button("", "Puzzles do tema", () => train(k))]),
+      step(done || s.apply.ok, "3. Aplicar", `Nas próximas partidas, fazendo a rotina antes de cada lance: o erro pode aparecer em no máximo ${R.ALLOW} de ${R.RECENT}. ${s.apply.n ? `Jogadas desde a meta: ${s.apply.n}; com o erro: ${s.apply.bad}.` : "Nenhuma partida desde que a meta começou."}`,
+        [button("", "Jogar uma partida", MC.quickPlay), button("", "Revisar uma partida", () => MC.goTo("revisao/partidas"))],
+        dots(s.apply.marks.map((ok) => !ok), `${s.apply.n} de ${R.RECENT} partidas, ${s.apply.bad} com o erro.`)));
+    box.replaceChildren(el("p", "goal-title", `${k.name}: no máximo ${R.ALLOW} vez em ${R.RECENT} partidas`),
+      ...(done ? [el("p", "goal-won", `Meta alcançada em ${date(m.done || Date.now())}. A rotina agora é sua.`)] : []),
+      el("h3", "", "Antes de cada lance, pergunte"), routine, el("h3", "", "O caminho"), list,
+      button("", done ? "Nova meta" : "Desistir da meta", () => { R.dropMeta(); goal(true); }));
+    const passed = [done || s.lesson, done || s.practice >= R.NEED, done || s.apply.ok];
+    passed.forEach((ok, i) => {
+      const key = `${m.at}:${i}`, node = list.children[i].querySelector(".goal-mark");
+      if (ok && animate) MC.effects.pop(node, seen.has(key) ? null : "right");
+      if (ok) seen.add(key);
+    });
+    if (fresh) MC.effects.scene("passed", "Meta alcançada", k.name);
+  }
+
+  MC.reviewPanels = { patterns, goal };
+})(window.MC);
+
+"use strict";
 (function (MC) {
   const $ = MC.$;
   let games = []; // normalized {label, pgn, whiteName, blackName, user}
@@ -470,40 +601,83 @@
       flag: res === 0 && /time/i.test(head.Termination || ""), at: Date.parse(`${(head.UTCDate || head.Date || "").replace(/\./g, "-")}T${head.UTCTime || "00:00:00"}Z`) || 0 };
   }
 
+  // what a game was for the one who is looking: result, opening, date
+  const RESULT = { 1: ["ok", "check", "Vitória"], 0.5: ["warn", "repeat", "Empate"], 0: ["err", "close", "Derrota"] };
+  const FILTERS = [["all", "Todas"], ["w", "Vitórias"], ["d", "Empates"], ["l", "Derrotas"], ["marked", "Marcadas"]];
+  let filter = "all";
+  const facts = new Map(); // game -> what was read from its moves: reading a PGN is not free
+  function about(g) {
+    const key = MC.reviewPlan.gameKey(g);
+    if (!facts.has(key)) {
+      const d = open(g, g.user), board = new Chess();
+      let opening = "";
+      if (!d.why) d.verbose.slice(0, 16).forEach((m) => { board.move(m); const o = MC.openingFor(board.fen()); if (o) opening = o.name; });
+      facts.set(key, d.why ? { res: null, opening: "", at: 0 } : { res: d.res, opening, at: d.at, color: d.human, foe: d.names[d.human === "w" ? "b" : "w"] });
+    }
+    return facts.get(key);
+  }
+  const fits = (g) => filter === "all" || (filter === "marked" ? MC.reviewPlan.marked(g) : about(g).res === { w: 1, d: .5, l: 0 }[filter]);
+  const MODE = { bullet: "Bullet", ultraBullet: "UltraBullet", blitz: "Blitz", rapid: "Rápida", classical: "Clássica", correspondence: "Por correspondência", daily: "Diária" };
+
+  function row(g) {
+    const a = about(g), li = el("li", "game"), btn = button("item", "", () => reviewGame(g, btn)), text = el("span"), kept = MC.reviewPlan.marked(g);
+    const [cls, icon, word] = RESULT[a.res] || ["", "repeat", "Sem resultado"], chip = el("span", "tag-state " + cls), had = MC.profile.get().games.find((x) => x.at === a.at && Number.isFinite(x.acc));
+    chip.append(MC.icon(icon), word);
+    text.append(el("b", "", a.foe ? `contra ${a.foe}` : g.label), el("small", "", [a.color && (a.color === "w" ? "de brancas" : "de pretas"), a.opening || "abertura fora do livro", a.at ? new Date(a.at).toLocaleDateString("pt-BR") : "", MODE[g.mode] || g.mode, had ? `analisada, ${had.acc}%` : ""].filter(Boolean).join(" · ")));
+    btn.append(chip, text);
+    const mark = button("mark" + (kept ? " on" : ""), "", () => {
+      const on = MC.reviewPlan.mark(g);
+      drawList();
+      const again = [...$("r-list").querySelectorAll(".mark")].find((b) => b.dataset.key === MC.reviewPlan.gameKey(g));
+      MC.effects.pop(again, on ? "glint" : "back");
+      if (again) again.focus();
+    });
+    mark.dataset.key = MC.reviewPlan.gameKey(g);
+    mark.setAttribute("aria-pressed", kept);
+    mark.setAttribute("aria-label", `${kept ? "Tirar a marca da" : "Marcar a"} partida contra ${a.foe || g.label}`);
+    mark.append(MC.icon("star"));
+    li.append(btn, mark);
+    return li;
+  }
+  function drawList(animate) {
+    const marks = MC.profile.get().marks, pool = filter === "marked" ? marks : games, box = $("r-filter"), ul = $("r-list");
+    box.hidden = !games.length && !marks.length;
+    box.replaceChildren(...FILTERS.map(([k, name]) => {
+      const n = k === "marked" ? marks.length : games.filter((g) => k === "all" || about(g).res === { w: 1, d: .5, l: 0 }[k]).length;
+      const b = button("chip" + (filter === k ? " on" : ""), `${name} ${n}`, () => { filter = k; drawList(true); $("r-filter").querySelector(".on").focus(); });
+      b.setAttribute("aria-pressed", filter === k);
+      return b;
+    }));
+    const shown = pool.filter(fits);
+    ul.replaceChildren(...shown.map(row));
+    if (!shown.length && !box.hidden) ul.append(el("li", "note", filter === "marked" ? "Nenhuma partida marcada. Toque na estrela de uma partida." : "Nenhuma partida assim nesta busca."));
+    if (animate) MC.effects.cascade(ul, 60);
+  }
+
   async function search() {
     const u = $("r-user").value.trim();
-    if (!u) { MC.fieldError($("r-user"), "Digite o nome de usuário."); return; }
+    if (!u) { MC.fieldError($("r-user"), "Digite o nome de usuário."); $("r-user").focus(); return; }
     MC.fieldError($("r-user"));
     const site = $("r-site").value;
     MC.motion.skeleton($("r-list"), 6);
     say("Buscando partidas…");
     try {
       games = await fetchGames(site, u, 12);
-      $("r-list").innerHTML = "";
-      if (!games.length) { say("Nenhuma partida encontrada."); return; }
-      const ul = $("r-list");
-      games.forEach((g, i) => {
-        g.user = u.toLowerCase();
-        const li = document.createElement("li");
-        const btn = document.createElement("button");
-        btn.textContent = g.label;
-        btn.onclick = () => reviewGame(i, btn);
-        li.appendChild(btn);
-        ul.appendChild(li);
-      });
-      MC.motion.reveal(ul);
-      say(`${games.length} ${games.length === 1 ? "partida" : "partidas"}. Escolha uma para revisar.`);
+      games.forEach((g) => (g.user = u.toLowerCase()));
+      filter = "all";
+      drawList(games.length > 0);
+      say(games.length ? `${games.length} ${games.length === 1 ? "partida" : "partidas"}. Escolha uma para revisar.` : "Nenhuma partida encontrada.");
     } catch (e) {
-      $("r-list").innerHTML = "";
       games = [];
+      drawList();
       if (e.user) { MC.fieldError($("r-user"), e.why); say(""); return; }
       say(!navigator.onLine ? "Sem internet. A Revisão precisa de rede para buscar as partidas."
         : e.why || (e.name === "TimeoutError" ? "O site demorou demais para responder. Tente de novo." : "Não foi possível buscar as partidas. Confira o nome de usuário e a internet, ou tente daqui a pouco."), true);
     }
   }
 
-  async function reviewGame(idx, btn) {
-    const d = open(games[idx], games[idx].user);
+  async function reviewGame(g, btn) {
+    const d = open(g, g.user);
     if (d.why) { say(d.why, true); return; }
     X.stop = true; // two reviews at once would mix engine answers
     const bar = MC.motion.progress(btn);
@@ -549,6 +723,7 @@
     $("r-xray").textContent = "Fazer o Raio-X";
     MC.notes.retire();
     renderXray(fresh > 0);
+    MC.reviewPanels.goal(true); // new games count for the goal
     if (fresh) MC.effects.note($("r-xpop"), `Anotado no Caderno: os erros de ${MC.notes.times(fresh, "partida", "partidas")}. Ver o Caderno.`);
     renderHabits();
   }
@@ -577,22 +752,38 @@
   }
 
   // ---------- a rival: only the openings of public games ----------
+  // color = the rival's in these games, so the player studies the other side
+  function lineRow(rival, color, o) {
+    const wrap = el("div", "line-row"), b = button("item", "", () => (o.moves ? MC.openOpening(o.moves) : null)), t = el("span", "", o.name);
+    b.disabled = !o.moves;
+    t.append(el("small", "", `${MC.notes.times(o.n, "vez", "vezes")}, ${Math.round((100 * o.pts) / o.n)}% dos pontos para ele`));
+    b.append(t);
+    wrap.append(b);
+    const line = { rival, name: o.name, color: color === "w" ? "b" : "w", moves: o.moves };
+    if (!o.moves || !MC.reviewPlan.items(line).length) return wrap;
+    const keep = button("", "", () => {
+      if (!MC.reviewPlan.saveLine(line)) return;
+      set(true);
+      MC.effects.note($("r-lpop"), `Anotado no Caderno: a linha "${o.name}" contra ${rival}. Ver o Caderno.`);
+    });
+    const set = (kept) => { keep.textContent = kept ? "Guardada" : "Guardar para estudar"; keep.disabled = kept; };
+    set(MC.reviewPlan.hasLine(line));
+    wrap.append(keep);
+    return wrap;
+  }
   async function prepare() {
     const u = $("r-rival").value.trim(), box = $("r-lines");
     if (!u) { MC.fieldError($("r-rival"), "Digite o nome do rival."); return; }
     MC.fieldError($("r-rival"));
+    $("r-lpop").hidden = true;
     box.replaceChildren(el("p", "note", "Buscando partidas…"));
     try {
       const all = (await fetchGames($("r-site").value, u, 50)).map((g) => open(g, u.toLowerCase())).filter((d) => !d.why);
       const rows = MC.notes.lines(all.map((d) => { const g = new Chess(); let name = "", moves = ""; d.verbose.slice(0, 16).forEach((m) => { g.move(m); const o = MC.openingFor(g.fen()); if (o) { name = o.name; moves = g.history().join(" "); } }); return { color: d.human, res: d.res, name, moves }; }));
       if (!all.length) throw fail("Nenhuma partida encerrada de xadrez comum foi encontrada.");
-      box.replaceChildren(...rows.filter((r) => r.n).flatMap((r) => [el("h3", "", `De ${r.color === "w" ? "brancas" : "pretas"}, ${MC.notes.times(r.n, "partida", "partidas")}`), ...r.list.map((o) => {
-        const b = button("item", "", () => (o.moves ? MC.openOpening(o.moves) : null)), t = el("span", "", o.name);
-        b.disabled = !o.moves;
-        t.append(el("small", "", `${MC.notes.times(o.n, "vez", "vezes")}, ${Math.round((100 * o.pts) / o.n)}% dos pontos para ele`));
-        b.append(t);
-        return b;
-      })]), el("p", "note", "Toque em uma abertura para estudar no livro. Para jogar contra ela, ponha a sua resposta em Pensar, Meu repertório."));
+      box.replaceChildren(...rows.filter((r) => r.n).flatMap((r) => [el("h3", "", `De ${r.color === "w" ? "brancas" : "pretas"}, ${MC.notes.times(r.n, "partida", "partidas")}`), ...r.list.map((o) => lineRow(u, r.color, o))]),
+        el("p", "note", "Toque em uma abertura para estudar no livro. \"Guardar para estudar\" leva a linha para o Caderno."));
+      MC.effects.cascade(box, 60);
     } catch (e) { box.replaceChildren(el("p", "note", why(e))); }
   }
 
@@ -613,16 +804,30 @@
     box.append(list);
   }
 
+  // ---------- the four parts: #revisao/<tab> ----------
+  const TABS = ["padroes", "partidas", "raiox", "rival"];
+  let tab = "padroes";
+  function showTab(name) {
+    tab = name;
+    $("r-tabs").querySelectorAll("a").forEach((a) => { const on = a.dataset.tab === tab; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.querySelectorAll("#tab-revisao .rpanel").forEach((p) => (p.hidden = p.dataset.panel !== tab));
+    if (tab === "padroes") { MC.reviewPanels.patterns(true); renderHabits(); }
+    if (tab === "partidas") drawList();
+    if (tab === "raiox") { MC.reviewPanels.goal(true); renderXray(); }
+  }
+
   MC.initReview = function () {
-    $("r-xpop").onclick = () => MC.goTo("caderno");
-    renderHabits();
-    renderXray();
-    if (MC._reviewInit) return;
-    MC._reviewInit = true;
-    $("r-search").onclick = search;
-    $("r-xray").onclick = xray;
-    $("r-prepare").onclick = prepare;
-    $("r-user").addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });
+    const want = location.hash.split("/")[1];
+    if (!MC._reviewInit) {
+      MC._reviewInit = true;
+      $("r-search").onclick = search;
+      $("r-xray").onclick = xray;
+      $("r-prepare").onclick = prepare;
+      $("r-xpop").onclick = () => MC.goTo("caderno");
+      $("r-lpop").onclick = () => MC.goTo("caderno");
+      $("r-user").addEventListener("keydown", (e) => { if (e.key === "Enter") { MC.goTo("revisao/partidas"); search(); } });
+    }
+    showTab(TABS.includes(want) ? want : tab);
   };
 })(window.MC);
 
@@ -638,7 +843,7 @@
   function setStatus(t, cls) { $("pz-status").textContent = t; $("pz-dot").className = "dot" + (cls ? " " + cls : ""); }
   const card = (list, mood) => MC.magno.card($("pz-magno"), list, mood);
   // the whole line, and why the last wrong move did not work. A move as good as the solution is explained instead of it
-  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); cost(); };
+  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(P.puzzle.themes.includes("rival") ? [{ h: "O lance da linha", p: [`${P.game.history().join(" ")}. Guarde o que ele faz, não só onde a peça vai: assim você reconhece a ideia quando o rival desviar.`] }] : MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); cost(); };
   function playUci(uci) { return P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : "q" }); }
 
   function startFrom(p) {
@@ -652,7 +857,8 @@
     P.hintLevel = 0;
     P.failed = false;
     P.slip = null;
-    card(MC.explain.before(MC.explain.asExercise(p)), "pensa");
+    // a line against a rival is an opening move, not a tactic: it gets its own words
+    card(p.themes.includes("rival") ? [{ h: "A linha do rival", p: ["Esta posição sai das partidas dele. Jogue o lance que a linha faz aqui.", "Antes de jogar, diga o que o último lance dele quer: centro, desenvolvimento ou ameaça."] }] : MC.explain.before(MC.explain.asExercise(p)), "pensa");
     // only the first encounter counts for the rating; repeats would inflate it
     P.rated = !p.rating || !!MC.srs.state(p.id);
     P.logged = false; // evidence: the first result of this attempt
@@ -705,9 +911,9 @@
   function miss(san) {
     P.failed = true;
     P.slip = { missed: san, fen: P.game.fen(), want: MC.sanOf(P.game.fen(), P.solution[P.idx]) };
-    card(MC.explain.miss({ kind: "move" }, P.slip.fen, san, P.slip.want), "pensa");
+    card(P.puzzle.themes.includes("rival") ? [{ h: "Fora da linha", p: [`${san} não é o que a linha joga. Pode até ser um bom lance, mas aqui o treino é da linha. Peça a dica se precisar.`] }] : MC.explain.miss({ kind: "move" }, P.slip.fen, san, P.slip.want), "pensa");
     rate(false);
-    setStatus("Não é a melhor. Tente de novo.", "err");
+    setStatus(P.puzzle.themes.includes("rival") ? "Esse não é o lance da linha. Tente de novo." : "Não é a melhor. Tente de novo.", "err");
     MC.effects.answer(P.board, false);
   }
 
@@ -772,13 +978,13 @@
       meta = `Um amigo desafiou você. Dificuldade ${p.rating}`;
     } else if (redo) {
       p = redo;
-      meta = `Erro ${nth} de ${P.total} desta partida, na ordem em que aconteceram.`;
+      meta = redo.meta || `Erro ${nth} de ${P.total} desta partida, na ordem em que aconteceram.`;
     } else if (src === "mistakes") {
       const m = MC.srs.mistakes();
       p = MC.srs.dueQueue(m)[0] || MC.pickOne(m);
       meta = "Posição de uma partida sua, em que você errou.";
     } else if (src === "srs") {
-      p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes()), true)[0];
+      p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true)[0];
       meta = "Revisão espaçada";
       if (p) [p, meta] = again(p, meta);
     } else if (src === "erros") {
@@ -859,6 +1065,9 @@
     P.total = list.length;
     MC.openPuzzles("", "mistakes", true);
   };
+
+  // exercises chosen elsewhere (a line against a rival, the mistakes of one kind), one after the other
+  MC.trainList = (list) => MC.redoMistakes(list);
 
   // open the tab on a theme or source (Início and Biblioteca link here)
   MC.openPuzzles = function (theme, source, keep) {
@@ -1299,6 +1508,8 @@
   function start() {
     const id = $("p-preset").value;
     begin({ goal: MC.coach.goal(id), lesson: id === "aula" ? P.aula : null });
+    const goal = MC.reviewPlan.meta();
+    if (goal && !goal.done) MC.toast(`Sua meta: ${MC.notes.KIND[goal.tag].focus}`);
   }
   // opens the screen already on a chosen game
   function enter(what) { P.next = what; MC.goTo("treino"); }
@@ -4368,6 +4579,17 @@
       button("", h.done ? "Nova tarefa" : "Trocar a tarefa", () => { MC.profile.set("task", null); homework(); }));
   }
 
+  function lines() {
+    const R = MC.reviewPlan, all = MC.profile.get().lines, box = $("cm-lines");
+    if (!all.length) return box.replaceChildren(note("Na Revisão, aba Rival, guarde uma abertura de um adversário. Ela vira exercício aqui."), button("", "Preparar um rival", () => MC.goTo("revisao/rival")));
+    box.replaceChildren(...all.map((l) => {
+      const e = el("div", "entry"), row = el("div", "ctrl");
+      row.append(button("", "Treinar", () => MC.trainList(R.items(l))), button("", "Remover", () => { R.dropLine(l); MC.sound.fx("back"); lines(); }));
+      e.append(el("b", "", `${l.name}, contra ${l.rival}`), note(`Você de ${l.color === "w" ? "brancas" : "pretas"}: ${l.moves}`), row);
+      return e;
+    }));
+  }
+
   function wants() {
     const all = N.intents(), sure = MC.profile.get().sure, row = (k, v) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; };
     $("cm-intents").replaceChildren(figures(all.map((x) => row(x.r.label, `${x.did} de ${x.n}`)), "Com o Magno ensinando durante a partida, ele pergunta o que você queria com um lance. Aqui fica quantas vezes o lance fez isso."));
@@ -4414,7 +4636,7 @@
   MC.initNotebook = async function () {
     try { await MC.library.load(); } catch (e) { /* only the names of concepts and courses are missing */ }
     N.retire();
-    week(); defects(); retired(); homework(); wants(); bulletin(); album();
+    week(); defects(); retired(); homework(); lines(); wants(); bulletin(); album();
     await document.fonts.ready;
     card();
     $("cm-lesson").onclick = () => MC.goTo("pensar/aula");
@@ -6445,7 +6667,7 @@
     } catch (e) { greet("Não foi possível carregar o curso. Verifique a internet e recarregue a página."); } // the other suggestions still show
     const box = $("hm-todo"), p = MC.profile.get();
     const all = await MC.puzzlesReady; // what is due needs the whole set; everything above is already on the screen
-    const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes()), true).length;
+    const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true).length;
     const todo = [], g = MC.savedGame(), ex = MC.keep.get("exam"), of = ex && MC.course.byId[ex.c];
     if (MC.notes.past().list.length) todo.push(["repeat", "Você de antes", "Uma posição que venceu você há um mês", () => MC.goTo("pensar/antes")]);
     if (g) todo.push(["pawn", g.tower ? "Continuar a luta da Torre" : "Continuar a partida", `Contra ${g.foe}, ${MC.gameLength(g)}`, () => MC.goTo("treino")]);
@@ -6667,7 +6889,7 @@
     if (id === "competencias" && concept) return "competencia";
     if (id === "faculdade" && concept) return "leitura";
     if (id === "puzzles" && concept) return "puzzles"; // a puzzle sent by a friend
-    if (id === "pensar" || id === "arena") return id;
+    if (id === "pensar" || id === "arena" || id === "revisao") return id;
     if (id === "relatorio" || id === "guiada") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
     return Object.hasOwn(SECTIONS, id) && !SECTIONS[id].under && !concept ? id : null;

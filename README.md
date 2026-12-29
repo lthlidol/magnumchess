@@ -188,6 +188,13 @@ Prepara para jogar com relógio em três ritmos: **Normal** (10 ou 5 minutos), *
 - **Revisão:** abre as suas partidas públicas do Lichess ou do Chess.com, só pelo nome de usuário. Os erros viram exercícios.
 - **Revisão guiada:** a partida se passa sozinha e para nos lances que importam, com o selo de cada lance batendo na casa. O Magno explica, e você volta à posição para achar um lance melhor.
 - **Raio-X:** lê até 20 dessas partidas e aponta por onde começar o Curso. O resumo cai em blocos, com um som por bloco, e um aviso diz de quantas partidas os erros foram anotados no Caderno.
+- **Quatro abas:** Padrões (o que mudou desde a última visita, cada erro que se repete, com lição, treino e
+  progresso), Partidas, Raio-X e Rival.
+- **Partidas:** cada uma mostra resultado, abertura e data. Dá para filtrar por vitória, empate ou derrota e
+  marcar com a estrela as que quer rever.
+- **Meta:** escolha um erro para tirar do jogo. São três passos conferidos pelo site: aprender a lição, treinar
+  (8 acertos) e aplicar (no máximo 1 vez em 5 partidas novas), com três perguntas para fazer antes de cada lance.
+- **Linhas contra rivais:** guarde uma abertura do adversário e treine a sua resposta, também pelo Caderno.
 
 <p align="center"><img src="docs/img/faixa.svg" width="800" alt=""></p>
 

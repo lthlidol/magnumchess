@@ -212,28 +212,54 @@
         <div class="row">
           <div class="field"><label for="r-user">Usuário</label><input id="r-user" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
           <div class="field"><label for="r-site">Site</label><select id="r-site"><option value="lichess">lichess.org</option><option value="chesscom">chess.com</option></select></div>
-          <button class="primary" id="r-search">Buscar</button>
         </div>
-        <details><summary>Ajustes</summary><div><div class="field"><label for="r-movetime">Tempo por posição (ms). Menor é mais rápido e menos preciso.</label><input id="r-movetime" type="number" min="80" max="1000" step="20" value="180"></div></div></details>
-        <div class="status" role="status"><span id="r-status">Digite seu usuário e busque as últimas partidas.</span></div>
-        <ul class="gamelist" id="r-list"></ul>
+        <nav class="rtabs" id="r-tabs" aria-label="Partes da Revisão">
+          <a class="chip" href="#revisao/padroes" data-tab="padroes">Padrões</a>
+          <a class="chip" href="#revisao/partidas" data-tab="partidas">Partidas</a>
+          <a class="chip" href="#revisao/raiox" data-tab="raiox">Raio-X</a>
+          <a class="chip" href="#revisao/rival" data-tab="rival">Rival</a>
+        </nav>
       </div>
-      <div class="block">
-        <h2>Raio-X do jogador</h2>
-        <p>Analiso as suas últimas 20 partidas encerradas e mostro o que se repete. Leva alguns minutos. Pode parar e continuar depois.</p>
-        <button class="primary" id="r-xray">Fazer o Raio-X</button>
-        <span class="meter proven" id="r-xbar" aria-hidden="true" hidden><i></i></span>
-        <p class="note" id="r-xstatus" role="status"></p>
-        <button class="note-pop" id="r-xpop" hidden></button>
-        <div class="library" id="r-xout"></div>
+      <div class="rpanel" data-panel="padroes">
+        <div class="block">
+          <h2>O que se repete</h2>
+          <div class="magno-says" id="r-magno" hidden></div>
+          <div class="library" id="r-since"></div>
+          <div class="library" id="r-patterns"></div>
+        </div>
+        <div class="block"><h2>Em números</h2><div class="library" id="r-habits"></div></div>
       </div>
-      <div class="block">
-        <h2>Preparação para um rival</h2>
-        <p class="note">As aberturas dele nas últimas 50 partidas públicas, no site escolhido acima. Nada é analisado além disso.</p>
-        <div class="row"><div class="field"><label for="r-rival">Usuário do rival</label><input id="r-rival" autocomplete="off" autocapitalize="none" spellcheck="false"></div><button id="r-prepare">Ver aberturas</button></div>
-        <div class="library" id="r-lines" role="status"></div>
+      <div class="rpanel" data-panel="partidas">
+        <div class="block">
+          <h2>Suas partidas</h2>
+          <button class="primary" id="r-search">Buscar partidas</button>
+          <details><summary>Ajustes</summary><div><div class="field"><label for="r-movetime">Tempo por posição (ms). Menor é mais rápido e menos preciso.</label><input id="r-movetime" type="number" min="80" max="1000" step="20" value="180"></div></div></details>
+          <div class="status" role="status"><span id="r-status">Digite seu usuário e busque as últimas partidas.</span></div>
+          <div class="filters" id="r-filter" role="group" aria-label="Mostrar partidas"></div>
+          <ul class="gamelist" id="r-list"></ul>
+        </div>
       </div>
-      <div class="block"><h2>O que se repete</h2><div class="library" id="r-habits"></div></div>
+      <div class="rpanel" data-panel="raiox">
+        <div class="block"><h2>Sua meta</h2><div class="library" id="r-meta"></div></div>
+        <div class="block">
+          <h2>Raio-X do jogador</h2>
+          <p>Analiso as suas últimas 20 partidas encerradas e mostro o que se repete. Leva alguns minutos. Pode parar e continuar depois.</p>
+          <button class="primary" id="r-xray">Fazer o Raio-X</button>
+          <span class="meter proven" id="r-xbar" aria-hidden="true" hidden><i></i></span>
+          <p class="note" id="r-xstatus" role="status"></p>
+          <button class="note-pop" id="r-xpop" hidden></button>
+          <div class="library" id="r-xout"></div>
+        </div>
+      </div>
+      <div class="rpanel" data-panel="rival">
+        <div class="block">
+          <h2>Preparação para um rival</h2>
+          <p class="note">As aberturas dele nas últimas 50 partidas públicas, no site escolhido acima. Guarde uma linha e treine a sua resposta.</p>
+          <div class="row"><div class="field"><label for="r-rival">Usuário do rival</label><input id="r-rival" autocomplete="off" autocapitalize="none" spellcheck="false"></div><button id="r-prepare">Ver aberturas</button></div>
+          <button class="note-pop" id="r-lpop" hidden></button>
+          <div class="library" id="r-lines" role="status"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -956,6 +982,7 @@
     <div class="panel">
       <div class="block"><h2>Plano da semana</h2><div class="library" id="cm-week"></div><p class="note" id="cm-weeknote"></p></div>
       <div class="block"><h2>Tarefa de casa</h2><div class="library" id="cm-task"></div></div>
+      <div class="block"><h2>Linhas contra rivais</h2><div class="library" id="cm-lines"></div></div>
       <div class="block"><h2>Erros aposentados</h2><div id="cm-retired"></div></div>
       <div class="block"><h2>Boletim do mês</h2><div class="library" id="cm-month"></div></div>
       <div class="block"><h2>Cartão para compartilhar</h2><canvas id="cm-canvas" width="900" height="560" role="img"></canvas><p class="note">A imagem é feita aqui e só sai do aparelho se você enviar.</p><button id="cm-save">Baixar imagem</button></div>

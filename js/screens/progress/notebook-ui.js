@@ -60,6 +60,17 @@
       button("", h.done ? "Nova tarefa" : "Trocar a tarefa", () => { MC.profile.set("task", null); homework(); }));
   }
 
+  function lines() {
+    const R = MC.reviewPlan, all = MC.profile.get().lines, box = $("cm-lines");
+    if (!all.length) return box.replaceChildren(note("Na Revisão, aba Rival, guarde uma abertura de um adversário. Ela vira exercício aqui."), button("", "Preparar um rival", () => MC.goTo("revisao/rival")));
+    box.replaceChildren(...all.map((l) => {
+      const e = el("div", "entry"), row = el("div", "ctrl");
+      row.append(button("", "Treinar", () => MC.trainList(R.items(l))), button("", "Remover", () => { R.dropLine(l); MC.sound.fx("back"); lines(); }));
+      e.append(el("b", "", `${l.name}, contra ${l.rival}`), note(`Você de ${l.color === "w" ? "brancas" : "pretas"}: ${l.moves}`), row);
+      return e;
+    }));
+  }
+
   function wants() {
     const all = N.intents(), sure = MC.profile.get().sure, row = (k, v) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; };
     $("cm-intents").replaceChildren(figures(all.map((x) => row(x.r.label, `${x.did} de ${x.n}`)), "Com o Magno ensinando durante a partida, ele pergunta o que você queria com um lance. Aqui fica quantas vezes o lance fez isso."));
@@ -106,7 +117,7 @@
   MC.initNotebook = async function () {
     try { await MC.library.load(); } catch (e) { /* only the names of concepts and courses are missing */ }
     N.retire();
-    week(); defects(); retired(); homework(); wants(); bulletin(); album();
+    week(); defects(); retired(); homework(); lines(); wants(); bulletin(); album();
     await document.fonts.ready;
     card();
     $("cm-lesson").onclick = () => MC.goTo("pensar/aula");
