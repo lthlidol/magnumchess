@@ -25,6 +25,10 @@ function check(x, id) {
   assert(/Na sua partida/.test(after), id);
   assert(words(after) >= 25, `${id}: explicação curta: ${after}`);
   least = Math.min(least, words(after));
+  // the one sentence Magno says beside the board: always there, short, and before the answer it gives nothing away
+  const first = X.lead(X.before(x, true)), last = X.lead(X.after(x));
+  assert(first && first.text && words(first.text) <= 45 && last && last.text, id + ": sem a frase do Magno");
+  if (x.kind === "move" && !x.idea) assert(!x.accept.some((s) => says(first.text, s)), `${id}: a frase entrega a resposta`);
   if (x.kind !== "move") return;
   if (!x.idea) assert(!x.accept.some((s) => says(before, s)), `${id}: entrega a resposta`);
   const g = L.game(x.start), legal = g.moves(), fen = g.fen();

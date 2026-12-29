@@ -185,13 +185,25 @@
     $("mg-face").classList.toggle("news", on);
     $("mg-face").setAttribute("aria-label", on ? "Ouvir o que o Magno tem a dizer" : "Falar com o Magno");
   }
+  // his words appear little by little while the mouth moves. The whole text is there from the start, for screen readers; a touch shows it at once
+  function write(text) {
+    const p = $("mg-text"), rest = put("span", text, "unsaid"), said = document.createTextNode("");
+    let i = 0, open = false;
+    p.replaceChildren(said, rest);
+    const end = () => { clearInterval(M.pen); removeEventListener("pointerdown", end); p.textContent = text; M.face.talk(false); };
+    addEventListener("pointerdown", end);
+    M.endPen = end;
+    M.pen = setInterval(() => { i += 2; said.data = text.slice(0, i); rest.textContent = text.slice(i); if (i % 8 === 0) M.face.talk((open = !open)); if (i >= text.length) end(); }, 24);
+  }
   function tell(text, opts = {}) {
     const mood = opts.mood || "calmo";
+    if (M.endPen) M.endPen();
+    M.endPen = null;
     clearTimeout(M.back); // a look from before must not undo this one
     M.last = { text, opts };
     M.face.mood(mood);
     M.face.classList.toggle("points", !!opts.actions);
-    $("mg-text").textContent = text;
+    if (opts.write && MC.motion.on()) write(text); else $("mg-text").textContent = text;
     $("mg-actions").replaceChildren(...buttons(opts.actions || [], () => open(false)));
     if (opts.quiet && small() && set().mentor && !M.dock) { open(false); news(true); return; } // on a phone only what was asked for, or needs an answer, opens by itself
     open(true);
@@ -213,10 +225,22 @@
     box.append(...ol.map(line));
     return [put("h3", h), ...p.map((t) => put("p", t)), ...(ol.length ? [box] : [])];
   });
-  // his explanation, in the page and beside the exercise: it covers nothing and does not go away by itself
+  // his explanation, in the page and beside the exercise: it covers nothing and does not go away by itself.
+  // Where he has a place of his own he says the one thing that matters now, and the whole text waits folded
   function card(node, list, mood = "calmo") {
     node.hidden = !list || !list.length;
+    node.classList.remove("folded");
     if (node.hidden) return node.replaceChildren();
+    const lead = M.dock && !node.closest(".foot") && MC.explain.lead(list);
+    if (lead) {
+      tell(lead.text, { quiet: true, stay: true, mood });
+      node.hidden = !lead.more;
+      node.classList.add("folded");
+      const box = put("details", ""), text = put("div", "", "said");
+      text.append(...blocks(list));
+      box.append(put("summary", lead.more), text);
+      return node.replaceChildren(...(lead.more ? [box] : []));
+    }
     const body = put("div", "", "said"), top = put("div", "", "row");
     top.append(...(set().mentor ? [portrait(mood)] : []), put("h2", "Magno explica"));
     body.append(...blocks(list));
@@ -229,6 +253,8 @@
     close: () => open(false),
     // a new screen: he introduces it once a visit, and then waits to be called
     enter(screen, silent) {
+      if (M.endPen) M.endPen(); // words still being written belong to the screen left behind
+      M.endPen = null;
       M.screen = screen;
       M.silent = silent;
       const away = $("mentor").hidden || !M.last && !M.seen.size;

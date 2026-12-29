@@ -8,7 +8,7 @@ const FILES = [
   "data/openings/openings.json", "data/openings/openings-tree.json", "data/puzzles/puzzles-offline.json", "data/puzzles/do-dia.json", "data/magno/falas.json", "data/magno/vozes.json", "data/magno/aulas.json",
   "data/library/index.json", "data/library/1-fundamentos.json", "data/library/2-taticas.json", "data/library/3-estrategia.json",
   "data/library/4-aberturas.json", "data/library/5-meio-jogo-e-finais.json",
-  "data/library/6-pensamento-e-pratica.json", "data/library/pratica.json", "data/library/treino.json", "data/library/licoes.json", "data/library/fixacao.json", "data/library/integrados.json", "data/library/competencies.json", "data/library/curso.json", "data/library/posicoes.json", "data/college/textos.json", "data/college/problemas.json",
+  "data/library/6-pensamento-e-pratica.json", "data/library/pratica.json", "data/library/treino.json", "data/library/licoes.json", "data/library/balanca.json", "data/library/fixacao.json", "data/library/integrados.json", "data/library/competencies.json", "data/library/curso.json", "data/library/posicoes.json", "data/college/textos.json", "data/college/problemas.json",
 ];
 
 self.addEventListener("install", (e) => {

@@ -15,7 +15,7 @@ const PARTS = {
     "screens/practice/reflex", "screens/home/welcome", "screens/play/analysis", "screens/play/review", "screens/practice/puzzles",
     "screens/play/play", "screens/play/tower", "screens/play/cup", "screens/play/report", "screens/play/guided", "screens/practice/lab",
     "screens/learn/academy", "screens/practice/think", "screens/practice/mind", "screens/progress/growth", "screens/progress/notebook-ui",
-    "screens/learn/listen", "screens/learn/library-ui", "screens/progress/skills-ui", "screens/learn/course-ui", "screens/learn/unit-ui",
+    "screens/learn/listen", "screens/learn/library-ui", "screens/progress/skills-ui", "screens/learn/course-ui", "screens/learn/scale", "screens/learn/unit-ui",
     "screens/learn/college", "screens/home/home", "core/main",
   ],
   cenas: ["world/shows"], // only when Magno puts on the first show

@@ -102,5 +102,14 @@ assert.notEqual(at(2026, 5, 21, 23, 55), at(2026, 5, 22, 0, 5));
   MC.engine.analyze(FEN, { depth: 1 });
   assert.equal(workers.length, 3);
   global.setTimeout = real;
-  console.log("ok: 14 falhas corrigidas conferidas");
+  // Curso: the card of a stop is over the band of the next course; a screen with a board shows the solution only after a try
+{
+  const fs = require("fs"), css = fs.readFileSync(__dirname + "/../css/style.css", "utf8"), z = (re) => +re.exec(css)[1];
+  assert(z(/\.leg:has\(\.stop-card\) \{[^}]*z-index: (\d+)/) > z(/\.leg-head \{[^}]*z-index: (\d+)/), "cartão da trilha por baixo da faixa");
+}
+// Lição: an exercise with stars has no line to show, so it never offers "Ver solução"
+assert(/hidden = !!E\.x\.stars \|\|/.test(fs.readFileSync(__dirname + "/../js/screens/learn/library-ui.js", "utf8")), "Ver solução em exercício de estrelas");
+// Magno: leaving a screen while his words are being written must not take them to the next one
+assert(/enter\(screen, silent\) \{\s*if \(M\.endPen\) M\.endPen\(\)/.test(fs.readFileSync(__dirname + "/../js/world/world.js", "utf8")), "fala da tela anterior");
+console.log("ok: 14 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });

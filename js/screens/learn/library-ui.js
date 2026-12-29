@@ -39,6 +39,7 @@
     const buttons = () => {
       if (test) return;
       $(p + "-hint").disabled = $(p + "-solve").disabled = E.done;
+      $(p + "-solve").hidden = !!E.x.stars || (!E.done && !E.help && !E.failed); // first a try or a hint, then the answer; stars have a hint for each move and no line to show
     };
 
     const X = MC.explain, card = (list, mood) => MC.magno.card($(p + "-magno"), list, mood);
@@ -62,11 +63,11 @@
       $(p + "-opts").replaceChildren(...order.map(({ o, i }) => { const b = button("item", o, () => choose(b, i)); b.dataset.i = i; return b; }));
       if (x.kind === "order") $(p + "-opts").replaceChildren(...x.line.map((s) => ({ s, r: Math.random() })).sort((a, b) => a.r - b.r).map(({ s }) => { const b = button("item", s, () => pickMove(b, s)); return b; }));
       $(p + "-opts").classList.toggle("moves", x.kind === "order");
-      say(x.idea ? "Pergunta sobre a ideia. O tabuleiro só ilustra." : { move: "Faça o lance no tabuleiro.", square: "Clique na casa.", choice: "Escolha uma resposta.", line: `Jogue os ${x.line && x.line.length} lances, um lado e depois o outro.`, order: "Clique nos lances, na ordem em que acontecem.", stars: "Toque na peça e depois na casa." }[x.kind], "busy");
+      say(x.idea && p !== "li" ? "Pergunta sobre a ideia. O tabuleiro só ilustra." : { move: "Faça o lance no tabuleiro.", square: "Clique na casa.", choice: "Escolha uma resposta.", line: `Jogue os ${x.line && x.line.length} lances, um lado e depois o outro.`, order: "Clique nos lances, na ordem em que acontecem.", stars: "Toque na peça e depois na casa." }[x.kind], "busy");
       bar();
       buttons();
       certainty();
-      if (!test) card(X.before(x, p === "co"), "pensa"); // in Desafios the name of the topic would give the answer away
+      if (!test) card(X.before(x, p === "li"), "pensa"); // in Desafios the name of the topic would give the answer away
     };
     // now and then, before the answer: is it knowledge or a guess? Answering is optional and changes no score
     function certainty() {
@@ -93,7 +94,7 @@
       onDone(ok, time(), given);
       return ok;
     }
-    function miss(text, given) { if (test) return endTest(false, given); E.failed = true; say(text, "err"); if (given) { E.slip = { missed: given, fen: E.game.fen(), want: wanted()[0] }; card(E.said = X.miss(E.x, E.slip.fen, given, E.slip.want), "pensa"); } MC.effects.answer(board, false); if (E.onMiss) E.onMiss(); return false; }
+    function miss(text, given) { if (test) return endTest(false, given); E.failed = true; buttons(); say(text, "err"); if (given) { E.slip = { missed: given, fen: E.game.fen(), want: wanted()[0] }; card(E.said = X.miss(E.x, E.slip.fen, given, E.slip.want), "pensa"); } MC.effects.answer(board, false); if (E.onMiss) E.onMiss(); return false; }
 
     function finish(late, given) {
       if (test) return endTest(true, given);
@@ -108,7 +109,7 @@
       weigh(ok);
       const r = L.record(E.x, ok, time());
       const again = E.x.puzzle || E.x.step || E.x.stars ? "" : !r.counted ? " Já contou: a próxima revisão vale de novo." : r.days ? ` Volta em ${plural(r.days, "dia", "dias")}.` : " Fica marcado para rever.";
-      say(`${ok ? "Certo!" : late ? "O tempo acabou." : "Resposta mostrada ou com ajuda."}${again}`, ok ? "ok" : "");
+      say(`${ok ? "Certo!" : late ? "O tempo acabou." : E.shown || E.help ? "Resposta mostrada ou com ajuda." : "Agora sim!"}${again}`, ok ? "ok" : "");
       card(X.after(E.x, { ...E.slip, played: E.x.kind === "move" ? E.game.history().slice(E.from) : null }), ok ? "feliz" : "calmo");
       buttons();
       onDone(ok, time());
@@ -217,7 +218,7 @@
 
     E.hint = function () {
       if (E.done) return; // also before the first exercise arrives
-      E.help++;
+      E.help++; buttons();
       if (E.x.kind === "choice") {
         const wrong = [...$(p + "-opts").children].filter((b) => !b.disabled && +b.dataset.i !== E.x.right);
         if (wrong.length > 1) { wrong[0].disabled = true; say("Uma opção errada saiu da lista.", "busy"); } else E.solve();
@@ -254,7 +255,7 @@
   const FIELDS = ["module", "level", "type", "piece", "state"];
 
   function conceptItem(c, srs) {
-    const st = L.state(c, srs), b = button("item", "", () => MC.openConcept(c.id)), t = el("span", "", c.name);
+    const st = L.state(c, srs), b = button("item", "", () => MC.openTopic(c.id)), t = el("span", "", c.name);
     t.appendChild(el("small", "", `${c.intl}, ${L.index.levels[c.level - 1].toLowerCase()}`));
     b.append(el("span", "disc " + DISC[st]), t);
     if (st === "rever") b.append(el("span", "count", "rever"));
@@ -342,125 +343,19 @@
     renderProgress();
   };
 
-  // ---------- Concept page: examples and exercises share the board ----------
-  const C = { c: null, i: 0, steps: [], board: null, ex: null, game: new Chess(), base: "", line: [], ply: 0, free: false };
-
-  function showPly(ply) {
-    const e = C.steps[C.i];
-    C.ply = Math.max(0, Math.min(C.line.length, ply));
-    C.free = false;
-    C.game = L.game(C.base);
-    let last = null, before = null;
-    C.line.slice(0, C.ply).forEach((s, i) => { if (i === C.ply - 1) before = new Chess(C.game.fen()); last = C.game.move(s); });
-    const next = C.line[C.ply] && C.game.moves({ verbose: true }).find((m) => m.san === C.line[C.ply]);
-    if (C.line.length && C.ply === C.line.length) markSeen();
-    C.board.sel = C.board.hint = null;
-    C.board.marks = C.ply === C.from ? e.marks || [] : [];
-    C.board.setLastMove(last);
-    C.board.render();
-    C.board.setArrow(next ? next.from + next.to : null);
-    navState();
-    $("co-status").textContent = !C.line.length ? "" : `Lance ${C.ply} de ${C.line.length}` + (last ? `, ${last.san}. ${MC.tellMove(before, last.san)}` : ".") + (next ? ` A seta mostra o próximo, ${C.line[C.ply]}.` : " Fim do exemplo.");
-    $("co-dot").className = "dot";
-  }
-  function markSeen() { if (!MC.profile.get().seen[C.c.id]) MC.profile.set("seen." + C.c.id, true); }
-  function navState() {
-    const ex = !!C.steps[C.i].kind;
-    $("co-first").disabled = $("co-prev").disabled = ex || (!C.free && C.ply === 0);
-    $("co-next").disabled = $("co-last").disabled = ex || (!C.free && C.ply === C.line.length);
-  }
-  // in an example every legal move may be tried
-  function tryMove(from, to, promotion) {
-    const mv = C.game.move({ from, to, promotion });
-    if (!mv) return false;
-    if (!C.free && mv.san === C.line[C.ply]) { showPly(C.ply + 1); return true; }
-    C.free = true;
-    C.board.marks = [];
-    C.board.setArrow(null);
-    C.board.setLastMove(mv);
-    navState();
-    $("co-status").textContent = `${mv.san}: você saiu do exemplo. Teste à vontade; os botões voltam à sequência.`;
-    return true;
-  }
-
-  // examples with an eye, exercises by number: green = right at the first try, pink = missed and still to recover
-  function renderSteps() {
-    const srs = MC.srs.all(), exs = C.c.examples.length;
-    $("co-steps").replaceChildren(...C.steps.map((x, n) => {
-      const st = x.kind && srs["lib:" + x.id], b = button("chip" + (n === C.i ? " on" : "") + (st ? (st.miss ? " err" : " ok") : ""), n < exs ? undefined : n - exs + 1, () => openStep(n));
-      if (n < exs) b.append(MC.icon("eye"));
-      b.setAttribute("aria-label", (n < exs ? `Exemplo ${n + 1}` : `Exercício ${n - exs + 1}`) + (st ? (st.miss ? ", errado" : ", feito") : ""));
-      if (n === C.i) b.setAttribute("aria-current", "step");
-      return b;
-    }));
-  }
-
-  function openStep(i) {
-    C.i = i;
-    const s = C.steps[i], exercise = !!s.kind, exs = C.c.examples.length;
-    renderSteps();
-    $("co-help").hidden = !exercise;
-    $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : C.c.stop.concepts.at(-1) !== C.c ? "Próximo tópico" : "Fechar a parada";
-    $("co-go").classList.toggle("primary", !exercise);
-    MC.magno.card($("co-magno"));
-    $("co-bar").hidden = true;
-    renderState();
-    if (exercise) { C.ex.load(s); navState(); return; }
-    const sure = $("co-opts").parentNode.querySelector(".sure"); // left by the exercise before
-    if (sure) sure.remove();
-    Object.assign(C.board.opts, { getGame: () => C.game, onMove: tryMove, onSquare: null, interactive: true });
-    const g = s.game && L.index.games[s.game];
-    C.base = g ? "" : s.start;
-    C.line = g ? g.moves.split(" ") : s.line;
-    C.from = g ? s.ply : 0;
-    C.board.flip = L.game(C.base).turn() === "b";
-    $("co-opts").replaceChildren();
-    $("co-ask").textContent = (g ? `${g.title}: ${g.players}. ` : "") + s.text;
-    showPly(C.from);
-  }
-
+  // ---------- Concept page: only for reading. What is done is in the lesson (unit-ui.js) ----------
   function links(ids) { return ids.map((id) => button("chip", L.byId[id].name, () => MC.openConcept(id))); }
-
-  function renderState() {
-    const p = MC.profile.get().library[C.c.id];
-    const n = C.i - C.c.examples.length;
-    $("co-state").textContent = (n >= 0 ? `Exercício ${n + 1} de ${C.c.path.length}. ` : `${C.c.path.length} exercícios depois do exemplo. `) + `Situação: ${STATES[L.state(C.c)]}.` + (p ? ` Acertos de primeira: ${p.ok} de ${p.n}.` : " Resolva os exercícios para registrar progresso.");
-  }
-
-  // the first topic of a stage opens the stage too
-  function begin(c) {
-    const K = MC.course, stage = K.stages.find((y) => y.courses.includes(c.course)), srs = MC.srs.all();
-    if (!stage.courses.some((x) => K.started(x, srs) || K.result(x))) MC.effects.scene("stage", ...stage.title.split(": "));
-    MC.effects.scene("begin", "Tópico", c.name);
-  }
 
   MC.openConcept = function (id) { MC.goTo("biblioteca/" + id); };
 
   MC.initConcept = async function () {
     const id = location.hash.split("/")[1];
-    if (!C.board) {
-      C.board = new MC.Board($("co-board"), $("co-arrowLayer"), { getGame: () => C.game, onMove: tryMove, choosePromo: true });
-      C.ex = player("co", C.board, () => { renderState(); renderSteps(); $("co-go").classList.add("primary"); if (C.i === C.steps.length - 1) MC.effects.scene("done", "Tópico concluído", C.c.name); });
-      $("co-first").onclick = () => showPly(0);
-      $("co-prev").onclick = () => showPly(C.free ? C.ply : C.ply - 1);
-      $("co-next").onclick = () => showPly(C.free ? C.ply : C.ply + 1);
-      $("co-last").onclick = () => showPly(C.line.length);
-      $("co-flip").onclick = () => C.board.toggleFlip();
-      $("co-analyse").onclick = () => MC.openFenInAnalysis(C.board.opts.getGame().fen());
-      $("co-go").onclick = () => {
-        if (!C.steps[C.i].kind) markSeen();
-        if (C.i < C.steps.length - 1) { openStep(C.i + 1); return; }
-        const s = C.c.stop;
-        if (s.concepts.at(-1) === C.c) MC.closeStop(s); else MC.openTopic(MC.course.after(C.c).id);
-      };
-      C.board.render();
-    }
     $("co-def").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("co-def").textContent = FAIL; return; }
     if (location.hash.split("/")[1] !== id) return; // left while loading
     const c = L.byId[id];
     $("co-body").hidden = $("co-course").hidden = !c;
-    if (!c) { $("co-listen").hidden = true; C.c = null; $("co-name").textContent = "Conceito não encontrado"; $("co-def").textContent = "Este endereço não existe na Biblioteca. Volte à lista e use a busca."; return; }
+    if (!c) { $("co-listen").hidden = true; $("co-name").textContent = "Conceito não encontrado"; $("co-def").textContent = "Este endereço não existe na Biblioteca. Volte à lista e use a busca."; return; }
     document.title = c.name + " | MagnumChess";
     $("co-name").textContent = c.name;
     $("co-def").textContent = c.def;
@@ -480,23 +375,27 @@
     $("co-summary").replaceChildren(...c.summary.map((t) => el("li", "", t)));
     $("co-requires").replaceChildren(...(c.requires.length ? links(c.requires) : [el("p", "note", "Nenhum. Pode começar por aqui.")]));
     $("co-related").replaceChildren(...links(c.related));
-    const more = c.unit ? [button("", "Fazer a lição", () => MC.openTopic(c.id))] : [], extra = L.exercises.filter((x) => x.concept === c && !c.path.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
+    const more = [], extra = L.exercises.filter((x) => x.concept === c && !c.path.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
     if (comp) more.push(button("", "Mais exercícios em Desafios", () => MC.openChallenges("c:" + comp.id)));
     if (c.lesson) more.push(button("", "Fazer a aula", () => MC.openLesson(c.lesson)));
     if (c.theme) more.push(button("", "Puzzles deste tema", () => MC.openPuzzles(c.theme)));
     if (c.opening) more.push(button("", "Ver na árvore de aberturas", () => MC.openOpening(c.opening)));
+    const e = c.examples[0], base = e.game ? L.index.games[e.game].moves.split(" ").slice(0, e.ply).join(" ") : e.start;
+    more.push(button("", "Abrir o exemplo na Análise", () => MC.openFenInAnalysis(L.game(base).fen())));
     $("co-more").replaceChildren(...more);
-    if (C.c !== c) { C.c = c; C.steps = [...c.examples, ...c.path]; openStep(0); begin(c); }
-    renderState();
+    const st = L.state(c), p = MC.profile.get().library[c.id];
+    $("co-do").textContent = st === "novo" ? "Fazer a lição" : "Refazer a lição";
+    $("co-do").onclick = () => MC.openTopic(c.id);
+    $("co-state").textContent = `Situação: ${STATES[st]}.` + (p ? ` Acertos de primeira: ${p.ok} de ${p.n}.` : "");
   };
 
   // 1 to 9 answer, Enter goes on: in the topics, in Desafios and in the exams
   document.addEventListener("keydown", (e) => {
-    const on = document.querySelector(".section.on"), [p, go] = { "tab-conceito": ["co", "co-go"], "tab-desafios": ["de", "de-new"], "tab-prova": ["pr"] }[on && on.id] || [];
+    const on = document.querySelector(".section.on"), [p, go] = { "tab-licao": ["li", "li-go"], "tab-desafios": ["de", "de-new"], "tab-prova": ["pr"] }[on && on.id] || [];
     if (!p || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.closest("input, select, textarea, dialog, .board")) return;
     const opts = $(p + "-opts");
     if (/^[1-9]$/.test(e.key)) { const b = opts.children[e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
-    else if (e.key === "Enter" && go && (!e.target.closest("button, a, summary") || opts.contains(e.target)) && !$(go).disabled && (p === "co" ? !C.steps[C.i].kind || C.ex.done : D.ex && D.ex.done)) { e.preventDefault(); $(go).click(); }
+    else if (e.key === "Enter" && go && (!e.target.closest("button, a, summary") || opts.contains(e.target)) && !$(go).disabled && $(go).offsetParent && (p === "li" || (D.ex && D.ex.done))) { e.preventDefault(); $(go).click(); }
   });
 
   // ---------- Desafios ----------

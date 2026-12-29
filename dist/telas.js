@@ -631,7 +631,7 @@
   function setStatus(t, cls) { $("pz-status").textContent = t; $("pz-dot").className = "dot" + (cls ? " " + cls : ""); }
   const card = (list, mood) => MC.magno.card($("pz-magno"), list, mood);
   // the whole line, and why the last wrong move did not work. A move as good as the solution is explained instead of it
-  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); };
+  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); cost(); };
   function playUci(uci) { return P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : "q" }); }
 
   function startFrom(p) {
@@ -660,7 +660,8 @@
   }
 
   // asking for help costs only until the first result of the puzzle
-  const cost = () => ["pz-hint", "pz-solve"].forEach((id) => $(id).classList.toggle("free", P.logged));
+  // the solution shows up after a try or a hint
+  const cost = () => { ["pz-hint", "pz-solve"].forEach((id) => $(id).classList.toggle("free", P.logged)); const over = P.idx >= P.solution.length; $("pz-solve").hidden = !P.logged || over; $("pz-hint").hidden = over; };
 
   function rate(success) {
     if (!P.logged) {
@@ -808,9 +809,10 @@
     if (!want) return;
     rate(false);
     P.hintLevel++;
-    if (P.hintLevel === 1) setStatus(MC.coach.question(P.game.fen(), want), "busy");
-    else if (P.hintLevel === 2) { P.board.setHint(want.slice(0, 2)); setStatus("Dica: mova esta peça.", "busy"); }
-    else if (P.hintLevel === 3) { P.board.setArrow(want.slice(0, 4)); setStatus("Dica: este é o lance.", "busy"); }
+    const say = (text) => { if (MC.magno.wide()) MC.magno.tell(text, { quiet: true, stay: true, mood: "pensa" }); else setStatus(text, "busy"); }; // a hint is his
+    if (P.hintLevel === 1) say(MC.coach.question(P.game.fen(), want));
+    else if (P.hintLevel === 2) { P.board.setHint(want.slice(0, 2)); say("É esta peça. Para onde ela vai com mais força?"); }
+    else if (P.hintLevel === 3) { P.board.setArrow(want.slice(0, 4)); say("O lance é este. Antes de jogar, diga o que ele ameaça."); }
     else solve();
   }
 
@@ -4034,6 +4036,7 @@
     const buttons = () => {
       if (test) return;
       $(p + "-hint").disabled = $(p + "-solve").disabled = E.done;
+      $(p + "-solve").hidden = !!E.x.stars || (!E.done && !E.help && !E.failed); // first a try or a hint, then the answer; stars have a hint for each move and no line to show
     };
 
     const X = MC.explain, card = (list, mood) => MC.magno.card($(p + "-magno"), list, mood);
@@ -4057,11 +4060,11 @@
       $(p + "-opts").replaceChildren(...order.map(({ o, i }) => { const b = button("item", o, () => choose(b, i)); b.dataset.i = i; return b; }));
       if (x.kind === "order") $(p + "-opts").replaceChildren(...x.line.map((s) => ({ s, r: Math.random() })).sort((a, b) => a.r - b.r).map(({ s }) => { const b = button("item", s, () => pickMove(b, s)); return b; }));
       $(p + "-opts").classList.toggle("moves", x.kind === "order");
-      say(x.idea ? "Pergunta sobre a ideia. O tabuleiro só ilustra." : { move: "Faça o lance no tabuleiro.", square: "Clique na casa.", choice: "Escolha uma resposta.", line: `Jogue os ${x.line && x.line.length} lances, um lado e depois o outro.`, order: "Clique nos lances, na ordem em que acontecem.", stars: "Toque na peça e depois na casa." }[x.kind], "busy");
+      say(x.idea && p !== "li" ? "Pergunta sobre a ideia. O tabuleiro só ilustra." : { move: "Faça o lance no tabuleiro.", square: "Clique na casa.", choice: "Escolha uma resposta.", line: `Jogue os ${x.line && x.line.length} lances, um lado e depois o outro.`, order: "Clique nos lances, na ordem em que acontecem.", stars: "Toque na peça e depois na casa." }[x.kind], "busy");
       bar();
       buttons();
       certainty();
-      if (!test) card(X.before(x, p === "co"), "pensa"); // in Desafios the name of the topic would give the answer away
+      if (!test) card(X.before(x, p === "li"), "pensa"); // in Desafios the name of the topic would give the answer away
     };
     // now and then, before the answer: is it knowledge or a guess? Answering is optional and changes no score
     function certainty() {
@@ -4088,7 +4091,7 @@
       onDone(ok, time(), given);
       return ok;
     }
-    function miss(text, given) { if (test) return endTest(false, given); E.failed = true; say(text, "err"); if (given) { E.slip = { missed: given, fen: E.game.fen(), want: wanted()[0] }; card(E.said = X.miss(E.x, E.slip.fen, given, E.slip.want), "pensa"); } MC.effects.answer(board, false); if (E.onMiss) E.onMiss(); return false; }
+    function miss(text, given) { if (test) return endTest(false, given); E.failed = true; buttons(); say(text, "err"); if (given) { E.slip = { missed: given, fen: E.game.fen(), want: wanted()[0] }; card(E.said = X.miss(E.x, E.slip.fen, given, E.slip.want), "pensa"); } MC.effects.answer(board, false); if (E.onMiss) E.onMiss(); return false; }
 
     function finish(late, given) {
       if (test) return endTest(true, given);
@@ -4103,7 +4106,7 @@
       weigh(ok);
       const r = L.record(E.x, ok, time());
       const again = E.x.puzzle || E.x.step || E.x.stars ? "" : !r.counted ? " Já contou: a próxima revisão vale de novo." : r.days ? ` Volta em ${plural(r.days, "dia", "dias")}.` : " Fica marcado para rever.";
-      say(`${ok ? "Certo!" : late ? "O tempo acabou." : "Resposta mostrada ou com ajuda."}${again}`, ok ? "ok" : "");
+      say(`${ok ? "Certo!" : late ? "O tempo acabou." : E.shown || E.help ? "Resposta mostrada ou com ajuda." : "Agora sim!"}${again}`, ok ? "ok" : "");
       card(X.after(E.x, { ...E.slip, played: E.x.kind === "move" ? E.game.history().slice(E.from) : null }), ok ? "feliz" : "calmo");
       buttons();
       onDone(ok, time());
@@ -4212,7 +4215,7 @@
 
     E.hint = function () {
       if (E.done) return; // also before the first exercise arrives
-      E.help++;
+      E.help++; buttons();
       if (E.x.kind === "choice") {
         const wrong = [...$(p + "-opts").children].filter((b) => !b.disabled && +b.dataset.i !== E.x.right);
         if (wrong.length > 1) { wrong[0].disabled = true; say("Uma opção errada saiu da lista.", "busy"); } else E.solve();
@@ -4249,7 +4252,7 @@
   const FIELDS = ["module", "level", "type", "piece", "state"];
 
   function conceptItem(c, srs) {
-    const st = L.state(c, srs), b = button("item", "", () => MC.openConcept(c.id)), t = el("span", "", c.name);
+    const st = L.state(c, srs), b = button("item", "", () => MC.openTopic(c.id)), t = el("span", "", c.name);
     t.appendChild(el("small", "", `${c.intl}, ${L.index.levels[c.level - 1].toLowerCase()}`));
     b.append(el("span", "disc " + DISC[st]), t);
     if (st === "rever") b.append(el("span", "count", "rever"));
@@ -4337,125 +4340,19 @@
     renderProgress();
   };
 
-  // ---------- Concept page: examples and exercises share the board ----------
-  const C = { c: null, i: 0, steps: [], board: null, ex: null, game: new Chess(), base: "", line: [], ply: 0, free: false };
-
-  function showPly(ply) {
-    const e = C.steps[C.i];
-    C.ply = Math.max(0, Math.min(C.line.length, ply));
-    C.free = false;
-    C.game = L.game(C.base);
-    let last = null, before = null;
-    C.line.slice(0, C.ply).forEach((s, i) => { if (i === C.ply - 1) before = new Chess(C.game.fen()); last = C.game.move(s); });
-    const next = C.line[C.ply] && C.game.moves({ verbose: true }).find((m) => m.san === C.line[C.ply]);
-    if (C.line.length && C.ply === C.line.length) markSeen();
-    C.board.sel = C.board.hint = null;
-    C.board.marks = C.ply === C.from ? e.marks || [] : [];
-    C.board.setLastMove(last);
-    C.board.render();
-    C.board.setArrow(next ? next.from + next.to : null);
-    navState();
-    $("co-status").textContent = !C.line.length ? "" : `Lance ${C.ply} de ${C.line.length}` + (last ? `, ${last.san}. ${MC.tellMove(before, last.san)}` : ".") + (next ? ` A seta mostra o próximo, ${C.line[C.ply]}.` : " Fim do exemplo.");
-    $("co-dot").className = "dot";
-  }
-  function markSeen() { if (!MC.profile.get().seen[C.c.id]) MC.profile.set("seen." + C.c.id, true); }
-  function navState() {
-    const ex = !!C.steps[C.i].kind;
-    $("co-first").disabled = $("co-prev").disabled = ex || (!C.free && C.ply === 0);
-    $("co-next").disabled = $("co-last").disabled = ex || (!C.free && C.ply === C.line.length);
-  }
-  // in an example every legal move may be tried
-  function tryMove(from, to, promotion) {
-    const mv = C.game.move({ from, to, promotion });
-    if (!mv) return false;
-    if (!C.free && mv.san === C.line[C.ply]) { showPly(C.ply + 1); return true; }
-    C.free = true;
-    C.board.marks = [];
-    C.board.setArrow(null);
-    C.board.setLastMove(mv);
-    navState();
-    $("co-status").textContent = `${mv.san}: você saiu do exemplo. Teste à vontade; os botões voltam à sequência.`;
-    return true;
-  }
-
-  // examples with an eye, exercises by number: green = right at the first try, pink = missed and still to recover
-  function renderSteps() {
-    const srs = MC.srs.all(), exs = C.c.examples.length;
-    $("co-steps").replaceChildren(...C.steps.map((x, n) => {
-      const st = x.kind && srs["lib:" + x.id], b = button("chip" + (n === C.i ? " on" : "") + (st ? (st.miss ? " err" : " ok") : ""), n < exs ? undefined : n - exs + 1, () => openStep(n));
-      if (n < exs) b.append(MC.icon("eye"));
-      b.setAttribute("aria-label", (n < exs ? `Exemplo ${n + 1}` : `Exercício ${n - exs + 1}`) + (st ? (st.miss ? ", errado" : ", feito") : ""));
-      if (n === C.i) b.setAttribute("aria-current", "step");
-      return b;
-    }));
-  }
-
-  function openStep(i) {
-    C.i = i;
-    const s = C.steps[i], exercise = !!s.kind, exs = C.c.examples.length;
-    renderSteps();
-    $("co-help").hidden = !exercise;
-    $("co-go").textContent = i < C.steps.length - 1 ? (exercise || i < exs - 1 ? "Continuar" : "Praticar") : C.c.stop.concepts.at(-1) !== C.c ? "Próximo tópico" : "Fechar a parada";
-    $("co-go").classList.toggle("primary", !exercise);
-    MC.magno.card($("co-magno"));
-    $("co-bar").hidden = true;
-    renderState();
-    if (exercise) { C.ex.load(s); navState(); return; }
-    const sure = $("co-opts").parentNode.querySelector(".sure"); // left by the exercise before
-    if (sure) sure.remove();
-    Object.assign(C.board.opts, { getGame: () => C.game, onMove: tryMove, onSquare: null, interactive: true });
-    const g = s.game && L.index.games[s.game];
-    C.base = g ? "" : s.start;
-    C.line = g ? g.moves.split(" ") : s.line;
-    C.from = g ? s.ply : 0;
-    C.board.flip = L.game(C.base).turn() === "b";
-    $("co-opts").replaceChildren();
-    $("co-ask").textContent = (g ? `${g.title}: ${g.players}. ` : "") + s.text;
-    showPly(C.from);
-  }
-
+  // ---------- Concept page: only for reading. What is done is in the lesson (unit-ui.js) ----------
   function links(ids) { return ids.map((id) => button("chip", L.byId[id].name, () => MC.openConcept(id))); }
-
-  function renderState() {
-    const p = MC.profile.get().library[C.c.id];
-    const n = C.i - C.c.examples.length;
-    $("co-state").textContent = (n >= 0 ? `Exercício ${n + 1} de ${C.c.path.length}. ` : `${C.c.path.length} exercícios depois do exemplo. `) + `Situação: ${STATES[L.state(C.c)]}.` + (p ? ` Acertos de primeira: ${p.ok} de ${p.n}.` : " Resolva os exercícios para registrar progresso.");
-  }
-
-  // the first topic of a stage opens the stage too
-  function begin(c) {
-    const K = MC.course, stage = K.stages.find((y) => y.courses.includes(c.course)), srs = MC.srs.all();
-    if (!stage.courses.some((x) => K.started(x, srs) || K.result(x))) MC.effects.scene("stage", ...stage.title.split(": "));
-    MC.effects.scene("begin", "Tópico", c.name);
-  }
 
   MC.openConcept = function (id) { MC.goTo("biblioteca/" + id); };
 
   MC.initConcept = async function () {
     const id = location.hash.split("/")[1];
-    if (!C.board) {
-      C.board = new MC.Board($("co-board"), $("co-arrowLayer"), { getGame: () => C.game, onMove: tryMove, choosePromo: true });
-      C.ex = player("co", C.board, () => { renderState(); renderSteps(); $("co-go").classList.add("primary"); if (C.i === C.steps.length - 1) MC.effects.scene("done", "Tópico concluído", C.c.name); });
-      $("co-first").onclick = () => showPly(0);
-      $("co-prev").onclick = () => showPly(C.free ? C.ply : C.ply - 1);
-      $("co-next").onclick = () => showPly(C.free ? C.ply : C.ply + 1);
-      $("co-last").onclick = () => showPly(C.line.length);
-      $("co-flip").onclick = () => C.board.toggleFlip();
-      $("co-analyse").onclick = () => MC.openFenInAnalysis(C.board.opts.getGame().fen());
-      $("co-go").onclick = () => {
-        if (!C.steps[C.i].kind) markSeen();
-        if (C.i < C.steps.length - 1) { openStep(C.i + 1); return; }
-        const s = C.c.stop;
-        if (s.concepts.at(-1) === C.c) MC.closeStop(s); else MC.openTopic(MC.course.after(C.c).id);
-      };
-      C.board.render();
-    }
     $("co-def").textContent = "Carregando…";
     try { await L.load(); } catch (e) { $("co-def").textContent = FAIL; return; }
     if (location.hash.split("/")[1] !== id) return; // left while loading
     const c = L.byId[id];
     $("co-body").hidden = $("co-course").hidden = !c;
-    if (!c) { $("co-listen").hidden = true; C.c = null; $("co-name").textContent = "Conceito não encontrado"; $("co-def").textContent = "Este endereço não existe na Biblioteca. Volte à lista e use a busca."; return; }
+    if (!c) { $("co-listen").hidden = true; $("co-name").textContent = "Conceito não encontrado"; $("co-def").textContent = "Este endereço não existe na Biblioteca. Volte à lista e use a busca."; return; }
     document.title = c.name + " | MagnumChess";
     $("co-name").textContent = c.name;
     $("co-def").textContent = c.def;
@@ -4475,23 +4372,27 @@
     $("co-summary").replaceChildren(...c.summary.map((t) => el("li", "", t)));
     $("co-requires").replaceChildren(...(c.requires.length ? links(c.requires) : [el("p", "note", "Nenhum. Pode começar por aqui.")]));
     $("co-related").replaceChildren(...links(c.related));
-    const more = c.unit ? [button("", "Fazer a lição", () => MC.openTopic(c.id))] : [], extra = L.exercises.filter((x) => x.concept === c && !c.path.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
+    const more = [], extra = L.exercises.filter((x) => x.concept === c && !c.path.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
     if (comp) more.push(button("", "Mais exercícios em Desafios", () => MC.openChallenges("c:" + comp.id)));
     if (c.lesson) more.push(button("", "Fazer a aula", () => MC.openLesson(c.lesson)));
     if (c.theme) more.push(button("", "Puzzles deste tema", () => MC.openPuzzles(c.theme)));
     if (c.opening) more.push(button("", "Ver na árvore de aberturas", () => MC.openOpening(c.opening)));
+    const e = c.examples[0], base = e.game ? L.index.games[e.game].moves.split(" ").slice(0, e.ply).join(" ") : e.start;
+    more.push(button("", "Abrir o exemplo na Análise", () => MC.openFenInAnalysis(L.game(base).fen())));
     $("co-more").replaceChildren(...more);
-    if (C.c !== c) { C.c = c; C.steps = [...c.examples, ...c.path]; openStep(0); begin(c); }
-    renderState();
+    const st = L.state(c), p = MC.profile.get().library[c.id];
+    $("co-do").textContent = st === "novo" ? "Fazer a lição" : "Refazer a lição";
+    $("co-do").onclick = () => MC.openTopic(c.id);
+    $("co-state").textContent = `Situação: ${STATES[st]}.` + (p ? ` Acertos de primeira: ${p.ok} de ${p.n}.` : "");
   };
 
   // 1 to 9 answer, Enter goes on: in the topics, in Desafios and in the exams
   document.addEventListener("keydown", (e) => {
-    const on = document.querySelector(".section.on"), [p, go] = { "tab-conceito": ["co", "co-go"], "tab-desafios": ["de", "de-new"], "tab-prova": ["pr"] }[on && on.id] || [];
+    const on = document.querySelector(".section.on"), [p, go] = { "tab-licao": ["li", "li-go"], "tab-desafios": ["de", "de-new"], "tab-prova": ["pr"] }[on && on.id] || [];
     if (!p || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.target.closest("input, select, textarea, dialog, .board")) return;
     const opts = $(p + "-opts");
     if (/^[1-9]$/.test(e.key)) { const b = opts.children[e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
-    else if (e.key === "Enter" && go && (!e.target.closest("button, a, summary") || opts.contains(e.target)) && !$(go).disabled && (p === "co" ? !C.steps[C.i].kind || C.ex.done : D.ex && D.ex.done)) { e.preventDefault(); $(go).click(); }
+    else if (e.key === "Enter" && go && (!e.target.closest("button, a, summary") || opts.contains(e.target)) && !$(go).disabled && $(go).offsetParent && (p === "li" || (D.ex && D.ex.done))) { e.preventDefault(); $(go).click(); }
   });
 
   // ---------- Desafios ----------
@@ -4881,8 +4782,8 @@
   const open = (c) => MC.goTo("curso/" + c.id);
   const exam = (c) => MC.goTo(`curso/${c.id}/prova`);
 
-  // a topic with a lesson opens it; the others open their page
-  MC.openTopic = (id) => (L.byId[id].unit ? MC.goTo("licao/" + id) : MC.openConcept(id));
+  // the lesson of a topic; its X goes back to where it was opened
+  MC.openTopic = (id) => { MC.lessonFrom = location.hash === "#biblioteca" ? "biblioteca" : "curso"; MC.goTo("licao/" + id); };
 
   // the one next step, wherever it is shown
   MC.nextStep = function () {
@@ -4934,7 +4835,7 @@
       }
       const fresh = s.concepts.every((x) => L.state(x, srs) === "novo");
       box.append(button("primary", !todo ? "Rever" : fresh ? "Começar" : "Continuar", () => MC.openTopic(to.id)));
-      if (to.unit) box.append(button("", "Ler a explicação", () => MC.openConcept(to.id)));
+      box.append(button("", "Ler a explicação", () => MC.openConcept(to.id)));
     } else if (s.kind === "revisao") {
       const due = K.due(c), n = due.length, bad = L.errors().filter((x) => due.includes(x)).length;
       box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever${bad ? `, ${bad} que você errou` : ""}.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));
@@ -5313,12 +5214,72 @@
 })(window.MC);
 
 "use strict";
-// Screen of a lesson (#licao/<topic>): one exercise at a time, without header or menu. The missed ones come back at the end.
+// The scale of a lesson: pieces on two pans, by their worth; a star is a weight that the points do not show.
+// Which topics use it, and with what words: data/library/balanca.json
+(function (MC) {
+  const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, "*": 0 }, NAME = { p: "peão", n: "cavalo", b: "bispo", r: "torre", q: "dama" }, SIDES = ["left", "right"];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const drawn = (k, color) => (k === "*" ? MC.icon("star") : MC.piece(k, color));
+
+  MC.scale = function (box) {
+    const load = { left: [], right: [] }, pans = {}, names = { left: "", right: "" };
+    for (const s of SIDES) { const pan = (pans[s] = el("div", "pan " + s)); pan.append(el("b"), el("div", "load"), el("small")); }
+    box.replaceChildren(el("div", "beam"), el("div", "post"), pans.left, pans.right);
+    const pile = (s) => pans[s].querySelector(".load"), sum = (s) => load[s].reduce((t, k) => t + WORTH[k], 0), stars = (s) => load[s].filter((k) => k === "*").length;
+
+    const S = {
+      // points of the right side less those of the left, without the stars
+      diff: () => sum("right") - sum("left"),
+      weigh() {
+        const lean = S.diff() + stars("right") - stars("left");
+        box.style.setProperty("--lean", Math.max(-1, Math.min(1, lean / 5)));
+        box.classList.toggle("level", !lean && !!load.left.length);
+        for (const s of SIDES) pans[s].querySelector("b").textContent = load[s].length ? sum(s) : "";
+        box.setAttribute("aria-label", "Balança. " + SIDES.map((s) => `${names[s]}: ${sum(s)}${stars(s) ? ` e ${stars(s)} de peso extra` : ""}`).join("; ") + ".");
+      },
+      clear(left, right) {
+        Object.assign(names, { left, right });
+        for (const s of SIDES) { load[s].length = 0; pile(s).replaceChildren(); pans[s].querySelector("small").textContent = names[s]; }
+        S.weigh();
+      },
+      // onTake: the piece may be touched, and leaves the pan
+      put(s, k, color, onTake) {
+        const item = el(onTake ? "button" : "span", "land");
+        item.append(drawn(k, color));
+        if (onTake) { item.setAttribute("aria-label", "Tirar " + NAME[k]); item.onclick = () => { load[s].splice([...pile(s).children].indexOf(item), 1); item.remove(); S.weigh(); onTake(); }; }
+        load[s].push(k);
+        pile(s).append(item);
+        MC.sound.fx(k === "*" ? "glint" : "take");
+        S.weigh();
+      },
+      // the same, coming through the air from where the piece was
+      async fly(from, s, k, color) {
+        if (MC.motion.on() && from) {
+          const a = from.getBoundingClientRect(), b = pile(s).getBoundingClientRect(), size = Math.min(a.width, 52), item = el("div", "flying");
+          item.style.width = item.style.height = size + "px";
+          item.append(drawn(k, color));
+          document.body.append(item);
+          const x0 = a.left + (a.width - size) / 2, y0 = a.top + (a.height - size) / 2, x1 = b.left + (b.width - size) / 2, y1 = b.bottom - size, at = (x, y, more) => ({ transform: `translate(${x}px, ${y}px) ${more}` });
+          await item.animate([at(x0, y0, "scale(1)"), at((x0 + x1) / 2, Math.min(y0, y1) - 50, "scale(1.4) rotate(160deg)"), at(x1, y1, "scale(1) rotate(360deg)")], { duration: 560, easing: "ease-in" }).finished.catch(() => {});
+          item.remove();
+        }
+        S.put(s, k, color);
+      },
+    };
+    return S;
+  };
+  MC.scale.WORTH = WORTH;
+  MC.scale.NAME = NAME;
+})(window.MC);
+
+"use strict";
+// Screen of a lesson (#licao/<topic>): one thing at a time, without header or menu. Magno shows the example, says how to think
+// and asks; where it helps, a scale weighs what was captured. The exercises that were missed come back at the end.
 (function (MC) {
   const $ = MC.$, L = MC.library;
   // steps: ids in the order they are played; the first n are the lesson, the others came back. i = the one on the screen.
-  // missed: ids that were not right at the first try; xp: how much the player had at the beginning
-  const U = { c: null, steps: [], i: 0, n: 0, missed: [], xp: 0, ex: null, board: null };
+  // missed: ids that were not right at the first try; xp: how much the player had at the beginning; turn: an animation of an older step must not go on
+  const U = { c: null, steps: [], i: 0, n: 0, missed: [], xp: 0, ex: null, board: null, scale: null, turn: 0 };
 
   const keep = (i) => MC.keep.set("unit", { id: U.c.id, steps: U.steps, i, n: U.n, missed: U.missed, xp: U.xp });
   const miss = (x) => { if (!U.missed.includes(x.id)) U.missed.push(x.id); };
@@ -5329,15 +5290,150 @@
     $("li-go").disabled = !on;
     $("li-go").classList.toggle("primary", on);
   }
+  const say = (text, mood) => MC.magno.tell(text, { quiet: true, stay: true, write: true, mood });
+  const step = (c, id) => L.exById[id] || (c.looks || []).find((x) => x.id === id);
+  const seenOnly = (x) => ["show", "build", "think"].includes(x.kind); // nothing to answer
+  const asked = (list) => list.filter((id) => !seenOnly(step(U.c, id)));
+  const progress = (part) => $("li-prog").style.setProperty("--v", (100 * (U.i + part)) / U.steps.length);
+  const square = (sq) => $("li-board").querySelector(`[data-sq="${sq}"]`);
+  const li = (text, i) => { const e = document.createElement("li"); e.textContent = text; e.style.setProperty("--i", i); return e; };
+  const option = (cls, content, go) => { const b = document.createElement("button"); b.className = cls; b.append(...content); b.onclick = go; return b; };
+
+  // ---------- The example: the arrow shows the next move, and the student plays it on the board or with the button ----------
+  function show(x) {
+    const g = L.game(x.start), b = U.board, me = g.turn(), t = x.trade, turn = U.turn;
+    let ply = 0, busy = false;
+    Object.assign(b, { flip: me === "b", stars: [], sel: null, hint: null });
+    const next1 = () => x.line[ply] && g.moves({ verbose: true }).find((m) => m.san === x.line[ply]);
+    const draw = (last) => { const mv = next1(); b.marks = ply ? [] : x.marks; b.setLastMove(last); b.render(); b.setArrow(mv ? mv.from + mv.to : null); progress(ply / (x.line.length + 1)); };
+    const play = () => {
+      if (busy) return false;
+      const before = new Chess(g.fen()), mv = g.move(x.line[ply++]), more = ply < x.line.length;
+      draw(mv);
+      say(MC.tellMove(before, mv.san));
+      main(more ? (ply % 2 ? "E agora?" : "E depois?") : t ? "Como ficou a conta?" : "Por quê?", more ? play : t ? count : why, true);
+      if (t && mv.captured) {
+        busy = true;
+        $("li-go").disabled = true;
+        // after the board has drawn the capture
+        setTimeout(async () => { if (turn === U.turn) await U.scale.fly(square(mv.to), mv.color === me ? "left" : "right", mv.captured, mv.color === "w" ? "b" : "w"); if (turn !== U.turn) return; busy = false; $("li-go").disabled = false; }, MC.motion.on() ? 300 : 0);
+      }
+      return true;
+    };
+    const why = () => { say(x.last, "feliz"); progress(.95); main("Entendi", next, true); };
+    function count() {
+      const [won, lost] = ["left", "right"].map((s) => +$("li-scale").querySelector(`.${s} b`).textContent || 0);
+      say(won === lost ? `${won} a ${lost}: nos pontos, empatou. ${t.find ? "Ficou tudo igual?" : "Então o que mudou?"}` : won > lost ? `Você ganhou ${won} e perdeu ${lost}.` : `Você ganhou ${won}, mas perdeu ${lost}.`, won < lost ? "pensa" : "calmo");
+      main(t.find ? "Falta pesar uma coisa" : won === lost ? "O que mudou?" : "Por quê?", t.find ? find : why, true);
+    }
+    // the pieces already in play weigh too: each one that is found throws a star on the scale
+    function find() {
+      const f = t.find, left = new Set(f.squares);
+      say(f.ask);
+      main(`Faltam ${left.size}`, null, false);
+      b.opts.onSquare = async (sq) => {
+        if (!left.has(sq)) { if (!f.squares.includes(sq)) { const p = g.get(sq); MC.sound.fx("wrong"); say(!p ? "Essa casa está vazia." : p.color === me ? "Essa é sua. Procure as do adversário." : p.type === "k" ? "O rei não conta." : p.type === "p" ? "Esse é um peão. Procure as peças." : "Essa ainda não saiu de casa.", "pensa"); } return; }
+        left.delete(sq);
+        b.marks = f.squares.filter((s) => !left.has(s));
+        b.render();
+        main(left.size ? `Faltam ${left.size}` : "Achou todas!", null, false);
+        await U.scale.fly(square(sq), "right", "*");
+        if (turn !== U.turn || left.size || !b.opts.onSquare) return;
+        b.opts.onSquare = null;
+        MC.magno.react(true);
+        say(f.after, "pensa");
+        main("Entendi", why, true);
+      };
+    }
+    Object.assign(b.opts, { getGame: () => g, interactive: true, onSquare: null, onMove(from, to) {
+      const mv = next1();
+      if (mv && $("li-opts").childElementCount) return false; // he waits for the decision first
+      if (mv && mv.from === from && mv.to === to) return play();
+      say(mv ? "Primeiro siga a seta. Depois é a sua vez." : "O exemplo acabou. Toque no botão amarelo.");
+      return false;
+    } });
+    draw(null);
+    if (t) {
+      U.scale.clear("Você ganhou", "Você perdeu");
+      const decide = (yes) => { $("li-opts").replaceChildren(); say(yes === t.good ? "Também acho. Vamos conferir na balança." : "Será? Vamos conferir na balança.", yes === t.good ? "feliz" : "pensa"); main("Mostre", play, true); };
+      say(t.ask);
+      $("li-opts").replaceChildren(option("item", ["Eu faria"], () => decide(true)), option("item", ["Eu não faria"], () => decide(false)));
+      main("Mostre", null, false);
+    } else {
+      say(x.first);
+      main(x.line.length ? "Quero ver" : "Me explique", x.line.length ? play : why, true);
+    }
+  }
+
+  // ---------- Build: which pieces weigh the same as another? ----------
+  function build(x) {
+    const { WORTH, NAME } = MC.scale;
+    let done = false;
+    say(x.ask);
+    U.scale.clear("Suas peças", { q: "Uma dama", r: "Uma torre" }[x.target]);
+    U.scale.put("right", x.target, "b");
+    const refresh = () => {
+      const d = U.scale.diff();
+      $("li-opts").querySelectorAll("button").forEach((b) => (b.disabled = d <= 0));
+      main(d > 0 ? `Faltam ${d}` : d < 0 ? "Passou: toque numa peça para tirar" : "Entendi", next, !d);
+      if (d || done) return;
+      done = true;
+      $("li-scale").querySelectorAll("button").forEach((b) => (b.disabled = true));
+      $("li-opts").replaceChildren();
+      MC.sound.fx("right");
+      MC.magno.react(true);
+      say(x.after, "feliz");
+    };
+    $("li-opts").replaceChildren(...["r", "b", "n", "p"].filter((k) => k !== x.target).map((k) => {
+      const b = option("item", [MC.piece(k, "w"), String(WORTH[k])], () => { U.scale.put("left", k, "w", refresh); refresh(); });
+      b.setAttribute("aria-label", `Pôr ${NAME[k]}, vale ${WORTH[k]}`);
+      return b;
+    }));
+    refresh();
+  }
+
+  // ---------- The way to think, one short step for each touch, and the mistake to avoid ----------
+  function think(x) {
+    const text = x.concept.mistakes, wrong = text[0].toLowerCase() + text.slice(1);
+    let n = 0;
+    $("li-think").replaceChildren();
+    const more = () => {
+      if (n) MC.sound.fx("step");
+      $("li-think").append(li(x.list[n++], 0));
+      progress(n / (x.list.length + 1));
+      if (n < x.list.length) return main("E depois?", more, true);
+      main("E o que evitar?", () => { say("Um erro comum: " + wrong, "pensa"); main("Entendi", next, true); }, true);
+    };
+    say("Na partida, pense nesta ordem.");
+    more();
+  }
 
   function open() {
-    const x = L.exById[U.steps[U.i]], back = U.i >= U.n;
-    U.ex.load(x);
+    const x = step(U.c, U.steps[U.i]), back = U.i >= U.n, only = seenOnly(x), side = x.side;
+    U.turn++;
+    keep(U.i);
     word("");
+    $("li-scale").hidden = !(x.trade || x.kind === "build" || side);
+    // what the screen holds: a question about an idea needs no board
+    const talk = x.kind === "choice" && (x.idea || !x.start);
+    $("li-work").className = "stage " + (only ? x.kind : x.kind === "order" ? "order" : talk ? "talk-only" : x.kind === "choice" ? "choice" : "");
+    $("li-work").classList.toggle("weighs", !!x.trade);
+    $("li-work").classList.toggle("alone", x.kind === "think" || (talk && !side)); // room for a large Magno
+    if (only) {
+      $("li-opts").replaceChildren();
+      $("li-opts").classList.remove("moves");
+      $("li-status").textContent = $("li-ask").textContent = "";
+      $("li-count").textContent = { show: "Veja", build: "Monte", think: "Pense" }[x.kind];
+      progress(0);
+      return { show, build, think }[x.kind](x);
+    }
+    const list = asked(U.steps.slice(0, U.n)), n = list.indexOf(x.id) + 1, talks = list.filter((id) => step(U.c, id).idea);
+    U.ex.load(x);
     main("Continuar", next, false);
-    $("li-count").textContent = back ? `De novo: ${U.i - U.n + 1} de ${U.steps.length - U.n}` : `${U.i + 1} de ${U.n}`;
-    $("li-prog").style.setProperty("--v", (100 * U.i) / U.steps.length);
-    MC.magno.tell(x.ask, { quiet: true, stay: true });
+    $("li-count").textContent = back ? `De novo: ${U.i - U.n + 1} de ${U.steps.length - U.n}` : `${n} de ${list.length}`;
+    progress(0);
+    if (side) { U.scale.clear(...side.names); for (const s of ["left", "right"]) [...side[s]].forEach((k) => U.scale.put(s, k, s === "left" ? "w" : "b")); }
+    say((!back && !U.c.unit.own && talks.length > 1 && x.id === talks.at(-1) ? "Agora o professor é você. " : "") + x.ask);
   }
   function next() {
     U.i++;
@@ -5348,10 +5444,11 @@
     if (!ok) miss(x);
     if (!back && U.missed.includes(x.id)) U.steps.push(x.id);
     keep(U.i + 1);
-    $("li-prog").style.setProperty("--v", (100 * (U.i + 1)) / U.steps.length);
+    progress(1);
     word(x.why, "ok");
     main("Continuar", next, true);
     $("li-go").focus({ preventScroll: true });
+    if (x.side) for (let i = 0; i < x.side.stars; i++) U.scale.put("left", "*");
   }
   function wrong() {
     miss(U.ex.x);
@@ -5361,7 +5458,8 @@
   }
 
   function end() {
-    const right = U.n - U.missed.length, stars = 1 + (right >= U.n * .7) + (right === U.n);
+    const all = asked(U.steps.slice(0, U.n)).length, right = all - U.missed.length, stars = 1 + (right >= all * .7) + (right === all);
+    U.turn++;
     MC.keep.drop("unit");
     if (!MC.profile.get().seen[U.c.id]) MC.profile.set("seen." + U.c.id, true);
     $("li-work").hidden = true;
@@ -5371,34 +5469,44 @@
     $("li-endname").textContent = U.c.unit.name;
     $("li-stars").replaceChildren(...[1, 2, 3].map((n) => { const s = MC.icon("star"); if (n <= stars) s.classList.add("got"); return s; }));
     $("li-stars").setAttribute("aria-label", `${stars} de 3 estrelas nesta lição`);
-    $("li-ok").textContent = `${right} de ${U.n}`;
+    $("li-ok").textContent = `${right} de ${all}`;
     $("li-xp").textContent = "+" + Math.max(0, MC.profile.xp() - U.xp);
+    $("li-take").replaceChildren(...U.c.summary.map(li));
+    $("li-out").textContent = MC.lessonFrom === "biblioteca" ? "Voltar à Biblioteca" : "Voltar à trilha";
     MC.effects.scene("done", "Lição concluída", U.c.unit.name);
-    MC.magno.tell(right === U.n ? "Tudo certo de primeira. Agora é usar na partida." : "Você refez o que errou. É assim que se aprende.", { mood: "feliz", stay: true });
+    say(right === all ? "Tudo certo de primeira. Leve isto para a partida:" : "Você refez o que errou. É assim que se aprende. Leve isto para a partida:", "feliz");
     $("li-out").focus({ preventScroll: true });
+  }
+
+  // the first topic of a stage opens the stage too
+  function begin(c) {
+    const K = MC.course, stage = K.stages.find((y) => y.courses.includes(c.course)), srs = MC.srs.all();
+    if (!stage.courses.some((x) => K.started(x, srs) || K.result(x))) MC.effects.scene("stage", ...stage.title.split(": "));
   }
 
   MC.initUnit = async function () {
     const id = location.hash.split("/")[1];
     if (!U.board) {
       U.board = new MC.Board($("li-board"), $("li-arrowLayer"), { getGame: () => new Chess(), interactive: false });
+      U.scale = MC.scale($("li-scale"));
       U.ex = MC.exercisePlayer("li", U.board, answered);
       U.ex.onMiss = wrong;
-      $("li-close").onclick = () => MC.goTo("curso"); // every answer is already kept
-      $("li-out").onclick = () => MC.closeStop(U.c.stop, U.c);
+      const library = () => MC.lessonFrom === "biblioteca"; // back to where the topic was opened
+      $("li-close").onclick = () => { U.turn++; MC.goTo(library() ? "biblioteca" : "curso"); }; // every answer is already kept
+      $("li-out").onclick = () => { if (library()) MC.goTo("biblioteca"); else MC.closeStop(U.c.stop, U.c); };
       $("li-read").onclick = () => MC.openConcept(U.c.id);
     }
     try { await L.load(); } catch (e) { MC.toast("Não foi possível carregar a lição. Verifique a internet e tente de novo."); return MC.goTo("curso"); }
     if (location.hash.split("/")[1] !== id) return; // left while loading
     const c = L.byId[id], old = MC.keep.get("unit");
-    if (!c || !c.unit) return MC.goTo("biblioteca/" + id);
+    if (!c) return MC.goTo("biblioteca/" + id); // there it says that the address does not exist
     document.title = c.unit.name + " | MagnumChess";
     $("li-name").textContent = c.unit.name;
     $("li-work").hidden = false;
     $("li-end").hidden = true;
     U.c = c;
-    if (old && old.id === id && old.steps.every((k) => L.exById[k])) Object.assign(U, { steps: old.steps, i: old.i, n: old.n, missed: old.missed, xp: old.xp });
-    else { Object.assign(U, { steps: c.unit.steps.map((x) => x.id), i: 0, n: c.unit.steps.length, missed: [], xp: MC.profile.xp() }); }
+    if (old && old.id === id && old.steps.every((k) => step(c, k))) Object.assign(U, { steps: old.steps, i: old.i, n: old.n, missed: old.missed, xp: old.xp });
+    else { const steps = c.unit.steps.map((x) => x.id); Object.assign(U, { steps, i: 0, n: steps.length, missed: [], xp: MC.profile.xp() }); begin(c); }
     if (id === "torre" && !U.i) MC.scenes.once("desce"); // he is a rook: he shows it himself
     if (U.i < U.steps.length) open(); else end();
   };
@@ -6098,7 +6206,7 @@
       [MC.motion.on() ? "Desligar animações" : "Ligar animações", () => MC.setMotion(!MC.motion.on())],
     ]);
     MC.motion.balloons();
-    MC.motion.magnet(["hm-go", "cd-go", "ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-go", "de-new", "cp-train", "rx-go", "themeBtn", "menuBtn"].map($));
+    MC.motion.magnet(["hm-go", "cd-go", "ac-next", "pz-new", "p-start", "di-start", "vi-new", "ca-new", "co-do", "de-new", "cp-train", "rx-go", "themeBtn", "menuBtn"].map($));
   }
 
   window.addEventListener("DOMContentLoaded", () => {

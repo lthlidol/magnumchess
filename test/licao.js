@@ -4,7 +4,7 @@ const { Chess } = require("../vendor/chess/chess.js");
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] }, document: { getElementById: () => null, addEventListener() {}, documentElement: { setAttribute() {} } } });
 for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/progress/backup", "study/coach/coach", "study/content/drills", "study/content/lessons", "study/content/narrate", "study/progress/skills", "study/content/library", "study/content/explain", "study/content/course"]) require("../js/" + f + ".js");
 const { MC } = window, L = MC.library, K = MC.course, data = (f) => require("../data/library/" + f), index = data("index.json"), units = data("licoes.json");
-L.fill(index, index.modules.map((m) => data(m.file)), data("pratica.json"), data("integrados.json"), data("treino.json"), data("fixacao.json"), units);
+L.fill(index, index.modules.map((m) => data(m.file)), data("pratica.json"), data("integrados.json"), data("treino.json"), data("fixacao.json"), units, data("balanca.json"));
 K.fill(data("curso.json"));
 const SHORTEST = { "torre-e1": 1, "torre-e2": 2, "torre-e3": 3, "torre-e4": 3 };
 for (const id in units) {
@@ -20,6 +20,37 @@ for (const id in units) {
     assert(L.solo(x.start).moves({ verbose: true }).every((m) => m.piece === way[0].piece));
   }
 }
+// every topic is a lesson: the example can be played, there is a way to think, and from 4 to 8 questions come in one lesson
+for (const c of L.all) {
+  const steps = c.unit.steps, asked = steps.filter((x) => L.exById[x.id]);
+  assert(steps.every(Boolean) && new Set(steps.map((x) => x.id)).size === steps.length, c.id + ": passo repetido");
+  if (units[c.id]) continue;
+  assert.equal(steps[0].kind, "show", c.id);
+  assert(c.looks.every((x) => steps.includes(x)), c.id + ": exemplo fora da lição");
+  assert(asked.length >= 4 && asked.length <= 8, `${c.id}: ${asked.length} perguntas`);
+  assert(c.steps.length && c.mistakes && c.summary.length, c.id + ": sem passo a passo, erro comum ou resumo");
+  for (const x of c.looks.filter((y) => y.kind === "show")) { const g = L.game(x.start); assert(x.first && x.last && x.line.every((m) => g.move(m)), c.id + ": exemplo ilegal"); }
+}
+// what was already done gives its place to what is still new or due
+{
+  const c = L.all.find((x) => !x.unit.own && x.path.length > 8), done = c.path[0];
+  assert(c.unit.steps.includes(done));
+  MC.srs.record("lib:" + done.id, true);
+  assert(!c.unit.steps.includes(done), "a lição repete o que já foi feito e deixa o novo de fora");
+}
+// the scale: its trades have captures on both sides, "good" agrees with the sum, and the pieces to find are all those in play
+const toys = data("balanca.json"), WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+for (const [id, t] of Object.entries(toys.trade)) {
+  const x = L.byId[id].looks[0], g = L.game(x.start), me = g.turn(), sum = { [me]: 0, [me === "w" ? "b" : "w"]: 0 };
+  x.line.forEach((s) => { const m = g.move(s); if (m.captured) sum[m.color] += WORTH[m.captured]; });
+  const [won, lost] = Object.values(sum);
+  assert(won && lost && (t.good ? won >= lost : won <= lost), `${id}: ${won} a ${lost}`);
+  if (!t.find) continue;
+  const out = g.board().flatMap((row, r) => row.map((p, f) => p && p.color !== me && !"pk".includes(p.type) && r !== (me === "w" ? 0 : 7) && "abcdefgh"[f] + (8 - r))).filter(Boolean);
+  assert.deepEqual([...t.find.squares].sort(), out.sort(), id + ": peças em jogo");
+}
+for (const id in toys.build) assert(L.byId[id] && toys.build[id].after.includes(WORTH[toys.build[id].target]), id);
+for (const id in toys.side) assert(L.exById[id].kind === "choice", id);
 // left halfway, the topic is still the next one; finished, the trail goes on
 const c = L.byId.torre;
 K.next().course.concepts.slice(0, K.next().course.concepts.indexOf(c)).forEach((x) => MC.srs.record("lib:" + x.exercises[0].id, true));

@@ -146,7 +146,7 @@
 
   <!-- ============ ANÁLISE ============ -->
   <section class="section study" id="tab-analise">
-    <header class="intro"><h1>Análise</h1><p>Mova as peças ou cole uma partida. O motor mostra o melhor lance e comenta o que você jogou.</p></header>
+    <header class="intro"><h1>Análise</h1><p>Mova as peças ou cole uma partida. O motor mostra o melhor lance e comenta o que você jogou.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="evalbar" id="evalbar" role="img" aria-label="Avaliação" data-tip="Vantagem: quanto mais branco, melhor para as brancas"><div class="evalfill" id="evalfill"></div><span class="evalnum" id="evalnum">0.0</span></div>
       <div class="board-stage"><div class="board" id="a-board"></div><svg class="arrow-layer" id="a-arrowLayer"></svg></div>
@@ -232,7 +232,9 @@
     </div>
     <div class="panel">
       <div class="block">
+        <div class="meta" id="pz-meta"></div>
         <div class="explains" id="pz-magno" aria-live="polite" hidden></div>
+        <details><summary>Escolher tema e dificuldade</summary><div>
         <div class="field"><label for="pz-source">Fonte</label><select id="pz-source">
           <option value="offline">No site</option>
           <option value="online">Online (lichess.org)</option>
@@ -252,16 +254,16 @@
           <option value="1400-1800">Difícil, 1400 a 1800</option>
           <option value="1800-9999">Muito difícil, acima de 1800</option>
         </select></div>
-        <div class="meta" id="pz-meta"></div>
         <div class="meta" id="pz-srinfo"></div>
         <p class="note">Só o primeiro contato com cada puzzle conta para o Elo de treino.</p>
+        </div></details>
       </div>
     </div>
   </section>
 
   <!-- ============ TREINO ============ -->
   <section class="section study" id="tab-desafios">
-    <header class="intro"><h1>Desafios</h1><p>Vinte tipos de exercício, da peça indefesa ao padrão de final, e posições completas em 5 etapas.</p></header>
+    <header class="intro"><h1>Desafios</h1><p>Vinte tipos de exercício, da peça indefesa ao padrão de final, e posições completas em 5 etapas.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="de-board"></div><svg class="arrow-layer" id="de-arrowLayer"></svg></div>
     </div>
@@ -278,11 +280,13 @@
         <div class="library" id="de-result"></div>
       </div>
       <div class="block">
+        <details><summary>Escolher tipo e dificuldade</summary><div>
         <div class="field"><label for="de-task">Tipo de desafio</label><select id="de-task"><option value="">Todos, da Biblioteca</option><option value="erros">Só os que errei</option><option value="rever">Só o que está para rever</option><option value="i">Integrado: uma posição em 5 etapas</option></select></div>
         <div class="field"><label for="de-level">Dificuldade</label><select id="de-level"><option value="0">Todos</option></select></div>
         <label class="chk"><input type="checkbox" id="de-timed"> Contra o relógio (30 s a 2 min, pela dificuldade)</label>
         <div class="meta" id="de-info"></div>
         <p class="note">Conta a primeira resposta e as revisões na data certa. Dica e resposta mostrada contam como erro.</p>
+        </div></details>
       </div>
     </div>
   </section>
@@ -325,6 +329,7 @@
         <p class="note">As partidas terminadas ficam guardadas. A que estiver no meio recomeça.</p>
       </div>
       <div class="block" id="p-setup">
+        <details><summary>Escolher adversário, cor e relógio</summary><div>
         <div class="field"><label for="p-preset">O que jogar</label><select id="p-preset">
           <option value="start">Partida completa</option>
           <optgroup label="Finais com objetivo" id="p-goals"></optgroup>
@@ -348,7 +353,8 @@
           <div class="row" id="p-clockset" hidden><div class="field"><label for="p-clockmin">Minutos</label><input id="p-clockmin" type="number" min="1" max="60" value="5" data-tip="Minutos por jogador"></div><div class="field"><label for="p-clockinc">Bônus (s)</label><input id="p-clockinc" type="number" min="0" max="60" value="0" data-tip="Segundos ganhos por lance"></div></div>
         </div>
         <label class="chk"><input type="checkbox" id="p-music"> Música</label>
-        <button class="primary" id="p-start">Nova partida</button>
+        </div></details>
+      <button class="primary" id="p-start">Nova partida</button>
       </div>
       <div class="block">
         <h2>Planilha</h2>
@@ -359,7 +365,7 @@
   </section>
 
   <section class="section study" id="tab-reflexos">
-    <header class="intro"><h1>Reflexos</h1><p>Rodadas curtas para ver o tabuleiro sem esforço.</p></header>
+    <header class="intro"><h1>Reflexos</h1><p>Rodadas curtas para ver o tabuleiro sem esforço.</p><div class="talk"></div></header>
     <div class="board-col">
       <h2 class="ask" id="rx-ask"></h2>
       <div class="board-stage"><div class="board" id="rx-board"></div><svg class="arrow-layer" id="rx-arrowLayer"></svg></div>
@@ -378,7 +384,7 @@
 
   <!-- ============ PENSAR ============ -->
   <section class="section study" id="tab-pensar">
-    <header class="intro"><h1>Pensar</h1><p id="pe-about">Treinos do jeito de pensar, e não só da resposta.</p></header>
+    <header class="intro"><h1>Pensar</h1><p id="pe-about">Treinos do jeito de pensar, e não só da resposta.</p><div class="talk"></div></header>
     <div class="board-col">
       <h2 class="ask" id="pe-ask"></h2>
       <div class="board-stage"><div class="board" id="pe-board"></div><svg class="arrow-layer" id="pe-arrowLayer"></svg></div>
@@ -391,13 +397,13 @@
         <button class="primary" id="pe-next" hidden>Continuar</button>
         <p class="note" id="pe-score"></p>
       </div>
-      <div class="block"><h2>Treino</h2><div class="chips" id="pe-modes"></div></div>
+      <div class="block"><details><summary>Trocar de treino</summary><div><div class="chips" id="pe-modes"></div></div></details></div>
     </div>
   </section>
 
   <!-- ============ LABORATÓRIO ============ -->
   <section class="section study" id="tab-lab">
-    <header class="intro"><h1>Laboratório</h1><p>Monte uma posição: escolha uma peça e clique nas casas.</p></header>
+    <header class="intro"><h1>Laboratório</h1><p>Monte uma posição: escolha uma peça e clique nas casas.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="lab-board"></div></div>
       <div class="ctrl">
@@ -417,17 +423,17 @@
         <div class="ctrl"><button class="primary" id="lab-open">Abrir na Análise</button><button id="lab-keep">Guardar</button></div>
       </div>
       <div class="block">
-        <h2>Experimento</h2>
+        <details><summary>Experimento</summary><div>
         <p id="lab-about">Marque uma posição como ponto de partida. Depois mude um detalhe e preveja o efeito.</p>
         <button id="lab-mark">Marcar ponto de partida</button>
         <div class="ctrl" id="lab-guess" hidden><button data-g="1">Melhora para as brancas</button><button data-g="0">Quase nada muda</button><button data-g="-1">Melhora para as pretas</button></div>
-        <p id="lab-result" role="status"></p>
+        <p id="lab-result" role="status"></p></div></details>
       </div>
       <div class="block">
-        <h2>Compor um problema</h2>
+        <details><summary>Compor um problema</summary><div>
         <p>Monte uma posição em que as brancas dão mate em um ou dois lances, com uma só solução.</p>
         <button id="lab-test">Testar problema</button>
-        <p id="lab-verdict" role="status"></p>
+        <p id="lab-verdict" role="status"></p></div></details>
       </div>
     </div>
   </section>
@@ -491,7 +497,7 @@
         <div class="explains" id="ac-magno" aria-live="polite" hidden></div>
         <button id="ac-play" hidden>Praticar contra o motor</button>
       </div>
-      <div class="block" id="ac-list"></div>
+      <div class="block"><details><summary>Escolher outra aula</summary><div class="library" id="ac-list"></div></details></div>
     </div>
   </section>
 
@@ -571,6 +577,8 @@
     <div class="stage" id="li-work">
       <h2 class="ask" id="li-ask"></h2>
       <div class="board-stage"><div class="board" id="li-board"></div><svg class="arrow-layer" id="li-arrowLayer"></svg></div>
+      <div class="scale" id="li-scale" role="img" hidden></div>
+      <ol id="li-think"></ol>
       <div class="library" id="li-opts"></div>
       <div class="foot" id="li-foot">
         <div class="status" role="status"><span class="dot" id="li-dot"></span><span id="li-status"></span></div>
@@ -583,32 +591,18 @@
       <h2 id="li-endname"></h2>
       <div class="three" id="li-stars" role="img"></div>
       <dl class="stats"><div><dt>Acertos de primeira</dt><dd id="li-ok"></dd></div><div><dt>XP</dt><dd id="li-xp"></dd></div></dl>
+      <ul id="li-take"></ul>
       <button class="primary" id="li-out">Voltar à trilha</button>
       <button id="li-read">Ler a explicação</button>
     </div>
   </section>
 
-  <section class="section study" id="tab-conceito">
+  <section class="section" id="tab-conceito">
     <header class="intro"><button class="chip" id="co-course" hidden></button><h1 id="co-name">Conceito</h1><p id="co-def"></p><div class="row" id="co-listen" hidden></div><div class="talk"></div></header>
-    <div class="board-col">
-      <div class="board-stage"><div class="board" id="co-board"></div><svg class="arrow-layer" id="co-arrowLayer"></svg></div>
-      <div class="ctrl"><button id="co-first">Início</button><button id="co-prev">Anterior</button><button id="co-next">Próximo</button><button id="co-last">Fim</button></div>
-    </div>
     <div class="panel" id="co-body">
-      <div class="block">
-        <div class="ctrl"><button id="co-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Virar</button><button id="co-analyse">Abrir na Análise</button></div>
-        <div class="chips" id="co-steps"></div>
-        <p class="lesson-text" id="co-ask"></p>
-        <span class="meter proven" id="co-bar" aria-hidden="true" hidden><i></i></span>
-        <div class="library" id="co-opts"></div>
-        <div class="status" role="status"><span class="dot" id="co-dot"></span><span id="co-status"></span></div>
-        <div class="ctrl" id="co-help"><button id="co-hint"><svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg><span>Dica<small>conta como erro</small></span></button><button id="co-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span>Ver resposta<small>conta como erro</small></span></button></div>
-        <button class="primary" id="co-go">Continuar</button>
-        <div class="explains" id="co-magno" aria-live="polite" hidden></div>
-        <div class="meta" id="co-state"></div>
-      </div>
+      <div class="block"><button class="primary" id="co-do">Fazer a lição</button><p class="note" id="co-state"></p></div>
       <div class="block" id="co-own" hidden></div>
-      <div class="block"><h2>Como funciona</h2><p id="co-how"></p><h3>Passo a passo</h3><ol class="steps" id="co-pass"></ol><h3>Erro comum</h3><p id="co-mistakes"></p></div>
+      <div class="block"><details id="co-read" open><summary>Como funciona</summary><div><p id="co-how"></p><h3>Passo a passo</h3><ol class="steps" id="co-pass"></ol><h3>Erro comum</h3><p id="co-mistakes"></p></div></details></div>
       <div class="block"><details><summary>Resumo e importância</summary><div><ul id="co-summary"></ul><p id="co-why"></p></div></details></div>
       <div class="block"><details><summary>Ligações e mais exercícios</summary><div>
         <div class="chips" id="co-related"></div>
@@ -621,7 +615,7 @@
     </div>
   </section>
   <section class="section study" id="tab-aberturas">
-    <header class="intro"><h1>Aberturas</h1><p>Navegue pelo livro de aberturas, lance por lance.</p></header>
+    <header class="intro"><h1>Aberturas</h1><p>Navegue pelo livro de aberturas, lance por lance.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="op-board"></div></div>
       <div class="ctrl"><button id="op-back">Voltar</button><button id="op-reset">Início</button><button id="op-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button></div>
@@ -677,7 +671,7 @@
   </section>
 
   <section class="section study" id="tab-visao">
-    <header class="intro"><h1>Visualização</h1><p>Imagine os lances sem mexer no tabuleiro.</p></header>
+    <header class="intro"><h1>Visualização</h1><p>Imagine os lances sem mexer no tabuleiro.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="vi-board"></div><svg class="arrow-layer" id="vi-arrowLayer"></svg></div>
       <div class="ctrl"><button id="vi-new">Nova posição</button></div>
@@ -685,20 +679,20 @@
     </div>
     <div class="panel">
       <div class="block">
-        <div class="field"><label for="vi-n">Lances para imaginar</label><select id="vi-n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select></div>
-      </div>
-      <div class="block">
         <h2>Lances</h2>
         <div class="line" id="vi-moves"></div>
         <p id="vi-ask"></p>
         <div class="scroll" id="vi-options"></div>
         <div class="explains" id="vi-magno" aria-live="polite" hidden></div>
       </div>
+      <div class="block">
+        <details><summary>Quantos lances imaginar</summary><div><div class="field"><label for="vi-n">Lances para imaginar</label><select id="vi-n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select></div></div></details>
+      </div>
     </div>
   </section>
 
   <section class="section study" id="tab-calculo">
-    <header class="intro"><h1>Cálculo</h1><p>O tabuleiro fica parado. Clique na origem e no destino de cada lance seu; o adversário responde na lista. Do segundo lance em diante, clique onde a peça estaria.</p></header>
+    <header class="intro"><h1>Cálculo</h1><p class="how">Clique na origem e no destino de cada lance seu. O tabuleiro não se mexe: depois do primeiro, clique onde a peça estaria.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="ca-board"></div></div>
       <div class="ctrl"><button id="ca-new">Novo exercício</button><button id="ca-solve"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span>Ver solução<small>conta como erro</small></span></button></div>

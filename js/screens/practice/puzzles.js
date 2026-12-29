@@ -10,7 +10,7 @@
   function setStatus(t, cls) { $("pz-status").textContent = t; $("pz-dot").className = "dot" + (cls ? " " + cls : ""); }
   const card = (list, mood) => MC.magno.card($("pz-magno"), list, mood);
   // the whole line, and why the last wrong move did not work. A move as good as the solution is explained instead of it
-  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); };
+  const explain = (mood) => { const old = P.puzzle.played && MC.sanOf(P.puzzle.fen, P.puzzle.played); card(MC.explain.puzzle(P.puzzle, { ...(old && { missed: old }), ...P.slip, played: P.game.history() }), mood); cost(); };
   function playUci(uci) { return P.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : "q" }); }
 
   function startFrom(p) {
@@ -39,7 +39,8 @@
   }
 
   // asking for help costs only until the first result of the puzzle
-  const cost = () => ["pz-hint", "pz-solve"].forEach((id) => $(id).classList.toggle("free", P.logged));
+  // the solution shows up after a try or a hint
+  const cost = () => { ["pz-hint", "pz-solve"].forEach((id) => $(id).classList.toggle("free", P.logged)); const over = P.idx >= P.solution.length; $("pz-solve").hidden = !P.logged || over; $("pz-hint").hidden = over; };
 
   function rate(success) {
     if (!P.logged) {
@@ -187,9 +188,10 @@
     if (!want) return;
     rate(false);
     P.hintLevel++;
-    if (P.hintLevel === 1) setStatus(MC.coach.question(P.game.fen(), want), "busy");
-    else if (P.hintLevel === 2) { P.board.setHint(want.slice(0, 2)); setStatus("Dica: mova esta peça.", "busy"); }
-    else if (P.hintLevel === 3) { P.board.setArrow(want.slice(0, 4)); setStatus("Dica: este é o lance.", "busy"); }
+    const say = (text) => { if (MC.magno.wide()) MC.magno.tell(text, { quiet: true, stay: true, mood: "pensa" }); else setStatus(text, "busy"); }; // a hint is his
+    if (P.hintLevel === 1) say(MC.coach.question(P.game.fen(), want));
+    else if (P.hintLevel === 2) { P.board.setHint(want.slice(0, 2)); say("É esta peça. Para onde ela vai com mais força?"); }
+    else if (P.hintLevel === 3) { P.board.setArrow(want.slice(0, 4)); say("O lance é este. Antes de jogar, diga o que ele ameaça."); }
     else solve();
   }
 

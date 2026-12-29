@@ -8,8 +8,8 @@
   const open = (c) => MC.goTo("curso/" + c.id);
   const exam = (c) => MC.goTo(`curso/${c.id}/prova`);
 
-  // a topic with a lesson opens it; the others open their page
-  MC.openTopic = (id) => (L.byId[id].unit ? MC.goTo("licao/" + id) : MC.openConcept(id));
+  // the lesson of a topic; its X goes back to where it was opened
+  MC.openTopic = (id) => { MC.lessonFrom = location.hash === "#biblioteca" ? "biblioteca" : "curso"; MC.goTo("licao/" + id); };
 
   // the one next step, wherever it is shown
   MC.nextStep = function () {
@@ -61,7 +61,7 @@
       }
       const fresh = s.concepts.every((x) => L.state(x, srs) === "novo");
       box.append(button("primary", !todo ? "Rever" : fresh ? "Começar" : "Continuar", () => MC.openTopic(to.id)));
-      if (to.unit) box.append(button("", "Ler a explicação", () => MC.openConcept(to.id)));
+      box.append(button("", "Ler a explicação", () => MC.openConcept(to.id)));
     } else if (s.kind === "revisao") {
       const due = K.due(c), n = due.length, bad = L.errors().filter((x) => due.includes(x)).length;
       box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever${bad ? `, ${bad} que você errou` : ""}.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));

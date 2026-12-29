@@ -28,14 +28,31 @@
     return out;
   }
 
+  // what a lesson shows before it asks: each example, one move at a time, with the scale where a trade is weighed;
+  // a sum of pieces to build; and the way to think, in short steps
+  function looks(c, toys) {
+    const shows = c.examples.map((e, i) => {
+      const g = e.game && L.index.games[e.game], moves = g ? g.moves.split(" ") : e.line, trade = !i && toys.trade[c.id];
+      return { id: `${c.id}:ver${i || ""}`, kind: "show", concept: c, start: g ? moves.slice(0, e.ply).join(" ") : e.start, line: g ? moves.slice(e.ply, e.ply + 6) : e.line, marks: e.marks || [], first: i ? "Mais um exemplo da mesma ideia." : c.def, last: (g ? `${g.title}: ${g.players}. ` : "") + e.text, ...(trade && { trade }) };
+    });
+    return [...shows, ...(toys.build[c.id] ? [{ ...toys.build[c.id], id: c.id + ":montar", kind: "build", concept: c }] : []), ...(c.steps.length ? [{ id: c.id + ":pensar", kind: "think", concept: c, list: c.steps }] : [])];
+  }
+  const LESSON = 8; // exercises in one lesson: first the new ones and those due for review
+  function lesson(c) {
+    const srs = MC.srs.all(), due = (x) => { const s = srs[sid(x)]; return !s || s.miss || s.due <= Date.now(); };
+    const now = new Set([...c.path.filter(due), ...c.path.filter((x) => !due(x))].slice(0, LESSON)), ask = c.path.filter((x) => now.has(x)), [first, ...rest] = c.looks, again = rest.filter((x) => x.kind === "show"), half = Math.ceil(ask.length / 2);
+    return [first, ...rest.filter((x) => x.kind !== "show"), ...ask.slice(0, half), ...again, ...ask.slice(half)];
+  }
+
   const L = {
     index: null, all: [], byId: {}, exercises: [], exById: {}, integrated: [], PIECES,
 
     // practice = extra exercises of a concept, each with its own level: they train, but the concept page and its mastery do not ask for them
     // integrated = one position asked in steps, each step measuring one competency
-    // units = topics that have a lesson of their own (screen #licao): its exercises in order, some of them with stars, which live only there
+    // units = topics whose lesson (screen #licao) was made by hand: its exercises in order, some of them with stars, which live only there. The others are put together by lesson()
+    // toys = where the scale helps (js/screens/learn/scale.js): trade, build and side
     // training = board exercises made by tools/treino.js; fixing = steps and quick questions of tools/fixacao
-    fill(index, lists, practice, integrated, training = [], fixing = {}, units = {}) {
+    fill(index, lists, practice, integrated, training = [], fixing = {}, units = {}, toys = { trade: {}, build: {}, side: {} }) {
       L.index = index;
       L.all = index.modules.flatMap((m, i) => lists[i].map((c) => Object.assign(c, { module: m })));
       L.byId = Object.fromEntries(L.all.map((c) => [c.id, c]));
@@ -50,15 +67,17 @@
       Object.entries(units).forEach(([id, u]) => {
         const c = L.byId[id];
         u.stars.forEach((x) => (L.exById[x.id] = Object.assign(x, { concept: c, level: c.level, kind: "stars", extra: true, drill: true, task: 0 })));
-        c.unit = { name: u.name, steps: u.steps.map((k) => L.exById[k]) };
+        c.unit = { name: u.name, own: true, steps: u.steps.map((k) => L.exById[k]) };
       });
+      Object.entries(toys.side).forEach(([id, x]) => (L.exById[id].side = x));
+      L.all.forEach((c) => { c.looks = looks(c, toys); if (!c.unit) c.unit = { name: c.name, get steps() { return lesson(c); } }; });
     },
     load() {
       const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
       return (loading = loading || json("data/library/index.json")
         .then(async (index) => {
-          const [units, skills, training, fixing, practice, integrated, course, ...lists] = await Promise.all([json("data/library/licoes.json"), json("data/library/competencies.json"), json("data/library/treino.json"), json("data/library/fixacao.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
-          L.fill(index, lists, practice, integrated, training, fixing, units);
+          const [toys, units, skills, training, fixing, practice, integrated, course, ...lists] = await Promise.all([json("data/library/balanca.json"), json("data/library/licoes.json"), json("data/library/competencies.json"), json("data/library/treino.json"), json("data/library/fixacao.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
+          L.fill(index, lists, practice, integrated, training, fixing, units, toys);
           MC.skills.fill(skills);
           MC.course.fill(course);
         })

@@ -9,6 +9,7 @@ Sem etapa de build e sem dependências para instalar: HTML, CSS e JavaScript dir
 - **Toda mudança leva a documentação junto,** no mesmo commit: `README.md`, `docs/funcionalidades.md` e, se a tela mudou, a imagem dela.
 - **Nada vai para a `main` sem `tools/conferir.sh`.** Falha corrigida ganha uma linha em `test/regressoes.js`.
 - **Release** só quando combinada, com notas em português, separadas por assunto.
+- **Tela com tabuleiro mostra uma coisa por vez:** a frase do Magno, o tabuleiro e um botão principal. O que se escolhe de vez em quando fica dobrado. No computador, a página não rola.
 - **O tom é de professor bem-humorado.** Sem culpa por faltar, sem vidas, sem ligas.
 - **Outros jogos e sites inspiram, mas não se copiam** código, arte nem texto. Livro estudado vira ideia com texto próprio; o arquivo dele nunca entra aqui.
 - **Efeito comum até um segundo, raro até dois,** sempre com pulo e desligado junto com as animações. As sete cenas do Magno são a exceção: de 3 a 8 segundos, em momentos raros.
@@ -69,7 +70,7 @@ js/
       backup.js        exportar e restaurar
   screens/             telas, nas mesmas áreas do menu
     home/              Início e primeira visita
-    learn/             Estudar: aulas, curso (trilha em course-ui.js), lição (unit-ui.js), Biblioteca, aberturas, glossário e Faculdade (college.js)
+    learn/             Estudar: aulas, curso (trilha em course-ui.js), lição (unit-ui.js) e sua balança (scale.js), Biblioteca, aberturas, glossário e Faculdade (college.js)
     practice/          Praticar: puzzles, desafios, Pensar (mind.js), reflexos, visualização, cálculo e laboratório
     play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
     progress/          Progresso: Caderno (notebook-ui.js), competências, diagnóstico, perfil e diário
@@ -145,7 +146,7 @@ O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para 
 
 Para um exercício novo não é preciso escrever a explicação: `MC.explain` a calcula. O `why` escrito à mão entra no começo de "Por que funciona". Numa aula nova, escreva `use` (o que levar para a partida) e, em cada passo de leitura, `see` (o que ver no tabuleiro). Tema novo de puzzle pede uma linha em `TIPS`.
 
-`licao.js` confere as lições de `data/library/licoes.json`: de 6 a 8 exercícios, pergunta com até 12 palavras, estrelas alcançáveis, a volta ao ponto em que a pessoa parou e se toda resposta gravada pertence a uma competência.
+`licao.js` confere a lição de todos os tópicos (exemplo jogável, de 4 a 8 perguntas) e as contas da balança. Nas de `data/library/licoes.json`: de 6 a 8 exercícios, pergunta com até 12 palavras, estrelas alcançáveis, a volta ao ponto em que a pessoa parou e se toda resposta gravada pertence a uma competência.
 
 `biblioteca.js` joga todas as posições e linhas da Biblioteca pelas regras, confere campos e ligações entre conceitos e valida com o Stockfish as respostas de lance. Exercícios marcados com `"rule": true` pedem um lance de regra ou plano e só têm a legalidade conferida. `node test/biblioteca.js rapido` pula o motor.
 

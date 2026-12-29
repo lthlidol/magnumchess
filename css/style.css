@@ -384,9 +384,6 @@ html[data-theme="light"] .count b { color: var(--primary); }
 .item .icon { color: var(--primary); }
 .scroll { display: grid; gap: var(--s2); max-height: 380px; overflow-y: auto; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
-#co-steps .chip { min-width: var(--tap); padding: 0 var(--s2); font-variant-numeric: tabular-nums; }
-#co-steps .chip.ok { border-color: var(--success); color: var(--success); }
-#co-steps .chip.err { border-color: var(--error); color: var(--error); }
 .answers { display: grid; gap: var(--s4); margin: 0; padding: 0; list-style: none; }
 .answers li { display: grid; gap: var(--s2); padding-left: var(--s3); border-left: var(--px) solid var(--success); }
 .answers li.err { border-color: var(--error); color: var(--text); }
@@ -530,6 +527,7 @@ html[data-theme="light"] .count b { color: var(--primary); }
 @media (min-width: 960px) and (min-height: 600px) {
   .study { height: calc(100dvh - var(--bars)); grid-template-rows: auto minmax(0, 1fr); padding-block: var(--s3); }
   body:has(#tab-inicio.on, #tab-chegada.on) { --bars: 63px; }
+  body:has(.study.on:not(#tab-inicio)) main { padding-bottom: 0; } /* Magno has his place: nothing floats under the panel */
   .study .panel { max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--control) transparent; }
   .board-col > :not(.board-stage, .hud, .clocks, .status, .ask) { order: 1; }
   .board-col:not(:has(> .status, > .ask)) { padding-top: 36px; } /* the same place for the board with or without a line above it */
@@ -537,7 +535,8 @@ html[data-theme="light"] .count b { color: var(--primary); }
   #tab-inicio { height: auto; }
   #tab-inicio .panel { max-height: none; overflow: visible; }
   #tab-inicio .board-col { position: sticky; top: 75px; align-self: start; }
-  #tab-treino.fight, #tab-treino:has(#p-clocks:not([hidden])) { --chrome: 292px; }
+  #tab-treino:has(#p-clocks:not([hidden])) { --chrome: 292px; }
+  #tab-treino.fight { --chrome: 324px; }
 }
 @supports (width: round(down, 9px, 8px)) {
   @media (min-width: 960px) and (min-height: 600px) { .board-col { --side: round(down, var(--board), 8px); } .board-col .board-stage, .board-col .board { width: var(--side); height: var(--side); } }
@@ -641,8 +640,13 @@ html[data-theme="light"] .count b { color: var(--primary); }
 .talk .mentor .bubble { flex: 1; width: auto; min-width: 0; min-height: 72px; max-height: 168px; border-color: var(--line); }
 .talk .mentor .bubble p { padding-right: 0; }
 .talk .icon-btn { display: none; }
-#p-more { display: none; }
 #p-top { display: contents; } #p-top > :is(#p-close, #p-foe) { display: none; }
+/* A screen with a board: Magno, the board and one main button. The row of screens already says the name; what is chosen now and then waits folded */
+.study:not(#tab-inicio):has(> .intro > .talk) > .intro > :is(h1, p:not(.how)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ctrl:not(.all) > :is(#p-flip, #p-resign) { display: none; }
+#p-ctrl.all { flex-wrap: wrap; } #p-ctrl.all button { flex: 1 1 30%; }
+.explains.folded { padding: 0 var(--s3); }
+.explains.folded .said { max-height: 46dvh; overflow-y: auto; }
 /* the end of a game: one main button, and the others smaller below it */
 .ends { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .ends button { flex: 1 1 40%; padding: var(--s1) var(--s2); }
@@ -650,14 +654,10 @@ html[data-theme="light"] .count b { color: var(--primary); }
 @media (max-width: 860px) {
   .ends { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5; } /* just above the menu, without scrolling */
   :is(#tab-treino, #tab-puzzles, #tab-aulas) { gap: var(--s2); padding-top: var(--s2); }
-  :is(#tab-treino, #tab-puzzles, #tab-aulas) .intro h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  :is(#tab-treino, #tab-puzzles, #tab-aulas) .intro > p { display: none; }
   .talk .mentor { gap: var(--s2); }
   .talk .mentor .face { width: 60px; height: 60px; }
   .talk .mentor .bubble { min-height: 60px; max-height: none; }
   .talk .mentor .bubble .row button { flex: 1 1 auto; padding: var(--s1) var(--s2); }
-  #p-more { display: flex; }
-  .ctrl:not(.all) > :is(#p-flip, #p-resign) { display: none; }
 }
 
 /* A screen with one task: no header, no rows of screens; an X, how far it goes, and what is left */
@@ -687,6 +687,82 @@ body:has(#tab-licao.on), body:has(#tab-licao.on) main { padding-bottom: 0; }
 .foot .explains { border: 0; padding: 0; }
 .foot .ctrl button { min-height: 52px; font-size: 16px; flex-direction: row; }
 .foot #li-hint { flex: 0 1 34%; }
+/* a question about an idea needs no board: Magno takes its place. With answers below it the board is smaller, so that nothing scrolls */
+.stage:is(.talk-only, .think, .build) .board-stage { display: none; }
+.stage.talk-only #li-opts .item { min-height: 56px; font-size: 17px; }
+.stage:is(.show, .build, .think) :is(#li-hint, .status, #li-more) { display: none; }
+#li-work:has(.foot.ok) :is(#li-opts .item:disabled:not(.on), #li-hint, #li-solve) { display: none; }
+.stage.show #li-opts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.stage.show #li-opts:empty { display: none; }
+.stage.show #li-opts .item { justify-content: center; margin: 0; }
+.stage.show:has(#li-opts:not(:empty)) .foot { display: none; }
+.stage.build #li-opts:not(:empty) { display: flex; gap: var(--s2); }
+.stage.build #li-opts .item { flex: 1; flex-direction: column; justify-content: center; margin: 0; }
+.stage.build #li-opts .item::before { display: none; }
+.stage.build #li-opts .pc { width: 44px; height: 44px; }
+.stage.talk-only .scale { flex-basis: 170px; }
+#li-end { gap: var(--s3); padding-block: var(--s2); }
+.unsaid { opacity: 0; }
+#li-think { display: none; }
+.stage.think #li-think { display: grid; gap: var(--s2); width: 100%; margin: 0; padding: 0 var(--s3); list-style: none; counter-reset: n; }
+#li-think li, #li-take li { padding: var(--s3); background: var(--surface); border: var(--px) solid var(--line); font-size: 17px; }
+#li-think li { counter-increment: n; display: flex; align-items: center; gap: var(--s3); min-height: 60px; }
+#li-think li::before { content: counter(n); font: 700 28px/1 var(--font-display); }
+#li-think li:last-child { border-color: var(--accent); }
+#li-take { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; text-align: center; }
+@media (min-height: 600px) {
+  #tab-licao:has(.stage.alone:not([hidden])) .mentor { flex-direction: column; align-items: center; }
+  #tab-licao:has(.stage.alone:not([hidden])) .mentor .face { width: 112px; height: 112px; border-color: transparent; background: none; }
+  #tab-licao:has(.stage.alone:not([hidden])) .mentor .bubble { width: 100%; text-align: center; }
+}
+
+/* The scale of a lesson. --lean goes from -1, the left side down, to 1 */
+.scale > * { --arm: min(25cqw, 130px); }
+.scale { --lean: 0; container-type: inline-size; position: relative; flex: 0 1 200px; width: 100%; min-height: 150px; }
+.scale .beam { position: absolute; left: 50%; top: 18px; width: calc(2 * var(--arm)); height: 9px; margin-left: calc(-1 * var(--arm)); background: var(--text); transform: rotate(calc(var(--lean) * 12deg)); transition: transform .8s cubic-bezier(.3, 1.7, .5, 1); }
+.scale.level .beam { background: var(--success); }
+.scale .post { position: absolute; left: 50%; top: 6px; bottom: 0; width: 12px; margin-left: -6px; background: linear-gradient(var(--accent) 0 12px, var(--text) 12px); }
+.scale .post::after { content: ""; position: absolute; bottom: 0; left: -24px; right: -24px; height: 9px; background: var(--text); }
+.scale .pan { position: absolute; top: 24px; bottom: 22px; width: min(44cqw, 210px); display: flex; flex-direction: column; justify-content: end; align-items: center; transition: transform .8s cubic-bezier(.3, 1.7, .5, 1); }
+.scale .left { left: calc(50% - var(--arm)); transform: translate(-50%, calc(var(--lean) * -22px)); }
+.scale .right { left: calc(50% + var(--arm)); transform: translate(-50%, calc(var(--lean) * 22px)); }
+/* the two strings of a pan */
+.scale .pan::before, .scale .pan::after { --string: transparent calc(50% - 1.5px), var(--control) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px); content: ""; position: absolute; top: 0; bottom: 26px; width: 50%; z-index: -1; }
+.scale .pan::before { left: 0; background: linear-gradient(to bottom right, var(--string)); }
+.scale .pan::after { right: 0; background: linear-gradient(to bottom left, var(--string)); }
+.scale .pan > b { font: 700 26px/1 var(--font-display); }
+.scale .pan > small { font-size: 14px; line-height: 1.6; color: var(--text-2); }
+.scale .load { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: end; width: 100%; min-height: 44px; border-bottom: 9px solid var(--text); }
+.scale .load > * { display: grid; place-items: center; width: 40px; height: 44px; min-height: 0; padding: 0; border: 0; clip-path: none; }
+.scale .load > :disabled { opacity: 1; }
+.scale .load:has(> :nth-child(4)) > *, .scale .load:has(> :nth-child(4)) .pc { width: 30px; height: 32px; }
+.scale .load .pc { width: 40px; height: 40px; }
+.scale .load > :has(> .icon) { width: 30px; }
+.scale .load .icon { width: 28px; height: 28px; color: var(--accent); filter: drop-shadow(0 2px 0 var(--sq-last-dark)); }
+.flying { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; color: var(--accent); }
+/* a black piece away from the board needs an outline on the dark theme */
+html[data-theme="dark"] :is(.scale, .flying) .pc.b { filter: drop-shadow(1px 0 0 var(--pc-white)) drop-shadow(-1px 0 0 var(--pc-white)) drop-shadow(0 1px 0 var(--pc-white)) drop-shadow(0 -1px 0 var(--pc-white)); }
+.flying > * { width: 100%; height: 100%; }
+@media (max-width: 860px) and (orientation: portrait) {
+  #tab-licao { --board: min(100cqw - 2 * var(--px), 100dvh - 340px); }
+  #tab-licao:has(.stage.show:not([hidden])) { --board: min(100cqw - 2 * var(--px), 100dvh - 296px); }
+  #tab-licao:has(.stage:is(.choice, .order):not([hidden])) { --board: min(100cqw - 2 * var(--px), 100dvh - 456px); }
+  #tab-licao:has(.stage.weighs:not([hidden])) { --board: min(100cqw - 2 * var(--px), 100dvh - 446px); }
+}
+/* on a computer: the board on the left, what is asked and the button on the right */
+@media (min-width: 861px) and (min-height: 521px) {
+  #tab-licao:has(#li-work:not([hidden], .think, .talk-only, .build)) { --board: min(100dvh - 104px, 52vw, 680px); grid-template: auto auto auto auto 1fr auto / var(--board) minmax(0, 440px); justify-content: center; column-gap: var(--s6); }
+  #tab-licao:has(#li-work:not([hidden], .think, .talk-only, .build)) > .focus-top { grid-column: 1 / -1; margin: 0 -100vw; padding-inline: calc(100vw + var(--s4)); }
+  #tab-licao:has(#li-work:not([hidden], .think, .talk-only, .build)) > .talk { grid-area: 2 / 2; padding: var(--s3) 0 0; }
+  #li-work:not([hidden], .think, .talk-only, .build) { display: contents; }
+  #li-work:not([hidden], .think, .talk-only, .build) > * { grid-column: 2; }
+  #li-work:not([hidden], .think, .talk-only, .build) > .board-stage { grid-area: 2 / 1 / -1 / 2; align-self: start; width: var(--board); margin: var(--s3) 0; }
+  #li-work:not([hidden], .think, .talk-only, .build) > #li-opts { grid-row: 4; padding: 0; }
+  #li-work:not([hidden], .think, .talk-only, .build) > .scale { grid-row: 5; align-self: end; height: 250px; }
+  #li-work:not([hidden], .think, .talk-only, .build) > .foot { grid-row: 6; margin-bottom: var(--s3); border: var(--px) solid var(--line); }
+}
+/* Conceito: only for reading */
+#tab-conceito.on { display: block; max-width: 720px; margin-inline: auto; padding: var(--s3); }
 .end { align-items: stretch; justify-content: center; gap: var(--s4); padding: var(--s5) var(--s4); }
 .end h2, .end .stats { text-align: center; }
 .end .stats { display: flex; justify-content: center; gap: var(--s6); margin: 0; }
@@ -824,6 +900,7 @@ html[data-theme="light"] .tally-item .icon { color: var(--error); }
 .leg ol { display: grid; gap: 36px; margin: 0; padding: 76px 0 56px; list-style: none; }
 .leg li { position: relative; display: grid; justify-items: center; }
 .leg li:has(.stop-card) { z-index: 5; }
+.leg:has(.stop-card) { position: relative; z-index: 7; } /* over the band of the next course, which comes later in the page */
 .leg li + li:has(> .atual) { margin-top: 40px; }
 .stop { --face: var(--mp-next-2); --side: var(--mg-shade); position: relative; width: 84px; height: 80px; padding: 0; border: 0; clip-path: none; background: none; color: var(--mg-ink); transform: translateX(calc(var(--bend) * min(76px, 18cqw))); }
 .stop:hover:not(:disabled), .stop:active:not(:disabled) { background: none; box-shadow: none; }

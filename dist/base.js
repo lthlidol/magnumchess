@@ -3130,13 +3130,25 @@ window.MC = window.MC || {};
     $("mg-face").classList.toggle("news", on);
     $("mg-face").setAttribute("aria-label", on ? "Ouvir o que o Magno tem a dizer" : "Falar com o Magno");
   }
+  // his words appear little by little while the mouth moves. The whole text is there from the start, for screen readers; a touch shows it at once
+  function write(text) {
+    const p = $("mg-text"), rest = put("span", text, "unsaid"), said = document.createTextNode("");
+    let i = 0, open = false;
+    p.replaceChildren(said, rest);
+    const end = () => { clearInterval(M.pen); removeEventListener("pointerdown", end); p.textContent = text; M.face.talk(false); };
+    addEventListener("pointerdown", end);
+    M.endPen = end;
+    M.pen = setInterval(() => { i += 2; said.data = text.slice(0, i); rest.textContent = text.slice(i); if (i % 8 === 0) M.face.talk((open = !open)); if (i >= text.length) end(); }, 24);
+  }
   function tell(text, opts = {}) {
     const mood = opts.mood || "calmo";
+    if (M.endPen) M.endPen();
+    M.endPen = null;
     clearTimeout(M.back); // a look from before must not undo this one
     M.last = { text, opts };
     M.face.mood(mood);
     M.face.classList.toggle("points", !!opts.actions);
-    $("mg-text").textContent = text;
+    if (opts.write && MC.motion.on()) write(text); else $("mg-text").textContent = text;
     $("mg-actions").replaceChildren(...buttons(opts.actions || [], () => open(false)));
     if (opts.quiet && small() && set().mentor && !M.dock) { open(false); news(true); return; } // on a phone only what was asked for, or needs an answer, opens by itself
     open(true);
@@ -3158,10 +3170,22 @@ window.MC = window.MC || {};
     box.append(...ol.map(line));
     return [put("h3", h), ...p.map((t) => put("p", t)), ...(ol.length ? [box] : [])];
   });
-  // his explanation, in the page and beside the exercise: it covers nothing and does not go away by itself
+  // his explanation, in the page and beside the exercise: it covers nothing and does not go away by itself.
+  // Where he has a place of his own he says the one thing that matters now, and the whole text waits folded
   function card(node, list, mood = "calmo") {
     node.hidden = !list || !list.length;
+    node.classList.remove("folded");
     if (node.hidden) return node.replaceChildren();
+    const lead = M.dock && !node.closest(".foot") && MC.explain.lead(list);
+    if (lead) {
+      tell(lead.text, { quiet: true, stay: true, mood });
+      node.hidden = !lead.more;
+      node.classList.add("folded");
+      const box = put("details", ""), text = put("div", "", "said");
+      text.append(...blocks(list));
+      box.append(put("summary", lead.more), text);
+      return node.replaceChildren(...(lead.more ? [box] : []));
+    }
     const body = put("div", "", "said"), top = put("div", "", "row");
     top.append(...(set().mentor ? [portrait(mood)] : []), put("h2", "Magno explica"));
     body.append(...blocks(list));
@@ -3174,6 +3198,8 @@ window.MC = window.MC || {};
     close: () => open(false),
     // a new screen: he introduces it once a visit, and then waits to be called
     enter(screen, silent) {
+      if (M.endPen) M.endPen(); // words still being written belong to the screen left behind
+      M.endPen = null;
       M.screen = screen;
       M.silent = silent;
       const away = $("mentor").hidden || !M.last && !M.seen.size;
@@ -4338,14 +4364,31 @@ window.MC = window.MC || {};
     return out;
   }
 
+  // what a lesson shows before it asks: each example, one move at a time, with the scale where a trade is weighed;
+  // a sum of pieces to build; and the way to think, in short steps
+  function looks(c, toys) {
+    const shows = c.examples.map((e, i) => {
+      const g = e.game && L.index.games[e.game], moves = g ? g.moves.split(" ") : e.line, trade = !i && toys.trade[c.id];
+      return { id: `${c.id}:ver${i || ""}`, kind: "show", concept: c, start: g ? moves.slice(0, e.ply).join(" ") : e.start, line: g ? moves.slice(e.ply, e.ply + 6) : e.line, marks: e.marks || [], first: i ? "Mais um exemplo da mesma ideia." : c.def, last: (g ? `${g.title}: ${g.players}. ` : "") + e.text, ...(trade && { trade }) };
+    });
+    return [...shows, ...(toys.build[c.id] ? [{ ...toys.build[c.id], id: c.id + ":montar", kind: "build", concept: c }] : []), ...(c.steps.length ? [{ id: c.id + ":pensar", kind: "think", concept: c, list: c.steps }] : [])];
+  }
+  const LESSON = 8; // exercises in one lesson: first the new ones and those due for review
+  function lesson(c) {
+    const srs = MC.srs.all(), due = (x) => { const s = srs[sid(x)]; return !s || s.miss || s.due <= Date.now(); };
+    const now = new Set([...c.path.filter(due), ...c.path.filter((x) => !due(x))].slice(0, LESSON)), ask = c.path.filter((x) => now.has(x)), [first, ...rest] = c.looks, again = rest.filter((x) => x.kind === "show"), half = Math.ceil(ask.length / 2);
+    return [first, ...rest.filter((x) => x.kind !== "show"), ...ask.slice(0, half), ...again, ...ask.slice(half)];
+  }
+
   const L = {
     index: null, all: [], byId: {}, exercises: [], exById: {}, integrated: [], PIECES,
 
     // practice = extra exercises of a concept, each with its own level: they train, but the concept page and its mastery do not ask for them
     // integrated = one position asked in steps, each step measuring one competency
-    // units = topics that have a lesson of their own (screen #licao): its exercises in order, some of them with stars, which live only there
+    // units = topics whose lesson (screen #licao) was made by hand: its exercises in order, some of them with stars, which live only there. The others are put together by lesson()
+    // toys = where the scale helps (js/screens/learn/scale.js): trade, build and side
     // training = board exercises made by tools/treino.js; fixing = steps and quick questions of tools/fixacao
-    fill(index, lists, practice, integrated, training = [], fixing = {}, units = {}) {
+    fill(index, lists, practice, integrated, training = [], fixing = {}, units = {}, toys = { trade: {}, build: {}, side: {} }) {
       L.index = index;
       L.all = index.modules.flatMap((m, i) => lists[i].map((c) => Object.assign(c, { module: m })));
       L.byId = Object.fromEntries(L.all.map((c) => [c.id, c]));
@@ -4360,15 +4403,17 @@ window.MC = window.MC || {};
       Object.entries(units).forEach(([id, u]) => {
         const c = L.byId[id];
         u.stars.forEach((x) => (L.exById[x.id] = Object.assign(x, { concept: c, level: c.level, kind: "stars", extra: true, drill: true, task: 0 })));
-        c.unit = { name: u.name, steps: u.steps.map((k) => L.exById[k]) };
+        c.unit = { name: u.name, own: true, steps: u.steps.map((k) => L.exById[k]) };
       });
+      Object.entries(toys.side).forEach(([id, x]) => (L.exById[id].side = x));
+      L.all.forEach((c) => { c.looks = looks(c, toys); if (!c.unit) c.unit = { name: c.name, get steps() { return lesson(c); } }; });
     },
     load() {
       const json = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
       return (loading = loading || json("data/library/index.json")
         .then(async (index) => {
-          const [units, skills, training, fixing, practice, integrated, course, ...lists] = await Promise.all([json("data/library/licoes.json"), json("data/library/competencies.json"), json("data/library/treino.json"), json("data/library/fixacao.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
-          L.fill(index, lists, practice, integrated, training, fixing, units);
+          const [toys, units, skills, training, fixing, practice, integrated, course, ...lists] = await Promise.all([json("data/library/balanca.json"), json("data/library/licoes.json"), json("data/library/competencies.json"), json("data/library/treino.json"), json("data/library/fixacao.json"), json("data/library/pratica.json"), json("data/library/integrados.json"), json("data/library/curso.json"), ...index.modules.map((m) => json("data/library/" + m.file))]);
+          L.fill(index, lists, practice, integrated, training, fixing, units, toys);
           MC.skills.fill(skills);
           MC.course.fill(course);
         })
@@ -4702,8 +4747,25 @@ window.MC = window.MC || {};
   const BEST = /candidatos|^(Brancas|Pretas) jogam\. Capturar com qual/, AVOID = /vitória fora|perde a partida/, THREAT = /Se elas não fizerem nada/;
   const start = (x) => MC.library.game(x.start).fen();
 
+  // the situation as one question. Only the count of checks and captures would be read once and never again
+  function ask(p) {
+    const n = p.join().length, line = p.length > 1 ? p[1 + (n % (p.length - 1))] : p[0], has = /^Você tem (.+) à disposição/.exec(line);
+    if (!has) return line;
+    const one = !/ e |s$/.test(has[1]), what = `Você tem ${has[1]}.`;
+    return one ? `${what} O que ele responde se você jogar isso agora?` : [`${what} Qual deles ele não pode ignorar?`, `${what} Qual cria duas ameaças de uma vez?`, `${what} Imagine a resposta dele a cada um, antes de mover.`, `Qual peça dele está com menos defesa? ${what}`][n % 4];
+  }
+
   const E = {
     TIPS, wrong, mate, leaks, advice,
+    // the one thing Magno says now, from a whole explanation, and the name of the rest. null = every part matters the same
+    lead(list) {
+      const first = list[0], last = list[list.length - 1], one = (p) => p && p.length;
+      if (list.length > 1) return last.h === "Na sua partida" && one(last.p) ? { text: last.p[0], more: "Por que funciona, lance a lance" } : null;
+      if (!one(first.p)) return null;
+      if (first.h === "A situação") return { text: ask(first.p), more: first.p.length > 1 ? "Olhar a posição comigo" : "" };
+      if (first.h === "Por onde começar") return { text: first.p[0], more: first.p.length > 1 ? "Mais uma ajuda, sem a resposta" : "" };
+      return { text: first.p.join(" "), more: "" };
+    },
     // before the answer: the situation and where to begin. known = the player already knows the topic
     before(x, known) {
       if (x.kind === "stars") return [{ h: "Por onde começar", p: ["Aqui só a sua peça anda, e não há adversário. Siga cada linha com os olhos e veja onde ela para.", dot(x.concept.def)] }];

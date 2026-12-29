@@ -223,8 +223,25 @@
   const BEST = /candidatos|^(Brancas|Pretas) jogam\. Capturar com qual/, AVOID = /vitória fora|perde a partida/, THREAT = /Se elas não fizerem nada/;
   const start = (x) => MC.library.game(x.start).fen();
 
+  // the situation as one question. Only the count of checks and captures would be read once and never again
+  function ask(p) {
+    const n = p.join().length, line = p.length > 1 ? p[1 + (n % (p.length - 1))] : p[0], has = /^Você tem (.+) à disposição/.exec(line);
+    if (!has) return line;
+    const one = !/ e |s$/.test(has[1]), what = `Você tem ${has[1]}.`;
+    return one ? `${what} O que ele responde se você jogar isso agora?` : [`${what} Qual deles ele não pode ignorar?`, `${what} Qual cria duas ameaças de uma vez?`, `${what} Imagine a resposta dele a cada um, antes de mover.`, `Qual peça dele está com menos defesa? ${what}`][n % 4];
+  }
+
   const E = {
     TIPS, wrong, mate, leaks, advice,
+    // the one thing Magno says now, from a whole explanation, and the name of the rest. null = every part matters the same
+    lead(list) {
+      const first = list[0], last = list[list.length - 1], one = (p) => p && p.length;
+      if (list.length > 1) return last.h === "Na sua partida" && one(last.p) ? { text: last.p[0], more: "Por que funciona, lance a lance" } : null;
+      if (!one(first.p)) return null;
+      if (first.h === "A situação") return { text: ask(first.p), more: first.p.length > 1 ? "Olhar a posição comigo" : "" };
+      if (first.h === "Por onde começar") return { text: first.p[0], more: first.p.length > 1 ? "Mais uma ajuda, sem a resposta" : "" };
+      return { text: first.p.join(" "), more: "" };
+    },
     // before the answer: the situation and where to begin. known = the player already knows the topic
     before(x, known) {
       if (x.kind === "stars") return [{ h: "Por onde começar", p: ["Aqui só a sua peça anda, e não há adversário. Siga cada linha com os olhos e veja onde ela para.", dot(x.concept.def)] }];

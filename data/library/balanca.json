@@ -1,0 +1,20 @@
+{
+"trade": {
+  "trocas-desiguais": {"ask": "Cavalo e bispo por torre e peão, tudo em f7. Você faz essa troca?", "good": false, "find": {"squares": ["c6", "c5", "f6"], "ask": "Toque nas três peças pretas que já saíram para jogar. O rei não conta.", "after": "Três peças pretas em jogo. E as suas? Nenhuma: você gastou justo as duas que jogavam."}},
+  "contagem": {"ask": "Três peças suas atacam d5, e duas defendem. Você entra nessa troca?", "good": true},
+  "raio-x": {"ask": "A dama preta em b7 tem defesa. Você toma mesmo assim?", "good": true},
+  "desvio": {"ask": "O rei preto toma o bispo se você capturar em f7. Você captura?", "good": true},
+  "atracao": {"ask": "Você jogaria a torre em h8, onde o rei pode tomar?", "good": true},
+  "coluna-diagonal": {"ask": "O peão de g7 parece bem guardado. Você toma com a torre?", "good": true},
+  "trocar-defensor": {"ask": "Bispo por bispo: a soma empata. Você faz essa troca?", "good": true},
+  "impulsividade": {"ask": "O cavalo de f6 está cravado, e o peão de d5 parece de graça. Você toma?", "good": false}
+},
+"build": {
+  "valor": {"target": "r", "ask": "Agora monte a conta: que peças suas pesam o mesmo que uma torre?", "after": "Deu 5! Na partida, o caso mais comum é bispo ou cavalo e mais dois peões."},
+  "sacrificio-qualidade": {"target": "r", "ask": "Quanto custa a torre? Monte o mesmo peso com peças menores e peões.", "after": "Deu 5! Dar a torre por um bispo ou cavalo custa cerca de dois peões: isso é a qualidade."},
+  "trocas-desiguais": {"target": "q", "ask": "Outra conta: que peças suas pesam o mesmo que uma dama?", "after": "Deu 9! Repare em três peças menores: juntas, elas costumam superar a dama."}
+},
+"side": {
+  "trocas-desiguais-2": {"left": "q", "right": "rr", "names": ["Sua dama", "Duas torres"], "stars": 3}
+}
+}

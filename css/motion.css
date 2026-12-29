@@ -141,3 +141,9 @@ html.still :is(.mg-face, .mg-tail) { animation-play-state: paused; }
 html[data-motion="off"] *:not(.hold), html[data-motion="off"] *::after, html[data-motion="off"] *:not(.hold)::before { animation: none !important; transition: none !important; }
 html[data-motion="off"] button:active { scale: 1; }
 html[data-motion="off"] .unveil::after { display: none; }
+
+/* Lição: a weight falls on the scale, and what is to remember comes in one by one */
+html[data-motion="on"] .scale .land { animation: land .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes land { 0% { transform: translateY(-40px); opacity: 0; } 60% { transform: scale(1.15, .8); } }
+html[data-motion="on"] :is(#li-think, #li-take) li { animation: comes .32s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--i, 0) * .18s); }
+@keyframes comes { from { opacity: 0; transform: translateY(14px) scale(.94); } }

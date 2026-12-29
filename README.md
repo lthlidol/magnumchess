@@ -44,9 +44,9 @@ O MagnumChess serve para aprender. Ele não ajuda em partidas ao vivo.
 
 Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com dois ou três tópicos, e o ícone conta o que ela treina. Uma linha de pontos liga os discos e fica dourada até onde você chegou. Ao fechar uma parte, as estrelas voam para o contador e o seu peão pula para o próximo disco.
 
-| Trilha | Tópico | Celular |
+| Trilha | Lição | Celular |
 | --- | --- | --- |
-| ![A trilha do curso, com a faixa da disciplina, os discos e o Magno](docs/img/curso.png) | ![Tópico Garfo, com exemplo no tabuleiro, exercícios e explicação](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
+| ![A trilha do curso, com a faixa da disciplina, os discos e o Magno](docs/img/curso.png) | ![Lição de Trocas desiguais: o tabuleiro, a pergunta do Magno e a balança com as peças capturadas](docs/img/topico.png) | ![Curso no celular](docs/img/celular.png) |
 
 | Etapa | Disciplinas |
 | --- | --- |
@@ -55,7 +55,8 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 | 3ª Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
 | 4ª Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
 
-- **Tópico:** exemplo no tabuleiro, passo a passo e de 5 a 15 exercícios, quase sempre 8. Há lances para jogar, casas para clicar, perguntas sobre a ideia, lances para pôr em ordem e o exemplo repetido de memória.
+- **Lição:** cada tópico abre em uma coisa por tela. Primeiro você joga o exemplo, depois vê a ordem de pensar e responde até 8 perguntas: lances para jogar, casas para clicar, ideias, lances para pôr em ordem e o exemplo de memória. O que errar volta no fim.
+- **Balança:** em tópicos de troca, as peças capturadas voam para uma balança, e você decide se a troca valeu.
 - **Prova:** até 10 questões por disciplina. No fim dá para rever cada resposta, com a certa e o porquê.
 - **Nada fica trancado:** entre em um disco adiante, vá direto à prova ou faça a da etapa inteira, com 20 questões e aprovação com 16.
 - **Caixa de peças:** antes da prova, guarda os seus erros para rever.
@@ -65,7 +66,7 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 | Tela | Para que serve |
 | --- | --- |
 | **Aulas** | 31 aulas interativas, do valor das peças aos finais, com dica em duas etapas |
-| **Biblioteca** | 232 conceitos com definição, exemplo, erro comum e exercícios. Busca em português ou inglês |
+| **Biblioteca** | 232 conceitos, cada um com lição e página de leitura: definição, passo a passo e erro comum. Busca em português ou inglês |
 | **Aberturas** | Árvore com 3865 linhas nomeadas e a ideia das 10 principais |
 | **Glossário** | 53 termos em português simples |
 | **Faculdade** | Aula magna da semana, 19 grandes jogadores, história, experimentos, problemas para resolver e criar, mapa dos conceitos, especialização em finais de torre e um trabalho final |
