@@ -122,7 +122,7 @@
     b.setLastMove(verbose[R.ply - 1] || null);
     b.setHint(null);
     b.setArrow(null);
-    if (m) b.el.querySelector(`[data-sq="${verbose[R.ply - 1].to}"]`).append(badge(m.label));
+    if (m) { const mark = badge(m.label); b.el.querySelector(`[data-sq="${verbose[R.ply - 1].to}"]`).append(mark); MC.effects.stamp(mark, m.label); }
     $("rp-fill").style.setProperty("--adv", MC.winProb(l.white).toFixed(3));
     $("rp-num").textContent = R.game.in_checkmate() ? "#" : MC.evalLabel(l.line, l.turn);
     $("rp-bar").setAttribute("aria-label", "Avaliação: " + $("rp-num").textContent);

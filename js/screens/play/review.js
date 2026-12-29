@@ -121,6 +121,7 @@
   async function xray() {
     if (X.on) { X.stop = true; return; }
     const u = $("r-user").value.trim(), st = $("r-xstatus"), bar = $("r-xbar");
+    $("r-xpop").hidden = true;
     if (!u) { MC.fieldError($("r-user"), "Digite o nome de usuário."); $("r-user").focus(); return; }
     MC.fieldError($("r-user"));
     Object.assign(X, { on: true, stop: false });
@@ -144,10 +145,11 @@
     bar.hidden = true;
     $("r-xray").textContent = "Fazer o Raio-X";
     MC.notes.retire();
-    renderXray();
+    renderXray(fresh > 0);
+    if (fresh) MC.effects.note($("r-xpop"), `Anotado no Caderno: os erros de ${MC.notes.times(fresh, "partida", "partidas")}. Ver o Caderno.`);
     renderHabits();
   }
-  async function renderXray() {
+  async function renderXray(animate = false) {
     const games = MC.profile.get().games.filter((g) => g.src === "lichess" || g.src === "chesscom").slice(0, 20), box = $("r-xout"), N = MC.notes;
     if (games.length < 3) { box.replaceChildren(); return; }
     await MC.library.load().catch(() => {});
@@ -168,6 +170,7 @@
       ...(x.opens.length ? [el("h3", "", "Suas aberturas"), ...x.opens.slice(0, 4).map((o) => el("p", "note", `${o.k}: ${wdl(o)}, ${o.acc}%`))] : []),
       ...(stage ? [el("h3", "", "Matrícula"), el("p", "", `Pelos seus erros, comece pela ${stage.title}. O que já souber, resolva na prova.`), button("primary", "Ir para o Curso", () => MC.openStage(x.stage))] : []),
       button("", "Ver o Caderno do Magno", () => MC.goTo("caderno")));
+    if (animate) MC.effects.cascade(box);
   }
 
   // ---------- a rival: only the openings of public games ----------
@@ -208,6 +211,7 @@
   }
 
   MC.initReview = function () {
+    $("r-xpop").onclick = () => MC.goTo("caderno");
     renderHabits();
     renderXray();
     if (MC._reviewInit) return;

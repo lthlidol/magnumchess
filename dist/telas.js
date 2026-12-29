@@ -524,6 +524,7 @@
   async function xray() {
     if (X.on) { X.stop = true; return; }
     const u = $("r-user").value.trim(), st = $("r-xstatus"), bar = $("r-xbar");
+    $("r-xpop").hidden = true;
     if (!u) { MC.fieldError($("r-user"), "Digite o nome de usuário."); $("r-user").focus(); return; }
     MC.fieldError($("r-user"));
     Object.assign(X, { on: true, stop: false });
@@ -547,10 +548,11 @@
     bar.hidden = true;
     $("r-xray").textContent = "Fazer o Raio-X";
     MC.notes.retire();
-    renderXray();
+    renderXray(fresh > 0);
+    if (fresh) MC.effects.note($("r-xpop"), `Anotado no Caderno: os erros de ${MC.notes.times(fresh, "partida", "partidas")}. Ver o Caderno.`);
     renderHabits();
   }
-  async function renderXray() {
+  async function renderXray(animate = false) {
     const games = MC.profile.get().games.filter((g) => g.src === "lichess" || g.src === "chesscom").slice(0, 20), box = $("r-xout"), N = MC.notes;
     if (games.length < 3) { box.replaceChildren(); return; }
     await MC.library.load().catch(() => {});
@@ -571,6 +573,7 @@
       ...(x.opens.length ? [el("h3", "", "Suas aberturas"), ...x.opens.slice(0, 4).map((o) => el("p", "note", `${o.k}: ${wdl(o)}, ${o.acc}%`))] : []),
       ...(stage ? [el("h3", "", "Matrícula"), el("p", "", `Pelos seus erros, comece pela ${stage.title}. O que já souber, resolva na prova.`), button("primary", "Ir para o Curso", () => MC.openStage(x.stage))] : []),
       button("", "Ver o Caderno do Magno", () => MC.goTo("caderno")));
+    if (animate) MC.effects.cascade(box);
   }
 
   // ---------- a rival: only the openings of public games ----------
@@ -611,6 +614,7 @@
   }
 
   MC.initReview = function () {
+    $("r-xpop").onclick = () => MC.goTo("caderno");
     renderHabits();
     renderXray();
     if (MC._reviewInit) return;
@@ -2183,7 +2187,7 @@
     b.setLastMove(verbose[R.ply - 1] || null);
     b.setHint(null);
     b.setArrow(null);
-    if (m) b.el.querySelector(`[data-sq="${verbose[R.ply - 1].to}"]`).append(badge(m.label));
+    if (m) { const mark = badge(m.label); b.el.querySelector(`[data-sq="${verbose[R.ply - 1].to}"]`).append(mark); MC.effects.stamp(mark, m.label); }
     $("rp-fill").style.setProperty("--adv", MC.winProb(l.white).toFixed(3));
     $("rp-num").textContent = R.game.in_checkmate() ? "#" : MC.evalLabel(l.line, l.turn);
     $("rp-bar").setAttribute("aria-label", "Avaliação: " + $("rp-num").textContent);
@@ -2385,7 +2389,9 @@
   function judge() {
     const m = move(), bad = weak(m) || (m.color === G.d.human && BAD.includes(m.label)), cls = SLIP.includes(m.label) ? "warn" : bad ? "err" : "ok", mv = G.d.verbose[G.ply - 1];
     tint(mv, cls);
-    G.board.el.querySelector(`[data-sq="${mv.to}"]`).append(MC.moveBadge(m.label));
+    const mark = MC.moveBadge(m.label);
+    G.board.el.querySelector(`[data-sq="${mv.to}"]`).append(mark);
+    MC.effects.stamp(mark, m.label);
     if (BAD.includes(m.label) && m.label !== "chance" && G.d.best[G.ply]) { G.board.setArrow(G.d.best[G.ply]); G.board.svg.classList.add("threat"); } // the answer that punishes it
     const lost = Math.round(100 * m.drop);
     foot(cls, [MC.moveBadge(m.label), `${m.san}: ${L[m.label].name.toLowerCase()}`], bad && lost >= 1 ? `Sua chance de vencer caiu ${lost} ${lost === 1 ? "ponto" : "pontos"}.` : "");
