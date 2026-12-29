@@ -138,5 +138,20 @@ for (const f of ["learn/unit-ui", "play/analysis"]) assert(/new MC\.Board\([^;]*
   assert(/@media \(max-width: 360px\) \{[^@]*\.ctrl \{ gap/.test(css), "botões da Análise em 320 px");
   assert(css.lastIndexOf("@media (max-width: 360px) { .trilha-top") > css.indexOf(".trilha-top { display"), "topo do Curso em 320 px"); // after the rule it changes
 }
-console.log("ok: 18 falhas corrigidas conferidas");
+// front end: the three buttons of the top have one size, the mark of a status stays on its first line, a count never breaks in two
+{
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8"), css = read("css/style.css"), html = read("index.html");
+  assert(/\.tools \.icon-btn \{ width: 48px; height: 48px; \}/.test(css) && /\.search \{[^}]*height: 48px; width: 48px/.test(read("css/motion.css")), "botões do topo de tamanhos diferentes");
+  assert(!/\.board-col > \.status \{[^}]*align-items: end/.test(css), "marcador na última linha");
+  assert(/summary \.note \{[^}]*white-space: nowrap/.test(css), "contagem quebrada em duas linhas");
+  // on a phone the open search takes the whole bar: motion.css comes later and would win with the same weight
+  assert(/\.tools \.search\.open \{ position: absolute;[^}]*width: auto/.test(css), "busca aberta cortando o botão ao lado");
+  // Curso: the band of the course stays on top of the page, so the card of a stop opens below it
+  assert(/\.leg \.stop-card \{[^}]*scroll-margin-top/.test(css), "título do cartão atrás da faixa da disciplina");
+  // a note inside <dl> is not valid: screen readers lose the list
+  for (const id of ["cm-intents", "cm-sure", "cm-retired", "ch-record"]) assert(!html.includes(`<dl class="figures" id="${id}"`), "aviso dentro de <dl>: " + id);
+  // Curso: who speaks to the computer says what is written on the button
+  assert(/\$\{here\}\. Você está aqui/.test(read("js/screens/learn/course-ui.js")), "Começar fora do nome do botão");
+}
+console.log("ok: 25 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });
