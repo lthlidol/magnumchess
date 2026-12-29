@@ -578,7 +578,7 @@
  "requires": ["valor"],
  "related": ["troca-estrategica","coordenacao","sacrificio-qualidade","compensacao"],
  "examples": [
-  {"start":"e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 O-O Ng5 d6","line":["Nxf7","Rxf7","Bxf7+","Kxf7"],"marks":["f7"],"text":"Trocar cavalo e bispo por torre e peão em f7 empata nos pontos, mas gasta as duas peças ativas das brancas."}
+  {"start":"e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 O-O Ng5 d6","line":["Nxf7","Rxf7","Bxf7+","Kxf7"],"marks":["f7"],"slip": 0, "text":"Trocar cavalo e bispo por torre e peão em f7 empata nos pontos, mas gasta as duas peças ativas das brancas."}
  ],
  "exercises": [
   {"id":"trocas-desiguais-1","task":13,"start":"e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 O-O Ng5 d6","ask":"Vale a pena Nxf7 Rxf7 Bxf7+ Kxf7?","kind":"choice","options":["Sim: seis pontos por seis","Sim: o rei preto fica em f7","Não: as duas peças menores valem mais aqui que torre e peão"],"right":2,"why":"As torres brancas ainda não têm colunas, e as pretas ficam com mais peças para o meio-jogo."},

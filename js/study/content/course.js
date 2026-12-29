@@ -69,7 +69,7 @@
       return { course, c: course.concepts.find((c) => waits(c, srs)) || null };
     },
     // the answers of one course whose review is due, missed ones included
-    due: (course) => MC.library.due().filter((x) => x.concept.course === course),
+    due: (course) => MC.library.due().filter((x) => MC.library.hands(x) && x.concept.course === course),
     // "feita", "atual" (the one next step) or "adiante". A passed exam closes every stop before it; a review is only an offer, never the next step
     stopState(s, srs = MC.srs.all(), n = K.next()) {
       const novo = (c) => waits(c, srs);
@@ -89,7 +89,7 @@
     // questions spread over the topics: a second one from a topic only after every topic gave one
     exam(course, rnd = Math.random) {
       const mix = (a) => a.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-      const piles = mix(course.concepts).map((c) => mix(MC.library.exercises.filter((x) => x.concept === c && !x.drill))), out = [];
+      const piles = mix(course.concepts).map((c) => mix(MC.library.exercises.filter((x) => x.concept === c && !x.drill && MC.library.hands(x)))), out = [];
       for (let i = 0; piles.some((p) => p[i]); i++) piles.forEach((p) => p[i] && out.push(p[i]));
       return out.slice(0, course.size || K.questions);
     },

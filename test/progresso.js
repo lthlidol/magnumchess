@@ -220,7 +220,7 @@ for (const x of order) for (const r of x.requires) assert(order.indexOf(L.byId[r
 K.books.forEach((b) => b.concepts.forEach((id) => assert(L.byId[id], `${b.title}: ${id}`)));
 for (const x of K.list) {
   const qs = K.exam(x);
-  assert(qs.length >= 5 && qs.length <= K.questions && new Set(qs).size === qs.length && qs.every((q) => q.concept.course === x), x.id + ": prova");
+  assert(qs.length >= 5 && qs.length <= K.questions && new Set(qs).size === qs.length && qs.every((q) => q.concept.course === x && ["move", "square"].includes(q.kind)), x.id + ": prova");
 }
 // the trail: every topic in one stop, in the order of the course; small stops; every lesson reached from one of them
 for (const x of K.list) {
@@ -235,7 +235,7 @@ assert.deepEqual(MC.LESSONS.filter((l) => !K.list.some((x) => x.stops.some((s) =
   assert.deepEqual(states(), [a]);
   a.concepts.forEach((x) => x.exercises.forEach((y) => MC.srs.record("lib:" + y.id, false)));
   assert.equal(K.stopState(a), "feita");
-  assert.equal(K.gain(a).missed, a.concepts.flatMap((x) => x.exercises).length);
+  assert.equal(K.gain(a).missed, a.concepts.flatMap((x) => x.exercises).filter(L.hands).length);
   assert.equal(K.stars(a), 1, "todos os tópicos começados: uma estrela");
   for (const s of K.list.flatMap((x) => x.stops)) if (s.concepts) assert(!K.gain(s).text.includes("undefined"), "tipo de conceito sem verbo");
   assert.deepEqual(states(), [b]);
@@ -243,7 +243,7 @@ assert.deepEqual(MC.LESSONS.filter((l) => !K.list.some((x) => x.stops.some((s) =
   if (was === undefined) delete store.mc_srs_v1; else store.mc_srs_v1 = was;
 }
 // enough practice in every topic, and extra practice that goes well does not flood the review
-for (const x of L.all) assert(x.path.length >= 5 && x.steps.length === 3 && x.path.filter((y) => y.kind === "line").length >= 0, `${x.id}: ${x.path.length} exercícios`);
+for (const x of L.all) assert(x.path.length >= 4 && x.path.every(L.hands) && x.steps.length === 3 && x.path.filter((y) => y.kind === "line").length >= 0, `${x.id}: ${x.path.length} exercícios`);
 {
   const x = L.byId.garfo, y = x.extra[0], was = store.mc_srs_v1;
   assert(L.record(y, true, 10).days >= 15);

@@ -55,8 +55,8 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 | 3ª Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
 | 4ª Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
 
-- **Lição:** cada tópico abre em uma coisa por tela. Primeiro você joga o exemplo, depois vê a ordem de pensar e responde até 8 perguntas: lances para jogar, casas para clicar, ideias, lances para pôr em ordem e o exemplo de memória. O que errar volta no fim.
-- **Balança:** em tópicos de troca, as peças capturadas voam para uma balança, e você decide se a troca valeu.
+- **Lição:** cada tópico abre em uma coisa por tela. Primeiro você joga o exemplo, depois vê a ordem de pensar e responde até 8 perguntas no tabuleiro: lances para jogar, casas para clicar e o exemplo de memória. Nada de marcar alternativas, nem na prova. O que errar volta no fim.
+- **Balança:** em tópicos de troca, as peças capturadas voam para uma balança, que mostra se a troca valeu.
 - **Prova:** até 10 questões por disciplina. No fim dá para rever cada resposta, com a certa e o porquê.
 - **Nada fica trancado:** entre em um disco adiante, vá direto à prova ou faça a da etapa inteira, com 20 questões e aprovação com 16.
 - **Caixa de peças:** antes da prova, guarda os seus erros para rever.

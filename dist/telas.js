@@ -4379,7 +4379,7 @@
     $("co-summary").replaceChildren(...c.summary.map((t) => el("li", "", t)));
     $("co-requires").replaceChildren(...(c.requires.length ? links(c.requires) : [el("p", "note", "Nenhum. Pode começar por aqui.")]));
     $("co-related").replaceChildren(...links(c.related));
-    const more = [], extra = L.exercises.filter((x) => x.concept === c && !c.path.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
+    const more = [], extra = L.exercises.filter((x) => x.concept === c && !x.drill && !c.path.includes(x)), comp = extra.length && MC.skills.list.find((k) => k.concepts.includes(c.id));
     if (comp) more.push(button("", "Mais exercícios em Desafios", () => MC.openChallenges("c:" + comp.id)));
     if (c.lesson) more.push(button("", "Fazer a aula", () => MC.openLesson(c.lesson)));
     if (c.theme) more.push(button("", "Puzzles deste tema", () => MC.openPuzzles(c.theme)));
@@ -5355,7 +5355,6 @@
     }
     Object.assign(b.opts, { getGame: () => g, interactive: true, onSquare: null, onMove(from, to) {
       const mv = next1();
-      if (mv && $("li-opts").childElementCount) return false; // he waits for the decision first
       if (mv && mv.from === from && mv.to === to) return play();
       say(mv ? "Primeiro siga a seta. Depois é a sua vez." : "O exemplo acabou. Toque no botão amarelo.");
       return false;
@@ -5363,10 +5362,8 @@
     draw(null);
     if (t) {
       U.scale.clear("Você ganhou", "Você perdeu");
-      const decide = (yes) => { $("li-opts").replaceChildren(); say(yes === t.good ? "Também acho. Vamos conferir na balança." : "Será? Vamos conferir na balança.", yes === t.good ? "feliz" : "pensa"); main("Mostre", play, true); };
       say(t.ask);
-      $("li-opts").replaceChildren(option("item", ["Eu faria"], () => decide(true)), option("item", ["Eu não faria"], () => decide(false)));
-      main("Mostre", null, false);
+      main("Mostre", play, true);
     } else {
       say(x.first);
       main(x.line.length ? "Quero ver" : "Me explique", x.line.length ? play : why, true);
@@ -5435,13 +5432,13 @@
       progress(0);
       return { show, build, think }[x.kind](x);
     }
-    const list = asked(U.steps.slice(0, U.n)), n = list.indexOf(x.id) + 1, talks = list.filter((id) => step(U.c, id).idea);
+    const list = asked(U.steps.slice(0, U.n)), n = list.indexOf(x.id) + 1;
     U.ex.load(x);
     main("Continuar", next, false);
     $("li-count").textContent = back ? `De novo: ${U.i - U.n + 1} de ${U.steps.length - U.n}` : `${n} de ${list.length}`;
     progress(0);
     if (side) { U.scale.clear(...side.names); for (const s of ["left", "right"]) [...side[s]].forEach((k) => U.scale.put(s, k, s === "left" ? "w" : "b")); }
-    say((!back && !U.c.unit.own && talks.length > 1 && x.id === talks.at(-1) ? "Agora o professor é você. " : "") + x.ask);
+    say(x.ask);
   }
   function next() {
     U.i++;
@@ -5513,7 +5510,7 @@
     $("li-work").hidden = false;
     $("li-end").hidden = true;
     U.c = c;
-    if (old && old.id === id && old.steps.every((k) => step(c, k))) Object.assign(U, { steps: old.steps, i: old.i, n: old.n, missed: old.missed, xp: old.xp });
+    if (old && old.id === id && old.steps.every((k) => { const x = step(c, k); return x && (seenOnly(x) || L.hands(x)); })) Object.assign(U, { steps: old.steps, i: old.i, n: old.n, missed: old.missed, xp: old.xp });
     else { const steps = c.unit.steps.map((x) => x.id); Object.assign(U, { steps, i: 0, n: steps.length, missed: [], xp: MC.profile.xp() }); begin(c); }
     if (id === "torre" && !U.i) MC.scenes.once("desce"); // he is a rook: he shows it himself
     if (U.i < U.steps.length) open(); else end();

@@ -9,7 +9,7 @@ K.fill(data("curso.json"));
 const SHORTEST = { "torre-e1": 1, "torre-e2": 2, "torre-e3": 3, "torre-e4": 3 };
 for (const id in units) {
   const u = L.byId[id].unit;
-  assert(u.steps.length >= 6 && u.steps.length <= 8 && u.steps.every(Boolean), id + ": de 6 a 8 exercícios");
+  assert(u.steps.length >= 6 && u.steps.length <= 8 && u.steps.every((x) => x && L.hands(x)), id + ": de 6 a 8 exercícios");
   for (const x of u.steps) {
     assert(x.ask.split(/\s+/).length <= 12, `${x.id}: a frase do Magno passa de 12 palavras`);
     assert(MC.explain.before(x, true)[0].p.length && MC.explain.after(x).length >= 2, x.id);
@@ -23,6 +23,7 @@ for (const id in units) {
 // every topic is a lesson: the example can be played, there is a way to think, and from 4 to 8 questions come in one lesson
 for (const c of L.all) {
   const steps = c.unit.steps, asked = steps.filter((x) => L.exById[x.id]);
+  assert(asked.every(L.hands), c.id + ": pergunta com alternativas");
   assert(steps.every(Boolean) && new Set(steps.map((x) => x.id)).size === steps.length, c.id + ": passo repetido");
   if (units[c.id]) continue;
   assert.equal(steps[0].kind, "show", c.id);
@@ -65,4 +66,14 @@ MC.skills.fill(data("competencies.json"));
 for (const id in L.exById) assert(Array.isArray(L.exById[id].comps), id + ": sem competência");
 L.record(L.exById["torre-e1"], true, 1000);
 MC.skills.list.forEach((s) => MC.skills.stats(s));
+// the mistake that an example shows is never asked as the right move
+for (const c of L.all) c.examples.forEach((e, i) => { if (e.slip === undefined) return; assert(e.line[e.slip], c.id); assert(!L.exById[`${c.id}-lance${i ? i + 1 : ""}-${e.slip + 1}`], c.id + ": pede o erro do exemplo"); });
+// answers given when there were options: a mastered topic stays mastered, a begun one stays begun, and none of them comes back in the course
+{
+  const c = L.byId["par-bispos"], old = c.exercises.map((x) => "lib:" + x.id), srs = (box, due) => Object.fromEntries(old.map((k) => [k, { box, due }]));
+  assert(c.exercises.every((x) => !L.hands(x)));
+  assert.equal(L.state(c, srs(3, Date.now() + 1e9)), "dominado");
+  assert.equal(L.state(c, srs(1, 0)), "estudando");
+  assert.equal(L.state(c, Object.fromEntries(c.path.map((x) => ["lib:" + x.id, { box: 3, due: Date.now() + 1e9 }]))), "dominado");
+}
 console.log("ok: lições");

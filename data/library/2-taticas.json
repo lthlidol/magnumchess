@@ -469,7 +469,7 @@
  "requires": ["peca-indefesa"],
  "related": ["peca-presa","corredor","armadilha"],
  "examples": [
-  {"start":"2r3k1/5ppp/8/8/8/n7/5PPP/R5K1 w - - 0 1","line":["Rxa3","Rc1#"],"marks":["a3","c1"],"text":"A torre de a1 guardava a primeira fileira."}
+  {"start":"2r3k1/5ppp/8/8/8/n7/5PPP/R5K1 w - - 0 1","line":["Rxa3","Rc1#"],"marks":["a3","c1"],"slip": 0, "text":"A torre de a1 guardava a primeira fileira."}
  ],
  "exercises": [
   {"id":"peca-envenenada-1","task":16,"start":"2r3k1/5ppp/8/8/8/n7/5PPP/R5K1 w - - 0 1","ask":"O que as pretas respondem se as brancas tomarem o cavalo em a3?","kind":"choice","options":["Rc1 mate","Nenhuma, o cavalo está solto","Rc8-a8, trocando as torres"],"right":0,"why":"A torre deixaria a primeira fileira sem defesa."}
@@ -562,7 +562,7 @@
  "requires": ["peca-indefesa"],
  "related": ["cravada-relativa","armadilhas-abertura","peca-envenenada"],
  "examples": [
-  {"start":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7","line":["cxd5","exd5","Nxd5","Nxd5","Bxd8","Bb4+"],"marks":["d5","b4"],"text":"A armadilha do Elefante: o peão de d5 parece solto por causa da cravada."}
+  {"start":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7","line":["cxd5","exd5","Nxd5","Nxd5","Bxd8","Bb4+"],"marks":["d5","b4"],"slip": 2, "text":"A armadilha do Elefante: o peão de d5 parece solto por causa da cravada."}
  ],
  "exercises": [
   {"id":"armadilha-1","task":2,"start":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5","ask":"As brancas podem tomar o peão de d5 com o cavalo?","kind":"choice","options":["Não, perde uma peça","Sim, ganha um peão","Sim, dá xeque-mate"],"right":0,"why":"Nxd5, Nxd5, Bxd8 e Bb4+ recuperam a dama com uma peça de lucro."}
@@ -842,7 +842,7 @@
  "requires": ["cravada-relativa"],
  "related": ["cravada-relativa","armadilhas-abertura"],
  "examples": [
-  {"start":"e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6","line":["Nxe5","Bxd1","Bxf7+","Ke7","Nd5#"],"marks":["e5","f7","d5"],"text":"O melhor para as pretas era dxe5, ficando com um peão a menos."}
+  {"start":"e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6","line":["Nxe5","Bxd1","Bxf7+","Ke7","Nd5#"],"marks":["e5","f7","d5"],"slip": 1, "text":"O melhor para as pretas era dxe5, ficando com um peão a menos."}
  ],
  "exercises": [
   {"id":"mate-legal-1","task":1,"start":"e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1","ask":"As pretas tomaram a dama. Mate em 2.","kind":"move","accept":["Bxf7+"],"then":["Ke7","Nd5#"],"why":"Três peças menores bastam."},

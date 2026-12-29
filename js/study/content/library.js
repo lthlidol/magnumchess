@@ -5,6 +5,8 @@
   // challenge number -> offline puzzle themes that train the same thing
   const PUZZLES = { 1: ["mateIn1"], 3: ["hangingPiece"], 4: ["fork"], 5: ["pin"], 8: ["skewer", "discoveredAttack", "trappedPiece"], 10: ["promotion"], 11: ["mateIn2"], 20: ["mateIn3"] };
   const PIECES = { P: "peão", N: "cavalo", B: "bispo", R: "torre", Q: "dama", K: "rei" };
+  const HANDS = ["move", "square", "line", "stars"], hands = (x) => HANDS.includes(x.kind); // answered on the board, and not by marking an option
+  const LEAST = 4; // board exercises a topic should have; those with fewer practise their own example too
   const sid = (x) => "lib:" + x.id; // key in the spaced-repetition store
   let loading = null;
 
@@ -18,6 +20,21 @@
       return [...(line.length > 3 ? [{ ...base, id: c.id + "-ordem" + n, kind: "order", ask: `Ponha em ordem os lances d${from}. Clique no primeiro, depois no segundo, até o fim.` }] : []),
         { ...base, id: c.id + "-memoria" + n, kind: "line", ask: `De memória: repita ${from} no tabuleiro, com os lances dos dois lados.` }];
     });
+  }
+  // "1. e4 e5 2. Nf3", from the move number `from` of the game
+  const numbered = (moves, from) => moves.slice(from).map((m, i) => ((from + i) % 2 ? (i ? "" : `${(from + i + 1) / 2}… `) : `${(from + i) / 2 + 1}. `) + m).join(" ");
+  // For a topic with few board exercises, taken from its examples: each move (but not the mistake it shows, `slip`), the way to the position, and the squares that matter
+  function fromExamples(c) {
+    const out = [];
+    c.examples.forEach((e, i) => {
+      const moves = e.game ? L.index.games[e.game].moves.split(" ") : [], start = e.game ? moves.slice(0, e.ply).join(" ") : e.start, line = (e.game ? moves.slice(e.ply) : e.line).slice(0, LEAST), n = i ? i + 1 : "";
+      const base = { concept: c, level: c.level, extra: true, drill: true, task: 0, rule: true, why: e.text }, g = L.game(start), side = () => (g.turn() === "w" ? "as brancas" : "as pretas");
+      line.forEach((san, k) => { if (k !== e.slip) out.push({ ...base, id: `${c.id}-lance${n}-${k + 1}`, kind: "move", start: g.fen(), accept: [san], then: [], ask: `No exemplo, o que ${side()} jogaram aqui? Faça o lance.` }); g.move(san); });
+      const way = start.includes("/") ? [] : start.split(" ").filter(Boolean), skip = Math.max(0, way.length - 8);
+      if (way.length > 1) out.push({ ...base, id: `${c.id}-caminho${n}`, kind: "line", start: way.slice(0, skip).join(" "), line: way.slice(skip), ask: `Leia e jogue: ${numbered(way, skip)}.` });
+      if ((e.marks || []).length) out.push({ ...base, id: `${c.id}-casas${n}`, kind: "square", start, squares: e.marks, ask: "O exemplo destacou algumas casas. Clique em uma delas." });
+    });
+    return out;
   }
   // idea, board, board, idea, board...: never two talks in a row while there is something to play
   function arrange(c, asks, again) {
@@ -45,6 +62,7 @@
   }
 
   const L = {
+    hands,
     index: null, all: [], byId: {}, exercises: [], exById: {}, integrated: [], PIECES,
 
     // practice = extra exercises of a concept, each with its own level: they train, but the concept page and its mastery do not ask for them
@@ -60,14 +78,18 @@
       practice.forEach((x) => (x.concept = L.byId[x.concept]));
       L.all.forEach((c) => { c.steps = (fixing[c.id] || {}).steps || []; c.extra = []; });
       training.forEach((x) => { const c = L.byId[x.concept]; c.extra.push(Object.assign(x, { concept: c, level: c.level, extra: true, drill: x.kind === "line", task: x.task ?? (x.kind !== "move" ? 0 : x.accept[0].endsWith("#") && !x.then.length ? 1 : 2) })); });
-      L.all.forEach((c) => { c.extra = arrange(c, ((fixing[c.id] || {}).ask || []), replays(c)); c.path = [...c.exercises, ...c.extra, ...practice.filter((x) => x.concept === c).slice(0, 4)]; });
+      L.all.forEach((c) => {
+        c.extra = arrange(c, ((fixing[c.id] || {}).ask || []), replays(c)); const more = practice.filter((x) => x.concept === c && hands(x)).slice(0, 4), n = [...c.exercises, ...c.extra, ...more].filter(hands).length;
+        if (n < LEAST) c.extra.push(...fromExamples(c).slice(0, LEAST - n));
+        c.path = [...c.exercises, ...c.extra, ...more].filter(hands); // what the lesson and the page of the topic ask: only the board
+      });
       L.exercises = [...L.all.flatMap((c) => [...c.exercises, ...c.extra]), ...practice];
       L.integrated = integrated.map((g) => ({ ...g, steps: g.steps.map((s) => ({ ...s, id: `${g.id}-${s.comp}`, start: g.start, level: g.level, comps: [s.comp], step: true })) }));
       L.exById = Object.fromEntries([...L.exercises, ...L.integrated.flatMap((g) => g.steps)].map((x) => [x.id, x]));
       Object.entries(units).forEach(([id, u]) => {
         const c = L.byId[id];
         u.stars.forEach((x) => (L.exById[x.id] = Object.assign(x, { concept: c, level: c.level, kind: "stars", extra: true, drill: true, task: 0 })));
-        c.unit = { name: u.name, own: true, steps: u.steps.map((k) => L.exById[k]) };
+        c.unit = { name: u.name, own: true, steps: [...new Set([...u.steps.map((k) => L.exById[k]).filter(hands), ...c.path])].slice(0, Math.max(6, u.steps.filter((k) => hands(L.exById[k])).length)) };
       });
       Object.entries(toys.side).forEach(([id, x]) => (L.exById[id].side = x));
       L.all.forEach((c) => { c.looks = looks(c, toys); if (!c.unit) c.unit = { name: c.name, get steps() { return lesson(c); } }; });
@@ -136,11 +158,11 @@
 
     // "novo", "estudando", "rever" (something is due) or "dominado" (every exercise right twice, on different days)
     state(c, srs = MC.srs.all()) {
-      const st = c.exercises.map((x) => srs[sid(x)]);
-      const more = c.extra.map((x) => srs[sid(x)]);
-      if (![...st, ...more].some(Boolean)) return "novo";
-      if ([...st, ...more].some((s) => s && s.due <= Date.now())) return "rever";
-      return st.every((s) => s && s.box >= 3) ? "dominado" : "estudando";
+      const own = c.exercises.filter(hands), all = [...c.exercises, ...c.extra], got = (list) => list.every((x) => (srs[sid(x)] || {}).box >= 3);
+      if (!all.some((x) => srs[sid(x)])) return "novo";
+      if (all.some((x) => hands(x) && srs[sid(x)] && srs[sid(x)].due <= Date.now())) return "rever";
+      // a topic mastered when it still asked questions with options stays mastered
+      return got(own.length ? own : c.path.slice(0, LEAST)) || got(c.exercises) ? "dominado" : "estudando";
     },
     // how many exercises of the topic were done, and whether a missed one still waits
     done(c, srs = MC.srs.all()) { const st = c.path.map((x) => srs[sid(x)]).filter(Boolean); return { n: st.length, of: c.path.length, open: st.some((s) => s.miss) }; },
