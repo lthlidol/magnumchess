@@ -37,10 +37,12 @@
     },
   };
   const rgb = (name) => { const h = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); };
-  let colours = [], calm = false; // calm: screens for reading and studying, where the drawing only hints
+  let colours = [], calm = false, room = null, walls = []; // calm: screens for reading and studying, where the drawing only hints
   function frame() {
-    const f = DRAW[kind()], d = img.data;
+    const f = DRAW[kind()], d = img.data, art = room, wide = art ? art[0].length : 1, from = art ? H - art.length : H;
     for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+      const at = y >= from ? art[y - from][x % wide] : "."; // the furniture of the area stands in front of the pattern
+      if (at !== ".") { const c = walls[at]; d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; continue; }
       const v = f(i, x, y, clock) + (BAYER[(y & 3) * 4 + (x & 3)] / 16 - .5) * .9, c = colours[v < 1 ? 0 : v < 2 ? 1 : v < 3 ? 2 : 3];
       d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255;
     }
@@ -68,16 +70,30 @@
       ["pointermove", "pointerdown", "keydown", "scroll"].forEach((e) => addEventListener(e, run, { passive: true }));
     }
     const [bg, ...rest] = ["--bg", "--bd-1", "--bd-2", "--bd-3"].map(rgb), share = calm ? .25 : .6;
+    walls = [bg, ...rest];
     colours = [bg, ...rest.map((c) => c.map((v, i) => Math.round(bg[i] + (v - bg[i]) * share)))];
     frame();
     run();
   }
 
   MC.look = {
-    scene(name, quiet) { if (name !== scene || quiet !== calm) { scene = name; calm = quiet; requestAnimationFrame(backdrop); } },
+    // area: what stands at the bottom (MC.ROOMS); none in the screens without an area
+    scene(name, quiet, area) {
+      const next = MC.ROOMS[area] ? area : "";
+      if (name === scene && quiet === calm && next === MC.look.room) return;
+      scene = name; calm = quiet; MC.look.room = next;
+      room = next ? MC.ROOMS[next].split(" ") : null;
+      requestAnimationFrame(backdrop);
+    },
+    room: "",
     apply() {
-      document.documentElement.dataset.board = set().board;
-      document.documentElement.dataset.pieces = set().pieces;
+      const root = document.documentElement;
+      MC.profile.applyTheme();
+      root.dataset.palette = set().palette;
+      root.dataset.letter = set().letter;
+      root.toggleAttribute("data-tv", set().tv);
+      root.dataset.board = set().board;
+      root.dataset.pieces = set().pieces;
       MC.restyle();
       backdrop();
     },
@@ -203,7 +219,7 @@
     M.last = { text, opts };
     M.face.mood(mood);
     M.face.classList.toggle("points", !!opts.actions);
-    if (opts.write && MC.motion.on()) write(text); else $("mg-text").textContent = text;
+    if (MC.motion.on()) write(text); else $("mg-text").textContent = text;
     $("mg-actions").replaceChildren(...buttons(opts.actions || [], () => open(false)));
     if (opts.quiet && small() && set().mentor && !M.dock) { open(false); news(true); return; } // on a phone only what was asked for, or needs an answer, opens by itself
     open(true);
@@ -282,7 +298,7 @@
     react(ok) {
       if (!M.face) return;
       M.face.mood(ok ? "feliz" : "estranha");
-      if (MC.motion.on()) M.face.animate(ok ? [{ translate: "0" }, { translate: "0 -22%", scale: "1 1.08" }, { translate: "0 4%", scale: "1.06 .94" }, { translate: "0" }] : [{ rotate: "0deg" }, { rotate: "-9deg", offset: .3 }, { rotate: "-9deg", offset: .75 }, { rotate: "0deg" }], { duration: ok ? 420 : 900, easing: "ease-out" });
+      if (MC.motion.on()) M.face.animate(ok ? [{ translate: "0" }, { translate: "0 -22%", scale: "1 1.08" }, { translate: "0 4%", scale: "1.06 .94" }, { translate: "0" }] : [{ rotate: "0deg" }, { rotate: "-9deg", offset: .3 }, { rotate: "-9deg", offset: .75 }, { rotate: "0deg" }], { duration: ok ? 420 : 900, easing: "steps(6)" });
       clearTimeout(M.back); M.back = setTimeout(() => M.face.mood("calmo"), 1800);
     },
     look: lookAt, talk: talking,

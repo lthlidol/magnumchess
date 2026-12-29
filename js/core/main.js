@@ -73,9 +73,9 @@
       }));
     }
     $("subnav").querySelectorAll(".subtab").forEach((b) => mark(b, b.dataset.s === tab));
-    const cur = $("subnav").querySelector(".on"); // on a phone the row is wider than the screen
-    if (cur) $("subnav").scrollLeft = cur.offsetLeft - ($("subnav").clientWidth - cur.offsetWidth) / 2;
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
+    const cur = $("subnav").querySelector(".on"); // on a phone the row is wider than the screen. After the change of section, which decides its width
+    if (cur) $("subnav").scrollLeft = cur.offsetLeft - ($("subnav").clientWidth - cur.offsetWidth) / 2;
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
     MC.sound.hush();
     MC.listen.stop();
@@ -90,7 +90,7 @@
     const area = pillar && pillar.id !== "progresso" ? pillar.id : "", still = { song: id === "torre" ? id : area, phase: "abertura", floor: 0, lead: 0 };
     const mood = id === "treino" ? MC.gameMood : area ? () => still : null;
     MC.sound.music(mood, mood ? mood().song : "");
-    MC.look.scene(mood && mood().song === "torre" ? "mesa" : null, !["inicio", "torre", "chegada"].includes(id));
+    MC.look.scene(mood && mood().song === "torre" ? "mesa" : null, !["inicio", "torre", "chegada"].includes(id), ["curso", "disciplina", "prova"].includes(id) ? "curso" : id === "torre" ? "" : pillar && pillar.id);
   }
   // "#biblioteca/garfo" is the concept screen; null = the hash is not a screen
   const screenOf = (hash) => {
@@ -150,7 +150,9 @@
     clearTimeout(telling);
     telling = setTimeout(() => MC.scenes.then(() => MC.effects.after(() => {
       if (["pr-skip", "di-skip"].some((id) => $(id).offsetParent)) { telling = setTimeout(MC.unlocks, 2000); return; } // in the middle of an exam: XP comes only from right answers, so the news would tell
-      const names = MC.habit.news();
+      const names = MC.habit.news(), reached = MC.profile.level(MC.profile.xp());
+      if (reached > level) { MC.effects.scene("level", `Nível ${reached}`, "Você subiu de nível"); toast(`Você chegou ao nível ${reached}.`); }
+      level = reached;
       if (!names.length) return;
       const list = names.length > 1 ? names.slice(0, -1).join(", ") + " e " + names[names.length - 1] : names[0];
       MC.scenes.play("toc"); // he knocks first, and tells after it
@@ -161,6 +163,7 @@
     })), 300);
   };
   MC.profile.onGain = () => { MC.unlocks(); gains(); };
+  let level = 0; // the one already celebrated
   const gains = () => MC.habit.check().forEach((what) => {
     toast(what === "goal" ? "Meta do dia cumprida. Magno anotou." : "As três missões de hoje, feitas: mais 15 XP.");
     MC.effects.scene("win", what === "goal" ? "Meta do dia" : "Missões", what === "goal" ? "Cumprida" : "As três feitas");
@@ -215,6 +218,8 @@
     MC.look.apply();
     MC.magno.init();
     MC.habit.news(); // what is already open is not news
+    level = MC.profile.level(MC.profile.xp());
+    MC.sound.keys();
     const nav = $("pillars");
     PILLARS.forEach((p) => {
       const a = link(p.sections[0], "pillar");

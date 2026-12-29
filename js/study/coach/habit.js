@@ -31,6 +31,13 @@
       { id: "naipes", name: "Losangos", need: ["Chegue ao topo da Torre da Tática", () => MC.profile.get().towers.tatica.tops >= 1] },
       { id: "liso", name: "Liso, sem desenho" },
     ],
+    // colours of the whole site, dark ones; each is a line of css/tokens.css
+    palette: [
+      { id: "original", name: "Originais" },
+      { id: "portatil", name: "Portátil verde", need: level(2) },
+      { id: "fosforo", name: "Fósforo âmbar", need: level(5) },
+      { id: "oito", name: "8 bits", need: ["Seja aprovado em três provas do Curso", () => Object.values(MC.profile.get().exams).filter((e) => e.pass).length >= 3] },
+    ],
   };
   const saved = (k) => MC.profile.get().settings[k];
   const MISSIONS = [

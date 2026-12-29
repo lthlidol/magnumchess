@@ -45,7 +45,7 @@
       await MC.library.load();
       next = MC.skills.recommend()[0];
       const step = MC.nextStep();
-      greet(step.text);
+      MC.title.then(() => greet(step.text));
       $("hm-gonote").textContent = step.label;
       $("hm-go").onclick = step.go;
       $("hm-go").disabled = false;
@@ -150,9 +150,10 @@
   }
 
   // the first time in the day, after the page is up
-  const arrive = () => { if ($("tab-inicio").classList.contains("on") && MC.profile.get().intro) MC.scenes.daily("entrada"); };
+  const arrive = () => MC.title.then(() => { if ($("tab-inicio").classList.contains("on") && MC.profile.get().intro) MC.scenes.daily("entrada"); });
 
   MC.initHome = async function () {
+    MC.title.init();
     if (document.readyState === "complete") arrive(); else addEventListener("load", () => setTimeout(arrive, 700), { once: true });
     if (!H.board) {
       H.board = new MC.Board($("hm-board"), $("hm-arrowLayer"), { getGame: () => H.game, onMove, interactive: false });

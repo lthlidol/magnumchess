@@ -33,7 +33,7 @@
   function travel(node, k, flip, size, end) {
     const [x, y] = at(k.sq, flip), place = (sq) => { const [a, b] = at(sq, flip); return `translate(${(a - x) * size}px, ${(b - y) * size}px)`; };
     const frames = [{ offset: 0, transform: place(k.hops[0].from) }];
-    for (const h of k.hops) frames.push({ offset: h.t / end, transform: place(h.from), easing: "ease-out" }, { offset: Math.min(1, (h.t + SLIDE) / end), transform: place(h.to) });
+    for (const h of k.hops) frames.push({ offset: h.t / end, transform: place(h.from), easing: "steps(6)" }, { offset: Math.min(1, (h.t + SLIDE) / end), transform: place(h.to) });
     node.animate(frames, { duration: end });
   }
   function dot(box, x, y, color, size) {
@@ -49,6 +49,11 @@
       const a = (i / 12) * 2 * Math.PI, far = size * (.5 + Math.random() * .6), d = dot(box, x, y, i % 3 ? color : "accent", Math.max(4, size / 9));
       d.animate([{ opacity: 1, transform: "none" }, { opacity: 1, offset: .6 }, { opacity: 0, transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far + size * .4}px)` }], { duration: 420, delay, easing: "steps(9)", fill: "both" });
     }
+  }
+  // a capture lights its square for a couple of frames
+  function flash(box, x, y, size, delay) {
+    const d = dot(box, x - size / 2, y - size / 2, "pc-white", size);
+    d.animate([{ opacity: .9 }, { opacity: .9, offset: .6 }, { opacity: 0 }], { duration: 90, delay, easing: "steps(1)", fill: "both" });
   }
   function ring(box, x, y, size, delay) {
     const d = document.createElement("i");
@@ -96,6 +101,7 @@
       ghost.append(MC.piece(k.type, k.color));
       box.append(ghost);
       if (k.hops.length) travel(ghost, k, board.flip, size, end);
+      flash(box, x, y, size, k.dead - 60);
       ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 60, delay: k.dead - 60, fill: "forwards" });
       shatter(box, x, y, size, k.color === "w" ? "pc-white" : "pc-black", k.dead - 40);
     }
@@ -111,7 +117,7 @@
 
   // mate: the crown drops and the king comes apart, dot by dot, in 0.6 s. Then he is back on the red square: the final position stays there to be read
   function crumble(box, king, x, y, size, delay) {
-    const LIFE = 600, c = document.createElement("canvas"), css = getComputedStyle(king), n = king.viewBox.baseVal.width, u = (size * .88) / n, dots = [];
+    const LIFE = 600, c = document.createElement("canvas"), css = getComputedStyle(king), n = king.viewBox.baseVal.width, u = king.getBoundingClientRect().width / n, dots = [];
     c.width = c.height = box.clientWidth || size * 8;
     c.style.cssText = "position:absolute;inset:0";
     for (const [part, name] of [["pc-edge", "--pc-black"], ["pc-body", king.classList.contains("w") ? "--pc-white" : "--pc-black"]])
@@ -141,6 +147,7 @@
     begin: ["begin"], done: ["done", ["success", "accent"], 14],
     stage: ["stage"], stageEnd: ["stageEnd", ["accent", "success", "primary", "cl-chance"], 30],
     unlock: ["unlock", ["accent", "cl-chance", "cl-brilhante", "success"], 36],
+    level: ["level", ["accent", "primary", "cl-brilhante"], 26], passed: ["passed", ["success", "accent", "primary"], 30],
     win: ["win", ["accent", "success", "primary"], 26], lose: ["lose", ["control", "line"], 12], draw: ["draw", ["primary", "control"], 12],
   };
   const waiting = [];

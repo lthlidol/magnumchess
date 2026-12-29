@@ -35,7 +35,7 @@
     ["Quatro dígitos", "Alcance 1000 de Elo de treino", "gem", 1000, (p) => (p.elo.n ? p.elo.r : 0)],
   ].map(([name, how, icon, of, now]) => ({ name, how, icon, of: () => (typeof of === "number" ? of : of()), now }));
 
-  MC.syncThemeUI = function () { $("pf-theme").checked = MC.profile.get().settings.theme === "light"; };
+  MC.syncThemeUI = function () { $("pf-theme").checked = document.documentElement.getAttribute("data-theme") === "light"; };
 
   MC.syncSoundUI = function () {
     const s = MC.profile.get().settings;
@@ -60,14 +60,14 @@
 
   // pieces, boards and backdrops; what is locked says how to earn it
   function renderLooks() {
-    for (const [kind, box] of [["pieces", $("pf-pieces")], ["board", $("pf-boards")], ["backdrop", $("pf-backdrops")]]) {
+    for (const [kind, box] of [["pieces", $("pf-pieces")], ["board", $("pf-boards")], ["backdrop", $("pf-backdrops")], ["palette", $("pf-palettes")]]) {
       box.replaceChildren(...MC.LOOKS[kind].map((x) => {
         const free = MC.habit.free(kind, x), on = MC.profile.get().settings[kind] === x.id, b = el("button", "item" + (on ? " on" : "")), t = el("span", "", x.name);
         if (!free) { b.append(MC.icon("lock")); t.append(el("small", "", x.need[0])); }
         b.append(t);
         b.disabled = !free;
         b.setAttribute("aria-pressed", on);
-        b.onclick = () => { MC.look.choose(kind, x.id); renderLooks(); box.children[MC.LOOKS[kind].indexOf(x)].focus(); };
+        b.onclick = () => { MC.look.choose(kind, x.id); MC.syncThemeUI(); renderLooks(); box.children[MC.LOOKS[kind].indexOf(x)].focus(); };
         return b;
       }));
     }
@@ -106,9 +106,13 @@
     $("pf-name").oninput = () => MC.profile.set("name", $("pf-name").value);
     MC.initBackup();
     MC.syncThemeUI();
-    $("pf-theme").onchange = () => { MC.profile.toggleTheme(); MC.look.apply(); };
+    $("pf-theme").onchange = () => { MC.profile.toggleTheme(); MC.look.apply(); renderLooks(); };
     initSound();
     renderLooks();
+    $("pf-letter").checked = p.settings.letter === "pixel";
+    $("pf-letter").onchange = () => MC.look.choose("letter", $("pf-letter").checked ? "pixel" : "leitura");
+    $("pf-tv").checked = p.settings.tv;
+    $("pf-tv").onchange = () => MC.look.choose("tv", $("pf-tv").checked);
     $("pf-motion").checked = MC.motion.on();
     $("pf-motion").onchange = () => MC.setMotion($("pf-motion").checked);
     MC.motion.hold($("pf-reset"), "Zerar progresso", () => {

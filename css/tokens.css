@@ -2,6 +2,7 @@
    Idea: a 16-bit cartridge in the colours of the tournament scoresheet. Blue ink is the identity, yellow
    marks what matters now, pink marks mistakes. Shapes are made of square dots of --px. test/design.js checks the contrast of each pair. */
 @font-face { font-family: "Magnum Pixel"; src: url("../assets/fonts/magnum-pixel.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Magnum Pixel Fina"; src: url("../assets/fonts/magnum-pixel-fina.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
 
 :root {
   color-scheme: dark;
@@ -115,6 +116,7 @@
   --cd-reforco: #ffa84a; --cd-reforco-2: #d9702c;
   --cd-pacto: #cf9bff; --cd-pacto-2: #8a52cc;
   --crt: rgba(5, 8, 25, .1);      /* lines of an old screen, over the Torre */
+  --tv: rgba(5, 8, 25, .28);     /* dark corners of an old TV */
   --shine: rgba(255, 246, 216, .3);
 
   /* badges of the game report, with --mg-ink on top */
@@ -156,6 +158,8 @@
   --pc-black: #141b3c;
 
   --font-display: "Magnum Pixel", ui-monospace, "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace;
+  --font-label: "Magnum Pixel Fina", ui-monospace, "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace; /* buttons, tabs, menus and labels */
+  --font-mark: "Magnum Pixel Fina", sans-serif; /* the hand that points at a choice: always the drawn one */
   --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
   --font-ui: system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;
   --fs-caption: 13px;
@@ -166,11 +170,14 @@
   --fs-h2: 20px;
   --fs-h1: 30px;
   --fs-huge: 40px;
+  --fs-label: 20px;
+  --fs-label-s: 15px;        /* only on phones, where a dot of 1.5px is still sharp */
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
   --px: 3px;                 /* one dot: borders and corner steps */
   /* box with one dot missing in each corner */
   --notch: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
+  --frame: inset 0 0 0 var(--px) var(--line), inset 0 0 0 calc(2 * var(--px)) var(--bg); /* double frame of a window */
   --tap: 44px;
   --bars: 111px;             /* header and row of screens, on a wide window */
 }
@@ -195,7 +202,13 @@ html[data-theme="light"] {
   --bd-3: #fcebf1;
 }
 
+/* for who finds the dots hard to read: every letter becomes the one of the system */
+html[data-letter="leitura"] { --font-display: var(--font-ui); --font-label: var(--font-mono); --fs-label: 15px; --fs-label-s: 13px; }
+
 /* looks chosen in Perfil */
+html[data-palette="portatil"] { --bg: #12261c; --surface: #1a3326; --surface-2: #244533; --line: #37624a; --control: #6fa583; --text: #e6f5c8; --text-2: #b4d29a; --primary: #b9e08a; --accent: #d7ec6a; --on-accent: #12261c; --bd-1: #173021; --bd-2: #1d3a2a; --bd-3: #28472f; --sq-light: #dcebb4; --sq-dark: #8fb26a; }
+html[data-palette="fosforo"] { --bg: #1f1206; --surface: #2b1a09; --surface-2: #3d260e; --line: #5c3b16; --control: #b9822f; --text: #ffe2b0; --text-2: #e8b96f; --primary: #ffc46b; --accent: #ffb000; --on-accent: #1f1206; --bd-1: #291806; --bd-2: #33200a; --bd-3: #40270c; --sq-light: #f3ddb0; --sq-dark: #c99a55; }
+html[data-palette="oito"] { --bg: #101018; --surface: #1c1c2c; --surface-2: #2c2c44; --line: #4a4a6c; --control: #8c8cb8; --text: #fcfcfc; --text-2: #bcbcdc; --primary: #6cc8fc; --accent: #f8d830; --on-accent: #101018; --bd-1: #18182c; --bd-2: #24183c; --bd-3: #301830; --sq-light: #e8ecf4; --sq-dark: #6cb0e4; }
 html[data-board="madeira"] { --sq-light: #f6e6c6; --sq-dark: #cf9d63; }
 html[data-board="jardim"] { --sq-light: #eef3d8; --sq-dark: #8fb377; }
 html[data-board="cobre"] { --sq-light: #f8e3d6; --sq-dark: #d6977a; }

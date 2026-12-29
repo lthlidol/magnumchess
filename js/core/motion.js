@@ -73,9 +73,9 @@ window.MC.motion = (function () {
         const away = Math.hypot(Math.max(left - x, 0, x - left - r.width), Math.max(top - y, 0, y - top - r.height));
         if (away > reach) { if (held) release(b); return; }
         const k = pull * (1 - away / reach), max = Math.min(12, r.width * 0.1); // small neighbours must not touch
-        const lim = (v) => Math.max(-max, Math.min(max, v * k));
+        const lim = (v) => 3 * Math.round(Math.max(-max, Math.min(max, v * k)) / 3); // a dot at a time
         b.classList.add("pulled");
-        b.style.translate = `${lim(x - left - r.width / 2).toFixed(1)}px ${lim(y - top - r.height / 2).toFixed(1)}px`;
+        b.style.translate = `${lim(x - left - r.width / 2)}px ${lim(y - top - r.height / 2)}px`;
       });
     };
     addEventListener("pointermove", (e) => {
@@ -245,7 +245,7 @@ window.MC.motion = (function () {
     let target = null, frame = 0, last = 0, goal = 0, base = 0, up = false;
     const x = { p: 0, v: 0 }, a = { p: 0, v: 0 }, y = { p: 0, v: 0 };
     const spring = (s, to, k, c, dt) => { s.v += ((to - s.p) * k - s.v * c) * dt; s.p += s.v * dt; };
-    const draw = () => { tip.style.transform = `translate(${x.p - tip.offsetWidth / 2}px, ${base + y.p}px) rotate(${a.p}deg)`; };
+    const draw = () => { tip.style.transform = `translate(${3 * Math.round((x.p - tip.offsetWidth / 2) / 3)}px, ${base + 3 * Math.round(y.p / 3)}px) rotate(${4 * Math.round(a.p / 4)}deg)`; };
     const tick = (t) => {
       const dt = Math.min(0.032, (t - last) / 1000 || 0.016);
       last = t;

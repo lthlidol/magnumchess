@@ -52,6 +52,10 @@ for (const { f } of js) if (f !== "core/first.js") assert(joined.includes(f.repl
 for (const f of tags) assert(fs.existsSync(__dirname + "/../" + f) && read("sw.js").includes(`"${f}"`), f + ": falta o arquivo ou o lugar em sw.js");
 assert(/Content-Security-Policy/.test(html) && !/<script(?![^>]*\bsrc=)/.test(html) && !/\son\w+=/.test(html), "script solto na página");
 
+// every palette that can be chosen has its colours
+const habit = js.find((x) => x.f.endsWith("habit.js")).code, palettes = /palette: \[([\s\S]*?)\n {4}\]/.exec(habit)[1];
+for (const m of palettes.matchAll(/id: "([\w-]+)"/g)) assert(m[1] === "original" || read("css/tokens.css").includes(`html[data-palette="${m[1]}"]`), "paleta sem cores: " + m[1]);
+
 // markup
 const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(new Set(ids).size, ids.length, "id repetido");
