@@ -976,7 +976,7 @@
     const moves = P.game.history();
     if (P.over || (!moves.length && !P.pace)) return MC.keep.drop("play");
     MC.keep.set("play", { savedAt: Date.now(), at: P.at, start: P.start, moves, human: P.human, bot: P.bot ? P.bot.id : "stockfish", level: P.bot ? P.bot.r : 0, helped: P.helped, foe: P.bot ? P.bot.name : "Stockfish", mine: myMoves(), coach: P.coach,
-      test: P.test, goal: P.goal && P.goal.id, lesson: P.lesson, tower: P.tower, floor: P.tower ? MC.towerRun(P.tower).floor : 0, pace: P.pace, fight: P.fight, undo: P.saved, counted: P.counted, met: P.met,
+      test: P.test, goal: P.goal && P.goal.id, lesson: P.lesson, tower: P.tower, floor: P.tower ? MC.towerRun(P.tower).floor : 0, pace: P.pace, fight: P.fight, undo: P.saved, counted: P.counted, met: P.met, lived: P.lived,
       clockOn: P.clockOn, time: P.time, inc: P.inc, total: P.total, spent: P.spent, skill: $("p-skill").value, style: $("p-style").value });
   }
   const versus = (name) => `Contra ${name === "Máquina" ? "a Máquina" : name}`;
@@ -1033,7 +1033,9 @@
     P.paused = false;
     $("p-resume").hidden = true;
     keep();
-    P.board.pre = null;
+    P.board.pre = P.board.danger = null;
+    P.board.render();
+    if (P.tower) $("p-back").textContent = "";
     P.thinking = P.wait = false;
     P.res = res;
     renderClocks();
@@ -1045,16 +1047,17 @@
     else MC.effects.scene(kind, P.goal ? (res ? "Objetivo cumprido" : "Ainda não foi") : { win: "Vitória", lose: "Derrota", draw: "Empate" }[kind], P.goal ? P.goal.name : text);
     $("p-analyze").disabled = false;
     const adapted = !P.met && myMoves() >= 3 ? adapt(res) : "";
+    if (real() && !P.lived && myMoves() >= 3) lived();
     if (!P.goal && myMoves() >= 3) P.met = true; // a goal is marked below, when it is reached
     if (!P.goal && myMoves() >= 5 && !strange()) MC.effects.after(() => { if (P.at === at && P.over) notice(); });
     if (P.tower) {
       count();
       P.run = MC.towerRun(P.tower);
-      const spots = MC.tower.track(P.start, P.game.history({ verbose: true }), P.human);
+      const past = P.game.history({ verbose: true }), spots = MC.tower.track(P.start, past, P.human), aim = MC.tower.aim(P.run), star = res === 1 && MC.tower.aimMet(aim, past, P.human);
       P.board.render(); // the fog lifts
       renderSheet();
-      const said = MC.towerEnd(res, P.fight, myMoves(), P.tower, Object.keys(spots).filter((k) => spots[k]));
-      return tellEnd(said.text, [...said.actions, ["Analisar partida", analyzeGame]]);
+      const said = MC.towerEnd(res, P.fight, myMoves(), P.tower, Object.keys(spots).filter((k) => spots[k]), star);
+      return tellEnd(`${said.text}${star ? ` Objetivo extra cumprido: você ganhou uma estrela.` : ""}`, [...said.actions, ["Analisar partida", analyzeGame]]);
     }
     if (P.test) return scored(res);
     if (P.pace) {
@@ -1070,6 +1073,21 @@
     }
     count();
     tellEnd((res === 1 ? "Boa vitória." : res === 0 ? "Vamos ver onde a partida virou?" : "") + adapted, [["Analisar partida", analyzeGame], ["Nova partida", start]]);
+  }
+  // a real game: from the beginning, against someone. Exercises and set positions do not enter the Coleção
+  const real = () => !P.goal && !P.lesson;
+  // what the game leaves: blows landed, and the life of the pieces. Told only now, to be no hint during it
+  function lived() {
+    P.lived = true;
+    const moves = P.game.history({ verbose: true }), g = new Chess(P.start), news = [];
+    for (const m of moves) {
+      const before = g.fen(), mv = g.move({ from: m.from, to: m.to, promotion: m.promotion });
+      if (!mv) break;
+      if (mv.color === P.human) news.push(...MC.golpes.keep(MC.golpes.seen(before, mv), g.fen(), mv.san));
+    }
+    const rose = MC.golpes.grow(moves, P.human);
+    if (rose) MC.toast(`Sua peça favorita subiu: agora é ${rose}.`);
+    else if (news.length) MC.toast(`${news.length > 1 ? "Golpes novos" : "Golpe novo"} na Coleção: ${news.join(", ")}.`);
   }
   // the Torre remembers each opponent; a free game against the machine moves its level. Returns what Magno adds about it
   function adapt(res) {
@@ -1094,8 +1112,12 @@
     MC.sheet($("p-sheet"), sans, { start: P.start, ply: sans.length, marks });
   }
 
+  // squares the opponent attacks, marked for beginners: free games and exercises, and the first degree of the Torre
+  const wants = () => { const p = MC.profile.get(), t = p.settings.threats; return t === null ? MC.coach.level(p) < 500 : t; };
+  const risk = () => !P.over && !P.test && !P.pace && !foggy() && wants() && (!P.tower || (!MC.tower.old(MC.towerRun(P.tower)) && MC.towerRun(P.tower).grade === 1));
   // draws the position; false when the game is over
   function refresh() {
+    P.board.danger = risk() ? new Set(MC.attacked(P.game.fen(), P.human === "w" ? "b" : "w")) : null;
     P.board.setHanging(P.test || P.pace || foggy() ? [] : MC.hangingSquares(P.game.fen()));
     P.board.render();
     renderClocks();
@@ -1288,7 +1310,7 @@
     stopTimer();
     $("p-resume").hidden = $("p-ends").hidden = true;
     $("p-ctrl").hidden = false;
-    Object.assign(P, { over: false, counted: false, met: false, thinking: false, wait: false, res: null, spent: [], flagged: false, helped: !!(kept && kept.helped), test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
+    Object.assign(P, { over: false, counted: false, met: false, lived: false, thinking: false, wait: false, res: null, spent: [], flagged: false, helped: !!(kept && kept.helped), test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
     const cup = pace && pace.cup && MC.profile.get().cup;
     const run = tower && MC.towerRun(tower), rule = tower && run && MC.tower.rule(run);
     if (kept && ((tower && (!run || run.floor !== kept.floor)) || (pace && pace.cup && !cup))) throw new Error("gone");
@@ -1316,7 +1338,7 @@
     P.inc = pace ? 0 : clock ? clock[1] * 1000 : Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
     P.total = mins * 60000;
     P.time = { w: P.total, b: P.total };
-    if (kept) Object.assign(P, { human: kept.human, coach: kept.coach, clockOn: kept.clockOn, inc: kept.inc, total: kept.total, time: { ...kept.time }, counted: kept.counted, met: !!kept.met, saved: kept.undo, spent: kept.spent.map((x) => x ?? undefined) });
+    if (kept) Object.assign(P, { human: kept.human, coach: kept.coach, clockOn: kept.clockOn, inc: kept.inc, total: kept.total, time: { ...kept.time }, counted: kept.counted, met: !!kept.met, lived: !!kept.lived, saved: kept.undo, spent: kept.spent.map((x) => x ?? undefined) });
     if (cup) MC.profile.set("cup.live", true);
     P.board.flip = P.human === "b";
     P.board.sel = P.board.pre = null;
@@ -1370,9 +1392,10 @@
   function undo() {
     if ((P.thinking && !P.wait) || P.test || P.pace || timeUp() || !P.game.history().length) return;
     if (P.tower) {
-      if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(P.tower), "volta")) return;
-      MC.saveTowerRun(MC.tower.spend(MC.towerRun(P.tower), "volta"), P.tower);
-      P.fight = P.saved.fight;
+      if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(P.tower), "volta", P.fight)) return;
+      const free = P.fight.back > 0; // one in each fight costs nothing
+      if (!free) MC.saveTowerRun(MC.tower.spend(MC.towerRun(P.tower), "volta"), P.tower);
+      P.fight = { ...P.saved.fight, ...(free ? { back: 0 } : {}) };
       P.saved = null;
       MC.sound.fx("card");
     }
@@ -1458,7 +1481,7 @@
   // ---- Torre: a fight of the climb, with score and life bars ----
   MC.startTower = function () {
     const run = MC.towerRun(), tower = MC.profile.get().towerAt;
-    if (!run || run.offer) return MC.goTo("torre");
+    if (!run || run.offer || run.saints) return MC.goTo("torre");
     if (P.tower === tower && !P.over && P.game.history().length) MC.goTo("treino"); // back to the fight that is going on
     else enter({ tower });
   };
@@ -1487,7 +1510,11 @@
     $("p-state").textContent = P.rule ? MC.tower.state(P.rule, P.game, P.human) : "";
     deck(run);
     $("p-mult").textContent = `×${MC.tower.mult(run, P.fight)}`;
-    $("p-undo").disabled = !MC.tower.canHelp(run, "volta");
+    $("p-undo").disabled = P.over || !P.saved || !MC.tower.canHelp(run, "volta", P.fight);
+    const aim = MC.tower.aim(run), past = aim && P.game.history({ verbose: true }), state = aim && MC.tower.aimState(aim, past, P.human);
+    $("p-aim").hidden = !aim;
+    if (aim) { $("p-aim").className = "aim " + state; $("p-aim").replaceChildren(MC.icon(state === "perdido" ? "close" : "star"), `Objetivo extra: ${aim.text}${state ? ` ${state === "feito" ? "Feito, falta vencer." : "Não dá mais."}` : ""}`); }
+    $("p-back").textContent = !P.over && P.fight.back > 0 ? "Você pode desfazer um lance nesta luta, sem gastar carta." : "";
     $("p-hint").disabled = !MC.tower.canHelp(run, "olho") && !(P.hint && P.hint.fen === P.game.fen());
   }
   // the cards of the climb, beside the board
@@ -1496,7 +1523,7 @@
     $("p-deck").hidden = !list.length;
     $("p-deck").replaceChildren(...list.map((d) => {
       const c = MC.towerCard(d, run), b = document.createElement("button"), n = d.n > 1 ? document.createElement("i") : "";
-      b.className = "tcard mini-card " + c.kind;
+      b.className = "tcard mini-card " + c.kind + (d.foil ? " foil " + d.foil : "");
       b.setAttribute("aria-label", `${c.name}${c.more ? ", " + c.more : ""}`);
       b.title = c.name;
       if (n) n.textContent = d.n;
@@ -1512,13 +1539,14 @@
     P.fight = r.f;
     const goal = MC.tower.goal(run), met = goal && !P.reached && r.f.points >= goal, { at } = P;
     if (met) P.reached = true;
-    $("p-source").textContent = r.text || (r.broke ? "Peça solta: o multiplicador voltou a ×1." : "");
+    const alone = !!goal && r.gain >= goal; // one move worth the whole goal
+    $("p-source").textContent = (r.text && alone ? r.text + ". Este lance bateu a meta sozinho." : r.text) || (r.broke ? "Peça solta: o multiplicador voltou a ×1." : "");
     // the score counts piece, cards and multiplier in turn; a touch ends it
     setTimeout(() => MC.effects.count($("p-count"), r.steps, r.gain, (id) => $("p-deck").querySelector(`[data-card="${id}"]`), () => {
       if (P.at !== at || P.over) return;
       if (r.up) MC.sound.fx("combo");
-      if (met || r.up) callout(met ? "Meta!" : `Combo ×${MC.tower.mult(run, r.f)}`);
-    }));
+      if (met || r.up || alone) callout(alone ? "Pegou fogo!" : met ? "Meta!" : `Combo ×${MC.tower.mult(run, r.f)}`);
+    }, goal));
   }
 
   // one touch: a free game against someone of the same strength, without interruptions. An unfinished game comes first
@@ -1552,6 +1580,7 @@
 
   MC.initPlay = function () {
     $("p-music").checked = MC.profile.get().settings.music;
+    $("p-threats").checked = wants();
     const next = P.next, old = !P.board && MC.savedGame(); // only what an earlier visit to the page left
     P.next = null;
     if (!P.board) setup();
@@ -1585,12 +1614,14 @@
       me: () => P.human,
       premove: () => (!P.over && P.game.turn() !== P.human ? P.human : null),
       heavy: () => P.tower,
+      dear: (t, c) => (c === P.human ? MC.golpes.look(t) : ""),
       fog: () => (foggy() ? MC.tower.seen(P.game.fen(), P.human) : null),
     });
     $("p-skillVal").textContent = $("p-skill").value;
     $("p-skill").addEventListener("input", () => ($("p-skillVal").textContent = $("p-skill").value));
     ["p-preset", "p-bot", "p-clockon"].forEach((id) => ($(id).onchange = showSetup));
     $("p-coach").onchange = () => { if (!P.test && !P.goal) P.coach = $("p-coach").checked; };
+    $("p-threats").onchange = () => { MC.profile.set("settings.threats", $("p-threats").checked); if (P.board.shownFen) { P.board.danger = risk() ? new Set(MC.attacked(P.game.fen(), P.human === "w" ? "b" : "w")) : null; P.board.render(); } };
     $("p-music").onchange = () => { MC.profile.set("settings.music", $("p-music").checked); MC.sound.apply(); };
     $("p-start").onclick = $("p-other").onclick = start;
     document.addEventListener("visibilitychange", () => { if (document.hidden) keep(); }); // the clock of this turn
@@ -1630,9 +1661,17 @@
   const save = (v, t = at()) => MC.profile.set(t === "classica" ? "tower" : "towers." + t, { ...saved(t), ...v });
   const open = () => { const { semana, ...rest } = MC.profile.get().towers; return W.open({ classica: MC.profile.get().tower, ...rest }, level()); };
   MC.towerRun = (t) => saved(t).run;
-  MC.saveTowerRun = (run, t) => save({ run }, t);
+  MC.saveTowerRun = (run, t) => { save({ run }, t); collect(run); };
+  // the Coleção keeps every card that was ever in the hand, and its special versions
+  function collect(run) {
+    if (!run || W.old(run)) return;
+    const all = MC.profile.get().cards, next = { ...all };
+    for (const { id, foil } of W.deck(run)) if (!next[id] || (foil && !next[id].includes(foil))) next[id] = [...(next[id] || []), ...(foil ? [foil] : [])];
+    if (Object.keys(next).some((id) => next[id] !== all[id])) MC.profile.set("cards", next);
+  }
   MC.towerText = () => (at() === WEEK ? "A mesma subida para todo mundo, até domingo." : W.TOWERS[at()].text);
-  let grade = 0, asking = null; // degree chosen on the screen; card waiting for the piece it marks
+  let grade = 0, asking = null, opened = ""; // degree chosen on the screen; card waiting for the piece it marks; chest already opened on this visit
+  let start = "livre", terms = []; // deck and contract of the next climb
 
   // ---------- which Torre ----------
   function picker() {
@@ -1686,7 +1725,7 @@
   const OLDKIND = { ajuda: "Ajuda", pontos: "Pontos", ritmo: "Ritmo" }, kindName = (k) => (W.KINDS[k] || [OLDKIND[k]])[0];
   // what a card in the hand says about itself: level, piece, fights left
   const detail = (d, c) => (d.mark ? W.MARKS[d.mark] : c.kind === "estudo" ? `nível ${d.n}` : c.fights > 1 ? many(d.n, "luta", "lutas") : "");
-  MC.towerCard = (d, run) => { const c = W.card(d.id, run); return { ...c, more: detail(d, c) }; };
+  MC.towerCard = (d, run) => { const c = W.card(d.id, run), x = d.foil && W.FOILS[d.foil]; return { ...c, name: c.name + (x ? " " + x.name : ""), text: c.text + (x ? " " + x.text : ""), more: detail(d, c) }; };
   function tilt(b) {
     b.onpointermove = (e) => {
       const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -1694,8 +1733,8 @@
     };
     b.onpointerleave = () => ["--tx", "--ty"].forEach((k) => b.style.removeProperty(k));
   }
-  function card(id, i, price, why) {
-    const c = W.card(id, MC.towerRun()), b = el("button", "tcard " + c.kind);
+  function card(id, i, price, why, foil) {
+    const c = MC.towerCard({ id, foil }, MC.towerRun()), b = el("button", "tcard " + c.kind + (foil ? " foil " + foil : ""));
     b.style.setProperty("--i", i);
     b.append(MC.cardArt(id), el("b", "", c.name), el("small", "", c.text), el("i", "", price === undefined ? kindName(c.kind) : `${kindName(c.kind)}, ${many(price, "moeda", "moedas")}`));
     tilt(b);
@@ -1726,22 +1765,49 @@
   function chest(run, box) {
     const old = box.querySelector(".hand"), hand = el("div", "hand deal"), key = "bau" + run.t + run.floor;
     if (old && old.dataset.key === key) return; // already on the table: do not deal again
+    if (!W.old(run) && opened !== key + run.seed) return shut(run, box, key + run.seed);
     hand.dataset.key = key;
     hand.append(...run.offer.map((id, i) => {
-      const why = W.old(run) ? "" : W.full(run, id), b = card(id, i, undefined, why);
+      const why = W.old(run) ? "" : W.full(run, id), b = card(id, i, undefined, why, W.foil(run, id));
       b.onclick = () => (why ? say(why) : pick(id, (mark) => { MC.saveTowerRun(W.take(run, id, mark)); chosen(hand, b, "climb"); }));
       return b;
     }));
-    box.replaceChildren(el("h2", "", W.old(run) ? "Escolha uma carta" : run.offer.length > 2 ? "Baú da meta: escolha 1 entre 3" : "Baú simples: escolha 1 entre 2"), hand);
+    box.replaceChildren(el("h2", "", W.old(run) ? "Escolha uma carta" : `Escolha 1 entre ${run.offer.length}`), ...inside(run), hand);
     if (!W.old(run)) box.append(button("", "Não quero nenhuma", () => { MC.saveTowerRun(W.take(run, null)); render(); focus(); }));
     run.offer.forEach((_, i) => MC.sound.fx("step", i * .13));
+  }
+  // closed at first: one touch opens it, and it shakes for a moment. What is inside was already drawn
+  function shut(run, box, key) {
+    const art = MC.scenery("caixa", "chest-art"), extra = (run.box || []).length;
+    const b = button("primary", "Abrir o baú", () => {
+      b.disabled = true;
+      const show = () => { if (opened === key) return; opened = key; if (at() === run.t && $("tab-torre").classList.contains("on")) { render(); focus(); } };
+      MC.effects.chest(art, extra + 1, show);
+    });
+    box.replaceChildren(el("h2", "", "Baú"), el("p", "", "Pode ter 1, 3 ou 5 prêmios."), art, b);
+  }
+  // the presents that come with the card
+  function inside(run) {
+    const list = run.box || [];
+    if (!list.length) return [];
+    const row = el("ul", "gifts"), names = Object.fromEntries(W.CARDS.filter((c) => c.idea).map((c) => [c.idea, c]));
+    row.append(...list.map((x, i) => { const li = el("li", x.idea ? "tcard estudo" : ""); li.style.setProperty("--i", i); li.append(x.idea ? MC.cardArt(names[x.idea].id) : MC.icon("coin"), x.idea ? names[x.idea].name + ", mais 1 nível" : many(x.coins, "moeda", "moedas")); return li; }));
+    return [el("p", "", `${list.length + 1} prêmios: a carta que você escolher, e mais estes.`), row];
+  }
+  // one champion for the rest of the climb
+  function champions(run, box) {
+    const hand = el("div", "hand deal"), old = box.querySelector(".hand");
+    if (old && old.dataset.key === "campeao") return;
+    hand.dataset.key = "campeao";
+    hand.append(...run.saints.map((id, i) => { const b = card(id, i); b.onclick = () => { MC.saveTowerRun(W.bless(run, id)); chosen(hand, b, "climb"); }; return b; }));
+    box.replaceChildren(el("h2", "", "Bênção dos campeões"), el("p", "", "Um campeão ajuda até o fim da subida. Escolha qual."), hand);
   }
   function shop(run, box) {
     const price = W.rollPrice(run), hand = el("div", "hand"), key = "loja" + run.t + run.floor + run.shop.rolls, old = box.querySelector(".hand");
     hand.dataset.key = key;
     if (!old || old.dataset.key !== key) hand.classList.add("deal");
     hand.append(...run.shop.list.map((id, i) => {
-      const c = W.card(id), why = W.full(run, id) || (c.price > run.coins ? `${c.name} custa ${many(c.price, "moeda", "moedas")}, e você tem ${run.coins}.` : ""), b = card(id, i, c.price, why);
+      const c = W.card(id), cost = W.price(run, id), why = W.full(run, id) || (cost > run.coins ? `${c.name} custa ${many(cost, "moeda", "moedas")}, e você tem ${run.coins}.` : ""), b = card(id, i, cost, why, W.foil(run, id));
       b.onclick = () => (why ? say(why) : pick(id, (mark) => { MC.saveTowerRun(W.buy(run, id, mark)); chosen(hand, b, "card"); }));
       return b;
     }));
@@ -1750,16 +1816,18 @@
     const row = el("div", "row"); row.append(button("primary", `Subir ao andar ${run.floor + 1}`, () => { MC.saveTowerRun(W.leave(run)); MC.sound.fx("climb"); render(); focus(); }), roll);
     const have = el("p", "purse"); have.append(MC.icon("coin"), `${many(run.coins, "moeda", "moedas")}. Cada 5 guardadas rendem 1 na próxima vitória, até 3.`);
     box.replaceChildren(el("h2", "", "Loja"), have, ...(run.shop.list.length ? [hand] : [el("p", "note", "Você levou tudo.")]), row);
+    const gift = W.skip(run);
+    if (gift) box.append(el("p", "note", "Ou não compre nada, e leve um prêmio:"), button("", `Pular a loja: ${gift.name}, ${gift.text}`, () => { MC.saveTowerRun(W.pass(run)); MC.sound.fx("climb"); render(); say(`Você pulou a loja e levou ${gift.name}.`); focus(); }));
   }
   function deck(run) {
     const list = W.deck(run);
     $("to-cardbox").hidden = !run;
-    $("to-slots").textContent = W.old(run) ? "" : `Estilos: ${run.cards.length} de ${W.SLOTS}. Ajudas: ${run.items.length} de ${W.ITEMS}.`;
+    $("to-slots").textContent = W.old(run) ? "" : `Estilos: ${run.cards.length} de ${W.slots(run)}. Ajudas: ${run.items.length} de ${W.ITEMS}.`;
     $("to-cards").replaceChildren(...(list.length ? list.map((d) => {
-      const c = MC.towerCard(d, run), li = el("li", "tcard-row tcard " + c.kind), t = el("span", "", `${c.name}${c.more ? ` (${c.more})` : ""}: `);
+      const c = MC.towerCard(d, run), li = el("li", "tcard-row tcard " + c.kind + (d.foil ? " foil " + d.foil : "")), t = el("span", "", `${c.name}${c.more ? ` (${c.more})` : ""}: `);
       t.append(c.text); li.append(MC.cardArt(d.id), t);
       if (c.concept) li.append(button("chip", "Ler o tema", () => MC.openConcept(c.concept)));
-      if (!W.old(run) && ["estilo", "ajuda"].includes(c.kind)) li.append(button("chip", `Vender por ${W.sellPrice(d.id)}`, () => { MC.saveTowerRun(W.sell(MC.towerRun(), d.id)); MC.sound.fx("card"); $("to-now").replaceChildren(); render(); say(`${c.name}: vendida.`); }));
+      if (!W.old(run) && ["estilo", "ajuda"].includes(c.kind)) li.append(button("chip", `Vender por ${W.sellPrice(d.id)}`, () => { MC.saveTowerRun(W.sell(MC.towerRun(), d.id)); MC.sound.fx("card"); $("to-now").replaceChildren(); render(); say(`${W.card(d.id).name}: vendida.`); }));
       return li;
     }) : [el("li", "note", "Nenhuma ainda. Você escolhe uma a cada andar vencido.")]));
   }
@@ -1780,8 +1848,27 @@
     box.replaceChildren(el("h2", "", "Cinco adversários e um chefe"),
       el("p", "", "A ordem dos cinco é sorteada, e a força parte do seu nível. Vencer sobe; perder gasta uma ficha; empate não gasta. A meta de pontos melhora o baú e rende moedas."),
       g, el("p", "note", `Grau ${W.GRADES[grade - 1].name}. ${W.GRADES[grade - 1].text}${grade > 1 ? " Soma as regras dos anteriores." : ""}${top < W.GRADES.length ? " Chegar ao topo abre o grau seguinte." : ""}`),
-      Object.assign(button("primary", "Começar a subida", () => { save({ run: W.newRun(at(), { grade }) }); MC.startTower(); }), { id: "to-start" }));
+      ...choices(),
+      Object.assign(button("primary", "Começar a subida", () => { MC.saveTowerRun(W.newRun(at(), { grade, deck: start, clauses: terms })); MC.startTower(); }), { id: "to-start" }));
   }
+  // the deck one begins with, and the contract: what gets worse, and what it pays
+  function choices() {
+    const d = W.DECKS[start], decks = el("div", "chips"), list = el("div", "terms"), w = W.heat({ clauses: terms }), last = W.tokens(grade, start) < 2, pact = el("details");
+    if (last) terms = terms.filter((c) => c !== "ficha");
+    decks.setAttribute("role", "group"); decks.setAttribute("aria-label", "Baralho inicial");
+    decks.append(...Object.entries(W.DECKS).map(([k, x]) => { const b = button("chip" + (k === start ? " on" : ""), x.name, () => { start = k; render(); $("to-now").querySelector(`[data-deck="${k}"]`).focus(); }); b.dataset.deck = k; b.setAttribute("aria-pressed", k === start); return b; }));
+    list.append(...W.CLAUSES.map((c) => {
+      const l = el("label", "chk"), i = Object.assign(el("input"), { type: "checkbox", checked: terms.includes(c.id), disabled: c.id === "ficha" && last });
+      i.onchange = () => { terms = i.checked ? [...terms, c.id] : terms.filter((x) => x !== c.id); sum.textContent = pays(); title.textContent = head(); };
+      l.append(i, ` ${c.name}: ${c.text} `, el("b", "", "+" + c.w)); return l;
+    }));
+    const pays = () => { const n = W.heat({ clauses: terms }); return n ? `Peso ${n}: cada luta rende ${n * 10}% a mais de placar${n > 1 ? ` e ${many(Math.floor(n / 2), "moeda", "moedas")} por vitória` : ""}.` : "Marque o que você aceita piorar. Quanto mais peso, maior o prêmio."; };
+    const head = () => { const n = W.heat({ clauses: terms }); return n ? `Contrato, peso ${n}` : "Contrato de dificuldade"; };
+    const sum = Object.assign(el("p", "note", pays()), { role: "status" }), title = el("summary", "", head()), inner = el("div");
+    inner.append(sum, list); pact.append(title, inner); pact.open = pactOpen || w > 0; pact.ontoggle = () => { pactOpen = pact.open; };
+    return [el("h3", "", "Baralho inicial"), decks, el("p", "note", `${d.name}. ${d.text}`), pact];
+  }
+  let pactOpen = false;
 
   function render() {
     const s = saved(), { run } = s, box = $("to-now");
@@ -1796,9 +1883,10 @@
     $("to-quit").hidden = !run;
     if (!run) { $("to-cardbox").hidden = true; return begin(box); }
     deck(run);
-    if (asking && box.childElementCount && (run.offer || run.shop)) return;
+    if (asking && box.childElementCount && (run.offer || run.shop || run.saints)) return;
     asking = null;
     if (run.offer) return chest(run, box);
+    if (run.saints) return champions(run, box);
     if (run.shop) return shop(run, box);
     const bot = W.bot(run), rule = W.rule(run), old = W.old(run), vs = el("div", "versus"), you = el("div"), it = el("div");
     const king = el("span", "you"); king.append(MC.piece("k", W.human(run, rule)));
@@ -1809,14 +1897,19 @@
     const about = el("p", "", bot.bio + known(bot)), lines = [about];
     if (rule && rule.text) lines.push(el("p", "rule", `${rule.name}. ${rule.text}`));
     if (!old) lines.push(el("p", "", `Meta: ${W.goal(run)} pontos.${rule.clock ? ` Relógio: ${many(rule.clock[0], "minuto", "minutos")}${rule.clock[1] ? ` e ${rule.clock[1]} segundos por lance` : ""}.` : ""}`));
+    const aim = W.aim(run), told = W.story(bot.id, MC.profile.get().foes);
+    if (aim) lines.push(el("p", "", `Objetivo extra: ${aim.text} Vale uma estrela e 2 moedas.`));
+    if (!old && W.heat(run)) lines.push(el("p", "", `Contrato: ${W.CLAUSES.filter((c) => W.signed(run, c.id)).map((c) => c.name.toLowerCase()).join(", ")}.`));
+    if (told.length) lines.push(el("p", "story", told[told.length - 1]));
     box.replaceChildren(el("h2", "", bot.boss ? "Andar 6, o chefe" : `Andar ${run.floor + 1}`), vs, ...lines, facts, button("primary", "Lutar", () => MC.startTower()));
   }
 
   // ---------- end of a fight; returns what Magno says about it ----------
-  MC.towerEnd = function (res, f, moves, id, alive) {
-    const t = saved(id), run = t.run, old = W.old(run), bot = W.bot(run), rule = W.rule(run), goal = W.goal(run), out = W.end(run, f, res, moves, alive);
+  MC.towerEnd = function (res, f, moves, id, alive, star) {
+    const t = saved(id), run = t.run, old = W.old(run), bot = W.bot(run), rule = W.rule(run), goal = W.goal(run), out = W.end(run, f, res, moves, alive, star);
     const height = old ? (out.top ? W.FLOORS : Math.min(W.FLOORS - 1, run.floor + (res === 1 ? 1 : 0))) : run.floor + (res === 1 ? 1 : 0), medal = !old && out.top ? W.medal(out.score, run.grade) : "", rank = (m) => W.MEDALS.findIndex((x) => x[0] === m);
     const before = open();
+    if (star) MC.profile.bump("stars");
     save({ run: out.run, best: Math.max(t.best, height), score: Math.max(t.score, out.score), tops: t.tops + (out.top ? 1 : 0),
       grade: Math.max(t.grade || 1, old ? (out.top ? 2 : 1) : run.grade, out.top && !old && id !== WEEK ? Math.min(W.GRADES.length, run.grade + 1) : 1),
       medals: medal && (!t.medals[run.grade] || rank(medal) < rank(t.medals[run.grade])) ? { ...t.medals, [run.grade]: medal } : t.medals || {} }, id);
@@ -1825,13 +1918,14 @@
     const news = out.top && id !== WEEK && open() > before ? ` Abriu mais uma torre: ${W.TOWERS[W.LIST[before]].name}.` : "";
     const back = [out.top ? "Ver a torre" : "Voltar à torre", () => MC.goTo("torre"), "primary"], again = ["Tentar de novo", MC.startTower, "primary"];
     const study = rule && rule.concept ? [["Estudar o tema", () => MC.openConcept(rule.concept)]] : [];
+    const told = W.story(bot.id, MC.profile.get().foes), f0 = MC.profile.get().foes[bot.id], fights = f0 ? f0.w + f0.d + f0.l : 0, friend = W.MET.includes(fights) && told.length ? ` ${bot.name} se abriu com você: ${told[told.length - 1]}` : "";
     const earned = (out.coins || []).length ? ` Moedas: ${out.coins.map(([k, n]) => `${n} de ${k}`).join(", ")}.` : "", how = bot.how ? ` Agora você sabe: ${bot.name} ${bot.how}.` : "";
-    if (out.top) return { text: `O topo. ${bot.name} caiu, e a subida fecha com ${out.score} pontos${medal ? `: medalha de ${medal.toLowerCase()}` : ""}.${news}${!old && id !== WEEK && run.grade < W.GRADES.length ? ` O grau ${W.GRADES[run.grade].name} está aberto.` : ""}`, actions: [back] };
+    if (out.top) return { text: `O topo. ${bot.name} caiu, e a subida fecha com ${out.score} pontos${medal ? `: medalha de ${medal.toLowerCase()}` : ""}.${friend}${news}${!old && id !== WEEK && run.grade < W.GRADES.length ? ` O grau ${W.GRADES[run.grade].name} está aberto.` : ""}`, actions: [back] };
     if (res === 1) return old ? { text: `${bot.name} caiu. ${f.points} de jogadas, ${bot.r} do andar${out.speed ? ` e ${out.speed} de rapidez` : ""}: mais ${out.prize} pontos. Suba e escolha uma carta.`, actions: [back] }
-      : { text: `${bot.name} caiu. ${f.points} pontos para uma meta de ${goal}: ${out.met ? "o baú vem com três cartas" : "o baú vem com duas cartas"}.${earned}${out.paid ? " Passou de 35 lances, e a Promessa levou uma ficha." : ""}`, actions: [["Abrir o baú", back[1], "primary"]] };
-    if (res === .5) return { text: "Empate. Ninguém desce, ninguém sobe. Outra vez?", actions: [again, ["Voltar à torre", back[1]]] };
-    if (out.run) return { text: `${bot.name} segurou o andar. ${out.saved ? "A Ficha extra pagou por você." : out.run.fichas === 1 ? "Resta uma ficha." : `Restam ${out.run.fichas} fichas.`}${how}`, actions: [again, ...study, ["Voltar à torre", back[1]]] };
-    return { text: `As fichas acabaram no andar ${run.floor + 1}, com ${out.score} pontos.${how} Analise esta partida: foi ela que decidiu a subida.`, actions: [back, ...study] };
+      : { text: `${bot.name} caiu. ${f.points} pontos para uma meta de ${goal}: ${out.met ? "o baú vem com três cartas" : "o baú vem com duas cartas"}.${earned}${out.paid ? " Passou de 35 lances, e a Promessa levou uma ficha." : ""}${friend}`, actions: [["Abrir o baú", back[1], "primary"]] };
+    if (res === .5) return { text: "Empate. Ninguém desce, ninguém sobe. Outra vez?" + friend, actions: [again, ["Voltar à torre", back[1]]] };
+    if (out.run) return { text: `${bot.name} segurou o andar. ${out.saved ? "A Ficha extra pagou por você." : out.run.fichas === 1 ? "Resta uma ficha." : `Restam ${out.run.fichas} fichas.`}${how}${friend}`, actions: [again, ...study, ["Voltar à torre", back[1]]] };
+    return { text: `As fichas acabaram no andar ${run.floor + 1}, com ${out.score} pontos.${how} Analise esta partida: foi ela que decidiu a subida.${friend}`, actions: [back, ...study] };
   };
 
   // ---------- card of the week: drawn here, saved by the player; nothing is sent anywhere ----------
@@ -3584,6 +3678,285 @@
 })(window.MC);
 
 "use strict";
+// Arena: three ways to practise under pressure. #arena/<mode>. The rules are in study/coach/arena.js.
+(function (MC) {
+  const $ = MC.$, A = MC.arena, NAMES = { p: "peão", n: "cavalo", b: "bispo", r: "torre", q: "dama", k: "rei" };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const button = (cls, text, onclick) => Object.assign(el("button", cls, text), { onclick });
+  const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+  const ask = (t) => ($("ar-ask").textContent = t), say = (t, cls = "") => { $("ar-status").textContent = t; $("ar-dot").className = "dot " + cls; };
+  const best = (k) => MC.profile.get().best[k] || 0, won = () => MC.profile.bump("arena");
+  const MODES = {
+    salvar: { name: "Salve a posição", text: `O adversário já ameaça algo. Jogue ${A.TURNS} lances sem perder nada.` },
+    horda: { name: "Horda", text: "Ondas de peças diferentes, sem rei. Capture todas, e receba reforço entre uma e outra. O seu exército não se recompõe." },
+    mini: { name: "Mini tabuleiros", text: "Xadrez de bolso: poucas casas, partida curta, e a tática começa no segundo lance." },
+  };
+  const S = { mode: "", turn: 0, data: null, board: null, game: new Chess() };
+
+  // ---------- a board of any size: click, drag or keyboard ----------
+  const G = { s: null, sel: -1, last: null, flip: false, on: false, act: null, grab: null };
+  function draw(slide) {
+    const box = $("ar-grid"), { s } = G, had = box.contains(document.activeElement), can = G.on && G.sel >= 0 ? new Set(A.moves(s).filter((m) => m[0] === G.sel).map((m) => m[1])) : new Set(), hurt = ["w", "b"].filter((c) => A.check(s, c)).map((c) => A.king(s, c));
+    box.style.setProperty("--n", s.n);
+    box.replaceChildren(...s.cells.map((_, k) => {
+      const i = G.flip ? s.cells.length - 1 - k : k, p = s.cells[i], name = A.name(s, i), r = Math.floor(i / s.n), c = i % s.n, d = el("div", "sq " + ((r + c) % 2 ? "d" : "l"));
+      d.dataset.sq = name; d.dataset.i = i;
+      if (p) d.append(MC.piece(p[1], p[0]));
+      if (Math.floor(k / s.n) === s.n - 1) d.append(el("span", "coord file", name[0]));
+      if (k % s.n === 0) d.append(el("span", "coord rank", name.slice(1)));
+      if (can.has(i)) d.append(el("span", "dot-move" + (p ? " cap" : "")));
+      d.classList.toggle("sel", G.sel === i); d.classList.toggle("lastmove", !!G.last && G.last.includes(i)); d.classList.toggle("incheck", hurt.includes(i)); d.classList.toggle("mine", G.on && !!p && p[0] === s.turn);
+      d.setAttribute("aria-pressed", G.sel === i);
+      const female = p && "rq".includes(p[1]);
+      d.setAttribute("aria-label", `${name}, ${p ? `${NAMES[p[1]]} ${p[0] === "w" ? "branc" : "pret"}${female ? "a" : "o"}` : "vazia"}${hurt.includes(i) ? ", em xeque" : ""}${can.has(i) ? ", lance possível" : ""}`);
+      d.onclick = () => touch(i);
+      return d;
+    }));
+    MC.gridRestore(box, had);
+    if (!slide || !G.last || !MC.motion.on()) return;
+    const [from, to] = G.last, at = (i) => { const k = G.flip ? s.cells.length - 1 - i : i; return [k % s.n, Math.floor(k / s.n)]; }, [x, y] = at(from), [u, v] = at(to), pc = box.querySelector(`[data-i="${to}"] .pc`), size = box.clientWidth / s.n;
+    if (pc) pc.animate([{ transform: `translate(${(x - u) * size}px, ${(y - v) * size}px)` }, { transform: "none" }], { duration: 190, easing: "steps(6)" });
+  }
+  function touch(i) {
+    if (!G.on || G.skip) return;
+    const { s } = G, p = s.cells[i], move = G.sel >= 0 && A.moves(s).find((m) => m[0] === G.sel && m[1] === i);
+    if (move) { G.sel = -1; return go(move, !G.dropped); }
+    G.sel = p && p[0] === s.turn && G.sel !== i ? i : -1;
+    if (G.sel >= 0) MC.sound.fx("pick");
+    draw();
+  }
+  // a move on the small board, by either side; then the owner decides
+  function go(m, slide = true) {
+    const took = !!G.s.cells[m[1]];
+    G.s = A.make(G.s, m); G.last = m; G.dropped = false;
+    MC.sound.fx(took ? "take" : "move");
+    if (A.check(G.s, G.s.turn)) MC.sound.fx("check", .15);
+    draw(slide);
+    G.act();
+  }
+  function drags(box) {
+    const drop = (e) => {
+      const g = G.grab; G.grab = null;
+      if (!g || !g.ghost) return;
+      g.ghost.remove();
+      const d = e && document.elementFromPoint(e.clientX, e.clientY), sq = d && d.closest("#ar-grid [data-i]");
+      if (sq && +sq.dataset.i !== g.i) { G.dropped = true; touch(+sq.dataset.i); G.dropped = false; } else draw();
+      G.skip = true; setTimeout(() => (G.skip = false));
+    };
+    box.addEventListener("pointerdown", (e) => { const sq = e.target.closest("[data-i]"), i = sq ? +sq.dataset.i : -1, p = i >= 0 && G.s.cells[i]; if (G.on && !e.button && e.isPrimary && p && p[0] === G.s.turn) G.grab = { i, x: e.clientX, y: e.clientY, id: e.pointerId }; });
+    addEventListener("pointermove", (e) => {
+      const g = G.grab;
+      if (!g || e.pointerId !== g.id) return;
+      if (!g.ghost) {
+        if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5) return;
+        const p = G.s.cells[g.i], size = box.clientWidth / G.s.n;
+        g.ghost = el("div", "held"); g.ghost.style.width = g.ghost.style.height = size + "px"; g.ghost.append(MC.piece(p[1], p[0])); document.body.append(g.ghost);
+        box.setPointerCapture(g.id); // drawing again removes the square under the finger
+        G.sel = g.i; draw(); box.querySelector(`[data-i="${g.i}"]`).classList.add("lifted");
+      }
+      g.ghost.style.translate = `calc(${e.clientX}px - 50%) calc(${e.clientY}px - 50%)`;
+    });
+    addEventListener("pointerup", (e) => { if (G.grab && e.pointerId === G.grab.id) drop(e); });
+    addEventListener("pointercancel", () => drop(null));
+  }
+  const small = (on) => { $("ar-grid").hidden = !on; $("ar-board").hidden = $("ar-arrowLayer").toggleAttribute("hidden", on); };
+  const options = (label, ...list) => { $("ar-opts").replaceChildren(...(label ? [el("h3", "", label)] : []), ...list); };
+  const main = (label, f) => { $("ar-go").hidden = !label; $("ar-go").textContent = label; $("ar-go").onclick = f; $("ar-go").classList.toggle("primary", label !== "Desistir"); };
+  const score = (big, left, record) => { $("ar-score").textContent = big; $("ar-left").textContent = left; $("ar-best").textContent = record; };
+  // the machine answers after a moment; nothing happens if the player left this game meanwhile
+  const later = (f, ms = 380) => { const t = S.turn; setTimeout(() => { if (t === S.turn) f(); }, ms); };
+
+  // ---------- save the position ----------
+  const R = { q: null, left: 0, run: 0 };
+  async function engine(fen) {
+    const t = S.turn;
+    for (;;) {
+      const r = await MC.engine.analyze(fen, { movetime: 450 });
+      if (t !== S.turn) return null;
+      if (!r.superseded) return r;
+      await new Promise((ok) => setTimeout(ok, 400));
+    }
+  }
+  const mv = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" });
+  const tally = () => score(R.run, "seguidas", best("salvar") ? `Recorde: ${best("salvar")} seguidas.` : "Sem recorde ainda.");
+  function pose(q) {
+    S.turn++;
+    Object.assign(R, { q, left: A.TURNS, first: "", busy: false });
+    S.game.load(q.fen);
+    const me = (R.me = q.fen.split(" ")[1]), b = S.board;
+    b.flip = me === "b"; b.sel = null; b.setLastMove(null); b.setHint(null); b.setArrow(null); b.opts.interactive = true;
+    warn();
+    b.render();
+    ask(`Você joga de ${me === "w" ? "brancas" : "pretas"}. Sobreviva.`);
+    say(`Ache a ameaça antes de mover. ${many(R.left, "lance", "lances")} para salvar.`, "busy");
+    $("ar-text").replaceChildren(); options(""); main("", null); tally();
+  }
+  const warn = () => { const t = MC.profile.get().settings.threats; S.board.danger = (t === null ? MC.coach.level(MC.profile.get()) < 500 : t) ? new Set(MC.attacked(S.game.fen(), R.me === "w" ? "b" : "w")) : null; };
+  function nextSave() {
+    const mine = MC.profile.get().elo.r, seen = new Set(MC.profile.get().evid.slice(-200).map((e) => e.id)), near = S.data.filter((q) => !R.q || q.id !== R.q.id).sort((x, y) => Math.abs(x.rating - mine) - Math.abs(y.rating - mine)), fresh = near.filter((q) => !seen.has("pen:salvar:" + q.id));
+    pose(MC.pickOne((fresh.length ? fresh : near).slice(0, 8)));
+  }
+  function saved(ok, text) {
+    const again = R.tried === R.q.id;
+    R.tried = R.q.id;
+    S.board.opts.interactive = false; S.board.danger = null; S.board.render();
+    if (!again) { R.run = ok ? R.run + 1 : 0; MC.profile.evidence({ id: "pen:salvar:" + R.q.id, ok, by: "pen", d: Math.min(5, Math.max(1, Math.round((R.q.rating - 300) / 400))), t: ["pensar", "calculo"] }); }
+    const record = R.run > best("salvar");
+    if (record) MC.profile.set("best.salvar", R.run);
+    if (ok) won();
+    MC.effects.answer(S.board, ok);
+    if (ok) MC.effects.scene(record ? "win" : "done", record ? "Novo recorde" : "Posição salva", many(R.run, "seguida", "seguidas"));
+    say(ok ? "Salva. Nada se perdeu." : "Não segurou.", ok ? "ok" : "err");
+    $("ar-text").replaceChildren(el("p", "", text));
+    tally();
+    options("", ...(ok ? [] : [button("", "Tentar esta de novo", () => pose(R.q))]));
+    main("Próxima posição", nextSave);
+  }
+  async function defend(from, to, promotion) {
+    if (R.busy) return false;
+    const before = S.game.fen(), m = S.game.move({ from, to, promotion: promotion || "q" });
+    if (!m) return false;
+    R.busy = true; R.left--;
+    S.board.danger = null; S.board.setHint(null); S.board.setLastMove(m); S.board.render();
+    if (S.game.in_checkmate()) return saved(true, `${m.san} é mate. A melhor defesa foi essa.`), true;
+    if (S.game.game_over()) return saved(true, "Empate. Você não perdeu nada."), true;
+    say("O adversário procura o ponto fraco…", "busy");
+    const r = await engine(S.game.fen());
+    if (!r || !r.bestmove) return true;
+    const cp = r.top.mate !== undefined ? (r.top.mate > 0 ? 9999 : -9999) : r.top.cp, reply = S.game.move(mv(r.bestmove));
+    S.board.setLastMove(reply);
+    if (cp >= 180) {
+      const good = await engine(before);
+      if (!good) return true;
+      S.board.render();
+      return saved(false, `Depois de ${m.san}, ${reply.san} ${cp > 9000 ? "leva ao mate" : "ganha material"}. ${good.bestmove ? `Aqui segurava ${MC.sanOf(before, good.bestmove)}: ${MC.tellMove(new Chess(before), MC.sanOf(before, good.bestmove))}` : ""}`), true;
+    }
+    if (!R.left || S.game.game_over()) { S.board.render(); return saved(true, `Você passou por ${many(A.TURNS - R.left, "lance", "lances")} e continua inteiro. A ordem que funciona: ver a ameaça, procurar o lance que a impede, e só depois o seu plano.`), true; }
+    R.busy = false;
+    warn(); S.board.render();
+    say(`${reply.san}. ${R.left === 1 ? "Falta 1 lance." : `Faltam ${R.left} lances.`}`, "busy");
+    return true;
+  }
+
+  // ---------- the horde ----------
+  const H = { k: 0, alone: 0, over: true, pick: false };
+  const horde = () => { score(H.k ? H.k - 1 : 0, H.k === 2 ? "onda vencida" : "ondas vencidas", best("horda") ? `Recorde: ${many(best("horda"), "onda", "ondas")}.` : "Sem recorde ainda."); };
+  function wave() {
+    const w = A.wave(H.k);
+    H.pick = false;
+    G.s = A.land(G.s, w.pieces); G.last = null; G.sel = -1; G.on = true;
+    draw(); horde(); options("");
+    ask(`Onda ${H.k}: ${w.name}`);
+    say(`${many(A.alive(G.s), "peça inimiga", "peças inimigas")}. Seu lance.`, "busy");
+    MC.effects.scene("stage", `Onda ${H.k}`, w.name);
+  }
+  function newHorde() {
+    S.turn++;
+    Object.assign(H, { k: 1, alone: 0, over: false }); G.s = A.army(); G.flip = false; G.act = hordeTurn;
+    $("ar-text").replaceChildren();
+    main("Desistir", () => endHorde("Você parou."));
+    wave();
+  }
+  function endHorde(text) {
+    const n = H.k - 1, record = n > best("horda");
+    S.turn++; H.over = true; H.pick = false; G.on = false; G.sel = -1; draw();
+    if (record) MC.profile.set("best.horda", n);
+    say(`${text} ${many(n, "onda vencida", "ondas vencidas")}.`, record ? "ok" : "err");
+    MC.effects.scene(record ? "win" : "lose", record ? "Novo recorde" : "Fim da horda", many(n, "onda", "ondas"));
+    options(""); horde(); main("Começar de novo", newHorde);
+    $("ar-text").replaceChildren(el("p", "", "Contra muitas peças, junte as suas: uma defendendo a outra. Troque sempre que a sua valer menos."));
+  }
+  function hordeTurn() {
+    let fled = false;
+    if (G.s.turn === "b") H.alone = A.alive(G.s) === 1 ? H.alone + 1 : 0; // the player has just moved
+    if (H.alone > A.FLEE) { fled = true; H.alone = 0; G.s = { ...G.s, cells: G.s.cells.map((p) => (p && p[0] === "b" ? null : p)) }; }
+    const e = A.horde(G.s);
+    if (e === "onda") {
+      won(); H.k++; H.pick = true; G.on = false; draw(); horde();
+      if (H.k - 1 > best("horda")) MC.profile.set("best.horda", H.k - 1);
+      const two = A.offers(H.k);
+      ask("Escolha o reforço"); say((fled ? "A última peça fugiu: onda vencida." : "Onda vencida.") + " Quem entra no seu exército?", "ok");
+      options("", ...two.map((t) => { const b = button("item", ""), x = A.HELP[t]; b.append(MC.piece(t, "w"), el("span", "", x[0].toUpperCase() + x.slice(1))); b.onclick = () => { G.s = A.help({ ...G.s, turn: "w" }, t); MC.sound.fx("promo"); wave(); }; return b; }));
+      return MC.sound.fx("ko");
+    }
+    if (e === "fim") return endHorde(A.check(G.s, "w") ? "Xeque-mate." : "Você ficou sem lance.");
+    if (G.s.turn === "w") { G.on = true; draw(); return say(`${many(A.alive(G.s), "peça inimiga", "peças inimigas")}. Seu lance.`, "busy"); }
+    G.on = false;
+    draw();
+    later(() => { const m = A.think(G.s, H.k < 3 ? 1 : 2, H.k < 6 ? 40 : 0); if (m) go(m); else { G.s = { ...G.s, turn: "w" }; hordeTurn(); } });
+  }
+
+  // ---------- mini boards ----------
+  const N = { size: "cinco", level: "", me: "w", over: true };
+  const minis = () => score(best(N.size), best(N.size) === 1 ? "vitória" : "vitórias", `No tabuleiro ${A.MINIS[N.size].name}.`);
+  function setMini() {
+    if (!N.level) { const r = MC.coach.level(MC.profile.get()); N.level = r < 500 ? "leve" : r < 1100 ? "normal" : "firme"; }
+    const chips = (label, list, now, pick) => { const g = el("div", "chips"); g.setAttribute("role", "group"); g.setAttribute("aria-label", label); g.append(...list.map(([id, name]) => { const b = button("chip" + (id === now ? " on" : ""), name, () => { pick(id); newMini(); $("ar-opts").querySelector(`[data-id="${id}"]`).focus(); }); b.dataset.id = id; b.setAttribute("aria-pressed", id === now); return b; })); return g; };
+    options("Tamanho", chips("Tamanho", Object.entries(A.MINIS).map(([id, m]) => [id, m.name]), N.size, (id) => { N.size = id; }), el("h3", "", "Força da máquina"), chips("Força da máquina", A.LEVELS.map((l) => [l.id, l.name]), N.level, (id) => { N.level = id; }));
+  }
+  function newMini() {
+    S.turn++;
+    N.over = false;
+    Object.assign(G, { s: A.parse(A.MINIS[N.size].rows), sel: -1, last: null, flip: N.me === "b", act: miniTurn });
+    ask(`Tabuleiro ${A.MINIS[N.size].name}`);
+    $("ar-text").replaceChildren(el("p", "", A.MINIS[N.size].text));
+    main("", null); setMini(); minis(); miniTurn();
+  }
+  function miniTurn() {
+    const r = A.result(G.s);
+    G.on = !r && G.s.turn === N.me;
+    draw(true);
+    if (r) {
+      const res = r.color === N.me;
+      N.over = true;
+      if (res) { MC.profile.set("best." + N.size, best(N.size) + 1); won(); }
+      say(`${r.text}${r.color ? (res ? " Você venceu." : " Você perdeu.") : ""}`, r.color && !res ? "err" : "ok");
+      MC.effects.scene(res ? "win" : r.color ? "lose" : "draw", res ? "Vitória" : r.color ? "Derrota" : "Empate", `Tabuleiro ${A.MINIS[N.size].name}`);
+      minis();
+      N.me = N.me === "w" ? "b" : "w";
+      return main("Jogar de novo", newMini);
+    }
+    if (G.on) return say(`Seu lance. Você joga de ${N.me === "w" ? "brancas" : "pretas"}.`, "busy");
+    say("A máquina pensa…", "busy");
+    const l = A.LEVELS.find((x) => x.id === N.level);
+    later(() => go(A.think(G.s, l.depth, l.miss)));
+  }
+
+  // ---------- the screen ----------
+  function open(mode) {
+    S.mode = mode;
+    S.turn++;
+    H.over = N.over = true;
+    $("ar-about").textContent = MODES[mode].text;
+    $("ar-modes").querySelectorAll(".chip").forEach((b) => { const on = b.dataset.m === mode; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    small(mode !== "salvar");
+    $("ar-text").replaceChildren(); options("");
+    if (mode === "salvar") return nextSave();
+    if (mode === "mini") return newMini();
+    G.s = A.army(); G.on = false; G.last = null; G.sel = -1; G.flip = false; draw(); horde();
+    ask("Horda"); say("Seu exército espera a primeira onda."); main("Começar", newHorde);
+  }
+  MC.initArena = async function () {
+    if (!S.board) {
+      S.board = new MC.Board($("ar-board"), $("ar-arrowLayer"), { getGame: () => S.game, interactive: false, choosePromo: true, onMove: (a, b, p) => { const g = new Chess(S.game.fen()); if (R.busy || !g.move({ from: a, to: b, promotion: p || "q" })) return false; defend(a, b, p); return true; } });
+      $("ar-modes").append(...Object.entries(MODES).map(([id, m]) => { const b = button("chip", m.name, () => MC.goTo("arena/" + id)); b.dataset.m = id; return b; }));
+      MC.gridNav($("ar-grid"));
+      drags($("ar-grid"));
+    }
+    const want = location.hash.split("/")[1], mode = Object.hasOwn(MODES, want || "") ? want : S.mode || "salvar";
+    if (S.mode === mode && (mode !== "salvar" || S.data)) return; // back to what was going on
+    if (mode === "salvar" && !S.data) {
+      S.mode = "";
+      say("Carregando posições…", "busy");
+      try { const r = await fetch("data/puzzles/salvar.json"); if (!r.ok) throw new Error("HTTP " + r.status); S.data = await r.json(); }
+      catch (e) { ask("Salve a posição"); say("Não foi possível carregar as posições. Verifique a internet e abra a tela de novo.", "err"); return; }
+      if (!/^#arena/.test(location.hash) || (location.hash.split("/")[1] || "salvar") !== "salvar") return;
+    }
+    open(mode);
+  };
+})(window.MC);
+
+"use strict";
 // Evolução: profile and achievements, study diary.
 (function (MC) {
   const $ = MC.$;
@@ -3842,6 +4215,88 @@
       renderDiary();
     };
     renderDiary();
+  };
+})(window.MC);
+
+"use strict";
+// Coleção: what was won by playing. Medals of the Curso, blows, favourite piece, cards and opponents of the Torre. What is missing stays a dark shape.
+(function (MC) {
+  const $ = MC.$, W = MC.tower, G = MC.golpes;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const many = (n, one, more) => `${n} ${n === 1 ? one : more}`, button = (cls, text, onclick) => Object.assign(el("button", cls, text), { onclick });
+  const PIECES = [["n", "Cavalo"], ["b", "Bispo"], ["r", "Torre"], ["q", "Dama"], ["p", "Peão"], ["k", "Rei"]];
+  // the drawing on the medal of each discipline
+  const ON = { regras: "pawn", "rei-e-mate": "crown", principios: "star", "tatica-um": "target", mates: "flag", "tatica-dois": "swords", "finais-um": "steps", "aberturas-um": "book", peoes: "chart", "centro-pecas": "gem", "aberturas-dois": "repeat", combinacoes: "flame", planos: "eye", "ataque-defesa": "bolt", "finais-dois": "clock", competidor: "trophy" };
+
+  function medals() {
+    const list = MC.course.stages.flatMap((s, i) => s.courses.map((c) => ({ c, stage: i + 1, got: MC.course.passed(c) })));
+    $("cl-medaln").textContent = `${list.filter((x) => x.got).length} de ${list.length}. Cada prova aprovada no Curso dá uma.`;
+    $("cl-medals").replaceChildren(...list.map(({ c, stage, got }) => {
+      const b = button("piece-of" + (got ? " got" : ""), "", () => MC.goTo("curso/" + c.id)), art = el("span", "medal");
+      art.append(MC.badge(stage), MC.icon(ON[c.id] || "cap"));
+      b.append(art, el("b", "", c.name), el("small", "", got ? "Aprovado" : "Falta a prova"));
+      return b;
+    }));
+  }
+  function blows() {
+    const mine = MC.profile.get().moves;
+    $("cl-blown").textContent = `${G.LIST.filter((g) => mine[g.id]).length} de ${G.LIST.length}. Entram quando você acerta numa partida de verdade.`;
+    $("cl-blows").replaceChildren(...G.LIST.map((g) => {
+      const m = mine[g.id], li = el("li", m ? "got" : ""), t = el("div"), row = el("div", "row");
+      t.append(el("b", "", g.name), el("small", "", g.text + (m ? "" : " Ainda não.")));
+      row.append(m ? button("chip", "Ver a posição", () => MC.openFenInAnalysis(m.fen)) : button("chip", "Aprender", () => MC.openConcept(g.concept)));
+      if (m) t.append(el("small", "count", `${many(m.n, "vez", "vezes")}. A primeira: ${m.san}, em ${new Date(m.at).toLocaleDateString("pt-BR")}.`));
+      t.append(row);
+      li.append(MC.icon(m ? "check" : "lock"), t);
+      return li;
+    }));
+  }
+  function favourite() {
+    const { type, xp } = MC.profile.get().fav;
+    $("cl-fav").replaceChildren(...PIECES.map(([t, name]) => {
+      const n = xp[t] || 0, r = G.rank(n), b = button("piece-of got" + (t === type ? " on" : ""), "", () => { MC.profile.set("fav.type", t === type ? "" : t); favourite(); $("cl-fav").querySelector(`[data-t="${t}"]`).focus(); }), sq = el("span", "sample-sq"), pc = MC.piece(t, "w"), next = G.RANKS[r + 1], m = el("span", "meter proven"), i = el("i");
+      if (r) pc.classList.add("fav", "fav-" + r);
+      i.style.setProperty("--v", next ? (100 * (n - G.RANKS[r][0])) / (next[0] - G.RANKS[r][0]) : 100);
+      m.append(i); sq.append(pc); b.dataset.t = t; b.setAttribute("aria-pressed", t === type);
+      b.append(sq, el("b", "", name), el("small", "", `${G.RANKS[r][1]}, ${n}${next ? ` de ${next[0]}` : ""} de experiência`), m);
+      return b;
+    }));
+    $("cl-favnow").textContent = type ? `Sua peça favorita: ${PIECES.find((p) => p[0] === type)[1]}. Ela muda de visual nos seus tabuleiros de partida.` : "Escolha uma. Todas ganham experiência quando você joga, e a favorita mostra isso no tabuleiro.";
+  }
+  function cards() {
+    const mine = MC.profile.get().cards, all = [...W.CARDS, ...W.SAINTS], tell = (c) => {
+      const f = mine[c.id], box = $("cl-card");
+      box.replaceChildren(el("b", "", f ? c.name : "Carta ainda não encontrada"), el("p", "", f ? c.text : `${W.KINDS[c.kind][0]}. ${c.kind === "bencao" ? "Os campeões aparecem depois do 2º andar." : "Procure nos baús e nas lojas da Torre."}`));
+      if (f && c.kind === "estilo") box.append(el("p", "note", `Versões especiais: ${Object.entries(W.FOILS).map(([k, x]) => `${x.name} ${f.includes(k) ? "encontrada" : "falta"}`).join(", ")}.`));
+    };
+    $("cl-cardn").textContent = `${all.filter((c) => mine[c.id]).length} de ${all.length} cartas.`;
+    $("cl-cards").replaceChildren(...all.map((c) => {
+      const f = mine[c.id], b = button(`tcard album ${c.kind}${f ? "" : " missing"}${f && f.length ? " foil " + f[f.length - 1] : ""}`, "", () => tell(c));
+      b.append(MC.cardArt(c.id)); b.setAttribute("aria-label", f ? c.name : `Carta de ${W.KINDS[c.kind][0]}, não encontrada`);
+      return b;
+    }));
+  }
+  function foes() {
+    const mine = MC.profile.get().foes, met = (b) => mine[b.id] && mine[b.id].w + mine[b.id].d + mine[b.id].l, all = W.LIST.flatMap((t) => W.TOWERS[t].bots);
+    const tell = (b, t) => {
+      const f = mine[b.id], n = met(b), box = $("cl-foe"), told = W.story(b.id, mine), next = W.MET[told.length];
+      box.replaceChildren(el("b", "", n ? b.name : "Adversário desconhecido"), el("p", "", n ? b.bio : `Mora na ${W.TOWERS[t].name}.`));
+      if (!n) return;
+      box.append(el("p", "", `${many(f.w, "vitória", "vitórias")} sua${f.w === 1 ? "" : "s"}, ${many(f.l, "derrota", "derrotas")}, ${many(f.d, "empate", "empates")}.${f.l && b.how ? ` Você já sabe: ${b.how}.` : ""}`), ...told.map((x) => el("p", "story", x)));
+      if (next) box.append(el("p", "note", `${told.length ? "Mais" : "Vai contar"} algo depois de ${next} lutas. Vocês jogaram ${n}.`));
+    };
+    $("cl-foen").textContent = `${all.filter((b) => mine[b.id] && mine[b.id].w).length} vencidos, ${all.filter(met).length} conhecidos, de ${all.length}.`;
+    $("cl-foes").replaceChildren(...W.LIST.flatMap((t) => {
+      const row = el("div", "faces");
+      row.append(...W.TOWERS[t].bots.map((b, i) => { const n = met(b), x = button("face" + (n ? "" : " missing") + (i === 5 ? " boss" : ""), "", () => tell(b, t)); x.append(MC.botFace(b.id)); if (n && mine[b.id].w) x.append(MC.icon("check")); x.setAttribute("aria-label", n ? `${b.name}${mine[b.id].w ? ", vencido" : ""}` : `${i === 5 ? "Chefe" : "Adversário"} desconhecido da ${W.TOWERS[t].name}`); return x; }));
+      return [el("h3", "", W.TOWERS[t].name), row];
+    }));
+  }
+  MC.initCollection = async function () {
+    blows(); favourite(); cards(); foes();
+    $("cl-stars").textContent = `Estrelas de objetivos extras: ${MC.profile.get().stats.stars}.`;
+    try { await MC.library.load(); } catch (e) { $("cl-medaln").textContent = "Não foi possível carregar o Curso. Verifique a internet."; return; }
+    medals();
   };
 })(window.MC);
 
@@ -5222,7 +5677,7 @@
     $("pr-dot").className = "dot";
     $("pr-skip").hidden = true;
     const score = el("p", "bigscore");
-    score.append(el("b", "", `${right}/${X.list.length}`), pass ? "Aprovado." : `Ainda não: a aprovação pede ${K.needed(X.list.length, c)}. Estude os tópicos abaixo e tente de novo.`);
+    score.append(el("b", "", `${right}/${X.list.length}`), pass ? `Aprovado.${!had && K.list.includes(c) ? " Você ganhou a insígnia desta disciplina: ela está na Coleção." : ""}` : `Ainda não: a aprovação pede ${K.needed(X.list.length, c)}. Estude os tópicos abaixo e tente de novo.`);
     $("pr-result").replaceChildren(el("h2", "", "Resultado"), score,
       pass ? button("primary", next.label, next.go) : button("primary", "Tentar de novo", () => start()), button("", c.stage ? "Voltar ao curso" : c.free ? "Voltar à Faculdade" : "Voltar à disciplina", () => (c.stage ? MC.goTo("curso") : c.free ? MC.goTo("faculdade") : open(c))));
     if (closed) score.after(el("p", "", `Você concluiu a etapa "${stage.title}".${all ? " O diploma é seu." : ""}`));
@@ -6123,6 +6578,7 @@
     puzzles: { label: "Puzzles", init: () => MC.initPuzzles() },
     desafios: { label: "Desafios", init: () => MC.initChallenges() },
     pensar: { label: "Pensar", init: () => MC.initMind() }, // #pensar/<mode>
+    arena: { label: "Arena", init: () => MC.initArena() }, // #arena/<mode>
     reflexos: { label: "Reflexos", init: () => MC.initReflex() },
     treino: { label: "Partida", init: () => MC.initPlay() },
     torre: { label: "Torre", init: () => MC.initTower() },
@@ -6138,15 +6594,16 @@
     competencias: { label: "Competências", init: () => MC.initSkills() },
     competencia: { label: "Competência", under: "competencias", init: () => MC.initSkill() }, // #competencias/<id>
     caderno: { label: "Caderno", init: () => MC.initNotebook() },
+    colecao: { label: "Coleção", init: () => MC.initCollection() },
     diario: { label: "Diário", init: () => MC.initDiary() },
     privacidade: { label: "Privacidade", init() {} },
     perdida: { label: "Página não encontrada", under: "perdida", init() {} }, // any address that is not a screen
   };
   const PILLARS = [
     { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario", "faculdade"] },
-    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "pensar", "reflexos", "visao", "calculo", "lab"] },
+    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "pensar", "arena", "reflexos", "visao", "calculo", "lab"] },
     { id: "jogar", icon: "pawn", label: "Jogar", sections: ["treino", "torre", "campeonato", "analise", "revisao"] },
-    { id: "progresso", icon: "chart", label: "Progresso", sections: ["caderno", "competencias", "diagnostico", "perfil", "diario", "configuracoes"] },
+    { id: "progresso", icon: "chart", label: "Progresso", sections: ["caderno", "competencias", "diagnostico", "perfil", "colecao", "diario", "configuracoes"] },
   ];
 
   // a real link: opens in a new tab, and its address can be copied
@@ -6204,7 +6661,7 @@
     if (id === "competencias" && concept) return "competencia";
     if (id === "faculdade" && concept) return "leitura";
     if (id === "puzzles" && concept) return "puzzles"; // a puzzle sent by a friend
-    if (id === "pensar") return id;
+    if (id === "pensar" || id === "arena") return id;
     if (id === "relatorio" || id === "guiada") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
     return Object.hasOwn(SECTIONS, id) && !SECTIONS[id].under && !concept ? id : null;

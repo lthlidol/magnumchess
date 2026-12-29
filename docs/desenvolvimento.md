@@ -60,6 +60,9 @@ js/
       coach.js         adversários da Torre, máquina adaptável, selos e motivo dos erros, desafio de nível, finais com objetivo
       notebook.js      Caderno do Magno: defeitos, semana, tarefa, boletim, sessões e Raio-X
       tower.js         as dez Torres: adversários, chefes, pontos, cartas, loja, graus e Subida da Semana
+      tower-extra.js   Torre: baralhos, contrato, cartas especiais, bênçãos, objetivos extras, prêmios de pular a loja e histórias
+      golpes.js        Coleção: golpes de uma partida e experiência da peça favorita
+      arena.js         Arena: regras de xadrez para tabuleiro de qualquer tamanho, máquina, mini tabuleiros e horda
       tower-old.js     regras das duas Torres de antes, só para terminar subidas já começadas
       cup.js           Campeonato: ritmos, preparação, rodadas, classificação e uso do relógio
       habit.js         meta do dia, missões e o que se ganha
@@ -71,9 +74,9 @@ js/
   screens/             telas, nas mesmas áreas do menu
     home/              Início, tela de título (title.js) e primeira visita
     learn/             Estudar: aulas, curso (trilha em course-ui.js), lição (unit-ui.js) e sua balança (scale.js), Biblioteca, aberturas, glossário e Faculdade (college.js)
-    practice/          Praticar: puzzles, desafios, Pensar (mind.js), reflexos, visualização, cálculo e laboratório
+    practice/          Praticar: puzzles, desafios, Pensar (mind.js), Arena (arena.js), reflexos, visualização, cálculo e laboratório
     play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
-    progress/          Progresso: Caderno (notebook-ui.js), competências, diagnóstico, perfil e diário
+    progress/          Progresso: Caderno (notebook-ui.js), competências, diagnóstico, perfil, Coleção (collection.js) e diário
 data/
   library/             conceitos por módulo, exercícios, competências, curso.json e posicoes.json (geradas por tools/posicoes.js)
   college/             textos.json (textos e partidas da Faculdade) e problemas.json (gerado por tools/faculdade.js)
@@ -81,6 +84,7 @@ data/
   puzzles/             4831 puzzles do lichess (CC0) + 50 mates em 1 gerados; os novos são de uma amostra
                        da base pública com popularidade de 85 ou mais e 300 partidas ou mais, equilibrada por tema e rating
                        do-dia.json: só os mates em 1 da posição do dia (gerado por tools/juntar.js)
+                       salvar.json: posições de "Salve a posição" (achadas por tools/salvar.js com o Stockfish)
   magno/               falas.json: dicas por tela; vozes.json: a gravação de cada uma (gerado)
 assets/
   audio/magno/         gravações das dicas (geradas por tools/voz.py)
@@ -138,6 +142,8 @@ O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para 
 `maquina.js` confere os níveis da máquina adaptável, o campeonato e que nenhum adversário da Torre aparece fora dela.
 
 `torre.js` confere os 60 adversários, as 26 cartas, a loja, os graus e as regras dos chefes. Também refaz as 36 lutas de `lutas.json`, gravadas entre máquinas, e mede quanto cada conjunto de cartas rende: o melhor não pode passar de três vezes a pontuação sem cartas.
+
+`colecao.js` confere os golpes, a peça favorita, as regras e partidas inteiras dos mini tabuleiros, as ondas da horda e as posições de "Salve a posição".
 
 `caderno.js` confere as regras do Caderno, o backup dos dados novos, as posições de Pensar, as partidas e perguntas da Faculdade e a solução única de cada problema.
 

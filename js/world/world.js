@@ -355,6 +355,9 @@
     return svg;
   };
   MC.cardArt = (id) => drawing(MC.CARD_ART[id], "card-art", (c) => ({ "#": "--mg-ink", w: "--mg-lens", c: "--mg-scarf", a: "--kind", b: "--kind-2" })[c]);
+  MC.badge = (stage) => drawing(MC.BADGE, "badge-art", (c) => ({ "#": "--mg-ink", w: "--mg-lens", c: "--mg-scarf", a: `--st-${stage}`, b: `--st-${stage}-2` })[c]);
+  // the box of pieces of the trail, for other screens
+  MC.scenery = (name, cls) => { const { size, ...art } = MC.SCENE[name], svg = drawing(art, cls, (c) => ({ "#": "--mg-ink", a: "--mg-scarf", b: "--mp-now-2", c: "--mg-shade", w: "--mg-lens" })[c]); svg.setAttribute("viewBox", `0 0 ${size[0]} ${size[1]}`); return svg; };
   function drawing(parts, cls, color) {
     const svg = document.createElementNS(SVG, "svg");
     svg.setAttribute("viewBox", "0 0 16 16");

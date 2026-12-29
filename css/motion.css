@@ -153,3 +153,11 @@ html[data-motion="on"] .scale .land { animation: land .4s steps(6); }
 @keyframes land { 0% { transform: translateY(-40px); opacity: 0; } 60% { transform: scale(1.15, .8); } }
 html[data-motion="on"] :is(#li-think, #li-take) li { animation: comes .32s steps(6) backwards; animation-delay: calc(var(--i, 0) * .18s); }
 @keyframes comes { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+
+/* numbers of a great move */
+.count.warm b { animation: shake .16s steps(2) infinite; }
+.count.fire::before { animation: flames .3s steps(1) infinite; }
+@keyframes shake { 0%, 100% { translate: -1px 0; } 50% { translate: 2px -1px; } }
+@keyframes flames { 50% { transform: scaleX(-1); } }
+.hand .tcard.foil .card-art { animation: foil 1.2s steps(8) 2; }
+@keyframes foil { from { background-position: 0 0; } to { background-position: 68px 0; } }

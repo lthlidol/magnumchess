@@ -32,9 +32,13 @@
   function cleanClimb(r, t) {
     const T = MC.tower, int = (v, min, max) => Math.min(max, Math.max(min, Math.round(num(v, min)))), at = t === "semana" ? r.at : undefined, order = arr(r.order);
     if (!Number.isInteger(r.floor) || r.floor < 0 || r.floor >= T.FLOORS || [...order].sort().join() !== "0,1,2,3,4" || (t === "semana" && !T.LIST.includes(at))) return null;
-    const ids = (list, ...kinds) => arr(list).filter((id) => T.CARDS.some((c) => c.id === id && (!kinds.length || kinds.includes(c.kind)))), once = (list) => [...new Set(list)], offer = once(ids(r.offer)).slice(0, 3);
+    const ids = (list, ...kinds) => arr(list).filter((id) => T.CARDS.some((c) => c.id === id && (!kinds.length || kinds.includes(c.kind)))), once = (list) => [...new Set(list)], offer = once(ids(r.offer)).slice(0, 4);
+    const fresh = Object.hasOwn(T.DECKS, r.deck), deck = fresh ? r.deck : "livre", clauses = T.CLAUSES.map((c) => c.id).filter((c) => arr(r.clauses).includes(c)), saint = (id) => T.SAINTS.some((x) => x.id === id), idea = (k) => !!k && T.CARDS.some((c) => c.idea === k);
+    const styles = once(ids(r.cards, "estilo")), foils = mapObj(r.foils, (k, v) => styles.includes(k) && Object.hasOwn(T.FOILS, v), (v) => v), saints = once(arr(r.saints).filter(saint)).slice(0, 3);
     return { v: 2, t, ...(at ? { at } : {}), grade: int(r.grade, 1, T.GRADES.length), base: int(r.base, 50, 2000), seed: str(r.seed), order, floor: r.floor, fichas: int(r.fichas, 1, 3), score: num(r.score), coins: int(r.coins, 0, 999),
-      cards: once(ids(r.cards, "estilo")).slice(0, T.SLOTS), items: ids(r.items, "ajuda").slice(0, T.ITEMS),
+      deck, clauses, foils, bless: saint(r.bless) ? r.bless : "", saints: saints.length && !offer.length ? saints : null, boost: mapObj(r.boost, (k, v) => ["ritmo", "bau"].includes(k) && v === true, () => true),
+      box: offer.length && Array.isArray(r.box) ? r.box.filter((x) => x && (x.coins === 2 || idea(x.idea))).slice(0, 4).map((x) => (x.idea ? { idea: x.idea } : { coins: 2 })) : null,
+      cards: styles.slice(0, T.slots({ deck, cards: styles, foils })), items: ids(r.items, "ajuda").slice(0, T.ITEMS),
       studies: mapObj(r.studies, (k, v) => T.CARDS.some((c) => c.idea === k) && num(v) > 0, (v) => int(v, 1, 99)), marks: mapObj(r.marks, (k, v) => Object.hasOwn(T.MARKS, k) && ids([v], "reforco").length > 0, (v) => v),
       pacts: mapObj(r.pacts, (k, v) => ids([k], "pacto").length > 0 && num(v) > 0, (v) => int(v, 1, 3)), ...(r.pact === true ? { pact: true } : {}), vet: num(r.vet),
       offer: offer.length ? offer : null, shop: !offer.length && r.shop ? { list: once(ids(obj(r.shop).list)).slice(0, 3), rolls: int(obj(r.shop).rolls, 0, 99) } : null };
@@ -57,7 +61,7 @@
     return {
       name: typeof p.name === "string" ? p.name : "",
       settings: { theme: obj(p.settings).theme === "light" ? "light" : "dark", motion: typeof obj(p.settings).motion === "boolean" ? p.settings.motion : null,
-        ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)), mentor: obj(p.settings).mentor !== false, letter: obj(p.settings).letter === "leitura" ? "leitura" : "pixel", tv: obj(p.settings).tv === true,
+        ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)), mentor: obj(p.settings).mentor !== false, letter: obj(p.settings).letter === "leitura" ? "leitura" : "pixel", tv: obj(p.settings).tv === true, threats: typeof obj(p.settings).threats === "boolean" ? p.settings.threats : null,
         ...Object.fromEntries(Object.entries(MC.LOOKS).map(([k, list]) => [k, (list.find((x) => x.id === obj(p.settings)[k]) || list[0]).id])) },
       intro: p.intro && Number.isFinite(p.intro.at) ? { at: p.intro.at, exp: Object.keys(MC.coach.START).includes(p.intro.exp) ? p.intro.exp : "basico" } : null,
       goal: [20, 30, 60].includes(p.goal) ? p.goal : 30,
@@ -72,12 +76,15 @@
       pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, Object.fromEntries(["n", "w", "d", "l", "flag", "cups", "best"].map((k) => [k, Math.round(num(obj(obj(p.pace)[m])[k]))]))])),
       towerAt: [...MC.tower.LIST, "semana"].includes(p.towerAt) ? p.towerAt : "classica",
       best: mapObj(p.best, (k, v) => /^[a-z]+$/.test(k) && num(v) > 0, (v) => num(v)),
-      stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "think", "goals", "missions"].map((k) => [k, num(stats[k])])),
+      stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "think", "goals", "missions", "stars", "arena"].map((k) => [k, num(stats[k])])),
       lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),
       library: mapObj(p.library, (k, v) => /^[a-z0-9-]+$/.test(k) && num(obj(v).n) > 0, (v) => ({ ...score(v), ms: num(v.ms), last: num(v.last) })),
       libLog: arr(p.libLog).filter((e) => e && typeof e.ex === "string" && Number.isFinite(e.at)).slice(0, 200).map((e) => ({ at: e.at, ex: e.ex, ok: e.ok === true })),
       // absent in backups older than the competencies: then the profile rebuilds it from libLog
       ...(Array.isArray(p.evid) ? { evid: cleanAnswers(p.evid).slice(-2000) } : {}),
+      cards: mapObj(p.cards, (k) => [...MC.tower.CARDS, ...MC.tower.SAINTS].some((c) => c.id === k), (v) => [...new Set(arr(v))].filter((f) => Object.hasOwn(MC.tower.FOILS, f))),
+      moves: mapObj(p.moves, (k, v) => MC.golpes.LIST.some((g) => g.id === k) && num(obj(v).n) > 0 && isFen(obj(v).fen), (v) => ({ n: Math.round(num(v.n)), at: num(v.at), fen: v.fen, san: str(v.san, 10) })),
+      fav: { type: /^[pnbrqk]$/.test(obj(p.fav).type) ? p.fav.type : "", xp: mapObj(obj(p.fav).xp, (k, v) => /^[pnbrqk]$/.test(k) && num(v) > 0, (v) => Math.round(num(v))) },
       shows: mapObj(p.shows, (k, v) => /^[a-z]+$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(v), (v) => v),
       seen: mapObj(p.seen, (k, v) => v === true && /^[a-z0-9-]+$/.test(k), () => true),
       games: arr(p.games).filter((g) => g && Number.isFinite(g.at) && num(g.n) > 0).slice(0, 200).map((g) => ({ ...cleanWhere(g), at: g.at, flag: g.flag === true, ...cleanGame(g), ...Object.fromEntries(["n", "ms", "bad", "fast", "again"].map((k) => [k, num(g[k])])),

@@ -4,8 +4,8 @@
   const KEY = "mc_profile_v1";
   const DEFAULT = {
     name: "",
-    // motion: true/false = chosen, null = follow the system. Sound stays off until the player accepts it
-    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho", palette: "original", letter: "pixel", tv: false },
+    // motion: true/false = chosen, null = follow the system. threats: the same, null = on for beginners. Sound stays off until the player accepts it
+    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho", palette: "original", letter: "pixel", tv: false, threats: null },
     intro: null, // {at, exp}: first visit finished
     goal: 30, // XP wanted per day
     day: null, // {d: day, ...counters when it began}: what was done today is the difference
@@ -17,8 +17,8 @@
     cup: null, // campeonato going on or just finished (MC.cup.start)
     pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, { n: 0, w: 0, d: 0, l: 0, flag: 0, cups: 0, best: 0 }])), // games by time control: lost on time, campeonatos won, best place
     towerAt: "classica", // the one on the screen
-    best: {}, // records of Reflexos by mode
-    stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0, drills: 0, think: 0, goals: 0, missions: 0 }, // drills: Reflexos; think: Pensar and Faculdade
+    best: {}, // records by mode: Reflexos, and waves and wins of the Arena
+    stats: { puzzlesSolved: 0, puzzlesTried: 0, gamesReviewed: 0, gamesPlayed: 0, visSolved: 0, calcSolved: 0, drills: 0, think: 0, goals: 0, missions: 0, stars: 0, arena: 0 }, // stars: extra goals of the Torre; arena: positions saved, waves and mini boards won; drills: Reflexos; think: Pensar and Faculdade
     lessons: {}, // lesson id -> true when finished
     library: {}, // concept id -> {ok, n, ms, last}: answers that counted
     libLog: [], // {at, ex, ok}, newest first, up to 200
@@ -49,6 +49,9 @@
     backup: null, // {at, xp}: last backup downloaded
     diary: [], // {at: epochMs, text}, newest first
     diag: null, // {at, end, answers}: answers in the format of `evid`, end = 0 while unfinished. {at, areas} is the old 12-question test
+    cards: {}, // cards of the Torre already in the hand -> special versions seen: ["brilho"]
+    moves: {}, // blow landed in a real game (MC.golpes) -> {n, at, fen: after the first one, san}
+    fav: { type: "", xp: {} }, // favourite piece on the board, and what each kind has lived: {n: 40}
     shows: {}, // show of Magno that plays once a day -> last day
     habits: {}, // competency -> answers of the self-report, 0 to 2 or null
   };
@@ -188,7 +191,7 @@
     xp() {
       const s = data.stats;
       return Object.keys(data.lessons).length * 20 + s.puzzlesSolved * 10 + s.calcSolved * 15 +
-        s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30 + (s.drills + s.think) * 3 + s.goals * 25 + s.missions * 15 + Object.values(data.library).reduce((t, c) => t + c.ok * 5, 0);
+        s.visSolved * 5 + s.gamesPlayed * 10 + s.gamesReviewed * 30 + (s.drills + s.think) * 3 + s.goals * 25 + s.missions * 15 + (s.stars + s.arena) * 5 + Object.values(data.library).reduce((t, c) => t + c.ok * 5, 0);
     },
     level: (xp) => Math.floor(Math.sqrt(xp / 50)) + 1, // level L starts at 50·(L-1)² XP
     // another tab saved: its numbers are the good ones, and what this one kept in memory is old

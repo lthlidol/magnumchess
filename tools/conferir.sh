@@ -16,6 +16,7 @@ run professor node test/professor.js &
 run caderno node test/caderno.js &
 run maquina node test/maquina.js &
 run torre node test/torre.js &
+run colecao node test/colecao.js &
 run regressoes node test/regressoes.js &
 run biblioteca-rapido node test/biblioteca.js rapido &
 run explica-amostra node test/explica.js 0 8 &

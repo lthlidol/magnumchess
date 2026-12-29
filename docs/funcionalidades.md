@@ -54,6 +54,10 @@ Repetir até reconhecer sozinho.
 - **Contra o relógio:** opção em Desafios com 30 segundos a 2 minutos por exercício, conforme a dificuldade. Tempo esgotado conta como erro, e o resultado entra na nota de "Gestão de tempo".
 - **Treino por competência:** em Desafios, exercícios da competência escolhida na dificuldade em que você está.
 - **Pensar** (Praticar): Pense em voz alta (ameaça, dois candidatos, resposta esperada), Tem golpe ou não?, Qual é o plano?, Agora você ensina, Aula particular, Você de antes (erros de um mês ou mais), Converter e resistir, Lance do mestre e Meu repertório (até 5 linhas de cada cor, com revisão espaçada).
+- **Arena:** três treinos sob pressão, cada um com o seu recorde.
+  - **Salve a posição:** o adversário já ameaça algo. São três lances contra o Stockfish sem perder nada; se você perder, a tela mostra o lance que segurava. São 49 posições, escolhidas perto do seu nível.
+  - **Horda:** ondas de sete tipos (Cavalaria, Bispos, Infantaria, Torres, Mistura, Artilharia e Realeza), sem rei. Seu exército não se recompõe, e entre as ondas você escolhe um de dois reforços. A última peça de uma onda foge depois de seis lances sozinha, para ninguém ter de persegui-la.
+  - **Mini tabuleiros:** xadrez em 5×5 ou 6×6, em três forças. O peão anda uma casa e não há roque.
 - **Quanta certeza você tem?:** aparece em cerca de um terço dos exercícios, é opcional e não muda a nota.
 - **Reflexos:** cinco treinos curtos com recorde: Coordenadas, "Qual é a ameaça?", "Lance seguro?", Corrida (3 minutos) e Sem errar.
 - **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
@@ -74,6 +78,8 @@ Jogar com o Magno ao lado.
 - **Desafio do Magno:** cinco partidas para estimar a força, sem dica e sem voltar lance. O adversário muda conforme o resultado; depois de 30 lances seus o motor decide pela posição. O Elo parcial aparece desde a primeira partida. É uma estimativa, não um Elo oficial.
 - **Lance planejado:** na Partida e na Torre, durante a vez do adversário, faça o seu próximo lance; ele fica marcado e é jogado na sua vez. Se não for mais possível, é descartado e a tela avisa. Outro lance o substitui; Esc, ou um clique, cancela. Peão planejado até a última fileira vira dama. As casas oferecidas são as que a peça alcança agora, mais as diagonais do peão e as peças próprias que ela defende (arrastando até elas), sem opinião sobre o lance.
 
+- **Casas atacadas:** para iniciantes, um canto pontilhado marca as casas que o adversário ataca, na Partida e no grau I da Torre. A opção "Marcar as casas que o adversário ataca" liga ou desliga em qualquer nível. O leitor de tela diz "atacada". Não vale em desafio, campeonato nem na névoa.
+
 ## Torre
 
 Dez subidas com regras próprias.
@@ -81,6 +87,16 @@ Dez subidas com regras próprias.
 - **Torre:** dez torres de seis andares, com cinco adversários em ordem sorteada e um chefe. A força é o nível do jogador na máquina adaptável com -200, -100, 0, +75, +150 e +250, sem passar de 2000, e fica fixa durante a subida. Três torres começam abertas (todas, a partir do nível 1400) e cada topo abre mais uma. Empate não gasta ficha. A subida e a luta no meio ficam guardadas entre visitas. A tela mostra as torres no horizonte (escuras enquanto fechadas) e a escolhida como um prédio, com um adversário por janela; depois de uma vitória, a câmera sobe um andar.
 - **Adversários da Torre:** cada um lembra o retrospecto contra você. Só aparecem na Torre.
 - **Pontos da Torre:** (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador, e peça solta o zera. Golpes valem bônus em todas as torres. As metas são 500, 650, 800, 1000, 1300 e 1600.
+- **Baralhos iniciais:** Livre, Cavalaria, Finais, Mercador e Estudioso. Cada um dá uma vantagem e cobra algo.
+- **Contrato de dificuldade:** cinco cláusulas opcionais (metas, relógio, ajudas, força e fichas), cada uma com um peso. Cada ponto de peso dá 10% de placar a mais em cada luta, e cada dois, uma moeda por vitória. A Subida da Semana não tem baralho nem contrato, para ser igual para todos.
+- **Bênção dos campeões:** depois do 2º andar você escolhe uma entre três, que vale até o fim da subida.
+- **Cartas especiais:** estilos podem vir brilhantes (+10 pontos), prismáticos (+1 no multiplicador) ou leves (não ocupam espaço).
+- **Baú com suspense:** traz 1, 3 ou 5 prêmios. A carta é escolhida; os outros vêm juntos. Tocar pula a animação.
+- **Pular a loja:** quem não compra nem troca nada pode levar o prêmio que está escrito no botão.
+- **Objetivo extra:** um por luta, como vencer sem perder um bispo. Vale uma estrela e duas moedas, e o painel diz se ainda dá.
+- **Um lance de volta:** cada luta tem um retorno que não gasta carta.
+- **Placar quente:** os números tremem quando um lance vale um terço da meta e pegam fogo quando ele bate a meta sozinho; o texto também diz.
+- **Amizade:** cada adversário conta duas coisas de si, depois de duas e de cinco lutas.
 - **Chefes:** cada um muda uma regra: fundo embaralhado, relâmpago, rei no centro vence, terceiro xeque vence, névoa, dezesseis peões, corrida de peões, perder a dama perde, captura obrigatória (quem tem mais peças após 40 lances vence) e, na Coroa, um rodízio de três dessas regras a cada 10 lances. O relatório avisa quando a regra extra decidiu a luta. Na névoa, o leitor de tela diz quais casas estão escondidas, e o lance do adversário só aparece no fim.
 - **Cartas e loja:** 11 estilos (5 espaços), 6 estudos que sobem de nível, 3 reforços (um por peça), 3 pactos (um por subida, só no baú) e 3 ajudas (2 espaços). Bater a meta dá baú de três cartas; sem ela, duas. Moedas vêm da vitória, da meta, do chefe e do que foi guardado. A loja tem três ofertas, troca por 2 moedas (mais 1 a cada vez) e compra de volta pela metade. A cada lance que pontua, o placar conta a peça, cada carta na sua vez e o multiplicador, em até um segundo.
 - **Graus e medalhas:** do I ao V, cada grau soma força, relógio, menos fichas ou metas maiores. Chegar ao topo abre o seguinte. Bronze, prata e ouro saem com metade, a soma e uma vez e meia a soma das metas.
@@ -118,6 +134,11 @@ Ver onde você está e o que falta.
 - **Competências:** as 15 habilidades do xadrez em quatro níveis, com nota de 0 a 100, etapas (Aprender, Reconhecer, Aplicar, Dominar), gráfico de evolução, metas e a próxima atividade com o motivo dela. Em "Gestão de tempo" e "Psicologia" a nota mede decisões em exercícios, não o seu comportamento nas partidas nem o seu estado emocional. Ao lado da nota aparecem fatos das suas partidas analisadas (tempo médio, erros apressados, erros em sequência), que não entram nela.
 - **Diagnóstico:** cerca de 40 perguntas em 4 blocos medem as competências. A dificuldade se ajusta às respostas, dá para parar e continuar outro dia, e no fim saem pontos fortes, pontos a melhorar e por onde começar. Os hábitos de tempo e emoções entram como autoavaliação, sem mudar a nota.
 - **Meu progresso:** nível, sequência de dias, calendário com os dias de estudo e as folgas usadas, fraquezas por tema, Elo de treino (estimativa pelos exercícios, não é Elo oficial) e 20 conquistas, cada uma com o seu ícone e o quanto falta. Onde ainda não há nada feito, aparece um convite em vez de zeros.
+- **Coleção:** o que se ganha jogando; o que falta aparece como sombra.
+  - **Insígnias:** uma por prova de disciplina aprovada, 16 no total.
+  - **Enciclopédia de golpes:** 12 golpes, de garfo a mate abafado, que entram quando você acerta numa partida de verdade, com a posição da primeira vez. Uma peça entregue de graça não conta como golpe.
+  - **Peça favorita:** todas ganham experiência (lance 1, xeque 2, captura 3, mate 10). A favorita muda de visual no tabuleiro com 60, 200 e 500 pontos.
+  - **Cartas e adversários da Torre:** as 26 cartas, as 5 bênçãos, as versões especiais e os 60 adversários, com retrospecto e história.
 - **Diário:** anotações de estudo.
 - **Configurações:** nome, meta, tema, animações, som, aparência, backup e apagar dados.
 

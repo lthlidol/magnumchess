@@ -80,7 +80,7 @@
     const moves = P.game.history();
     if (P.over || (!moves.length && !P.pace)) return MC.keep.drop("play");
     MC.keep.set("play", { savedAt: Date.now(), at: P.at, start: P.start, moves, human: P.human, bot: P.bot ? P.bot.id : "stockfish", level: P.bot ? P.bot.r : 0, helped: P.helped, foe: P.bot ? P.bot.name : "Stockfish", mine: myMoves(), coach: P.coach,
-      test: P.test, goal: P.goal && P.goal.id, lesson: P.lesson, tower: P.tower, floor: P.tower ? MC.towerRun(P.tower).floor : 0, pace: P.pace, fight: P.fight, undo: P.saved, counted: P.counted, met: P.met,
+      test: P.test, goal: P.goal && P.goal.id, lesson: P.lesson, tower: P.tower, floor: P.tower ? MC.towerRun(P.tower).floor : 0, pace: P.pace, fight: P.fight, undo: P.saved, counted: P.counted, met: P.met, lived: P.lived,
       clockOn: P.clockOn, time: P.time, inc: P.inc, total: P.total, spent: P.spent, skill: $("p-skill").value, style: $("p-style").value });
   }
   const versus = (name) => `Contra ${name === "Máquina" ? "a Máquina" : name}`;
@@ -137,7 +137,9 @@
     P.paused = false;
     $("p-resume").hidden = true;
     keep();
-    P.board.pre = null;
+    P.board.pre = P.board.danger = null;
+    P.board.render();
+    if (P.tower) $("p-back").textContent = "";
     P.thinking = P.wait = false;
     P.res = res;
     renderClocks();
@@ -149,16 +151,17 @@
     else MC.effects.scene(kind, P.goal ? (res ? "Objetivo cumprido" : "Ainda não foi") : { win: "Vitória", lose: "Derrota", draw: "Empate" }[kind], P.goal ? P.goal.name : text);
     $("p-analyze").disabled = false;
     const adapted = !P.met && myMoves() >= 3 ? adapt(res) : "";
+    if (real() && !P.lived && myMoves() >= 3) lived();
     if (!P.goal && myMoves() >= 3) P.met = true; // a goal is marked below, when it is reached
     if (!P.goal && myMoves() >= 5 && !strange()) MC.effects.after(() => { if (P.at === at && P.over) notice(); });
     if (P.tower) {
       count();
       P.run = MC.towerRun(P.tower);
-      const spots = MC.tower.track(P.start, P.game.history({ verbose: true }), P.human);
+      const past = P.game.history({ verbose: true }), spots = MC.tower.track(P.start, past, P.human), aim = MC.tower.aim(P.run), star = res === 1 && MC.tower.aimMet(aim, past, P.human);
       P.board.render(); // the fog lifts
       renderSheet();
-      const said = MC.towerEnd(res, P.fight, myMoves(), P.tower, Object.keys(spots).filter((k) => spots[k]));
-      return tellEnd(said.text, [...said.actions, ["Analisar partida", analyzeGame]]);
+      const said = MC.towerEnd(res, P.fight, myMoves(), P.tower, Object.keys(spots).filter((k) => spots[k]), star);
+      return tellEnd(`${said.text}${star ? ` Objetivo extra cumprido: você ganhou uma estrela.` : ""}`, [...said.actions, ["Analisar partida", analyzeGame]]);
     }
     if (P.test) return scored(res);
     if (P.pace) {
@@ -174,6 +177,21 @@
     }
     count();
     tellEnd((res === 1 ? "Boa vitória." : res === 0 ? "Vamos ver onde a partida virou?" : "") + adapted, [["Analisar partida", analyzeGame], ["Nova partida", start]]);
+  }
+  // a real game: from the beginning, against someone. Exercises and set positions do not enter the Coleção
+  const real = () => !P.goal && !P.lesson;
+  // what the game leaves: blows landed, and the life of the pieces. Told only now, to be no hint during it
+  function lived() {
+    P.lived = true;
+    const moves = P.game.history({ verbose: true }), g = new Chess(P.start), news = [];
+    for (const m of moves) {
+      const before = g.fen(), mv = g.move({ from: m.from, to: m.to, promotion: m.promotion });
+      if (!mv) break;
+      if (mv.color === P.human) news.push(...MC.golpes.keep(MC.golpes.seen(before, mv), g.fen(), mv.san));
+    }
+    const rose = MC.golpes.grow(moves, P.human);
+    if (rose) MC.toast(`Sua peça favorita subiu: agora é ${rose}.`);
+    else if (news.length) MC.toast(`${news.length > 1 ? "Golpes novos" : "Golpe novo"} na Coleção: ${news.join(", ")}.`);
   }
   // the Torre remembers each opponent; a free game against the machine moves its level. Returns what Magno adds about it
   function adapt(res) {
@@ -198,8 +216,12 @@
     MC.sheet($("p-sheet"), sans, { start: P.start, ply: sans.length, marks });
   }
 
+  // squares the opponent attacks, marked for beginners: free games and exercises, and the first degree of the Torre
+  const wants = () => { const p = MC.profile.get(), t = p.settings.threats; return t === null ? MC.coach.level(p) < 500 : t; };
+  const risk = () => !P.over && !P.test && !P.pace && !foggy() && wants() && (!P.tower || (!MC.tower.old(MC.towerRun(P.tower)) && MC.towerRun(P.tower).grade === 1));
   // draws the position; false when the game is over
   function refresh() {
+    P.board.danger = risk() ? new Set(MC.attacked(P.game.fen(), P.human === "w" ? "b" : "w")) : null;
     P.board.setHanging(P.test || P.pace || foggy() ? [] : MC.hangingSquares(P.game.fen()));
     P.board.render();
     renderClocks();
@@ -392,7 +414,7 @@
     stopTimer();
     $("p-resume").hidden = $("p-ends").hidden = true;
     $("p-ctrl").hidden = false;
-    Object.assign(P, { over: false, counted: false, met: false, thinking: false, wait: false, res: null, spent: [], flagged: false, helped: !!(kept && kept.helped), test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
+    Object.assign(P, { over: false, counted: false, met: false, lived: false, thinking: false, wait: false, res: null, spent: [], flagged: false, helped: !!(kept && kept.helped), test, goal, lesson, tower, pace, warned: false, saved: null, paused: false });
     const cup = pace && pace.cup && MC.profile.get().cup;
     const run = tower && MC.towerRun(tower), rule = tower && run && MC.tower.rule(run);
     if (kept && ((tower && (!run || run.floor !== kept.floor)) || (pace && pace.cup && !cup))) throw new Error("gone");
@@ -420,7 +442,7 @@
     P.inc = pace ? 0 : clock ? clock[1] * 1000 : Math.max(0, Math.min(60, +$("p-clockinc").value || 0)) * 1000;
     P.total = mins * 60000;
     P.time = { w: P.total, b: P.total };
-    if (kept) Object.assign(P, { human: kept.human, coach: kept.coach, clockOn: kept.clockOn, inc: kept.inc, total: kept.total, time: { ...kept.time }, counted: kept.counted, met: !!kept.met, saved: kept.undo, spent: kept.spent.map((x) => x ?? undefined) });
+    if (kept) Object.assign(P, { human: kept.human, coach: kept.coach, clockOn: kept.clockOn, inc: kept.inc, total: kept.total, time: { ...kept.time }, counted: kept.counted, met: !!kept.met, lived: !!kept.lived, saved: kept.undo, spent: kept.spent.map((x) => x ?? undefined) });
     if (cup) MC.profile.set("cup.live", true);
     P.board.flip = P.human === "b";
     P.board.sel = P.board.pre = null;
@@ -474,9 +496,10 @@
   function undo() {
     if ((P.thinking && !P.wait) || P.test || P.pace || timeUp() || !P.game.history().length) return;
     if (P.tower) {
-      if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(P.tower), "volta")) return;
-      MC.saveTowerRun(MC.tower.spend(MC.towerRun(P.tower), "volta"), P.tower);
-      P.fight = P.saved.fight;
+      if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(P.tower), "volta", P.fight)) return;
+      const free = P.fight.back > 0; // one in each fight costs nothing
+      if (!free) MC.saveTowerRun(MC.tower.spend(MC.towerRun(P.tower), "volta"), P.tower);
+      P.fight = { ...P.saved.fight, ...(free ? { back: 0 } : {}) };
       P.saved = null;
       MC.sound.fx("card");
     }
@@ -562,7 +585,7 @@
   // ---- Torre: a fight of the climb, with score and life bars ----
   MC.startTower = function () {
     const run = MC.towerRun(), tower = MC.profile.get().towerAt;
-    if (!run || run.offer) return MC.goTo("torre");
+    if (!run || run.offer || run.saints) return MC.goTo("torre");
     if (P.tower === tower && !P.over && P.game.history().length) MC.goTo("treino"); // back to the fight that is going on
     else enter({ tower });
   };
@@ -591,7 +614,11 @@
     $("p-state").textContent = P.rule ? MC.tower.state(P.rule, P.game, P.human) : "";
     deck(run);
     $("p-mult").textContent = `×${MC.tower.mult(run, P.fight)}`;
-    $("p-undo").disabled = !MC.tower.canHelp(run, "volta");
+    $("p-undo").disabled = P.over || !P.saved || !MC.tower.canHelp(run, "volta", P.fight);
+    const aim = MC.tower.aim(run), past = aim && P.game.history({ verbose: true }), state = aim && MC.tower.aimState(aim, past, P.human);
+    $("p-aim").hidden = !aim;
+    if (aim) { $("p-aim").className = "aim " + state; $("p-aim").replaceChildren(MC.icon(state === "perdido" ? "close" : "star"), `Objetivo extra: ${aim.text}${state ? ` ${state === "feito" ? "Feito, falta vencer." : "Não dá mais."}` : ""}`); }
+    $("p-back").textContent = !P.over && P.fight.back > 0 ? "Você pode desfazer um lance nesta luta, sem gastar carta." : "";
     $("p-hint").disabled = !MC.tower.canHelp(run, "olho") && !(P.hint && P.hint.fen === P.game.fen());
   }
   // the cards of the climb, beside the board
@@ -600,7 +627,7 @@
     $("p-deck").hidden = !list.length;
     $("p-deck").replaceChildren(...list.map((d) => {
       const c = MC.towerCard(d, run), b = document.createElement("button"), n = d.n > 1 ? document.createElement("i") : "";
-      b.className = "tcard mini-card " + c.kind;
+      b.className = "tcard mini-card " + c.kind + (d.foil ? " foil " + d.foil : "");
       b.setAttribute("aria-label", `${c.name}${c.more ? ", " + c.more : ""}`);
       b.title = c.name;
       if (n) n.textContent = d.n;
@@ -616,13 +643,14 @@
     P.fight = r.f;
     const goal = MC.tower.goal(run), met = goal && !P.reached && r.f.points >= goal, { at } = P;
     if (met) P.reached = true;
-    $("p-source").textContent = r.text || (r.broke ? "Peça solta: o multiplicador voltou a ×1." : "");
+    const alone = !!goal && r.gain >= goal; // one move worth the whole goal
+    $("p-source").textContent = (r.text && alone ? r.text + ". Este lance bateu a meta sozinho." : r.text) || (r.broke ? "Peça solta: o multiplicador voltou a ×1." : "");
     // the score counts piece, cards and multiplier in turn; a touch ends it
     setTimeout(() => MC.effects.count($("p-count"), r.steps, r.gain, (id) => $("p-deck").querySelector(`[data-card="${id}"]`), () => {
       if (P.at !== at || P.over) return;
       if (r.up) MC.sound.fx("combo");
-      if (met || r.up) callout(met ? "Meta!" : `Combo ×${MC.tower.mult(run, r.f)}`);
-    }));
+      if (met || r.up || alone) callout(alone ? "Pegou fogo!" : met ? "Meta!" : `Combo ×${MC.tower.mult(run, r.f)}`);
+    }, goal));
   }
 
   // one touch: a free game against someone of the same strength, without interruptions. An unfinished game comes first
@@ -656,6 +684,7 @@
 
   MC.initPlay = function () {
     $("p-music").checked = MC.profile.get().settings.music;
+    $("p-threats").checked = wants();
     const next = P.next, old = !P.board && MC.savedGame(); // only what an earlier visit to the page left
     P.next = null;
     if (!P.board) setup();
@@ -689,12 +718,14 @@
       me: () => P.human,
       premove: () => (!P.over && P.game.turn() !== P.human ? P.human : null),
       heavy: () => P.tower,
+      dear: (t, c) => (c === P.human ? MC.golpes.look(t) : ""),
       fog: () => (foggy() ? MC.tower.seen(P.game.fen(), P.human) : null),
     });
     $("p-skillVal").textContent = $("p-skill").value;
     $("p-skill").addEventListener("input", () => ($("p-skillVal").textContent = $("p-skill").value));
     ["p-preset", "p-bot", "p-clockon"].forEach((id) => ($(id).onchange = showSetup));
     $("p-coach").onchange = () => { if (!P.test && !P.goal) P.coach = $("p-coach").checked; };
+    $("p-threats").onchange = () => { MC.profile.set("settings.threats", $("p-threats").checked); if (P.board.shownFen) { P.board.danger = risk() ? new Set(MC.attacked(P.game.fen(), P.human === "w" ? "b" : "w")) : null; P.board.render(); } };
     $("p-music").onchange = () => { MC.profile.set("settings.music", $("p-music").checked); MC.sound.apply(); };
     $("p-start").onclick = $("p-other").onclick = start;
     document.addEventListener("visibilitychange", () => { if (document.hidden) keep(); }); // the clock of this turn

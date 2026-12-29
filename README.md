@@ -30,9 +30,9 @@ Na primeira visita do dia, o site abre como um jogo:
 | | Área | O que há nela |
 | :---: | --- | --- |
 | <img src="docs/img/icones/estudar.svg" width="40" alt=""> | [**Estudar**](#estudar) | Curso em trilha, Aulas, Biblioteca, Aberturas, Glossário e Faculdade |
-| <img src="docs/img/icones/praticar.svg" width="40" alt=""> | [**Praticar**](#praticar) | Puzzles, Desafios, Pensar, Reflexos, Visualização, Cálculo e Laboratório |
+| <img src="docs/img/icones/praticar.svg" width="40" alt=""> | [**Praticar**](#praticar) | Puzzles, Desafios, Pensar, Arena, Reflexos, Visualização, Cálculo e Laboratório |
 | <img src="docs/img/icones/jogar.svg" width="40" alt=""> | [**Jogar**](#jogar) | Partida com professor, Torre, Campeonato, Análise e Revisão das suas partidas |
-| <img src="docs/img/icones/progresso.svg" width="40" alt=""> | [**Progresso**](#progresso) | Caderno do Magno, 15 competências, Diagnóstico, conquistas e Diário |
+| <img src="docs/img/icones/progresso.svg" width="40" alt=""> | [**Progresso**](#progresso) | Caderno do Magno, 15 competências, Diagnóstico, conquistas, Coleção e Diário |
 
 Está começando? Abra o Curso e siga o disco marcado. Já joga? Faça a prova de uma etapa, ou deixe o Raio-X ler as suas partidas e dizer por onde entrar.
 
@@ -89,10 +89,13 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 | **Puzzles** | 4881 no próprio site, em 20 temas, perto do seu nível. O que você erra volta em outro dia, uma vez com as cores trocadas |
 | **Desafios** | 20 tipos de exercício, com ou sem relógio, e posições em cinco etapas, da visão ao plano |
 | **Pensar** | Nove treinos do jeito de pensar, e não só da resposta |
+| **Arena** | Salve a posição (três lances sem perder nada), Horda (ondas de peças variadas) e mini tabuleiros de 5×5 e 6×6 |
 | **Reflexos** | Cinco treinos curtos com recorde: coordenadas, ameaças, lances seguros, corrida e sem errar |
 | **Visualização** | Imagine de 1 a 8 lances sem o tabuleiro se mexer |
 | **Cálculo** | Resolva a linha inteira com o tabuleiro parado |
 | **Laboratório** | Monte posições, mude um detalhe e veja o efeito, ou crie um problema de mate |
+
+![Horda, na Arena: uma onda de peças variadas chega ao tabuleiro](docs/img/arena.png)
 
 ![Pensar: o treino pergunta o que o adversário ameaça antes de pedir o lance](docs/img/pensar.png)
 
@@ -138,6 +141,10 @@ Capturas e golpes valem pontos, e o multiplicador cresce com lances que não dei
 <p align="center"><img src="docs/img/cartas.png" width="560" alt="Baú com três cartas: Cavalaria, Estudo: garfo e Rei exposto"></p>
 
 - **26 cartas:** estilos (o seu jeito de jogar), estudos (sobem de nível e levam à Biblioteca), reforços (marcam uma peça até o fim da subida), pactos (dão muito e cobram caro) e ajudas.
+- **Baralho inicial e contrato:** comece com um de cinco baralhos e escolha o que piora em troca de mais placar e moedas.
+- **Bênção dos campeões:** depois do 2º andar, Tal, Petrosian, Capablanca, Morphy ou Nimzowitsch ajuda até o fim da subida.
+- **Baú com suspense:** pode ter 1, 3 ou 5 prêmios, e algumas cartas vêm em versão especial. Quem pula a loja leva um prêmio à vista.
+- **Em cada luta:** um objetivo extra que vale estrela e um lance de volta sem gastar carta. Os adversários contam a história deles aos poucos.
 - **Cinco graus** de dificuldade e medalhas por pontuação. Chegar ao topo libera peças, tabuleiros e fundos.
 - **Subida da Semana:** os mesmos adversários, baús e lojas para todo mundo, com um cartão para guardar ou mostrar.
 - **Perder** gasta uma ficha, nunca as cartas.
@@ -196,6 +203,7 @@ Prepara para jogar com relógio em três ritmos: **Normal** (10 ou 5 minutos), *
 - **Competências:** 15 habilidades com nota de 0 a 100, estimada ou comprovada, e a próxima atividade com o motivo dela. [Como a nota é calculada](docs/competencias.md).
 - **Diagnóstico:** cerca de 40 perguntas dizem os pontos fortes, os que faltam e por onde começar.
 - **Meu progresso:** calendário de estudo, acertos de primeira, erros a recuperar e 20 conquistas.
+- **Coleção:** uma insígnia por disciplina aprovada, 12 golpes acertados em partidas de verdade, as cartas, os 60 adversários e a sua peça favorita, que ganha experiência e muda de visual. O que falta aparece como sombra.
 - **Sequência que perdoa:** a cada cinco dias você ganha uma folga, usada sozinha quando um dia passa em branco. Se a sequência quebrar mesmo assim, três lições no mesmo dia a trazem de volta, uma vez a cada 30 dias.
 - **Desafio do mês:** 15 dias de estudo no mês. O primeiro vencido abre o tabuleiro Cobre.
 - **Desafiar um amigo:** mande o link do puzzle que está no tabuleiro. Ele não leva nome nem resultado.

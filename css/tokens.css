@@ -115,6 +115,9 @@
   --cd-estudo: #7fe0a0; --cd-estudo-2: #3f9a68;
   --cd-reforco: #ffa84a; --cd-reforco-2: #d9702c;
   --cd-pacto: #cf9bff; --cd-pacto-2: #8a52cc;
+  --cd-bencao: #ffd24a; --cd-bencao-2: #c98420;
+  /* medals of the Curso, one colour for each stage, with --mg-ink on top */
+  --st-1: #6cb86a; --st-1-2: #3f9a55; --st-2: #e8923e; --st-2-2: #c0642c; --st-3: #ff7a5c; --st-3-2: #d1495b; --st-4: #a99be0; --st-4-2: #7a6bc0;
   --crt: rgba(5, 8, 25, .1);      /* lines of an old screen, over the Torre */
   --tv: rgba(5, 8, 25, .28);     /* dark corners of an old TV */
   --shine: rgba(255, 246, 216, .3);
