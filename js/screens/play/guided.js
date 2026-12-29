@@ -59,7 +59,9 @@
   function judge() {
     const m = move(), bad = weak(m) || (m.color === G.d.human && BAD.includes(m.label)), cls = SLIP.includes(m.label) ? "warn" : bad ? "err" : "ok", mv = G.d.verbose[G.ply - 1];
     tint(mv, cls);
-    G.board.el.querySelector(`[data-sq="${mv.to}"]`).append(MC.moveBadge(m.label));
+    const mark = MC.moveBadge(m.label);
+    G.board.el.querySelector(`[data-sq="${mv.to}"]`).append(mark);
+    MC.effects.stamp(mark, m.label);
     if (BAD.includes(m.label) && m.label !== "chance" && G.d.best[G.ply]) { G.board.setArrow(G.d.best[G.ply]); G.board.svg.classList.add("threat"); } // the answer that punishes it
     const lost = Math.round(100 * m.drop);
     foot(cls, [MC.moveBadge(m.label), `${m.san}: ${L[m.label].name.toLowerCase()}`], bad && lost >= 1 ? `Sua chance de vencer caiu ${lost} ${lost === 1 ? "ponto" : "pontos"}.` : "");

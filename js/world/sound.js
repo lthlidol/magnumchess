@@ -247,6 +247,12 @@
     climb: [[45, 52, 57, 60, 64, 69], .08, { type: "square", vol: .07, dur: .16, low: 2400 }],
     glint: [[93, 105, 100], .06, { type: "triangle", vol: .05, dur: .4 }],
     card: [[76, 83], .07, { type: "square", vol: .06, dur: .2, low: 3000 }],
+    great: [[72, 76, 79, 84], .05, { type: "square", vol: .05, dur: .14, low: 3000 }], // brilhante, ótimo, melhor
+    good: [[69, 76], .06, { type: "triangle", vol: .12, dur: .16 }], // excelente, bom
+    slip: [[64, 58], .08, { type: "triangle", vol: .12, dur: .18, low: 900 }], // imprecisão, chance perdida
+    miss: [[55, 50, 46], .1, { type: "square", vol: .07, dur: .2, low: 700 }], // erro
+    blunder: [[36, 30], .14, { type: "sawtooth", vol: .2, dur: .5, low: 500 }], // capivarada: a peça cai
+    note: [[81, 88], .07, { type: "triangle", vol: .1, dur: .18 }], // algo foi anotado
   };
 
   let played = 0; // when the last effect started

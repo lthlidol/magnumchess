@@ -1114,3 +1114,6 @@ html[data-theme] .tally > .count.fire :is(b, span) { color: var(--mg-scarf); }
 .faces .face .bot-face { width: 100%; height: 100%; } .faces .face.boss { border-color: var(--accent); }
 .faces .face > .icon { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; padding: 2px; background: var(--mg-ink); color: var(--mg-scarf); }
 .about-it { display: grid; gap: var(--s2); min-height: 84px; padding: var(--s3); background: var(--bg); }
+
+.note-pop { display: inline-flex; align-items: center; justify-self: start; width: max-content; max-width: 100%; gap: var(--s2); padding: var(--s1) var(--s3); background: var(--mg-ink); color: var(--mg-lens); font: 700 var(--fs-small)/1.3 var(--font-ui); text-align: left; }
+.note-pop:hover:not(:disabled), .note-pop:focus-visible { background: var(--mg-shade); }

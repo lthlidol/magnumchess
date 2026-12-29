@@ -248,8 +248,38 @@
     });
   }
 
+  // the sound of each mark of the report; "livro" (book move) stays silent
+  const STAMP = { brilhante: "great", otimo: "great", melhor: "great", excelente: "good", bom: "good", imprecisao: "slip", chance: "slip", erro: "miss", capivarada: "blunder" };
+  let stamped = 0; // when the last mark sounded: going through moves quickly, the sound does not pile up
   MC.effects = {
-    plan, after, party, show, boss, count, chest,
+    plan, after, party, show, boss, count, chest, STAMP,
+    // the mark of a move hits its square: too big, then it settles. label = the name of the mark
+    stamp(node, label) {
+      const name = STAMP[label];
+      if (!node || !name) return;
+      if (performance.now() - stamped > 350) MC.sound.fx(name);
+      stamped = performance.now();
+      if (still()) return;
+      node.classList.remove("stamp"); void node.offsetWidth; node.classList.add("stamp");
+    },
+    // the lines of a report fall one after the other; each part of it (a list, a title, a paragraph) plays one card sound
+    cascade(box) {
+      let part = 0;
+      for (const block of [...box.children]) {
+        const rows = block.matches("dl, ul") ? [...block.children] : [block];
+        rows.forEach((r, i) => { r.classList.add("fall"); r.style.setProperty("--d", part * 250 + i * 90 + "ms"); });
+        MC.sound.fx("card", part * .25);
+        part++;
+      }
+    },
+    // a message that stays on screen: it pops in, and the sound says that something was saved
+    note(node, text) {
+      node.textContent = text;
+      node.hidden = false;
+      MC.sound.fx("note");
+      if (still()) return;
+      node.classList.remove("pop"); void node.offsetWidth; node.classList.add("pop");
+    },
     // called by every drawing of a board; one look per frame, when all is drawn
     watch(board) { board.frame = board.frame || requestAnimationFrame(() => { board.frame = 0; play(board); }); },
     // a right or a wrong answer, on the board where it was given
