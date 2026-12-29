@@ -284,7 +284,8 @@
     start: new Chess().fen(), // where the moves begin; a loaded FEN changes it
     moves: [],
     ply: 0,
-    prev: null, // {evalWhite, bestUci, turn} of the position before the last move
+    prev: null, // {evalWhite, bestUci, turn, fen} of the position on the board; null while the engine did not finish it
+    asked: 0, // counts the positions sent to the engine
     board: null,
   };
 
@@ -315,23 +316,24 @@
     $("a-dot").className = "dot busy";
 
     const fen = A.game.fen();
-    const turnNow = A.game.turn();
+    const turnNow = A.game.turn(), prev = A.prev, asked = ++A.asked;
+    A.prev = null;
     const res = await MC.engine.analyze(fen, {
       movetime: Math.max(100, Math.min(5000, +$("a-movetime").value || 600)),
       multipv: Math.max(1, Math.min(5, +$("a-multipv").value || 2)),
     });
-    if (res.superseded) return;
+    if (res.superseded || asked !== A.asked) return; // another move came: a search stopped halfway still answers
     const newEvalWhite = MC.toWhiteCp(res.top, turnNow);
 
     // feedback on the move just played
-    if (playedMove && A.prev) {
+    if (playedMove && prev) {
       const s = playedMove.color;
       const toMover = (w) => (s === "w" ? w : -w);
       const playedUci = playedMove.from + playedMove.to + (playedMove.promotion || "");
-      const isBest = A.prev.bestUci === playedUci;
-      const cl = MC.classify(toMover(A.prev.evalWhite), toMover(newEvalWhite), isBest);
+      const isBest = prev.bestUci === playedUci;
+      const cl = MC.classify(toMover(prev.evalWhite), toMover(newEvalWhite), isBest);
       let txt = cl.label;
-      if (!isBest && A.prev.bestUci) txt += ". Melhor era " + MC.sanOf(A.prev.fen, A.prev.bestUci);
+      if (!isBest && prev.bestUci) txt += ". Melhor era " + MC.sanOf(prev.fen, prev.bestUci);
       const fb = $("a-feedback");
       fb.textContent = txt;
       fb.className = "feedback " + cl.cls;
@@ -361,7 +363,7 @@
     const all = w.map((t) => "Brancas: " + t).concat(b.map((t) => "Pretas: " + t));
     $("a-tips").replaceChildren(...all.map((t) => Object.assign(document.createElement("li"), { textContent: t })));
   }
-  function goPly(ply) { A.ply = ply; rebuild(); A.prev = null; afterChange(null); }
+  function goPly(ply) { A.ply = ply; rebuild(); afterChange(null); }
   function loadGame(start, moves) { A.start = start; A.moves = moves; goPly(moves.length); }
   const clearInvalid = () => ["a-fenIn", "a-pgnIn"].forEach((f) => MC.fieldError($(f)));
   function updateNav() {
@@ -374,6 +376,7 @@
     A.board = new MC.Board($("a-board"), $("a-arrowLayer"), {
       getGame: () => A.game,
       onMove: (f, t, p) => tryMove(f, t, p),
+      choosePromo: true,
     });
     A.board.render();
     showOpening();
@@ -5487,7 +5490,7 @@
   MC.initUnit = async function () {
     const id = location.hash.split("/")[1];
     if (!U.board) {
-      U.board = new MC.Board($("li-board"), $("li-arrowLayer"), { getGame: () => new Chess(), interactive: false });
+      U.board = new MC.Board($("li-board"), $("li-arrowLayer"), { getGame: () => new Chess(), interactive: false, choosePromo: true });
       U.scale = MC.scale($("li-scale"));
       U.ex = MC.exercisePlayer("li", U.board, answered);
       U.ex.onMiss = wrong;

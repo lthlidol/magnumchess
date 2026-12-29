@@ -594,7 +594,11 @@ html[data-theme="light"] .count b { color: var(--primary); }
   .skill { grid-template-columns: minmax(0, 1fr) auto; }
   .skill .meter { grid-row: 2; grid-column: 1 / -1; }
 }
-@media (max-width: 360px) { .logo { font-size: 0; } .ctrl button { font-size: 13px; } }
+@media (max-width: 360px) {
+  .logo { font-size: 0; }
+  .ctrl { gap: var(--s1); }
+  .ctrl button { padding: var(--s1) 0; font-size: 13px; }
+}
 
 /* Início: two doors. Faculdade, Pensar and Caderno */
 .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s3); width: 100%; }
@@ -884,6 +888,7 @@ body:has(#tab-guiada.on), body:has(#tab-guiada.on) main { padding-bottom: 0; }
 .trilha { display: grid; gap: var(--s4); min-width: 0; }
 .trilha-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .trilha-top select { width: auto; min-height: 44px; }
+@media (max-width: 360px) { .trilha-top { gap: var(--s1); } }
 .tally-item { display: inline-flex; align-items: center; gap: var(--s2); font: 700 var(--fs-body)/1 var(--font-mono); }
 .tally-item .icon { width: 20px; height: 20px; color: var(--accent); }
 html[data-theme="light"] .tally-item .icon { color: var(--error); }

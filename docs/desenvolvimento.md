@@ -132,7 +132,7 @@ node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam 
 
 O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para conferir: o site continua sem pacotes. Antes da primeira conferência, rode `npm ci --ignore-scripts`. Uma função nova do navegador entra na lista de `eslint.config.js`.
 
-`regressoes.js` guarda as falhas já corrigidas: identidade dos erros, duas abas, backup, trocas, motor que não responde. Falha nova corrigida ganha uma linha ali.
+`regressoes.js` guarda as falhas já corrigidas: identidade dos erros, duas abas, backup, trocas, motor que não responde, promoção, análise com lances rápidos, tela de 320 px. Falha nova corrigida ganha uma linha ali.
 
 `maquina.js` confere os níveis da máquina adaptável, o campeonato e que nenhum adversário da Torre aparece fora dela.
 
