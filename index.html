@@ -326,8 +326,10 @@
         <h2>Torre</h2>
         <p id="p-towerinfo"></p>
         <p class="rule" id="p-rule"></p>
+        <p class="aim" id="p-aim" hidden></p>
         <p id="p-state" role="status"></p>
         <p class="gain" id="p-source" role="status"></p>
+        <p class="note" id="p-back"></p>
         <button id="p-towerout">Ver a torre</button>
         <p class="note">Pontos = (peça + bônus) × multiplicador. Três lances seguidos sem deixar peça solta aumentam o multiplicador. Garfo, cravada, espeto, ataque descoberto, corredor, xeque, roque e promoção valem bônus. Com peça solta, nenhuma carta pontua. Toque numa carta para ler o que ela faz. Sair não perde a luta; desistir perde.</p>
       </div>
@@ -368,6 +370,7 @@
           <label class="chk"><input type="checkbox" id="p-clockon"> Jogar com relógio</label>
           <div class="row" id="p-clockset" hidden><div class="field"><label for="p-clockmin">Minutos</label><input id="p-clockmin" type="number" min="1" max="60" value="5" data-tip="Minutos por jogador"></div><div class="field"><label for="p-clockinc">Bônus (s)</label><input id="p-clockinc" type="number" min="0" max="60" value="0" data-tip="Segundos ganhos por lance"></div></div>
         </div>
+        <label class="chk"><input type="checkbox" id="p-threats"> Marcar as casas que o adversário ataca</label>
         <label class="chk"><input type="checkbox" id="p-music"> Música</label>
         </div></details>
       <button class="primary" id="p-start">Nova partida</button>
@@ -414,6 +417,26 @@
         <p class="note" id="pe-score"></p>
       </div>
       <div class="block"><details><summary>Trocar de treino</summary><div><div class="chips" id="pe-modes"></div></div></details></div>
+    </div>
+  </section>
+
+  <!-- ============ ARENA ============ -->
+  <section class="section study" id="tab-arena">
+    <header class="intro"><h1>Arena</h1><p id="ar-about">Treinos sob pressão.</p><div class="talk"></div></header>
+    <div class="board-col">
+      <h2 class="ask" id="ar-ask"></h2>
+      <div class="board-stage"><div class="board" id="ar-board"></div><div class="board grid-n" id="ar-grid" hidden></div><svg class="arrow-layer" id="ar-arrowLayer"></svg></div>
+      <div class="ctrl"><button class="primary" id="ar-go" hidden></button></div>
+      <div class="status" role="status"><span class="dot" id="ar-dot"></span><span id="ar-status"></span></div>
+    </div>
+    <div class="panel">
+      <div class="block"><h2>Treino</h2><div class="chips" id="ar-modes"></div></div>
+      <div class="block">
+        <div class="library" id="ar-opts"></div>
+        <div class="told" id="ar-text"></div>
+        <div class="bigscore"><div><b id="ar-score">0</b> <span id="ar-left"></span></div></div>
+        <p class="note" id="ar-best"></p>
+      </div>
     </div>
   </section>
 
@@ -770,6 +793,18 @@
         <p class="note" id="pf-achn"></p>
         <ul class="tips ach" id="pf-ach"></ul>
       </div>
+    </div>
+  </section>
+  <section class="section doc two" id="tab-colecao">
+    <header class="intro"><h1>Coleção</h1><p>O que você ganhou jogando. O que falta aparece como sombra.</p></header>
+    <div class="panel">
+      <div class="block"><h2>Peça favorita</h2><p id="cl-favnow" role="status"></p><div class="pieces-of" id="cl-fav"></div></div>
+      <div class="block"><h2>Enciclopédia de golpes</h2><p class="note" id="cl-blown"></p><ul class="tips blows" id="cl-blows"></ul></div>
+      <div class="block"><h2>Insígnias</h2><p class="note" id="cl-medaln"></p><div class="pieces-of" id="cl-medals"></div></div>
+    </div>
+    <div class="panel">
+      <div class="block"><h2>Cartas da Torre</h2><p class="note" id="cl-cardn"></p><div class="album-grid" id="cl-cards"></div><div class="about-it" id="cl-card" role="status"><p class="note">Toque em uma carta para ler.</p></div></div>
+      <div class="block"><h2>Adversários e chefes</h2><p class="note" id="cl-foen"></p><p class="note" id="cl-stars"></p><div class="about-it" id="cl-foe" role="status"><p class="note">Toque em um rosto. Quem joga mais vezes com você conta mais de si.</p></div><div id="cl-foes"></div></div>
     </div>
   </section>
   <section class="section doc two" id="tab-configuracoes">

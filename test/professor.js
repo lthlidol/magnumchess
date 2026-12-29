@@ -4,7 +4,7 @@ const assert = require("assert");
 const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower", "study/coach/cup", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sprites", "world/sound", "world/effects"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/content/lessons", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower", "study/coach/golpes", "study/coach/arena", "study/coach/cup", "study/coach/habit", "study/content/drills", "study/progress/backup", "world/sprites", "world/sound", "world/effects"]) require(`../js/${f}.js`);
 const { MC } = window, T = MC.coach, D = MC.drills, P = MC.profile, set = require("../data/puzzles/puzzles-offline.json");
 MC.library = MC.library || { exById: {} };
 let seed = 7;

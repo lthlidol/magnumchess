@@ -2,7 +2,7 @@
 // The ten Torres: five opponents in a drawn order and a boss with a rule of its own. Score, cards, coins, shop and degrees. No screen code here.
 // Points = (piece + bonus) x multiplier, an idea that comes from CHECKMUNCH; cards that combine come from Balatro. A card only counts when the move leaves nothing loose.
 (function (MC) {
-  const OLD = MC.towerOld, C = MC.coach;
+  const OLD = MC.towerOld, C = MC.coach, X = MC.towerExtra;
   const POINTS = { p: 10, n: 30, b: 30, r: 50, q: 90, k: 0 }, NAME = { p: "Peão", n: "Cavalo", b: "Bispo", r: "Torre", q: "Dama", k: "Rei" };
   const FLOORS = 6, STEP = 3, SLOTS = 5, ITEMS = 2; // STEP: sound moves in a row for each step of the multiplier
   const CENTRE = ["d4", "e4", "d5", "e5"], START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -150,7 +150,7 @@
     card("olho", "ajuda", 4, "Olho do Magno", "Uma dica em duas partes, uma vez."),
     card("ficha", "ajuda", 4, "Ficha extra", "Na próxima derrota, ela é gasta no lugar de uma ficha."),
   ];
-  const KINDS = { estilo: ["Estilo", 45], estudo: ["Estudo", 20], reforco: ["Reforço", 15], ajuda: ["Ajuda", 12], pacto: ["Pacto", 8] }; // name, how often it comes
+  const KINDS = { estilo: ["Estilo", 45], estudo: ["Estudo", 20], reforco: ["Reforço", 15], ajuda: ["Ajuda", 12], pacto: ["Pacto", 8], bencao: ["Bênção", 0] }; // name, how often it comes
   // pieces that a Reforço may mark: the first and the last of each kind along the rank
   const MARKS = { n0: "Cavalo da dama", n1: "Cavalo do rei", b0: "Bispo da dama", b1: "Bispo do rei", r0: "Torre da dama", r1: "Torre do rei", q0: "Dama" };
 
@@ -192,17 +192,24 @@
   }
 
   const W = {
-    CARDS, TOWERS, LIST, FICHAS: 3, FLOORS, SLOTS, ITEMS, GRADES, KINDS, MARKS, EXTRA, MEDALS, STRONG,
-    card: (id, run) => (W.old(run) ? OLD.card(id) : CARDS.find((c) => c.id === id)),
+    ...X, CARDS, TOWERS, LIST, FICHAS: 3, FLOORS, SLOTS, ITEMS, GRADES, KINDS, MARKS, EXTRA, MEDALS, STRONG,
+    card: (id, run) => (W.old(run) ? OLD.card(id) : [...CARDS, ...X.SAINTS].find((c) => c.id === id)),
     old: (run) => !!run && !run.v, // begun with the rules of tower-old.js
     of: (run) => (W.old(run) ? OLD.of(run) : TOWERS[run.at || run.t]), // at: the Torre behind the Subida da Semana
     size: (run) => (W.old(run) ? OLD.size(run.t) : FLOORS),
 
     // base = level of the player when the climb began, so that a free game in the middle of it changes nothing
-    newRun(t, { base = C.level(MC.profile.get()), grade = 1, seed = String(Date.now()), at } = {}) {
-      return { v: 2, t, ...(at ? { at } : {}), grade, base, seed, order: shuffle([0, 1, 2, 3, 4], random(seed + "ordem")), floor: 0, fichas: grade >= 3 ? 2 : 3, score: 0, coins: 0,
-        cards: [], items: [], studies: {}, marks: {}, pacts: {}, vet: 0, offer: null, shop: null };
+    // deck: a key of DECKS. clauses: what the player accepted in the contract
+    newRun(t, { base = C.level(MC.profile.get()), grade = 1, seed = String(Date.now()), at, deck = "livre", clauses = [] } = {}) {
+      const d = X.DECKS[deck], fichas = W.tokens(grade, deck), less = clauses.includes("ficha") && fichas > 1;
+      return { v: 2, t, ...(at ? { at } : {}), grade, base, seed, order: shuffle([0, 1, 2, 3, 4], random(seed + "ordem")), floor: 0, fichas: fichas - (less ? 1 : 0), score: 0, coins: d.coins || 0,
+        deck, clauses: clauses.filter((c) => c !== "ficha" || less), cards: [...(d.cards || [])], items: [], studies: { ...d.studies }, marks: {}, pacts: {}, vet: 0, foils: {}, boost: {}, bless: "", saints: null, box: null, offer: null, shop: null };
     },
+    tokens: (grade, deck) => (grade >= 3 ? 2 : 3) + (W.kit({ deck }).fichas || 0), // before the contract
+    // climbs begun before there were decks and contracts have neither
+    kit: (run) => X.DECKS[run.deck] || X.DECKS.livre,
+    signed: (run, id) => (run.clauses || []).includes(id),
+    heat: (run) => X.CLAUSES.reduce((t, c) => t + (W.signed(run, c.id) ? c.w : 0), 0), // each point: 10% more score; each two, a coin in every win
     // Monday of the week: its climb is the same for everybody, except that the strength follows each player
     week(now = new Date()) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); return d.toLocaleDateString("en-CA"); },
     weekRun(week = W.week()) { const rnd = random("semana" + week); return W.newRun("semana", { seed: "semana" + week, at: LIST[Math.floor(rnd() * LIST.length)] }); },
@@ -210,7 +217,7 @@
     bot(run) {
       if (W.old(run)) return OLD.bot(run);
       const boss = run.floor === FLOORS - 1, b = TOWERS[run.at || run.t].bots[boss ? 5 : run.order[run.floor]];
-      const m = C.machine(run.base + FORCE[run.floor] + 100 * (run.grade - 1) - (boss && b.rule.ease || 0)), k = Math.min(1, .2 + m.temp / 150); // the stronger, the less it pays for its taste
+      const m = C.machine(run.base + FORCE[run.floor] + 100 * (run.grade - 1) + (W.signed(run, "forca") ? 100 : 0) - (boss && b.rule.ease || 0)), k = Math.min(1, .2 + m.temp / 150); // the stronger, the less it pays for its taste
       return { ...m, id: b.id, name: b.name, bio: b.bio, how: b.how, boss, likes: Object.fromEntries(Object.entries(b.likes).map(([x, v]) => [x, v * k])) };
     },
     // what changes on this floor: {name, text, kind, concept, fen, clock: [minutes, seconds a move], must, limit}
@@ -220,6 +227,7 @@
       const r = { concept: t.concept, ...(boss ? t.bots[5].rule : t.bots[run.order[run.floor]].rule) };
       if (r.kind === "embaralhado") r.fen = shuffled(random(run.seed + "fundo" + run.floor));
       if (!r.clock && run.grade > 1) r.clock = [run.grade > 4 ? 5 : 10, 0];
+      if (W.signed(run, "relogio")) r.clock = r.clock ? [Math.ceil(r.clock[0] / 2), r.clock[1]] : [10, 0];
       const me = W.human(run, r), f = (r.fen || START).split(" ");
       if (run.pacts.exposto) f[2] = f[2].replace(me === "w" ? /[KQ]/g : /[kq]/g, "") || "-";
       if (run.pacts.penhor) {
@@ -229,7 +237,16 @@
       return { ...r, fen: f.join(" ") };
     },
     human: (run, r) => (W.old(run) ? OLD.human(run) : (r || {}).human || (run.floor < FLOORS - 1 && (W.of(run).bots[run.order[run.floor]].rule || {}).human) || (run.floor === FLOORS - 1 && W.of(run).bots[5].rule.human) || (run.floor % 2 ? "b" : "w")),
-    goal: (run) => (W.old(run) ? 0 : Math.round(GOALS[run.floor] * (run.grade > 3 ? 1.25 : 1))),
+    goal: (run) => (W.old(run) ? 0 : Math.round(GOALS[run.floor] * (run.grade > 3 ? 1.25 : 1) * (W.kit(run).goal || 1) * (W.signed(run, "metas") ? 1.2 : 1))),
+    // one more goal of this fight, or null with a boss, whose rule is enough
+    aim(run) {
+      if (!run || W.old(run) || run.floor === FLOORS - 1) return null;
+      const r = W.rule(run), me = W.human(run, r), list = r.kind ? [] : X.AIMS.filter((a) => a.fits(r.fen || START, me));
+      return list.length ? list[Math.floor(random(run.seed + "alvo" + run.floor)() * list.length)] : null;
+    },
+    // "" still possible, "feito" reached whatever comes next, "perdido"
+    aimState: (aim, moves, me) => (aim.done ? (aim.done(moves, me) ? "feito" : "") : aim.holds(moves, me) ? "" : "perdido"),
+    aimMet: (aim, moves, me) => !!aim && (aim.done || aim.holds)(moves, me),
     medal(score, grade) { const all = GOALS.reduce((a, b) => a + b) * (grade > 3 ? 1.25 : 1), m = MEDALS.find((x) => score >= all * x[1]); return m ? m[0] : ""; },
 
     // ---------- the extra rule of a floor ----------
@@ -285,8 +302,8 @@
     // ---------- one fight ----------
     fight(run) {
       if (W.old(run)) return OLD.fight(run);
-      const streak = run.pacts.exposto ? 2 * STEP : run.cards.includes("folego") ? STEP : 0;
-      return { points: 0, streak, top: 1, ideas: 0, calm: 0, vet: run.vet };
+      const streak = run.pacts.exposto ? 2 * STEP : run.cards.includes("folego") || (run.boost || {}).ritmo ? STEP : 0;
+      return { points: 0, streak, top: 1, ideas: 0, calm: 0, vet: run.vet, back: W.signed(run, "ajudas") ? 0 : 1 }; // back: moves that may be taken back
     },
     // the multiplier before the cards that act on one move
     mult: (run, f) => (W.old(run) ? OLD.mult(run, f) : Math.min(run.cards.includes("maratona") ? 8 : 5, 1 + Math.floor(f.streak / STEP))),
@@ -310,8 +327,10 @@
       // a loose pawn is not a disaster, and neither is the piece that has just taken one of the same value
       const even = mv.captured && MC.VALUE[mv.captured] >= MC.VALUE[mv.piece];
       const loose = !g.in_checkmate() && MC.hangingSquares(g.fen()).some((h) => h.color === color && MC.VALUE[g.get(h.square).type] >= 3 && !(even && h.square === mv.to));
+      // Tal: the piece that moved is the only one given, in a capture or a check
+      const brave = loose && run.bless === "tal" && (mv.captured || g.in_check()) && !MC.hangingSquares(g.fen()).some((h) => h.color === color && h.square !== mv.to && MC.VALUE[g.get(h.square).type] >= 3);
       const seen = loose ? [] : C.motifs(before, mv), check = g.in_check(), hits = [...seen, check && "xeque", /^O/.test(mv.san) && "roque", mv.promotion && "promocao"].filter(Boolean);
-      const act = (id, name, v) => { by.push(id); bonus.push([name, v]); steps.push({ t: name, add: v, id }); };
+      const foils = run.foils || {}, act = (id, name, v) => { by.push(id); bonus.push([name, v]); steps.push({ t: name, add: v, id }); };
       let base = mv.captured ? POINTS[mv.captured] : 0, vet = f.vet;
       const what = mv.captured ? [`${NAME[mv.captured]} ${base}`] : [];
       if (base) steps.push({ t: NAME[mv.captured], add: base });
@@ -328,7 +347,13 @@
         const mark = Object.keys(run.marks).find((k) => at[k] === mv.from);
         if (mv.captured && mark && run.marks[mark] === "dourado") { by.push("dourado"); what.push(`Dourado ${base}`); steps.push({ t: "Dourado", add: base, id: "dourado" }); base *= 2; }
         if (mv.captured && mark && run.marks[mark] === "veterano") { vet += 5; act("veterano", "Veterano", vet); }
-      }
+        if (run.bless === "nimzowitsch" && seen.includes("cravada")) act("nimzowitsch", "Nimzowitsch", 40);
+        if (run.bless === "petrosian" && (f.streak + 1) % 5 === 0) act("petrosian", "Petrosian", 20);
+        if (steps.length) {
+          if (run.bless === "morphy" && +before.split(" ")[5] <= 15) act("morphy", "Morphy", 20);
+          for (const id of run.cards) if (foils[id] === "brilho") act(id, W.card(id).name + " brilhante", 10);
+        }
+      } else if (brave) act("tal", "Tal", 40);
       const sum = base + bonus.reduce((t, b) => t + b[1], 0), noisy = !!mv.captured || check;
       let mult = was, ideas = f.ideas, calm = f.calm;
       const times = (id, t) => { by.push(id); steps.push({ t, mult, id }); };
@@ -339,6 +364,8 @@
           if (mv.piece === "n" && has("estribo")) { mult += 2; times("estribo", "Estribo"); }
           if (mv.piece === "p" && has("corrente")) { mult += 2; times("corrente", "Corrente"); }
           if (ideas) { mult += ideas; times("colecionador", "Colecionador"); }
+          if (run.bless === "capablanca" && W.late(before)) { mult += 2; times("capablanca", "Capablanca"); }
+          for (const id of run.cards) if (foils[id] === "prisma") { mult += 1; times(id, W.card(id).name); }
         }
         if (has("paciencia")) {
           if (!noisy) calm = Math.min(8, calm + 1);
@@ -346,16 +373,17 @@
         }
         if (sum && has("ultimo") && W.late(before)) { mult *= 2; times("ultimo", "Último ato"); }
       }
-      const gain = sum * mult, next = { ...f, streak: loose ? 0 : f.streak + 1, points: f.points + gain, ideas, calm, vet }, now = W.mult(run, next);
+      const gain = sum * mult, next = { ...f, streak: brave ? f.streak : loose ? 0 : f.streak + 1, points: f.points + gain, ideas, calm, vet }, now = W.mult(run, next);
       next.top = Math.max(f.top, now);
-      return { f: next, gain, by, steps: gain ? steps : [], up: now > was, broke: loose && was > 1, text: gain ? `${[...what, ...bonus.map(([n, v]) => `${n} ${v}`)].join(" + ")}${mult > 1 ? `, vezes ${mult}` : ""} = ${gain}` : "" };
+      return { f: next, gain, by, steps: gain ? steps : [], up: now > was, broke: loose && !brave && was > 1, text: gain ? `${[...what, ...bonus.map(([n, v]) => `${n} ${v}`)].join(" + ")}${mult > 1 ? `, vezes ${mult}` : ""} = ${gain}` : "" };
     },
     late: (fen) => MC.phaseOf(fen, 40) === "final",
 
     // ---------- between fights ----------
     // end of a fight -> {run: what goes on, or null when it is over, score, coins: list of [why, how many], met, top, saved: Ficha extra used, paid: the Promessa cost a token}
     // alive: marked pieces still on the board
-    end(run, f, res, moves, alive = []) {
+    // star: the extra goal of the fight was reached
+    end(run, f, res, moves, alive = [], star = false) {
       if (W.old(run)) return OLD.end(run, f, res, moves);
       if (res === .5) return { run, score: run.score, coins: [] }; // a draw costs nothing: same floor again
       const pacts = Object.fromEntries(Object.entries(run.pacts).map(([k, n]) => [k, k === "promessa" ? n : n - 1]).filter(([, n]) => n > 0)), base = { ...run, vet: f.vet, pacts };
@@ -363,23 +391,38 @@
         const saved = run.items.includes("ficha"), fichas = run.fichas - (saved ? 0 : 1);
         return { run: fichas ? { ...(saved ? W.spend(base, "ficha") : base), fichas } : null, score: run.score, coins: [], saved };
       }
-      const goal = W.goal(run), met = f.points >= goal, top = run.floor === FLOORS - 1, score = run.score + f.points, coins = [["vitória", 4]];
+      const goal = W.goal(run), met = f.points >= goal, top = run.floor === FLOORS - 1, heat = W.heat(run), score = run.score + Math.round(f.points * (1 + heat / 10)), coins = [["vitória", 4 + (W.kit(run).pay || 0)]];
       if (met) coins.push(["meta", 3]);
       const over = met ? Math.min(3, Math.floor((f.points - goal) / (goal * .25))) : 0, saved = Math.min(3, Math.floor(run.coins / 5));
       if (over) coins.push(["acima da meta", over]);
+      if (star) coins.push(["objetivo", 2]);
+      if (heat > 1) coins.push(["contrato", Math.floor(heat / 2)]);
       if (top) coins.push(["chefe", 3]);
       if (Object.keys(run.marks).some((k) => run.marks[k] === "escolta" && alive.includes(k))) coins.push(["escolta", 3]);
       const late = !!run.pacts.promessa && moves > 35;
       if (run.pacts.promessa && !late) coins.push(["promessa", coins.reduce((t, c) => t + c[1], 0)]);
       if (saved) coins.push(["guardadas", saved]);
       if (top) return { run: null, score, coins, met, top };
-      const next = { ...base, floor: run.floor + 1, score, coins: run.coins + coins.reduce((t, c) => t + c[1], 0), fichas: late ? Math.max(1, run.fichas - 1) : run.fichas, shop: null };
-      return { run: { ...next, offer: W.draw(next, "bau", met ? 3 : 2) }, score, coins, met, paid: late && run.fichas > 1 };
+      const next = { ...base, floor: run.floor + 1, score, coins: run.coins + coins.reduce((t, c) => t + c[1], 0), fichas: late ? Math.max(1, run.fichas - 1) : run.fichas, shop: null, boost: {} };
+      return { run: { ...next, offer: W.draw(next, "bau", (met ? 3 : 2) + ((run.boost || {}).bau ? 1 : 0)), box: W.box(next) }, score, coins, met, paid: late && run.fichas > 1 };
     },
+    // what comes in the chest besides the card: nothing, two or four presents. {coins} or {idea: a level of this Estudo}
+    box(run) {
+      const rnd = random(`${run.seed}presente${run.floor}`), x = rnd(), ideas = CARDS.filter((c) => c.idea).map((c) => c.idea);
+      return Array.from({ length: x < .07 ? 4 : x < .32 ? 2 : 0 }, () => (rnd() < .6 ? { coins: 2 } : { idea: ideas[Math.floor(rnd() * ideas.length)] }));
+    },
+    presents: (run, list) => list.reduce((r, x) => (x.idea ? { ...r, studies: { ...r.studies, [x.idea]: (r.studies[x.idea] || 0) + 1 } } : { ...r, coins: r.coins + x.coins }), run),
+    // special version of a style card on this floor, or "": the same every time one looks
+    foil(run, id) {
+      if (W.old(run) || W.card(id).kind !== "estilo") return "";
+      const x = random(`${run.seed}especial${run.floor}${id}`)();
+      return x < .06 ? "brilho" : x < .11 ? "prisma" : x < .17 ? "leve" : "";
+    },
+    price: (run, id) => W.card(id).price + (W.foil(run, id) ? 2 : 0),
     // different cards that the player can use now
     draw(run, what, n) {
       const rnd = random(`${run.seed}${what}${run.floor}`), out = [];
-      const open = CARDS.filter((c) => !run.cards.includes(c.id) && (c.kind !== "pacto" || (what === "bau" && !run.pact)) && (c.kind !== "reforco" || W.free(run).length));
+      const open = CARDS.filter((c) => !run.cards.includes(c.id) && (c.kind !== "pacto" || (what === "bau" && !run.pact)) && (c.kind !== "reforco" || W.free(run).length) && (c.kind !== "ajuda" || !W.signed(run, "ajudas")));
       while (out.length < n && open.length > out.length) {
         const left = open.filter((c) => !out.includes(c.id)), kinds = Object.entries(KINDS).filter(([k]) => left.some((c) => c.kind === k));
         let x = rnd() * kinds.reduce((t, [, k]) => t + k[1], 0);
@@ -390,21 +433,36 @@
     },
     free: (run) => Object.keys(MARKS).filter((k) => !run.marks[k]), // pieces without a Reforço
     // why a card cannot be taken now, or ""
-    full: (run, id) => ({ estilo: run.cards.length >= SLOTS && `Seus ${SLOTS} espaços de estilo estão cheios. Venda uma carta antes.`, ajuda: run.items.length >= ITEMS && `Seus ${ITEMS} espaços de ajuda estão cheios.` }[W.card(id).kind] || ""),
+    slots: (run) => SLOTS + (W.kit(run).slots || 0) + run.cards.filter((id) => (run.foils || {})[id] === "leve").length,
+    full: (run, id) => ({ estilo: run.cards.length >= W.slots(run) && W.foil(run, id) !== "leve" && `Seus ${W.slots(run)} espaços de estilo estão cheios. Venda uma carta antes.`, ajuda: run.items.length >= ITEMS && `Seus ${ITEMS} espaços de ajuda estão cheios.` }[W.card(id).kind] || ""),
     give(run, id, mark) {
       const c = W.card(id);
       if (c.kind === "estudo") return { ...run, studies: { ...run.studies, [c.idea]: (run.studies[c.idea] || 0) + 1 } };
       if (c.kind === "reforco") return { ...run, marks: { ...run.marks, [mark]: id } };
       if (c.kind === "pacto") return { ...run, pact: true, pacts: { ...run.pacts, [id]: c.fights }, coins: run.coins + (id === "penhor" ? 10 : 0) };
-      return c.kind === "ajuda" ? { ...run, items: [...run.items, id] } : { ...run, cards: [...run.cards, id] };
+      return c.kind === "ajuda" ? { ...run, items: [...run.items, id] } : { ...run, cards: [...run.cards, id], foils: { ...run.foils, ...(W.foil(run, id) ? { [id]: W.foil(run, id) } : {}) } };
     },
     // the chest: one card, or none (id null); then the shop opens
     take(run, id, mark) {
       if (W.old(run)) return OLD.take(run, id);
-      const next = id ? W.give(run, id, mark) : run;
-      return { ...next, offer: null, shop: { list: W.draw(next, "loja0", 3), rolls: 0 } };
+      const next = W.presents(id ? W.give(run, id, mark) : run, run.box || []), saints = next.floor === 2 && !next.bless ? shuffle(X.SAINTS.map((x) => x.id), random(run.seed + "campeao")).slice(0, 3) : null;
+      return { ...next, offer: null, box: null, saints, shop: { list: W.draw(next, "loja0", 3), rolls: 0 } };
     },
-    buy: (run, id, mark) => ({ ...W.give(run, id, mark), coins: run.coins - W.card(id).price, shop: { ...run.shop, list: run.shop.list.filter((x) => x !== id) } }),
+    bless: (run, id) => ({ ...run, bless: id, saints: null }),
+    // the prize for passing by the shop, while nothing was bought or changed there
+    skip(run) {
+      if (W.old(run) || !run.shop || run.shop.rolls || run.shop.list.length < 3) return null;
+      const list = Object.keys(X.SKIPS).filter((k) => (run.floor < FLOORS - 1 || !["moedas", "bau"].includes(k)) && (k !== "ficha" || run.fichas < W.tokens(run.grade, run.deck))), id = list[Math.floor(random(run.seed + "pular" + run.floor)() * list.length)];
+      return { id, ...X.SKIPS[id] };
+    },
+    pass(run) {
+      const { id } = W.skip(run), ideas = CARDS.filter((c) => c.idea).map((c) => c.idea), out = { ...run, shop: null };
+      if (id === "moedas") return { ...out, coins: run.coins + 6 };
+      if (id === "ficha") return { ...out, fichas: run.fichas + 1 };
+      if (id === "estudo") return W.presents(out, [{ idea: ideas[Math.floor(random(run.seed + "pulado" + run.floor)() * ideas.length)] }]);
+      return { ...out, boost: { ...run.boost, [id]: true } };
+    },
+    buy: (run, id, mark) => ({ ...W.give(run, id, mark), coins: run.coins - W.price(run, id), shop: { ...run.shop, list: run.shop.list.filter((x) => x !== id) } }),
     rollPrice: (run) => 2 + run.shop.rolls,
     roll(run) { const rolls = run.shop.rolls + 1; return { ...run, coins: run.coins - W.rollPrice(run), shop: { list: W.draw(run, "loja" + rolls, 3), rolls } }; },
     leave: (run) => ({ ...run, shop: null }),
@@ -413,19 +471,22 @@
     spend(run, id) {
       if (W.old(run)) return OLD.spend(run, id);
       const i = run.items.indexOf(id);
-      return { ...run, cards: run.cards.filter((c) => c !== id), items: run.items.filter((_, k) => k !== i) };
+      return { ...run, cards: run.cards.filter((c) => c !== id), foils: Object.fromEntries(Object.entries(run.foils || {}).filter(([k]) => k !== id)), items: run.items.filter((_, k) => k !== i) };
     },
-    canHelp: (run, id) => (!run ? false : W.old(run) ? OLD.canHelp(run, id) : run.items.includes(id)),
+    // f: the counters of the fight. The first move taken back in it is free
+    canHelp: (run, id, f) => (!run ? false : W.old(run) ? OLD.canHelp(run, id) : (id === "volta" && !!f && f.back > 0) || run.items.includes(id)),
     // everything the player holds: {id, n: level or fights left, mark}
     deck(run) {
       if (W.old(run)) return run.cards.map((id) => ({ id }));
-      return [...run.cards.map((id) => ({ id })), ...Object.entries(run.studies).map(([k, n]) => ({ id: "est-" + k, n })), ...Object.entries(run.marks).map(([mark, id]) => ({ id, mark })), ...Object.entries(run.pacts).map(([id, n]) => ({ id, n })), ...run.items.map((id) => ({ id }))];
+      return [...(run.bless ? [{ id: run.bless }] : []), ...run.cards.map((id) => ({ id, foil: (run.foils || {})[id] })), ...Object.entries(run.studies).map(([k, n]) => ({ id: "est-" + k, n })), ...Object.entries(run.marks).map(([mark, id]) => ({ id, mark })), ...Object.entries(run.pacts).map(([id, n]) => ({ id, n })), ...run.items.map((id) => ({ id }))];
     },
 
     // ---------- what opens ----------
     // all = MC.profile towers by id. Three Torres to begin with, one more for each time at a top; who plays well has all
     open(all, level) { return level >= STRONG || Object.values(all).some((t) => t.grade > 2) ? LIST.length : Math.min(LIST.length, 3 + Object.values(all).reduce((n, t) => n + (t.tops || 0), 0)); },
     grades: (saved, level) => Math.max(saved.grade || 1, level >= STRONG ? 3 : 1),
+    // how well one knows an opponent: lines of the story already told
+    story: (id, foes) => { const f = foes[id], n = f ? f.w + f.d + f.l : 0; return (X.STORIES[id] || []).filter((_, i) => n >= X.MET[i]); },
     // pieces still standing, 0 to 1: the life bar anyone can count on the board
     life: OLD.life,
   };

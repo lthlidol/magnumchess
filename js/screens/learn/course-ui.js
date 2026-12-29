@@ -413,7 +413,7 @@
     $("pr-dot").className = "dot";
     $("pr-skip").hidden = true;
     const score = el("p", "bigscore");
-    score.append(el("b", "", `${right}/${X.list.length}`), pass ? "Aprovado." : `Ainda não: a aprovação pede ${K.needed(X.list.length, c)}. Estude os tópicos abaixo e tente de novo.`);
+    score.append(el("b", "", `${right}/${X.list.length}`), pass ? `Aprovado.${!had && K.list.includes(c) ? " Você ganhou a insígnia desta disciplina: ela está na Coleção." : ""}` : `Ainda não: a aprovação pede ${K.needed(X.list.length, c)}. Estude os tópicos abaixo e tente de novo.`);
     $("pr-result").replaceChildren(el("h2", "", "Resultado"), score,
       pass ? button("primary", next.label, next.go) : button("primary", "Tentar de novo", () => start()), button("", c.stage ? "Voltar ao curso" : c.free ? "Voltar à Faculdade" : "Voltar à disciplina", () => (c.stage ? MC.goTo("curso") : c.free ? MC.goTo("faculdade") : open(c))));
     if (closed) score.after(el("p", "", `Você concluiu a etapa "${stage.title}".${all ? " O diploma é seu." : ""}`));

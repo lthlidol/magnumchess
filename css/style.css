@@ -122,6 +122,8 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
 .sq.d.lastmove { background: var(--sq-last-dark); }
 .sq.sel.sel { background: var(--sq-select); }
 .sq.hang { box-shadow: inset 0 0 0 4px var(--hang); }
+/* what the opponent attacks: a corner of dots, that reads without the colour too */
+.sq.risk::before { content: ""; position: absolute; right: 2px; top: 2px; width: 34%; height: 34%; z-index: 1; background: repeating-conic-gradient(var(--hang) 0 25%, transparent 0 50%) 0 0 / 8px 8px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .sq.incheck { box-shadow: inset 0 0 0 5px var(--hang); }
 .sq.mine { cursor: grab; touch-action: none; }
 .sq.lifted .pc { opacity: .3; }
@@ -432,6 +434,7 @@ summary .note { flex: none; white-space: nowrap; font-family: var(--font-ui); }
 .tcard.estilo { --kind: var(--cd-estilo); --kind-2: var(--cd-estilo-2); }
 .tcard.estudo { --kind: var(--cd-estudo); --kind-2: var(--cd-estudo-2); }
 .tcard.reforco { --kind: var(--cd-reforco); --kind-2: var(--cd-reforco-2); }
+.tcard.bencao { --kind: var(--cd-bencao); --kind-2: var(--cd-bencao-2); }
 .tcard.pacto { --kind: var(--cd-pacto); --kind-2: var(--cd-pacto-2); }
 .hand .tcard.cant > * { opacity: .45; }
 .hand .tcard.cant > :is(b, i) { opacity: 1; }
@@ -552,6 +555,7 @@ summary .note { flex: none; white-space: nowrap; font-family: var(--font-ui); }
   #tab-inicio .board-col { position: sticky; top: 75px; align-self: start; }
   #tab-treino:has(#p-clocks:not([hidden])) { --chrome: 292px; }
   #tab-treino.fight { --chrome: 324px; }
+  #tab-treino.fight:has(#p-clocks:not([hidden])) { --chrome: 380px; }
 }
 @media (max-height: 560px) { .top { position: static; } }
 @media (min-width: 960px) {
@@ -1054,3 +1058,59 @@ body:has(#tab-curso.on) .mentor:has(> .bubble[hidden]), body:has(#tab-curso.on) 
 /* TV antiga: lines and dark corners over the boards and the backdrop, never over a text */
 html[data-tv] .board-stage::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: repeating-linear-gradient(var(--crt) 0 2px, transparent 2px 4px), radial-gradient(circle, transparent 72%, var(--tv) 100%); }
 html[data-tv] .title { background: repeating-linear-gradient(var(--crt) 0 2px, transparent 2px 4px), radial-gradient(circle, transparent 60%, var(--tv) 100%), var(--bg); }
+
+/* the favourite piece: with use its lines turn to gold, then it shines, then it has a star of its own */
+.pc.fav.fav .pc-lines { fill: var(--accent); }
+.pc.fav-2, .pc.fav-3 { filter: drop-shadow(2px 0 0 var(--accent)) drop-shadow(-2px 0 0 var(--accent)); }
+.sq:has(> .pc.fav-3)::after, .sample-sq:has(> .pc.fav-3)::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24%; height: 24%; z-index: 3; background: var(--accent); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 0 var(--mg-ink)); }
+
+/* special cards: a band of dots crosses the drawing */
+.foil .card-art { background: repeating-linear-gradient(135deg, var(--foil) 0 6px, var(--mg-shade) 6px 12px); }
+.foil { --foil: var(--mg-scarf); } .foil.prisma { --foil: var(--cl-brilhante); } .foil.leve { --foil: var(--cl-otimo); }
+.hand .tcard.foil { border-color: var(--foil); }
+
+/* the chest and what comes in it */
+.chest-art { display: block; width: 180px; height: 108px; margin: var(--s4) auto; shape-rendering: crispEdges; }
+.gifts { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.gifts li { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2); background: var(--surface-2); font-size: var(--fs-small); }
+.gifts .card-art { flex: none; width: 32px; height: 32px; padding: 2px; }
+.gifts .icon { width: 24px; height: 24px; color: var(--accent); }
+html[data-theme="light"] .gifts .icon { color: var(--warning); }
+.terms { display: grid; gap: var(--s1); }
+.story { padding: var(--s2) var(--s3); border-left: 6px solid var(--primary); background: var(--surface-2); font-style: normal; }
+.aim { display: flex; align-items: start; gap: var(--s2); }
+.aim .icon { flex: none; color: var(--primary); } .aim.feito .icon { color: var(--success); } .aim.perdido { color: var(--text-2); }
+/* the score of one move, when it is worth a good part of the goal, and when it is worth all of it */
+.tally > .count.fire { z-index: 2; inset: 0 auto; left: 50%; translate: -50%; width: max-content; min-width: 100%; padding: 0 var(--s3); background: var(--mg-ink); }
+.fire::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px; background: linear-gradient(var(--cd-ritmo) 50%, var(--mg-scarf) 0); clip-path: polygon(0 100%, 0% 75%, 6.67% 75%, 6.67% 25%, 13.33% 25%, 13.33% 50%, 20% 50%, 20% 0%, 26.67% 0%, 26.67% 25%, 33.33% 25%, 33.33% 75%, 40% 75%, 40% 50%, 46.67% 50%, 46.67% 0%, 53.33% 0%, 53.33% 50%, 60% 50%, 60% 75%, 66.67% 75%, 66.67% 25%, 73.33% 25%, 73.33% 0%, 80% 0%, 80% 50%, 86.67% 50%, 86.67% 25%, 93.33% 25%, 93.33% 75%, 100% 75%, 100% 100%); }
+html[data-theme] .tally > .count.fire :is(b, span) { color: var(--mg-scarf); }
+
+/* Arena: a board of any size */
+.board.grid-n { grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr); }
+#ar-opts .pc { width: 40px; height: 40px; }
+
+/* Coleção */
+.pieces-of { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr)); gap: var(--s2); }
+.piece-of { display: grid; justify-items: center; align-content: start; gap: var(--s1); height: 100%; padding: var(--s3) var(--s2); white-space: normal; text-align: center; font: 400 var(--fs-body)/1.3 var(--font-ui); }
+.piece-of b { overflow-wrap: anywhere; } .piece-of small { color: var(--text-2); font-size: var(--fs-small); }
+.piece-of.on { border-color: var(--accent); background: var(--surface-2); }
+.piece-of .meter { width: 100%; height: 8px; margin-top: auto; }
+.sample-sq { position: relative; display: grid; place-items: center; width: 64px; height: 64px; background: var(--sq-dark); }
+.medal { position: relative; display: grid; place-items: center; width: 64px; height: 64px; }
+.medal .badge-art { grid-area: 1 / 1; width: 64px; height: 64px; shape-rendering: crispEdges; }
+.medal .icon { grid-area: 1 / 1; width: 24px; height: 24px; margin-top: -6px; color: var(--mg-ink); }
+.piece-of:not(.got) .badge-art, .album.missing .card-art path, .faces .face.missing .bot-face path { filter: brightness(0); }
+.piece-of:not(.got) .medal { opacity: .45; }
+.blows { display: grid; gap: var(--s2); padding: 0; list-style: none; }
+.blows li { display: flex; gap: var(--s3); padding: var(--s2) var(--s3); background: var(--bg); }
+.blows li > .icon { flex: none; width: 24px; height: 24px; margin-top: var(--s1); color: var(--control); } .blows .got > .icon { color: var(--success); }
+.blows li > div { display: grid; gap: var(--s1); min-width: 0; } .blows small { color: var(--text-2); font-size: var(--fs-small); }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: var(--s2); }
+.album { display: block; width: 100%; min-width: 0; aspect-ratio: 1; overflow: hidden; padding: 0; min-height: 0; border: var(--px) solid var(--kind); clip-path: none; background: var(--mg-ink); }
+.album .card-art { width: 100%; height: 100%; }
+.album.missing { border-color: var(--control); } .album.foil { border-color: var(--foil); }
+.faces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; max-width: 420px; }
+.faces .face { position: relative; display: grid; place-items: center; width: 100%; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 2px; border: var(--px) solid var(--line); clip-path: none; background: var(--surface-2); }
+.faces .face .bot-face { width: 100%; height: 100%; } .faces .face.boss { border-color: var(--accent); }
+.faces .face > .icon { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; padding: 2px; background: var(--mg-ink); color: var(--mg-scarf); }
+.about-it { display: grid; gap: var(--s2); min-height: 84px; padding: var(--s3); background: var(--bg); }

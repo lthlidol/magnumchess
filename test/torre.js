@@ -4,7 +4,7 @@ const assert = require("assert");
 const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower", "world/sprites"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower", "study/coach/golpes", "study/coach/arena", "world/sprites"]) require(`../js/${f}.js`);
 const { MC } = window, W = MC.tower, C = MC.coach, eq = assert.deepEqual;
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -106,12 +106,12 @@ if (process.argv[2] !== "motor") {
       const pick = r.offer.find((id) => !W.full(r, id)), mark = () => W.free(r)[Math.floor(rnd() * W.free(r).length)];
       r = W.take(r, pick || null, mark());
       for (let n = 0; n < 6; n++) {
-        const id = r.shop.list.find((c) => !W.full(r, c) && W.card(c).price <= r.coins);
+        const id = r.shop.list.find((c) => !W.full(r, c) && W.price(r, c) <= r.coins);
         assert(r.shop.list.every((c) => W.card(c).kind !== "pacto" && !r.cards.includes(c)), "oferta repetida");
         if (id) r = W.buy(r, id, mark()); else if (r.coins >= W.rollPrice(r)) { const p = W.rollPrice(r); r = W.roll(r); eq(W.rollPrice(r), p + 1); }
         if (rnd() < .1 && r.cards.length) { const c = r.coins, x = r.cards[0]; r = W.sell(r, x); eq(r.coins, c + W.sellPrice(x)); assert(!r.cards.includes(x)); }
       }
-      assert(r.coins >= 0 && r.cards.length <= W.SLOTS && r.items.length <= W.ITEMS && new Set(r.cards).size === r.cards.length);
+      assert(r.coins >= 0 && r.cards.length <= W.slots(r) && r.items.length <= W.ITEMS && new Set(r.cards).size === r.cards.length);
       assert(W.deck(r).every((d) => W.card(d.id))); r = W.leave(r);
     }
   }
@@ -119,6 +119,56 @@ if (process.argv[2] !== "motor") {
   { const a = W.weekRun("2026-12-21"), b = W.weekRun("2026-12-21"); eq([a.order, a.at, W.end(a, W.fight(a), 1, 20).run.offer], [b.order, b.at, W.end(b, W.fight(b), 1, 20).run.offer]); eq(W.week(new Date(2026, 11, 27)), "2026-12-21"); }
   eq([W.open({}, 800), W.open({ a: { tops: 2 } }, 800), W.open({}, 1400), W.open({ a: { tops: 40 } }, 800)], [3, 5, 10, 10]);
   eq([W.medal(0, 1), W.medal(3000, 1), W.medal(6000, 1), W.medal(9000, 1), W.medal(6000, 4)], ["", "Bronze", "Prata", "Ouro", "Bronze"]);
+
+  // ---------- decks, contract, special cards, blessings ----------
+  for (const [k, d] of Object.entries(W.DECKS)) {
+    const r = W.newRun("classica", { base: 800, seed: "d", deck: k });
+    eq([r.cards, r.coins, r.fichas], [d.cards || [], d.coins || 0, 3 + (d.fichas || 0)]); assert(r.cards.every((c) => W.card(c).kind === "estilo") && d.text);
+  }
+  { const r = (deck) => W.newRun("classica", { base: 800, seed: "d", deck });
+    eq(W.goal(r("cavalaria")), 550); eq(W.end(r("finais"), W.fight(r("finais")), 1, 30).coins[0], ["vitória", 3]); eq([W.slots(r("estudioso")), W.slots(r("livre"))], [4, 5]); eq(r("estudioso").studies, { garfo: 1, cravada: 1 }); }
+  { const r = (...clauses) => W.newRun("classica", { base: 800, seed: "c", clauses });
+    eq([W.goal(r("metas")), W.bot(r("forca")).r, W.rule(r("relogio")).clock, r("ficha").fichas, W.fight(r("ajudas")).back, W.fight(r()).back], [600, 700, [10, 0], 2, 0, 1]);
+    eq(W.newRun("classica", { grade: 5, deck: "mercador", clauses: ["ficha"] }).clauses, [], "a última ficha não sai"); eq(W.newRun("classica", { grade: 5, deck: "mercador", clauses: ["ficha"] }).fichas, 1);
+    eq(W.rule({ ...W.newRun("sino", { base: 800, grade: 5, clauses: ["relogio"] }) }).clock, [3, 0]);
+    const all = r(...W.CLAUSES.map((c) => c.id)), e = W.end(all, { ...W.fight(all), points: 1000 }, 1, 30); eq([W.heat(all), e.score], [7, 1700]); assert(e.coins.some(([k, n]) => k === "contrato" && n === 3));
+    for (let i = 0; i < 60; i++) assert(W.draw({ ...all, seed: "a" + i }, "bau", 3).every((c) => W.card(c).kind !== "ajuda"), "ajuda oferecida contra o contrato"); }
+  eq([take({ cards: ["cavalaria"], foils: { cavalaria: "brilho" } }).gain, take({ cards: ["cavalaria"], foils: { cavalaria: "prisma" } }).gain, take({ cards: ["cavalaria"], foils: { cavalaria: "leve" } }).gain], [70, 120, 60]);
+  { const r = { ...run0(), cards: ["cavalaria", "estribo", "sino", "balanca", "ultimo"], foils: {} }; assert(W.full(r, "corrente") || W.foil(r, "corrente") === "leve"); eq(W.full({ ...r, foils: { sino: "leve" } }, "infantaria"), ""); eq(W.sell({ ...r, foils: { sino: "leve" } }, "sino").foils, {}); }
+  { const n = {}; for (let i = 0; i < 4000; i++) { const f = W.foil(run0("classica", { seed: "e" + i }), "sino"); n[f] = (n[f] || 0) + 1; } assert(n[""] > 3100 && n[""] < 3500 && ["brilho", "prisma", "leve"].every((k) => n[k] > 120), JSON.stringify(n)); eq(W.foil(run0(), "volta"), ""); }
+  eq([take({ bless: "morphy" }).gain, one(knight.replace(/0 1$/, "0 16"), "Nxd5", { bless: "morphy" }).gain], [50, 30]);
+  eq([take({ bless: "petrosian" }, { streak: 4 }).gain - take({}, { streak: 4 }).gain, take({ bless: "petrosian" }, { streak: 3 }).gain - take({}, { streak: 3 }).gain], [20 * take({}, { streak: 4 }).gain / 30, 0]);
+  { const sac = "rnbqkbnr/ppp2ppp/3p4/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 0 1", a = one(sac, "Bxf7+", {}, { streak: 6 }), b = one(sac, "Bxf7+", { bless: "tal" }, { streak: 6 }); eq([a.gain, a.f.streak, a.broke], [30, 0, true]); assert(b.gain >= 70 && b.f.streak === 6 && !b.broke); assert(one(sac, "Bb5+", { bless: "tal" }).gain === one(sac, "Bb5+").gain, "a bênção é só para quem entrega a peça"); }
+  { const late = "4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 40", a = one(late, "exd5"), b = one(late, "exd5", { bless: "capablanca" }); eq(b.gain, a.gain * 3); }
+  assert(W.SAINTS.every((x) => MC.CARD_ART[x.id]) && Object.keys(W.STORIES).length === 60 && all.every((b) => W.STORIES[b.id].length === W.MET.length), "falta história");
+  eq([W.story("pingo", {}).length, W.story("pingo", { pingo: { w: 1, d: 0, l: 1 } }).length, W.story("pingo", { pingo: { w: 4, d: 0, l: 1 } }).length], [0, 1, 2]);
+
+  // chest with presents, champions once, a prize for passing by the shop
+  { const n = {}; let skips = new Set(), saints = 0;
+    for (let i = 0; i < 1500; i++) {
+      let r = W.newRun("classica", { base: 800, seed: "b" + i });
+      for (let floor = 0; floor < 5; floor++) {
+        r = W.end(r, W.fight(r), 1, 30).run; n[r.box.length] = (n[r.box.length] || 0) + 1;
+        const before = r, up = r.box.reduce((t, x) => t + (x.coins || 0), 0); r = W.take(r, null); eq([r.coins, r.box], [before.coins + up, null]);
+        eq(!!r.saints, floor === 1); if (r.saints) { saints++; eq(new Set(r.saints).size, 3); r = W.bless(r, r.saints[0]); }
+        const s = W.skip(r); skips.add(s.id); assert(floor < 4 || !["moedas", "bau"].includes(s.id), "prêmio sem uso no último andar"); assert(s.id !== "ficha" || r.fichas < 3);
+        if (i % 2) { const p = W.pass(r); assert(!p.shop && p.fichas <= 3); r = p; if (s.id === "ritmo") eq(W.mult(r, W.fight(r)), 2); } else r = W.leave(r);
+      }
+    }
+    const t = n[0] + n[2] + n[4]; assert(n[0] / t > .62 && n[0] / t < .74 && n[4] / t > .04 && n[4] / t < .1, JSON.stringify(n)); eq(saints, 1500); eq(skips.size, 4);
+    const r = W.take(W.end(run0(), W.fight(run0()), 1, 30).run, null); eq(W.skip({ ...r, shop: { list: r.shop.list.slice(1), rolls: 0 } }), null); eq(W.skip({ ...r, shop: { ...r.shop, rolls: 1 } }), null); }
+
+  // one more goal in each fight, and never with a boss
+  for (const t of W.LIST) for (let i = 0; i < 40; i++) for (let floor = 0; floor < 6; floor++) { const r = { ...run0(t, { seed: "o" + i }), floor }, a = W.aim(r); assert(floor === 5 ? a === null : a && a.text, t + floor); }
+  { const aim = (id) => W.AIMS.find((a) => a.id === id), mv = (color, more = {}) => ({ color, san: "", ...more });
+    eq([W.aimMet(aim("bispo"), [mv("b", { captured: "b" })], "w"), W.aimMet(aim("bispo"), [mv("w", { captured: "b" })], "w"), W.aimMet(null, [], "w")], [false, true, false]);
+    eq([W.aimState(aim("roque"), [], "w"), W.aimState(aim("roque"), [mv("w", { san: "O-O" })], "w"), W.aimState(aim("dama"), [mv("b", { captured: "q" })], "w")], ["", "feito", "perdido"]);
+    eq([30, 31].map((n) => W.aimMet(aim("rapido"), Array.from({ length: n }, () => mv("w")), "w")), [true, false]);
+    assert(!aim("roque").fits("4k3/8/8/8/8/8/8/4K3 w - - 0 1", "w")); }
+  assert(W.canHelp(run0(), "volta", W.fight(run0())) && !W.canHelp(run0(), "volta", { ...W.fight(run0()), back: 0 }) && !W.canHelp(run0(), "olho", W.fight(run0())));
+
+  // a climb begun before decks and contracts goes on
+  { let r = run0(); for (const k of ["deck", "clauses", "foils", "boost", "bless", "saints", "box"]) delete r[k]; eq([W.goal(r), W.heat(r), W.slots(r)], [500, 0, 5]); const f = W.fight(r); r = W.end(r, f, 1, 30).run; r = W.take(r, r.offer.find((c) => W.card(c).kind !== "reforco")); assert(r.shop && W.deck(r)); }
 
   // a climb begun with the old rules keeps them to the end
   const old = MC.towerOld.newRun("classica"); eq([W.bot(old).id, W.end(old, W.fight(old), 1, 20).run.offer.length, W.goal(old)], ["pingo", 3, 0]);
@@ -137,6 +187,7 @@ if (process.argv[2] !== "motor") {
   const none = total({}), SETS = {
     "Cavalaria sozinha": { cards: ["cavalaria"] }, Cavalos: { cards: ["cavalaria", "estribo"], marks: { n0: "dourado", n1: "dourado" } }, "Peões": { cards: ["infantaria", "corrente", "folego"] },
     "Trocas e final": { cards: ["balanca", "ultimo", "folego"] }, Espera: { cards: ["paciencia", "folego", "maratona"] }, Xeques: { cards: ["sino", "folego", "maratona"] },
+    "Cavalos especiais": { cards: ["cavalaria", "estribo"], foils: { cavalaria: "brilho", estribo: "prisma" } }, "Tal e xeques": { cards: ["sino", "folego"], bless: "tal" }, "Capablanca e final": { cards: ["ultimo", "folego"], bless: "capablanca" }, "Petrosian e espera": { cards: ["paciencia", "folego"], bless: "petrosian" }, "Morphy e peões": { cards: ["infantaria", "corrente"], bless: "morphy" }, "Nimzowitsch e cravadas": { cards: ["folego", "maratona"], studies: { cravada: 2 }, bless: "nimzowitsch" },
     Garfos: { cards: ["colecionador", "estribo"], studies: { garfo: 1 } }, "Trocas, completo": { cards: ["balanca", "ultimo", "folego", "maratona", "paciencia"] } };
   const gain = Object.fromEntries(Object.entries(SETS).map(([k, v]) => [k, total(v) / none]));
   console.log(Object.entries(gain).map(([k, v]) => `${k} ${v.toFixed(2)}×`).join(", "));

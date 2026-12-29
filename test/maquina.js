@@ -4,7 +4,7 @@ const assert = require("node:assert/strict"), fs = require("node:fs"), store = {
 global.window = global; global.document = { getElementById: () => null, documentElement: { setAttribute() {} } };
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
 global.Chess = require("../vendor/chess/chess.js").Chess;
-for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower", "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/content/lessons", "study/progress/backup"]) require("../js/" + f + ".js");
+for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower", "study/coach/golpes", "study/coach/arena", "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/content/lessons", "study/progress/backup"]) require("../js/" + f + ".js");
 const { MC } = global, T = MC.coach, P = MC.profile, C = MC.cup;
 
 // any level gives a complete opponent, and a higher level never plays worse

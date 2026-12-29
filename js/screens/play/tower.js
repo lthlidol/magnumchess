@@ -12,9 +12,17 @@
   const save = (v, t = at()) => MC.profile.set(t === "classica" ? "tower" : "towers." + t, { ...saved(t), ...v });
   const open = () => { const { semana, ...rest } = MC.profile.get().towers; return W.open({ classica: MC.profile.get().tower, ...rest }, level()); };
   MC.towerRun = (t) => saved(t).run;
-  MC.saveTowerRun = (run, t) => save({ run }, t);
+  MC.saveTowerRun = (run, t) => { save({ run }, t); collect(run); };
+  // the Coleção keeps every card that was ever in the hand, and its special versions
+  function collect(run) {
+    if (!run || W.old(run)) return;
+    const all = MC.profile.get().cards, next = { ...all };
+    for (const { id, foil } of W.deck(run)) if (!next[id] || (foil && !next[id].includes(foil))) next[id] = [...(next[id] || []), ...(foil ? [foil] : [])];
+    if (Object.keys(next).some((id) => next[id] !== all[id])) MC.profile.set("cards", next);
+  }
   MC.towerText = () => (at() === WEEK ? "A mesma subida para todo mundo, até domingo." : W.TOWERS[at()].text);
-  let grade = 0, asking = null; // degree chosen on the screen; card waiting for the piece it marks
+  let grade = 0, asking = null, opened = ""; // degree chosen on the screen; card waiting for the piece it marks; chest already opened on this visit
+  let start = "livre", terms = []; // deck and contract of the next climb
 
   // ---------- which Torre ----------
   function picker() {
@@ -68,7 +76,7 @@
   const OLDKIND = { ajuda: "Ajuda", pontos: "Pontos", ritmo: "Ritmo" }, kindName = (k) => (W.KINDS[k] || [OLDKIND[k]])[0];
   // what a card in the hand says about itself: level, piece, fights left
   const detail = (d, c) => (d.mark ? W.MARKS[d.mark] : c.kind === "estudo" ? `nível ${d.n}` : c.fights > 1 ? many(d.n, "luta", "lutas") : "");
-  MC.towerCard = (d, run) => { const c = W.card(d.id, run); return { ...c, more: detail(d, c) }; };
+  MC.towerCard = (d, run) => { const c = W.card(d.id, run), x = d.foil && W.FOILS[d.foil]; return { ...c, name: c.name + (x ? " " + x.name : ""), text: c.text + (x ? " " + x.text : ""), more: detail(d, c) }; };
   function tilt(b) {
     b.onpointermove = (e) => {
       const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -76,8 +84,8 @@
     };
     b.onpointerleave = () => ["--tx", "--ty"].forEach((k) => b.style.removeProperty(k));
   }
-  function card(id, i, price, why) {
-    const c = W.card(id, MC.towerRun()), b = el("button", "tcard " + c.kind);
+  function card(id, i, price, why, foil) {
+    const c = MC.towerCard({ id, foil }, MC.towerRun()), b = el("button", "tcard " + c.kind + (foil ? " foil " + foil : ""));
     b.style.setProperty("--i", i);
     b.append(MC.cardArt(id), el("b", "", c.name), el("small", "", c.text), el("i", "", price === undefined ? kindName(c.kind) : `${kindName(c.kind)}, ${many(price, "moeda", "moedas")}`));
     tilt(b);
@@ -108,22 +116,49 @@
   function chest(run, box) {
     const old = box.querySelector(".hand"), hand = el("div", "hand deal"), key = "bau" + run.t + run.floor;
     if (old && old.dataset.key === key) return; // already on the table: do not deal again
+    if (!W.old(run) && opened !== key + run.seed) return shut(run, box, key + run.seed);
     hand.dataset.key = key;
     hand.append(...run.offer.map((id, i) => {
-      const why = W.old(run) ? "" : W.full(run, id), b = card(id, i, undefined, why);
+      const why = W.old(run) ? "" : W.full(run, id), b = card(id, i, undefined, why, W.foil(run, id));
       b.onclick = () => (why ? say(why) : pick(id, (mark) => { MC.saveTowerRun(W.take(run, id, mark)); chosen(hand, b, "climb"); }));
       return b;
     }));
-    box.replaceChildren(el("h2", "", W.old(run) ? "Escolha uma carta" : run.offer.length > 2 ? "Baú da meta: escolha 1 entre 3" : "Baú simples: escolha 1 entre 2"), hand);
+    box.replaceChildren(el("h2", "", W.old(run) ? "Escolha uma carta" : `Escolha 1 entre ${run.offer.length}`), ...inside(run), hand);
     if (!W.old(run)) box.append(button("", "Não quero nenhuma", () => { MC.saveTowerRun(W.take(run, null)); render(); focus(); }));
     run.offer.forEach((_, i) => MC.sound.fx("step", i * .13));
+  }
+  // closed at first: one touch opens it, and it shakes for a moment. What is inside was already drawn
+  function shut(run, box, key) {
+    const art = MC.scenery("caixa", "chest-art"), extra = (run.box || []).length;
+    const b = button("primary", "Abrir o baú", () => {
+      b.disabled = true;
+      const show = () => { if (opened === key) return; opened = key; if (at() === run.t && $("tab-torre").classList.contains("on")) { render(); focus(); } };
+      MC.effects.chest(art, extra + 1, show);
+    });
+    box.replaceChildren(el("h2", "", "Baú"), el("p", "", "Pode ter 1, 3 ou 5 prêmios."), art, b);
+  }
+  // the presents that come with the card
+  function inside(run) {
+    const list = run.box || [];
+    if (!list.length) return [];
+    const row = el("ul", "gifts"), names = Object.fromEntries(W.CARDS.filter((c) => c.idea).map((c) => [c.idea, c]));
+    row.append(...list.map((x, i) => { const li = el("li", x.idea ? "tcard estudo" : ""); li.style.setProperty("--i", i); li.append(x.idea ? MC.cardArt(names[x.idea].id) : MC.icon("coin"), x.idea ? names[x.idea].name + ", mais 1 nível" : many(x.coins, "moeda", "moedas")); return li; }));
+    return [el("p", "", `${list.length + 1} prêmios: a carta que você escolher, e mais estes.`), row];
+  }
+  // one champion for the rest of the climb
+  function champions(run, box) {
+    const hand = el("div", "hand deal"), old = box.querySelector(".hand");
+    if (old && old.dataset.key === "campeao") return;
+    hand.dataset.key = "campeao";
+    hand.append(...run.saints.map((id, i) => { const b = card(id, i); b.onclick = () => { MC.saveTowerRun(W.bless(run, id)); chosen(hand, b, "climb"); }; return b; }));
+    box.replaceChildren(el("h2", "", "Bênção dos campeões"), el("p", "", "Um campeão ajuda até o fim da subida. Escolha qual."), hand);
   }
   function shop(run, box) {
     const price = W.rollPrice(run), hand = el("div", "hand"), key = "loja" + run.t + run.floor + run.shop.rolls, old = box.querySelector(".hand");
     hand.dataset.key = key;
     if (!old || old.dataset.key !== key) hand.classList.add("deal");
     hand.append(...run.shop.list.map((id, i) => {
-      const c = W.card(id), why = W.full(run, id) || (c.price > run.coins ? `${c.name} custa ${many(c.price, "moeda", "moedas")}, e você tem ${run.coins}.` : ""), b = card(id, i, c.price, why);
+      const c = W.card(id), cost = W.price(run, id), why = W.full(run, id) || (cost > run.coins ? `${c.name} custa ${many(cost, "moeda", "moedas")}, e você tem ${run.coins}.` : ""), b = card(id, i, cost, why, W.foil(run, id));
       b.onclick = () => (why ? say(why) : pick(id, (mark) => { MC.saveTowerRun(W.buy(run, id, mark)); chosen(hand, b, "card"); }));
       return b;
     }));
@@ -132,16 +167,18 @@
     const row = el("div", "row"); row.append(button("primary", `Subir ao andar ${run.floor + 1}`, () => { MC.saveTowerRun(W.leave(run)); MC.sound.fx("climb"); render(); focus(); }), roll);
     const have = el("p", "purse"); have.append(MC.icon("coin"), `${many(run.coins, "moeda", "moedas")}. Cada 5 guardadas rendem 1 na próxima vitória, até 3.`);
     box.replaceChildren(el("h2", "", "Loja"), have, ...(run.shop.list.length ? [hand] : [el("p", "note", "Você levou tudo.")]), row);
+    const gift = W.skip(run);
+    if (gift) box.append(el("p", "note", "Ou não compre nada, e leve um prêmio:"), button("", `Pular a loja: ${gift.name}, ${gift.text}`, () => { MC.saveTowerRun(W.pass(run)); MC.sound.fx("climb"); render(); say(`Você pulou a loja e levou ${gift.name}.`); focus(); }));
   }
   function deck(run) {
     const list = W.deck(run);
     $("to-cardbox").hidden = !run;
-    $("to-slots").textContent = W.old(run) ? "" : `Estilos: ${run.cards.length} de ${W.SLOTS}. Ajudas: ${run.items.length} de ${W.ITEMS}.`;
+    $("to-slots").textContent = W.old(run) ? "" : `Estilos: ${run.cards.length} de ${W.slots(run)}. Ajudas: ${run.items.length} de ${W.ITEMS}.`;
     $("to-cards").replaceChildren(...(list.length ? list.map((d) => {
-      const c = MC.towerCard(d, run), li = el("li", "tcard-row tcard " + c.kind), t = el("span", "", `${c.name}${c.more ? ` (${c.more})` : ""}: `);
+      const c = MC.towerCard(d, run), li = el("li", "tcard-row tcard " + c.kind + (d.foil ? " foil " + d.foil : "")), t = el("span", "", `${c.name}${c.more ? ` (${c.more})` : ""}: `);
       t.append(c.text); li.append(MC.cardArt(d.id), t);
       if (c.concept) li.append(button("chip", "Ler o tema", () => MC.openConcept(c.concept)));
-      if (!W.old(run) && ["estilo", "ajuda"].includes(c.kind)) li.append(button("chip", `Vender por ${W.sellPrice(d.id)}`, () => { MC.saveTowerRun(W.sell(MC.towerRun(), d.id)); MC.sound.fx("card"); $("to-now").replaceChildren(); render(); say(`${c.name}: vendida.`); }));
+      if (!W.old(run) && ["estilo", "ajuda"].includes(c.kind)) li.append(button("chip", `Vender por ${W.sellPrice(d.id)}`, () => { MC.saveTowerRun(W.sell(MC.towerRun(), d.id)); MC.sound.fx("card"); $("to-now").replaceChildren(); render(); say(`${W.card(d.id).name}: vendida.`); }));
       return li;
     }) : [el("li", "note", "Nenhuma ainda. Você escolhe uma a cada andar vencido.")]));
   }
@@ -162,8 +199,27 @@
     box.replaceChildren(el("h2", "", "Cinco adversários e um chefe"),
       el("p", "", "A ordem dos cinco é sorteada, e a força parte do seu nível. Vencer sobe; perder gasta uma ficha; empate não gasta. A meta de pontos melhora o baú e rende moedas."),
       g, el("p", "note", `Grau ${W.GRADES[grade - 1].name}. ${W.GRADES[grade - 1].text}${grade > 1 ? " Soma as regras dos anteriores." : ""}${top < W.GRADES.length ? " Chegar ao topo abre o grau seguinte." : ""}`),
-      Object.assign(button("primary", "Começar a subida", () => { save({ run: W.newRun(at(), { grade }) }); MC.startTower(); }), { id: "to-start" }));
+      ...choices(),
+      Object.assign(button("primary", "Começar a subida", () => { MC.saveTowerRun(W.newRun(at(), { grade, deck: start, clauses: terms })); MC.startTower(); }), { id: "to-start" }));
   }
+  // the deck one begins with, and the contract: what gets worse, and what it pays
+  function choices() {
+    const d = W.DECKS[start], decks = el("div", "chips"), list = el("div", "terms"), w = W.heat({ clauses: terms }), last = W.tokens(grade, start) < 2, pact = el("details");
+    if (last) terms = terms.filter((c) => c !== "ficha");
+    decks.setAttribute("role", "group"); decks.setAttribute("aria-label", "Baralho inicial");
+    decks.append(...Object.entries(W.DECKS).map(([k, x]) => { const b = button("chip" + (k === start ? " on" : ""), x.name, () => { start = k; render(); $("to-now").querySelector(`[data-deck="${k}"]`).focus(); }); b.dataset.deck = k; b.setAttribute("aria-pressed", k === start); return b; }));
+    list.append(...W.CLAUSES.map((c) => {
+      const l = el("label", "chk"), i = Object.assign(el("input"), { type: "checkbox", checked: terms.includes(c.id), disabled: c.id === "ficha" && last });
+      i.onchange = () => { terms = i.checked ? [...terms, c.id] : terms.filter((x) => x !== c.id); sum.textContent = pays(); title.textContent = head(); };
+      l.append(i, ` ${c.name}: ${c.text} `, el("b", "", "+" + c.w)); return l;
+    }));
+    const pays = () => { const n = W.heat({ clauses: terms }); return n ? `Peso ${n}: cada luta rende ${n * 10}% a mais de placar${n > 1 ? ` e ${many(Math.floor(n / 2), "moeda", "moedas")} por vitória` : ""}.` : "Marque o que você aceita piorar. Quanto mais peso, maior o prêmio."; };
+    const head = () => { const n = W.heat({ clauses: terms }); return n ? `Contrato, peso ${n}` : "Contrato de dificuldade"; };
+    const sum = Object.assign(el("p", "note", pays()), { role: "status" }), title = el("summary", "", head()), inner = el("div");
+    inner.append(sum, list); pact.append(title, inner); pact.open = pactOpen || w > 0; pact.ontoggle = () => { pactOpen = pact.open; };
+    return [el("h3", "", "Baralho inicial"), decks, el("p", "note", `${d.name}. ${d.text}`), pact];
+  }
+  let pactOpen = false;
 
   function render() {
     const s = saved(), { run } = s, box = $("to-now");
@@ -178,9 +234,10 @@
     $("to-quit").hidden = !run;
     if (!run) { $("to-cardbox").hidden = true; return begin(box); }
     deck(run);
-    if (asking && box.childElementCount && (run.offer || run.shop)) return;
+    if (asking && box.childElementCount && (run.offer || run.shop || run.saints)) return;
     asking = null;
     if (run.offer) return chest(run, box);
+    if (run.saints) return champions(run, box);
     if (run.shop) return shop(run, box);
     const bot = W.bot(run), rule = W.rule(run), old = W.old(run), vs = el("div", "versus"), you = el("div"), it = el("div");
     const king = el("span", "you"); king.append(MC.piece("k", W.human(run, rule)));
@@ -191,14 +248,19 @@
     const about = el("p", "", bot.bio + known(bot)), lines = [about];
     if (rule && rule.text) lines.push(el("p", "rule", `${rule.name}. ${rule.text}`));
     if (!old) lines.push(el("p", "", `Meta: ${W.goal(run)} pontos.${rule.clock ? ` Relógio: ${many(rule.clock[0], "minuto", "minutos")}${rule.clock[1] ? ` e ${rule.clock[1]} segundos por lance` : ""}.` : ""}`));
+    const aim = W.aim(run), told = W.story(bot.id, MC.profile.get().foes);
+    if (aim) lines.push(el("p", "", `Objetivo extra: ${aim.text} Vale uma estrela e 2 moedas.`));
+    if (!old && W.heat(run)) lines.push(el("p", "", `Contrato: ${W.CLAUSES.filter((c) => W.signed(run, c.id)).map((c) => c.name.toLowerCase()).join(", ")}.`));
+    if (told.length) lines.push(el("p", "story", told[told.length - 1]));
     box.replaceChildren(el("h2", "", bot.boss ? "Andar 6, o chefe" : `Andar ${run.floor + 1}`), vs, ...lines, facts, button("primary", "Lutar", () => MC.startTower()));
   }
 
   // ---------- end of a fight; returns what Magno says about it ----------
-  MC.towerEnd = function (res, f, moves, id, alive) {
-    const t = saved(id), run = t.run, old = W.old(run), bot = W.bot(run), rule = W.rule(run), goal = W.goal(run), out = W.end(run, f, res, moves, alive);
+  MC.towerEnd = function (res, f, moves, id, alive, star) {
+    const t = saved(id), run = t.run, old = W.old(run), bot = W.bot(run), rule = W.rule(run), goal = W.goal(run), out = W.end(run, f, res, moves, alive, star);
     const height = old ? (out.top ? W.FLOORS : Math.min(W.FLOORS - 1, run.floor + (res === 1 ? 1 : 0))) : run.floor + (res === 1 ? 1 : 0), medal = !old && out.top ? W.medal(out.score, run.grade) : "", rank = (m) => W.MEDALS.findIndex((x) => x[0] === m);
     const before = open();
+    if (star) MC.profile.bump("stars");
     save({ run: out.run, best: Math.max(t.best, height), score: Math.max(t.score, out.score), tops: t.tops + (out.top ? 1 : 0),
       grade: Math.max(t.grade || 1, old ? (out.top ? 2 : 1) : run.grade, out.top && !old && id !== WEEK ? Math.min(W.GRADES.length, run.grade + 1) : 1),
       medals: medal && (!t.medals[run.grade] || rank(medal) < rank(t.medals[run.grade])) ? { ...t.medals, [run.grade]: medal } : t.medals || {} }, id);
@@ -207,13 +269,14 @@
     const news = out.top && id !== WEEK && open() > before ? ` Abriu mais uma torre: ${W.TOWERS[W.LIST[before]].name}.` : "";
     const back = [out.top ? "Ver a torre" : "Voltar à torre", () => MC.goTo("torre"), "primary"], again = ["Tentar de novo", MC.startTower, "primary"];
     const study = rule && rule.concept ? [["Estudar o tema", () => MC.openConcept(rule.concept)]] : [];
+    const told = W.story(bot.id, MC.profile.get().foes), f0 = MC.profile.get().foes[bot.id], fights = f0 ? f0.w + f0.d + f0.l : 0, friend = W.MET.includes(fights) && told.length ? ` ${bot.name} se abriu com você: ${told[told.length - 1]}` : "";
     const earned = (out.coins || []).length ? ` Moedas: ${out.coins.map(([k, n]) => `${n} de ${k}`).join(", ")}.` : "", how = bot.how ? ` Agora você sabe: ${bot.name} ${bot.how}.` : "";
-    if (out.top) return { text: `O topo. ${bot.name} caiu, e a subida fecha com ${out.score} pontos${medal ? `: medalha de ${medal.toLowerCase()}` : ""}.${news}${!old && id !== WEEK && run.grade < W.GRADES.length ? ` O grau ${W.GRADES[run.grade].name} está aberto.` : ""}`, actions: [back] };
+    if (out.top) return { text: `O topo. ${bot.name} caiu, e a subida fecha com ${out.score} pontos${medal ? `: medalha de ${medal.toLowerCase()}` : ""}.${friend}${news}${!old && id !== WEEK && run.grade < W.GRADES.length ? ` O grau ${W.GRADES[run.grade].name} está aberto.` : ""}`, actions: [back] };
     if (res === 1) return old ? { text: `${bot.name} caiu. ${f.points} de jogadas, ${bot.r} do andar${out.speed ? ` e ${out.speed} de rapidez` : ""}: mais ${out.prize} pontos. Suba e escolha uma carta.`, actions: [back] }
-      : { text: `${bot.name} caiu. ${f.points} pontos para uma meta de ${goal}: ${out.met ? "o baú vem com três cartas" : "o baú vem com duas cartas"}.${earned}${out.paid ? " Passou de 35 lances, e a Promessa levou uma ficha." : ""}`, actions: [["Abrir o baú", back[1], "primary"]] };
-    if (res === .5) return { text: "Empate. Ninguém desce, ninguém sobe. Outra vez?", actions: [again, ["Voltar à torre", back[1]]] };
-    if (out.run) return { text: `${bot.name} segurou o andar. ${out.saved ? "A Ficha extra pagou por você." : out.run.fichas === 1 ? "Resta uma ficha." : `Restam ${out.run.fichas} fichas.`}${how}`, actions: [again, ...study, ["Voltar à torre", back[1]]] };
-    return { text: `As fichas acabaram no andar ${run.floor + 1}, com ${out.score} pontos.${how} Analise esta partida: foi ela que decidiu a subida.`, actions: [back, ...study] };
+      : { text: `${bot.name} caiu. ${f.points} pontos para uma meta de ${goal}: ${out.met ? "o baú vem com três cartas" : "o baú vem com duas cartas"}.${earned}${out.paid ? " Passou de 35 lances, e a Promessa levou uma ficha." : ""}${friend}`, actions: [["Abrir o baú", back[1], "primary"]] };
+    if (res === .5) return { text: "Empate. Ninguém desce, ninguém sobe. Outra vez?" + friend, actions: [again, ["Voltar à torre", back[1]]] };
+    if (out.run) return { text: `${bot.name} segurou o andar. ${out.saved ? "A Ficha extra pagou por você." : out.run.fichas === 1 ? "Resta uma ficha." : `Restam ${out.run.fichas} fichas.`}${how}${friend}`, actions: [again, ...study, ["Voltar à torre", back[1]]] };
+    return { text: `As fichas acabaram no andar ${run.floor + 1}, com ${out.score} pontos.${how} Analise esta partida: foi ela que decidiu a subida.${friend}`, actions: [back, ...study] };
   };
 
   // ---------- card of the week: drawn here, saved by the player; nothing is sent anywhere ----------

@@ -208,17 +208,28 @@
     document.body.append(box);
     show(1250, (left) => { box.remove(); done(left); });
   }
+  // the chest: it shakes once for each prize inside, and opens. Then `done`
+  function chest(art, n, done) {
+    if (still()) return done();
+    const each = 260, timers = Array.from({ length: n }, (_, i) => setTimeout(() => { MC.sound.fx("card"); art.animate([{ translate: "0" }, { translate: "-6px -4px" }, { translate: "6px 0" }, { translate: "-3px -2px" }, { translate: "0" }], { duration: 220, easing: "steps(4)" }); }, i * each));
+    timers.push(setTimeout(() => art.replaceWith(MC.scenery("caixa-aberta", "chest-art open")), n * each));
+    show(n * each + 420, (left) => { timers.forEach(clearTimeout); if (left) return; MC.sound.fx(n > 1 ? "unlock" : "climb"); rain(["accent", "cl-chance", "success"], 8 * n + 6); done(); });
+  }
   // the points of a move, one step after the other: the piece, each card in its turn, the multiplier, the total.
   // steps: [{t: name, add} or {t, mult: the multiplier from here on}, with the id of the card that did it]; card(id) = its node now
-  function count(box, steps, gain, card, done) {
+  // goal: the numbers shake when this move alone is worth a third of it, and catch fire when it is worth all of it
+  function count(box, steps, gain, card, done, goal = 0) {
     if (still() || !steps.length) return done();
     const sum = tag("b", ""), what = tag("span", ""), each = Math.min(280, 640 / steps.length), timers = [];
     let points = 0, mult = 1;
     box.replaceChildren(sum, what);
     box.parentNode.classList.add("counting");
+    const heat = () => { const x = goal ? (points * mult) / goal : 0; box.classList.toggle("warm", x >= 1 / 3); box.classList.toggle("fire", x >= 1); };
+    heat();
     steps.forEach((s, i) => timers.push(setTimeout(() => {
       if (s.add) points += s.add; else mult = s.mult;
       sum.textContent = `${points} × ${mult}`;
+      heat();
       what.textContent = s.add ? `${s.t} +${s.add}` : `${s.t} ×${s.mult}`;
       MC.sound.fx(s.id ? "card" : "step");
       const c = s.id && card(s.id);
@@ -232,12 +243,13 @@
       timers.forEach(clearTimeout);
       steps.forEach((s) => { const c = s.id && card(s.id); if (c) { c.classList.remove("act"); c.querySelectorAll("em").forEach((x) => x.remove()); } });
       box.parentNode.classList.remove("counting");
+      box.classList.remove("warm", "fire");
       if (!left) done();
     });
   }
 
   MC.effects = {
-    plan, after, party, show, boss, count,
+    plan, after, party, show, boss, count, chest,
     // called by every drawing of a board; one look per frame, when all is drawn
     watch(board) { board.frame = board.frame || requestAnimationFrame(() => { board.frame = 0; play(board); }); },
     // a right or a wrong answer, on the board where it was given

@@ -295,6 +295,16 @@ CARDS = {
     "exposto": PIECES["k"].replace("o", "a").replace("=", "w"),
     "penhor": PIECES["r"].replace("o", "a").replace("=", "w"),
 }
+# the blessings of the champions: a flame, a shield, a king near the end, an hourglass, a needle through a piece
+CARDS.update({
+    "tal": ".......# ......#c .....#cc .#...#cc #c#.#ccc #cc#cccw .#ccccww .#cccwww #ccccwww #cccwwww #cccwwaa #cccwaaa .#ccwaaa ..#ccaaa ...##aaa .....###",
+    "petrosian": "######## #aaaaaaa #accccca #acccccw #acc#c#w #acc###w #acccc#w #accc##w .#acc##w .#ac###w .#ac###w ..#acccc ..#aaccc ...#aacc ....##aa ......##",
+    "capablanca": "......## .....### ......## ...##.## ..#cc#cc ..#ccccc ...#cccc ...#cccc ....#ccc ...#cccc ...##### .#aaaaaa #aaaaaaa #bbbbbbb ######## ........",
+    "morphy": "######## #aaaaaaa ######## .#wwwwww .#wcccca ..#wccca ...#wcca ....#wca ....#wwc ...#wwwc ..#wwwcc .#wwcccc .#wccccc ######## #bbbbbbb ########",
+    "nimzowitsch": "......#. .....#c# ....#cc# ...#cc#. ..#cc### .#cc#aaa #cc#aaaa ###aaaaa .#aaawaa .#aawwaa .#aaaaaa ..#aaaaa ...#bbbb .####### #bbbbbbb ########",
+})
+# medal of each discipline of the Curso: a colour of the stage, b its shade, c the rim, w light; the icon goes over it
+BADGE = "..###### .#cccccc #ccaaaaa #caaaaaa #cawaaaa #cawaaaa #caaaaaa #caaaaaa #caaaaaa #cbaaaaa .#cbaaaa .#ccbbbb ..#ccccc ...##ccc .....#cc ......##"
 CARDS["infantaria"] = CARDS["marcha"]  # the old name stays for climbs begun before
 # ---- icons: 12x12, same rule ----
 ICONS = {
@@ -421,11 +431,12 @@ def write_sprites():
     }
     faces = {k: {c: path_of(grid(" ".join(r + r[::-1] for r in v.split()), 16), c) for c in "#abcw"} for k, v in FACES.items()}
     cards = {k: {c: path_of(grid(v, 16), c) for c in "#abcw"} for k, v in CARDS.items()}
+    badge = {c: path_of(grid(BADGE, 16), c) for c in "#abcw"}
     magno = magno_layers()
     (ROOT / "js/world/sprites.js").write_text('"use strict";\n// Made by tools/pixel.py. Pieces by style: [outline, body, inner lines] in a grid of `size` dots. Magno is the teacher.\n'
                                         "window.MC = window.MC || {};\nwindow.MC.SPRITES = {\n" + "".join(f"  {k}: {json.dumps(v)},\n" for k, v in sets.items()) + "};\n"
                                         f"window.MC.MAGNO = {json.dumps(magno)};\n"
-                                        f"window.MC.FACES = {json.dumps(faces)};\nwindow.MC.CARD_ART = {json.dumps(cards)};\n"
+                                        f"window.MC.FACES = {json.dumps(faces)};\nwindow.MC.CARD_ART = {json.dumps(cards)};\nwindow.MC.BADGE = {json.dumps(badge)};\n"
                                         f"window.MC.SCENE = {json.dumps({k: scene(v) for k, v in {**SCENE, 'castelo': CASTLE}.items()})};\n"
                                         f"window.MC.SKYLINE = {json.dumps({k: scene(v) for k, v in SKYLINE.items()})};\n"
                                         f"window.MC.ROOMS = {json.dumps(ROOMS)};\n")

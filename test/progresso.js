@@ -8,7 +8,7 @@ global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { s
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
 const SOURCES = require("fs").readdirSync(__dirname + "/../js", { recursive: true }).sort((a, b) => a.startsWith("screens") - b.startsWith("screens")); // tower.js: the rules, not the screen
-for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "coach", "tower-old", "tower", "cup", "habit", "notebook", "library", "skills", "course", "compose", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
+for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "coach", "tower-old", "tower-extra", "tower", "golpes", "arena", "cup", "habit", "notebook", "library", "skills", "course", "compose", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -136,7 +136,24 @@ assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, { run: null, bes
   P.set("towers.baile", box({ ...run, cards: ["x", "sino", "sino"], coins: -4, marks: { z9: "dourado", b0: "volta" }, studies: { nada: 3 }, fichas: 50, pacts: { volta: 1 } }));
   const r = back().towers.baile.run; assert.deepEqual([r.cards, r.coins, r.marks, r.studies, r.fichas, r.pacts], [["sino"], 0, {}, {}, 3, {}]);
   P.set("towers.baile", box({ ...run, order: [0, 0, 1, 2, 3] })); assert.equal(back().towers.baile.run, null);
+  // deck, contract, special cards, champion, presents, and what waits to be chosen
+  const full = { ...W.newRun("sino", { base: 800, grade: 2, seed: "q", deck: "mercador", clauses: ["metas", "ajudas"] }), floor: 3, cards: ["cavalaria"], foils: { cavalaria: "prisma" }, bless: "tal", boost: { ritmo: true }, offer: ["olho", "sino"], box: [{ idea: "garfo" }, { coins: 2 }] };
+  P.set("towers.sino", box(full)); assert.deepEqual(back().towers.sino, P.get().towers.sino);
+  P.set("towers.sino", box({ ...full, offer: null, box: null, saints: ["tal", "morphy", "capablanca"], bless: "" })); assert.deepEqual(back().towers.sino, P.get().towers.sino);
+  P.set("towers.sino", box({ ...full, deck: "ouro", clauses: ["x", "metas"], foils: { cavalaria: "x", sino: "leve" }, bless: "eu", boost: { mult: 9 }, box: [{ idea: "x" }, { coins: 900 }] }));
+  const q = back().towers.sino.run; assert.deepEqual([q.deck, q.clauses, q.foils, q.bless, q.boost, q.box], ["livre", ["metas"], {}, "", {}, []]);
   P.set("towers", { tatica: P.get().towers.tatica }); P.set("towerAt", "classica");
+}
+{ // the Coleção comes back whole, and invented things do not
+  const col = { cards: { sino: [], cavalaria: ["prisma"] }, moves: { garfo: { n: 2, at: 1700000000000, fen: "4k3/8/8/8/8/8/8/4K3 w - - 0 1", san: "Nc7+" } }, fav: { type: "n", xp: { n: 70, p: 3 } } };
+  for (const k in col) P.set(k, col[k]);
+  P.set("settings.threats", true); P.set("best.horda", 4);
+  const p = MC.parseBackup(MC.makeBackup()).profile;
+  for (const k in col) assert.deepEqual(p[k], col[k], k);
+  assert.equal(p.settings.threats, true); assert.equal(p.best.horda, 4);
+  P.set("cards", { nada: [], sino: ["ouro"] }); P.set("moves", { truque: { n: 1 }, garfo: { n: "x", fen: "<b>" } }); P.set("fav", { type: "z", xp: { z: 5, n: -4 } });
+  const bad = MC.parseBackup(MC.makeBackup()).profile;
+  assert.deepEqual(bad.cards, { sino: [] }); assert(!bad.moves.truque); assert(!bad.moves.garfo || !/</.test(bad.moves.garfo.fen)); assert.equal(bad.fav.type, ""); assert(!bad.fav.xp.z);
 }
 P.reset();
 // near the player's rating, in every theme

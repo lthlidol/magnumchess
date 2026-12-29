@@ -169,6 +169,8 @@ window.MC = window.MC || {};
     return out;
   }
   MC.attackers = attackers;
+  // every square that `color` attacks
+  MC.attacked = (fen, color) => { const map = pieceMap(fen), out = []; for (let f = 0; f < 8; f++) for (let r = 0; r < 8; r++) if (attackers(map, f, r, color).length) out.push(sq(f, r)); return out; };
 
   // What `color` wins, in points, by capturing on a square, with both sides free to stop at any moment.
   // shortcut: pins do not count, a pinned defender still defends; use MC.drills.exchange when it is that side's turn

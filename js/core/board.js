@@ -10,7 +10,7 @@
     return `${sq}, ${NAMES[piece.type]} ${piece.color === "w" ? "branc" : "pret"}${end}`;
   };
 
-  // Keyboard use of an 8x8 grid: one tab stop, arrows move, Enter/Space clicks.
+  // Keyboard use of a square grid: one tab stop, arrows move, Enter/Space clicks.
   MC.gridNav = function (el) {
     el.setAttribute("role", "group");
     el.setAttribute("aria-label", "Tabuleiro. Setas para andar, Enter para escolher a casa.");
@@ -21,9 +21,9 @@
     el.addEventListener("keydown", (e) => {
       const squares = [...el.children], i = squares.indexOf(document.activeElement);
       if (i < 0) return;
-      const row = i >> 3, col = i & 7;
+      const n = Math.sqrt(squares.length), row = Math.floor(i / n), col = i % n; // the small boards of the Arena use it too
       const to = { ArrowLeft: [row, col - 1], ArrowRight: [row, col + 1], ArrowUp: [row - 1, col], ArrowDown: [row + 1, col] }[e.key];
-      if (to) { if (to.every((x) => x >= 0 && x < 8)) squares[to[0] * 8 + to[1]].focus(); }
+      if (to) { if (to.every((x) => x >= 0 && x < n)) squares[to[0] * n + to[1]].focus(); }
       else if (e.key === "Enter" || e.key === " ") squares[i].click();
       else return;
       e.preventDefault();
@@ -32,7 +32,7 @@
   // after a re-render: restore the tab stop, and the focus if it was on the board
   MC.gridRestore = function (el, hadFocus) {
     const squares = [...el.children];
-    const cur = squares.find((d) => d.dataset.sq === (el.dataset.cursor || "e2"));
+    const cur = squares.find((d) => d.dataset.sq === (el.dataset.cursor || "e2")) || squares[0];
     squares.forEach((d) => { d.tabIndex = d === cur ? 0 : -1; d.setAttribute("role", "button"); });
     if (hadFocus) cur.focus({ preventScroll: true });
   };
@@ -49,6 +49,7 @@
       this.arrow = null;
       this.lastMove = null;
       this.hint = null;
+      this.danger = null; // squares the opponent attacks, as a Set, when they are to be shown
       this.marks = []; // squares to point out, with no other meaning
       this.stars = []; // squares with a star to fetch
       this.queue = []; // moves made since the last drawing, for world/effects.js
@@ -166,7 +167,7 @@
           d.dataset.sq = sq;
           const checked = !!cell && cell.type === "k" && cell.color === inCheck;
           if (checked) d.classList.add("incheck");
-          d.setAttribute("aria-label", (hidden ? sq + ", na névoa" : MC.squareLabel(sq, cell)) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (this.stars.includes(sq) ? ", estrela" : "") + (targets.has(sq) ? ", lance possível" : "") + (this.pre && this.pre.to === sq ? ", lance planejado" : ""));
+          d.setAttribute("aria-label", (hidden ? sq + ", na névoa" : MC.squareLabel(sq, cell)) + (checked ? ", em xeque" : "") + (this.marks.includes(sq) ? ", marcada" : "") + (this.stars.includes(sq) ? ", estrela" : "") + (this.danger && this.danger.has(sq) ? ", atacada" : "") + (targets.has(sq) ? ", lance possível" : "") + (this.pre && this.pre.to === sq ? ", lance planejado" : ""));
           if (this.pre && (this.pre.from === sq || this.pre.to === sq)) d.classList.add("pre");
           if (cell && this.movable(sq)) d.classList.add("mine");
           if (this.grab && this.grab.ghost && this.grab.sq === sq) d.classList.add("lifted");
@@ -174,11 +175,12 @@
           if (this.sel === sq) d.classList.add("sel");
           if (!hidden && this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)) d.classList.add("lastmove");
           if (hang.has(sq)) d.classList.add("hang");
+          if (this.danger && this.danger.has(sq)) d.classList.add("risk");
           if (this.hint === sq) d.classList.add("hintsq");
           if (this.marks.includes(sq)) d.classList.add("marked");
           if (c === 0) d.insertAdjacentHTML("beforeend", `<span class="coord rank">${sq[1]}</span>`);
           if (r === 7) d.insertAdjacentHTML("beforeend", `<span class="coord file">${sq[0]}</span>`);
-          if (cell) d.appendChild(MC.piece(cell.type, cell.color));
+          if (cell) { const pc = d.appendChild(MC.piece(cell.type, cell.color)), dear = this.opts.dear && this.opts.dear(cell.type, cell.color); if (dear) pc.classList.add(...dear.split(" ")); }
           else if (this.stars.includes(sq)) d.appendChild(MC.icon("star"));
           if (targets.has(sq)) {
             const dot = document.createElement("span");

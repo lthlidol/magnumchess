@@ -21,6 +21,7 @@
     puzzles: { label: "Puzzles", init: () => MC.initPuzzles() },
     desafios: { label: "Desafios", init: () => MC.initChallenges() },
     pensar: { label: "Pensar", init: () => MC.initMind() }, // #pensar/<mode>
+    arena: { label: "Arena", init: () => MC.initArena() }, // #arena/<mode>
     reflexos: { label: "Reflexos", init: () => MC.initReflex() },
     treino: { label: "Partida", init: () => MC.initPlay() },
     torre: { label: "Torre", init: () => MC.initTower() },
@@ -36,15 +37,16 @@
     competencias: { label: "Competências", init: () => MC.initSkills() },
     competencia: { label: "Competência", under: "competencias", init: () => MC.initSkill() }, // #competencias/<id>
     caderno: { label: "Caderno", init: () => MC.initNotebook() },
+    colecao: { label: "Coleção", init: () => MC.initCollection() },
     diario: { label: "Diário", init: () => MC.initDiary() },
     privacidade: { label: "Privacidade", init() {} },
     perdida: { label: "Página não encontrada", under: "perdida", init() {} }, // any address that is not a screen
   };
   const PILLARS = [
     { id: "estudar", icon: "book", label: "Estudar", sections: ["curso", "aulas", "biblioteca", "aberturas", "glossario", "faculdade"] },
-    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "pensar", "reflexos", "visao", "calculo", "lab"] },
+    { id: "praticar", icon: "target", label: "Praticar", sections: ["puzzles", "desafios", "pensar", "arena", "reflexos", "visao", "calculo", "lab"] },
     { id: "jogar", icon: "pawn", label: "Jogar", sections: ["treino", "torre", "campeonato", "analise", "revisao"] },
-    { id: "progresso", icon: "chart", label: "Progresso", sections: ["caderno", "competencias", "diagnostico", "perfil", "diario", "configuracoes"] },
+    { id: "progresso", icon: "chart", label: "Progresso", sections: ["caderno", "competencias", "diagnostico", "perfil", "colecao", "diario", "configuracoes"] },
   ];
 
   // a real link: opens in a new tab, and its address can be copied
@@ -102,7 +104,7 @@
     if (id === "competencias" && concept) return "competencia";
     if (id === "faculdade" && concept) return "leitura";
     if (id === "puzzles" && concept) return "puzzles"; // a puzzle sent by a friend
-    if (id === "pensar") return id;
+    if (id === "pensar" || id === "arena") return id;
     if (id === "relatorio" || id === "guiada") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree
     return Object.hasOwn(SECTIONS, id) && !SECTIONS[id].under && !concept ? id : null;
