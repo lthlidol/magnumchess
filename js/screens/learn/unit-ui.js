@@ -213,7 +213,7 @@
   MC.initUnit = async function () {
     const id = location.hash.split("/")[1];
     if (!U.board) {
-      U.board = new MC.Board($("li-board"), $("li-arrowLayer"), { getGame: () => new Chess(), interactive: false });
+      U.board = new MC.Board($("li-board"), $("li-arrowLayer"), { getGame: () => new Chess(), interactive: false, choosePromo: true });
       U.scale = MC.scale($("li-scale"));
       U.ex = MC.exercisePlayer("li", U.board, answered);
       U.ex.onMiss = wrong;

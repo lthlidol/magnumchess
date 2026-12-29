@@ -111,5 +111,32 @@ assert.notEqual(at(2026, 5, 21, 23, 55), at(2026, 5, 22, 0, 5));
 assert(/hidden = !!E\.x\.stars \|\|/.test(fs.readFileSync(__dirname + "/../js/screens/learn/library-ui.js", "utf8")), "Ver solução em exercício de estrelas");
 // Magno: leaving a screen while his words are being written must not take them to the next one
 assert(/enter\(screen, silent\) \{\s*if \(M\.endPen\) M\.endPen\(\)/.test(fs.readFileSync(__dirname + "/../js/world/world.js", "utf8")), "fala da tela anterior");
-console.log("ok: 14 falhas corrigidas conferidas");
+// Lição and Análise: promoting asks for the piece. "Subpromoção" cannot be finished with a queen, and the engine cannot be asked about f8=N
+for (const f of ["learn/unit-ui", "play/analysis"]) assert(/new MC\.Board\([^;]*choosePromo: true/.test(fs.readFileSync(`${__dirname}/../js/screens/${f}.js`, "utf8")), "promoção sem escolha em " + f);
+// Análise: a move made before the engine finished is never judged against an older position
+{
+  const els = {}, asked = [], make = () => ({ style: { setProperty() {} }, dataset: {}, value: "", checked: true, setAttribute() {}, replaceChildren() {}, appendChild() {} });
+  const M = { ...MC, $: (id) => (els[id] = els[id] || make()), openingFor: () => null, sheet() {}, engine: { analyze: (fen) => new Promise((ok) => asked.push({ fen, ok })) } };
+  M.Board = class { constructor(a, b, o) { M.opts = o; this.arrow = null; } render() {} setLastMove() {} setHanging() {} setArrow(u) { this.arrow = M.arrow = u; } };
+  global.document.createElement = make;
+  new Function("window", fs.readFileSync(__dirname + "/../js/screens/play/analysis.js", "utf8"))({ MC: M });
+  const wait = () => new Promise((ok) => setImmediate(ok)), say = (i, best, cp = 20) => { const line = { multipv: 1, move: best, cp }; asked[i].ok({ bestmove: best, lines: [line], top: line }); return wait(); }, said = () => els["a-feedback"].textContent;
+  M.initAnalysis();
+  await say(0, "e2e4");
+  M.opts.onMove("e2", "e4"); M.opts.onMove("a7", "a5"); // the second one stops the search of the first, which still answers
+  await say(1, "c7c6");
+  assert.equal(M.arrow, "e2e4", "seta de uma posição que já passou");
+  await say(2, "d2d4");
+  assert.equal(said(), "", "a5 comparado com a posição inicial");
+  M.opts.onMove("f2", "f3");
+  await say(3, "e7e5", 60);
+  assert(said().endsWith("Melhor era d4"), said());
+}
+// a phone of 320 px: the five buttons of Análise and the top of the Curso fit
+{
+  const css = fs.readFileSync(__dirname + "/../css/style.css", "utf8");
+  assert(/@media \(max-width: 360px\) \{[^@]*\.ctrl \{ gap/.test(css), "botões da Análise em 320 px");
+  assert(css.lastIndexOf("@media (max-width: 360px) { .trilha-top") > css.indexOf(".trilha-top { display"), "topo do Curso em 320 px"); // after the rule it changes
+}
+console.log("ok: 18 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });
