@@ -93,6 +93,7 @@ main { container-type: inline-size; outline: none; }
 .standings .me { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 summary { min-height: var(--tap); display: flex; align-items: center; gap: var(--s2); font: 700 15px/1.3 var(--font-mono); cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
+summary h2 { font: inherit; }
 /* the menu cursor: a triangle in dots, down when open */
 summary::before, .item::before { content: ""; flex: none; width: 9px; height: 15px; background: var(--primary); clip-path: polygon(0 0, 33% 0, 33% 20%, 67% 20%, 67% 40%, 100% 40%, 100% 60%, 67% 60%, 67% 80%, 33% 80%, 33% 100%, 0 100%); }
 summary::before { margin: 0 var(--s1); }
