@@ -5,7 +5,7 @@
   const DEFAULT = {
     name: "",
     // motion: true/false = chosen, null = follow the system. Sound stays off until the player accepts it
-    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho" },
+    settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho", palette: "original", letter: "pixel", tv: false },
     intro: null, // {at, exp}: first visit finished
     goal: 30, // XP wanted per day
     day: null, // {d: day, ...counters when it began}: what was done today is the difference
@@ -202,11 +202,12 @@
   };
 
   function applyTheme() {
-    document.documentElement.setAttribute("data-theme", data.settings.theme === "light" ? "light" : "dark");
+    document.documentElement.setAttribute("data-theme", data.settings.theme === "light" && data.settings.palette === "original" ? "light" : "dark"); // the other palettes are dark
   }
   P.applyTheme = applyTheme;
   P.toggleTheme = function () {
-    data.settings.theme = data.settings.theme === "light" ? "dark" : "light";
+    data.settings.theme = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    data.settings.palette = "original";
     P.save();
     applyTheme();
     return data.settings.theme;

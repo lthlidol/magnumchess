@@ -43,10 +43,10 @@ js/
     util.js            FEN/SAN, aberturas, peças penduradas
     motion.js          animações (lógica)
   world/               aparência e som
-    world.js           fundo, estilos escolhidos, Magno (flutuante, ou no lugar que a tela guarda em `.talk`) e rosto dos adversários
+    world.js           fundo e cenário de cada área, estilos escolhidos, Magno (flutuante, ou no lugar que a tela guarda em `.talk`) e rosto dos adversários
     sound.js           voz, efeitos e músicas (Web Audio)
     effects.js         efeitos do tabuleiro (deslizar, captura, ameaça, xeque, mate) e faixas de início e fim
-    sprites.js         desenho das peças e do Magno (gerado)
+    sprites.js         desenho das peças, do Magno e dos cenários (gerado)
   study/               regras de estudo, sem tela
     content/           o que se estuda
       course.js        curso: disciplinas, paradas da trilha, próximo passo e provas
@@ -69,7 +69,7 @@ js/
       srs.js           repetição espaçada
       backup.js        exportar e restaurar
   screens/             telas, nas mesmas áreas do menu
-    home/              Início e primeira visita
+    home/              Início, tela de título (title.js) e primeira visita
     learn/             Estudar: aulas, curso (trilha em course-ui.js), lição (unit-ui.js) e sua balança (scale.js), Biblioteca, aberturas, glossário e Faculdade (college.js)
     practice/          Praticar: puzzles, desafios, Pensar (mind.js), reflexos, visualização, cálculo e laboratório
     play/              Jogar: partida, Torre, Campeonato, análise, relatório e revisão
@@ -179,24 +179,30 @@ O botão "Ouvir" da Biblioteca e das Aulas (`js/screens/learn/listen.js`) toca g
 O tabuleiro avisa sozinho: quem chama `board.setLastMove(lance)` e depois desenha já ganha deslize, captura, xeque e mate, com som. Para vários lances de uma vez, chame `setLastMove` em cada um. Se a posição nova não vem desses lances, nada se move.
 
 - `MC.effects.answer(tabuleiro, certo)`: resposta certa ou errada.
-- `MC.effects.scene(tipo, título, texto)`: faixa de início ou fim. Tipos: `begin`, `done`, `stage`, `stageEnd`, `win`, `lose`, `draw`.
+- `MC.effects.scene(tipo, título, texto)`: faixa de início ou fim. Tipos: `begin`, `done`, `stage`, `stageEnd`, `win`, `lose`, `draw`, `level` (nível novo) e `passed` (prova aprovada).
 - `MC.effects.show(ms, fim)`: a base dos momentos especiais, um por vez. Acaba no tempo, num toque, numa tecla ou ao trocar de tela (`fim(true)`). Usam-na `boss` (entrada do chefe), `count` (pontos passo a passo, com os `steps` de `MC.tower.move`), a chegada na trilha (`arrive`, em `course-ui.js`) e o gráfico do relatório.
-- `MC.sound.fx(nome)`: só o som; as melodias estão em `TUNES`, em `sound.js`.
+- `MC.sound.fx(nome)`: só o som; as melodias estão em `TUNES`, em `sound.js`; as vinhetas (`win`, `level`, `passed`) têm duas vozes e até dois segundos.
+- `MC.sound.keys()`: liga os sons de menu (`cursor`, `ok`, `back`) em todos os botões, de uma vez. Um botão novo não precisa de nada; um que volta entra no seletor dela.
+- `MC.title.then(fim)`: roda agora ou, com a tela de título aberta, quando ela fechar. O que se mexe ao abrir o Início passa por aqui.
 
-Efeito comum dura até um segundo, e raro, até dois, sempre com pulo. As telas de estudo ficam calmas: o espetáculo é da Torre e das conquistas. Com as animações desligadas (`MC.motion.on()`), a função de fim roda na hora. Nada se repete sozinho. A faixa e as peças que caem são enfeite (`aria-hidden`): a tela precisa dizer o mesmo em texto.
+Tudo se move em quadros: use `steps()`, `var(--spring)` ou as curvas que já existem em `motion.css`, nunca uma curva contínua. Efeito comum dura até um segundo, e raro, até dois, sempre com pulo. As telas de estudo ficam calmas: o espetáculo é da Torre e das conquistas. Com as animações desligadas (`MC.motion.on()`), a função de fim roda na hora. Nada se repete sozinho. A faixa e as peças que caem são enfeite (`aria-hidden`): a tela precisa dizer o mesmo em texto.
 
 ## Design
 
 A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta azul como identidade, amarelo para a ação principal e o lance atual, rosa para erros. Tudo é feito de pontos quadrados de 3 px (`--px`): bordas grossas, cantos com um ponto a menos (`--notch`), sombra dura e sem desfoque, barras em células. Regras ao mexer na interface:
 
 - Cores, tamanhos e recortes só por `var()` de `css/tokens.css`.
-- Contorno forte (`--control`) quer dizer que dá para clicar. Painel não tem borda, e os blocos dele se separam por espaço.
+- Contorno forte (`--control`) quer dizer que dá para clicar. Painel tem a moldura fraca de janela de jogo (`--frame`), que não chega perto da força de um contorno de botão, e os blocos dele se separam por espaço. A mão (`☞`) marca a aba atual e a opção do menu sob o cursor.
 - Três palavras, três coisas: "Nível" é o de XP ou, sempre com a palavra "máquina" por perto, o da máquina adaptável (50 a 2000); "Elo" é força de jogador ou adversário ("Elo de treino" é o seu); "Dificuldade" é de puzzle ou exercício.
 - Erro de preenchimento usa `MC.fieldError(campo, texto)`: mensagem com ícone logo abaixo, ligada ao campo. Ajuda que custa algo avisa no próprio botão.
 - O que fica pela metade ou pode ser desfeito passa por `MC.keep` (`backup.js`), fora do backup, e some em "Apagar todos os meus dados".
 - Botão é contornado por padrão. `.primary` só para a ação principal da tela, e só quando ela é o próximo passo: "Novo puzzle" fica amarelo depois da resposta; `.danger` para o que não tem volta.
 - Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. O lado do tabuleiro sai de uma conta só (`--board`, em `style.css`), igual para todas; acima de 960 px, o que não cabe rola dentro do painel, não a página; a exceção é o Início, que rola inteiro. O que fazer agora (`.status` ou `.ask`) fica acima do tabuleiro. Só a luta e a partida com relógio têm `--chrome` maior. Cada uma abre com `.intro` (título e propósito).
-- A letra de pontos (Magnum Pixel) fica em títulos curtos e números, nunca em frases, sempre em múltiplos de 10 px, senão borra. Botões e rótulos usam a letra monoespaçada do sistema; texto de leitura, a letra comum do sistema.
+- São duas letras de pontos. A larga (Magnum Pixel) fica em títulos curtos e números, em múltiplos de 10 px. A estreita (Magnum Pixel Fina, `--font-label`) fica em botões, abas, rótulos e títulos de bloco, a 20 px (`--fs-label`) ou, só onde falta espaço no celular, a 15 px (`--fs-label-s`). Fora desses tamanhos, borram. Frase de leitura usa sempre a letra comum do sistema. Com "Letra de pontos" desligada, `--font-label` volta à letra do sistema: confira a tela dos dois jeitos.
+- Um só tamanho de ponto: o lado do tabuleiro é múltiplo de 8 px, a peça tem um número inteiro de pontos da tela e os ícones usam múltiplos de 12 ou 16 px. O que anda (balão, ímã, deslize) para em ponto inteiro.
+- Paleta nova: um bloco `html[data-palette="…"]` em `tokens.css` e uma linha em `MC.LOOKS.palette` (`habit.js`), com o que a libera. Ponha também uma linha em `test/design.js`, que confere o contraste. Só as cores originais têm tema claro.
+- Cenário de cada área: grade em `ROOMS`, no `tools/pixel.py`, uma letra por ponto. Fica escuro e atrás dos painéis; nada que se leia pode depender dele.
+- As linhas de TV (`html[data-tv]`) ficam só sobre os tabuleiros, nunca sobre texto.
 - Letra, peças (16x16), Magno (24x24), adversários e ícones (16x16 e 12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Os desenhos do README saem do mesmo lugar, com os nomes das torres e dos chefes lidos de `tower.js`. Só o ícone do aplicativo precisa do Pillow.
 - Ícones se usam pelos `<symbol>` no começo do `index.html`, só onde ajudam a achar a ação: áreas do banner, controles do tabuleiro e ritmos. Abas e textos ficam sem; peças, por `MC.piece`.
 - Até 860 px a navegação desce para o rodapé; a partir de 960 px o painel fica ao lado do tabuleiro.

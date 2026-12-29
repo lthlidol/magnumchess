@@ -16,7 +16,7 @@
     $("li-go").disabled = !on;
     $("li-go").classList.toggle("primary", on);
   }
-  const say = (text, mood) => MC.magno.tell(text, { quiet: true, stay: true, write: true, mood });
+  const say = (text, mood) => MC.magno.tell(text, { quiet: true, stay: true, mood });
   const step = (c, id) => L.exById[id] || (c.looks || []).find((x) => x.id === id);
   const seenOnly = (x) => ["show", "build", "think"].includes(x.kind); // nothing to answer
   const asked = (list) => list.filter((id) => !seenOnly(step(U.c, id)));

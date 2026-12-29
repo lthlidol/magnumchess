@@ -222,7 +222,18 @@
     mate: [[69, 65, 62, 57], .13, { type: "square", vol: .07, dur: .4, low: 1800 }],
     right: [[72, 76], .09, { type: "triangle", vol: .16, dur: .22 }],
     wrong: [[55, 52], .13, { type: "triangle", vol: .16, dur: .26, low: 900 }],
-    win: [[60, 64, 67, 71, 74], .11, { type: "triangle", vol: .16, dur: .5 }],
+    win: [ // the jingles have two voices, and last two seconds
+      [[72, 72, 72, 76, _, 74, 76, 79, _, _, 76, 79, 84], .13, { type: "square", vol: .055, dur: .24, low: 3000 }],
+      [[48, _, 55, 48, _, 53, _, 55, _, _, 55, _, 48], .13, { type: "triangle", vol: .2, dur: .3 }]],
+    level: [
+      [[69, 73, 76, 81, _, 78, _, 76, _, 81, 85, 88], .13, { type: "square", vol: .05, dur: .22, low: 3200 }],
+      [[45, _, 52, _, 50, _, 52, _, _, 45, _, 45], .13, { type: "triangle", vol: .2, dur: .28 }]],
+    passed: [
+      [[67, _, 67, 72, _, _, 71, 72, 74, 76, _, _, 79, _], .13, { type: "square", vol: .055, dur: .26, low: 2800 }],
+      [[48, _, _, 52, _, _, 43, _, _, 48, _, _, 48, _], .13, { type: "triangle", vol: .2, dur: .34 }]],
+    cursor: [[76], 0, { type: "square", vol: .022, dur: .04, low: 2400 }],
+    ok: [[72, 79], .05, { type: "square", vol: .03, dur: .07, low: 2600 }],
+    back: [[71, 64], .05, { type: "square", vol: .028, dur: .07, low: 2000 }],
     draw: [[62, 62, 57], .17, { type: "triangle", vol: .14, dur: .32 }],
     lose: [[60, 57, 53, 48], .2, { type: "triangle", vol: .15, dur: .5, low: 1200 }],
     begin: [[57, 64, 69], .1, { type: "triangle", vol: .13, dur: .3 }],
@@ -234,10 +245,11 @@
     combo: [[69, 72, 76, 81], .05, { type: "square", vol: .06, dur: .12, low: 3000 }],
     fall: [[57, 53, 50, 45, 41], .16, { type: "sawtooth", vol: .1, dur: .4, low: 700 }],
     climb: [[45, 52, 57, 60, 64, 69], .08, { type: "square", vol: .07, dur: .16, low: 2400 }],
-    glint: [[93, 105, 100], .06, { type: "sine", vol: .05, dur: .4 }],
+    glint: [[93, 105, 100], .06, { type: "triangle", vol: .05, dur: .4 }],
     card: [[76, 83], .07, { type: "square", vol: .06, dur: .2, low: 3000 }],
   };
 
+  let played = 0; // when the last effect started
   let press = null; // what the shows play goes through here: many sounds at once, never too loud
   const S = {
     syllables,
@@ -264,11 +276,21 @@
     },
     // the music makes room for a recording played by js/screens/learn/listen.js
     duck(on) { if (band) band.gain.setTargetAtTime(on ? .25 : 1, ctx.currentTime, .3); },
+    // a sound for each choice, as in the menus of old games. Only where the touch had no sound of its own
+    keys() {
+      const soon = (name) => { const before = played; setTimeout(() => { if (played === before) S.fx(name); }); };
+      addEventListener("click", (e) => {
+        const b = e.target.closest && e.target.closest("button, a[href], summary, input[type=checkbox]");
+        if (b && !b.disabled) soon(b.matches("#mg-close, #li-close, #gu-close") ? "back" : b.matches(".primary, .title button") ? "ok" : "cursor");
+      }, true);
+      addEventListener("keydown", (e) => { if (e.key === "Escape") soon("back"); });
+    },
     // `later`: seconds from now
     fx(name, later = 0) {
       if (!set().voice || (navigator.userActivation && !navigator.userActivation.hasBeenActive) || !wake()) return;
-      const t = ctx.currentTime + .01 + later, tune = ([notes, gap, o]) => notes.forEach((m, i) => note(m, t + i * gap, o));
-      if (TUNES[name]) tune(TUNES[name]);
+      const t = ctx.currentTime + .01 + later, tune = ([notes, gap, o]) => notes.forEach((m, i) => m && note(m, t + i * gap, o)), art = TUNES[name];
+      played = performance.now();
+      if (art) (Array.isArray(art[0][0]) ? art : [art]).forEach(tune);
       if (name === "move" || name === "take" || name === "castle") { note(name === "take" ? 50 : 57, t, { type: "triangle", vol: .3, dur: .09, low: 900 }); brush(t, name === "take" ? .12 : .05, .05); }
       if (name === "take") { note(38, t, { type: "square", vol: .12, dur: .12, low: 500 }); [74, 69, 65].forEach((m, i) => note(m, t + .03 + i * .035, { type: "square", vol: .035, dur: .06, low: 2600 })); } // the piece breaks
       if (name === "castle") note(52, t + .12, { type: "triangle", vol: .3, dur: .1, low: 900 });

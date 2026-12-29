@@ -24,6 +24,7 @@
   <meta property="og:image:alt" content="MagnumChess: o nome sobre uma fileira de peças de xadrez em pontos">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/magnum-pixel.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/magnum-pixel-fina.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/motion.css">
@@ -72,6 +73,16 @@
     <symbol id="i-repeat" viewBox="0 0 12 12"><path d="M2 0h6v1h-6zM10 0h1v1h-1zM1 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM9 2h2v1h-2zM7 3h4v1h-4zM1 8h4v1h-4zM1 9h2v1h-2zM11 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM10 10h1v1h-1zM1 11h1v1h-1zM4 11h6v1h-6z"/></symbol>
   </svg>
   <canvas class="backdrop" id="backdrop" width="128" height="72" aria-hidden="true" hidden></canvas>
+  <div class="title" id="title" role="dialog" aria-modal="true" aria-label="MagnumChess: tela de título">
+    <span class="name">MagnumChess</span>
+    <div class="mascot" id="ti-magno"></div>
+    <div class="menu-box">
+      <button id="ti-go"><span>Continuar<small id="ti-save">Carregando…</small></span></button>
+      <button id="ti-play">Jogar uma partida</button>
+      <button id="ti-home">Ir para o início</button>
+    </div>
+    <span class="press" aria-hidden="true">Aperte para começar</span>
+  </div>
   <a class="skip" href="#conteudo" id="skip">Pular para o conteúdo</a>
   <header class="top">
     <a class="logo" href="#inicio" aria-label="MagnumChess, início"><img src="assets/icons/icon-192.png" alt="" width="32" height="32">MagnumChess</a>
@@ -769,6 +780,8 @@
         <div class="field"><label for="pf-name">Nome</label><input id="pf-name" autocomplete="nickname"></div>
         <div class="field"><label for="pf-goal">Meta por dia</label><select id="pf-goal"><option value="20">Leve, 20 XP</option><option value="30">Normal, 30 XP</option><option value="60">Intensa, 60 XP</option></select></div>
         <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
+        <label class="chk"><input type="checkbox" id="pf-letter"> Letra de pontos</label>
+        <label class="chk"><input type="checkbox" id="pf-tv"> TV antiga: linhas de tela sobre os tabuleiros</label>
         <label class="chk"><input type="checkbox" id="pf-motion"> Animações</label>
         <label class="chk"><input type="checkbox" id="pf-mentor"> Magno sempre na tela</label>
         <p class="note">Desligado, ele só aparece quando tem algo a dizer.</p>
@@ -814,6 +827,8 @@
       <div class="block">
         <h2>Aparência</h2>
         <div class="sample" id="pf-sample" aria-hidden="true"></div>
+        <h3>Cores do site</h3>
+        <div class="library" id="pf-palettes"></div>
         <h3>Peças</h3>
         <div class="library" id="pf-pieces"></div>
         <h3>Tabuleiro</h3>

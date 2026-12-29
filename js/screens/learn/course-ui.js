@@ -402,7 +402,7 @@
     MC.keep.drop("exam");
     const right = X.ok.filter(Boolean).length, c = X.course, had = K.passed(c), pass = K.finish(c, right, X.list.length), srs = MC.srs.all();
     const stage = c.stage || K.stages.find((y) => y.courses.includes(c)), closed = pass && !had && !!stage && stage.courses.every(K.passed), all = closed && K.list.every(K.passed);
-    MC.effects.scene(pass ? "done" : "lose", pass ? "Aprovado" : "Ainda não", `${right} de ${X.list.length} certas`);
+    MC.effects.scene(pass ? "passed" : "lose", pass ? "Aprovado" : "Ainda não", `${right} de ${X.list.length} certas`);
     if (closed) MC.effects.scene("stageEnd", "Etapa concluída", stage.title);
     if (all) MC.effects.scene("win", "Diploma", "As 16 disciplinas");
     const missed = [...new Set(X.list.filter((x, i) => !X.ok[i]).map((x) => x.concept))], next = MC.nextStep();

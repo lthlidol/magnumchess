@@ -17,6 +17,10 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 
 ![Tela inicial: Jogar ou Estudar, posição do dia, o Magno, o caminho das disciplinas e as sessões de 5, 15 e 30 minutos](docs/img/inicio.png)
 
+Na primeira visita do dia, o site abre como um jogo:
+
+![Tela de título: o Magno e o menu com Continuar, Jogar uma partida e Ir para o início](docs/img/titulo.png)
+
 | Conceitos | Exercícios | Puzzles | Aulas | Linhas de abertura | Torres |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | **232** | **2077** | **4881** | **31** | **3865** | **10** |
@@ -224,8 +228,8 @@ Na Partida ele fica junto do tabuleiro; no Curso, espera nas curvas da trilha; n
 | | |
 | :---: | --- |
 | <img src="docs/img/icones/tabuleiro.svg" width="32" alt=""> | **Tabuleiro:** arraste, clique ou use o teclado. Deixe o próximo lance marcado enquanto o adversário pensa, e desenhe setas e círculos com o botão direito. |
-| <img src="docs/img/icones/torre.svg" width="32" alt=""> | **Aparência:** sete estilos de peça, sete tabuleiros, sete fundos, tema claro e escuro. Parte deles se ganha estudando. |
-| <img src="docs/img/icones/campeonato.svg" width="32" alt=""> | **Som e animação:** músicas e efeitos são gerados pelo próprio site. A música nunca entrega a avaliação da posição. O Magno tem sete cenas próprias, como o cochilo e a festa do xeque-mate. Tudo se desliga em Configurações ou em Ações rápidas, o raio do topo. |
+| <img src="docs/img/icones/torre.svg" width="32" alt=""> | **Aparência:** letra de pontos, janelas de jogo e um cenário para cada área. Sete estilos de peça, sete tabuleiros, sete fundos, tema claro e escuro e mais três paletas de poucas cores: Portátil verde, Fósforo âmbar e 8 bits. Parte deles se ganha estudando. |
+| <img src="docs/img/icones/campeonato.svg" width="32" alt=""> | **Som e animação:** músicas e efeitos são gerados pelo próprio site. O menu tem som de cursor, e vitória, nível novo e prova têm a sua vinheta. A música nunca entrega a avaliação da posição. O Magno tem sete cenas próprias, como o cochilo e a festa do xeque-mate. Tudo se desliga em Configurações ou em Ações rápidas, o raio do topo. |
 | <img src="docs/img/icones/professor.svg" width="32" alt=""> | **Para todos:** teclado, leitor de tela, contraste conferido nos dois temas e respeito a quem prefere menos movimento. |
 | <img src="docs/img/icones/computador.svg" width="32" alt=""> | **Sem internet:** depois da primeira visita, abre offline e pode ser instalado como aplicativo. Só a Revisão e os puzzles Online precisam de rede. |
 | <img src="docs/img/icones/dados.svg" width="32" alt=""> | **Seus dados:** ficam só no seu navegador. |

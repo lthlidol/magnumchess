@@ -3620,7 +3620,7 @@
     ["Quatro dígitos", "Alcance 1000 de Elo de treino", "gem", 1000, (p) => (p.elo.n ? p.elo.r : 0)],
   ].map(([name, how, icon, of, now]) => ({ name, how, icon, of: () => (typeof of === "number" ? of : of()), now }));
 
-  MC.syncThemeUI = function () { $("pf-theme").checked = MC.profile.get().settings.theme === "light"; };
+  MC.syncThemeUI = function () { $("pf-theme").checked = document.documentElement.getAttribute("data-theme") === "light"; };
 
   MC.syncSoundUI = function () {
     const s = MC.profile.get().settings;
@@ -3645,14 +3645,14 @@
 
   // pieces, boards and backdrops; what is locked says how to earn it
   function renderLooks() {
-    for (const [kind, box] of [["pieces", $("pf-pieces")], ["board", $("pf-boards")], ["backdrop", $("pf-backdrops")]]) {
+    for (const [kind, box] of [["pieces", $("pf-pieces")], ["board", $("pf-boards")], ["backdrop", $("pf-backdrops")], ["palette", $("pf-palettes")]]) {
       box.replaceChildren(...MC.LOOKS[kind].map((x) => {
         const free = MC.habit.free(kind, x), on = MC.profile.get().settings[kind] === x.id, b = el("button", "item" + (on ? " on" : "")), t = el("span", "", x.name);
         if (!free) { b.append(MC.icon("lock")); t.append(el("small", "", x.need[0])); }
         b.append(t);
         b.disabled = !free;
         b.setAttribute("aria-pressed", on);
-        b.onclick = () => { MC.look.choose(kind, x.id); renderLooks(); box.children[MC.LOOKS[kind].indexOf(x)].focus(); };
+        b.onclick = () => { MC.look.choose(kind, x.id); MC.syncThemeUI(); renderLooks(); box.children[MC.LOOKS[kind].indexOf(x)].focus(); };
         return b;
       }));
     }
@@ -3691,9 +3691,13 @@
     $("pf-name").oninput = () => MC.profile.set("name", $("pf-name").value);
     MC.initBackup();
     MC.syncThemeUI();
-    $("pf-theme").onchange = () => { MC.profile.toggleTheme(); MC.look.apply(); };
+    $("pf-theme").onchange = () => { MC.profile.toggleTheme(); MC.look.apply(); renderLooks(); };
     initSound();
     renderLooks();
+    $("pf-letter").checked = p.settings.letter === "pixel";
+    $("pf-letter").onchange = () => MC.look.choose("letter", $("pf-letter").checked ? "pixel" : "leitura");
+    $("pf-tv").checked = p.settings.tv;
+    $("pf-tv").onchange = () => MC.look.choose("tv", $("pf-tv").checked);
     $("pf-motion").checked = MC.motion.on();
     $("pf-motion").onchange = () => MC.setMotion($("pf-motion").checked);
     MC.motion.hold($("pf-reset"), "Zerar progresso", () => {
@@ -5207,7 +5211,7 @@
     MC.keep.drop("exam");
     const right = X.ok.filter(Boolean).length, c = X.course, had = K.passed(c), pass = K.finish(c, right, X.list.length), srs = MC.srs.all();
     const stage = c.stage || K.stages.find((y) => y.courses.includes(c)), closed = pass && !had && !!stage && stage.courses.every(K.passed), all = closed && K.list.every(K.passed);
-    MC.effects.scene(pass ? "done" : "lose", pass ? "Aprovado" : "Ainda não", `${right} de ${X.list.length} certas`);
+    MC.effects.scene(pass ? "passed" : "lose", pass ? "Aprovado" : "Ainda não", `${right} de ${X.list.length} certas`);
     if (closed) MC.effects.scene("stageEnd", "Etapa concluída", stage.title);
     if (all) MC.effects.scene("win", "Diploma", "As 16 disciplinas");
     const missed = [...new Set(X.list.filter((x, i) => !X.ok[i]).map((x) => x.concept))], next = MC.nextStep();
@@ -5324,7 +5328,7 @@
     $("li-go").disabled = !on;
     $("li-go").classList.toggle("primary", on);
   }
-  const say = (text, mood) => MC.magno.tell(text, { quiet: true, stay: true, write: true, mood });
+  const say = (text, mood) => MC.magno.tell(text, { quiet: true, stay: true, mood });
   const step = (c, id) => L.exById[id] || (c.looks || []).find((x) => x.id === id);
   const seenOnly = (x) => ["show", "build", "think"].includes(x.kind); // nothing to answer
   const asked = (list) => list.filter((id) => !seenOnly(step(U.c, id)));
@@ -5879,6 +5883,53 @@
 })(window.MC);
 
 "use strict";
+// Title screen: once a day, on the way to Início. core/first.js decides and shows it before the page is drawn; here it gets its words and closes.
+// A touch outside the menu, or Escape, goes on to Início. With the animations off it never appears.
+(function (MC) {
+  const $ = MC.$, root = document.documentElement, open = () => root.classList.contains("to-title"), wait = [];
+  let ready = false;
+
+  function close() {
+    if (!open()) return;
+    root.classList.remove("to-title");
+    document.querySelectorAll("body > [data-behind]").forEach((n) => { n.inert = false; n.removeAttribute("data-behind"); });
+    MC.profile.set("shows.titulo", MC.profile.day());
+    $("conteudo").focus({ preventScroll: true });
+    wait.splice(0).forEach((fn) => fn());
+  }
+  const leave = (go) => () => { wait.length = 0; close(); go(); }; // another screen: what waited for Início is lost
+
+  MC.title = {
+    // now, or when the title closes
+    then(fn) { if (open()) wait.push(fn); else fn(); },
+    init() {
+      if (ready || !open()) return;
+      ready = true;
+      for (const n of document.body.children) if (n !== $("title") && !n.inert && !["SCRIPT", "svg"].includes(n.tagName)) { n.inert = true; n.dataset.behind = ""; } // the keyboard stays in the menu
+      const face = MC.magno.portrait("feliz"), items = [...$("title").querySelectorAll("button")];
+      $("ti-magno").replaceChildren(face);
+      $("ti-go").onclick = leave(() => MC.nextStep().go());
+      $("ti-play").onclick = leave(() => MC.quickPlay());
+      $("ti-home").onclick = close;
+      $("title").onclick = (e) => { if (!e.target.closest(".menu-box")) close(); };
+      $("title").onkeydown = (e) => {
+        if (e.key === "Escape") return close();
+        const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (!by) return;
+        e.preventDefault();
+        items[(items.indexOf(document.activeElement) + by + items.length) % items.length].focus();
+        MC.sound.fx("cursor");
+      };
+      $("ti-go").focus();
+      const p = MC.profile, save = `Nível ${p.level(p.xp())} · ${p.streakText()}`;
+      $("ti-save").textContent = save;
+      MC.library.load().then(() => { $("ti-save").textContent = `${save} · ${MC.nextStep().label}`; }).catch(() => {}); // without the course, the level is enough
+    },
+    close,
+  };
+})(window.MC);
+
+"use strict";
 // Início: one position a day and what to study next. Nothing here changes rating or progress.
 (function (MC) {
   const $ = MC.$;
@@ -5925,7 +5976,7 @@
       await MC.library.load();
       next = MC.skills.recommend()[0];
       const step = MC.nextStep();
-      greet(step.text);
+      MC.title.then(() => greet(step.text));
       $("hm-gonote").textContent = step.label;
       $("hm-go").onclick = step.go;
       $("hm-go").disabled = false;
@@ -6030,9 +6081,10 @@
   }
 
   // the first time in the day, after the page is up
-  const arrive = () => { if ($("tab-inicio").classList.contains("on") && MC.profile.get().intro) MC.scenes.daily("entrada"); };
+  const arrive = () => MC.title.then(() => { if ($("tab-inicio").classList.contains("on") && MC.profile.get().intro) MC.scenes.daily("entrada"); });
 
   MC.initHome = async function () {
+    MC.title.init();
     if (document.readyState === "complete") arrive(); else addEventListener("load", () => setTimeout(arrive, 700), { once: true });
     if (!H.board) {
       H.board = new MC.Board($("hm-board"), $("hm-arrowLayer"), { getGame: () => H.game, onMove, interactive: false });
@@ -6123,9 +6175,9 @@
       }));
     }
     $("subnav").querySelectorAll(".subtab").forEach((b) => mark(b, b.dataset.s === tab));
-    const cur = $("subnav").querySelector(".on"); // on a phone the row is wider than the screen
-    if (cur) $("subnav").scrollLeft = cur.offsetLeft - ($("subnav").clientWidth - cur.offsetWidth) / 2;
     document.querySelectorAll(".section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + id));
+    const cur = $("subnav").querySelector(".on"); // on a phone the row is wider than the screen. After the change of section, which decides its width
+    if (cur) $("subnav").scrollLeft = cur.offsetLeft - ($("subnav").clientWidth - cur.offsetWidth) / 2;
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
     MC.sound.hush();
     MC.listen.stop();
@@ -6140,7 +6192,7 @@
     const area = pillar && pillar.id !== "progresso" ? pillar.id : "", still = { song: id === "torre" ? id : area, phase: "abertura", floor: 0, lead: 0 };
     const mood = id === "treino" ? MC.gameMood : area ? () => still : null;
     MC.sound.music(mood, mood ? mood().song : "");
-    MC.look.scene(mood && mood().song === "torre" ? "mesa" : null, !["inicio", "torre", "chegada"].includes(id));
+    MC.look.scene(mood && mood().song === "torre" ? "mesa" : null, !["inicio", "torre", "chegada"].includes(id), ["curso", "disciplina", "prova"].includes(id) ? "curso" : id === "torre" ? "" : pillar && pillar.id);
   }
   // "#biblioteca/garfo" is the concept screen; null = the hash is not a screen
   const screenOf = (hash) => {
@@ -6200,7 +6252,9 @@
     clearTimeout(telling);
     telling = setTimeout(() => MC.scenes.then(() => MC.effects.after(() => {
       if (["pr-skip", "di-skip"].some((id) => $(id).offsetParent)) { telling = setTimeout(MC.unlocks, 2000); return; } // in the middle of an exam: XP comes only from right answers, so the news would tell
-      const names = MC.habit.news();
+      const names = MC.habit.news(), reached = MC.profile.level(MC.profile.xp());
+      if (reached > level) { MC.effects.scene("level", `Nível ${reached}`, "Você subiu de nível"); toast(`Você chegou ao nível ${reached}.`); }
+      level = reached;
       if (!names.length) return;
       const list = names.length > 1 ? names.slice(0, -1).join(", ") + " e " + names[names.length - 1] : names[0];
       MC.scenes.play("toc"); // he knocks first, and tells after it
@@ -6211,6 +6265,7 @@
     })), 300);
   };
   MC.profile.onGain = () => { MC.unlocks(); gains(); };
+  let level = 0; // the one already celebrated
   const gains = () => MC.habit.check().forEach((what) => {
     toast(what === "goal" ? "Meta do dia cumprida. Magno anotou." : "As três missões de hoje, feitas: mais 15 XP.");
     MC.effects.scene("win", what === "goal" ? "Meta do dia" : "Missões", what === "goal" ? "Cumprida" : "As três feitas");
@@ -6265,6 +6320,8 @@
     MC.look.apply();
     MC.magno.init();
     MC.habit.news(); // what is already open is not news
+    level = MC.profile.level(MC.profile.xp());
+    MC.sound.keys();
     const nav = $("pillars");
     PILLARS.forEach((p) => {
       const a = link(p.sections[0], "pillar");

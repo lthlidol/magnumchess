@@ -166,5 +166,10 @@ for (const f of ["learn/unit-ui", "play/analysis"]) assert(/new MC\.Board\([^;]*
   assert(/id="tab-relatorio">\s*<header class="intro">.*<div class="talk"><\/div>/.test(html), "Magno em cima do tabuleiro no Relatório");
   assert(/@media \(max-width: 319px\)/.test(css), "celular dobrável fechado");
 }
-console.log("ok: 30 falhas corrigidas conferidas");
+// the rule of the score of the Torre hid every other counter: missions, achievements and items
+{
+  const css = fs.readFileSync(`${__dirname}/../css/style.css`, "utf8");
+  assert(!/^\.count \{[^}]*display: none/m.test(css) && !/[,}]\s*\.count \{[^}]*display: none/.test(css), "contador de missões e conquistas escondido");
+}
+console.log("ok: 31 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });
