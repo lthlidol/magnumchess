@@ -20,6 +20,7 @@
     P.solution = p.solution;
     P.idx = 0;
     P.id = p.id;
+    $("pz-dare").hidden = !offlineSet.some((x) => x.id === p.id); // only what is in the site opens for the other person
     P.hintLevel = 0;
     P.failed = false;
     P.slip = null;
@@ -126,7 +127,9 @@
 
   async function newPuzzle() {
     const req = ++P.req; // a newer request cancels this one
-    const redo = P.queue.shift(), nth = P.total - P.queue.length;
+    const sent = P.sent;
+    P.sent = null;
+    const redo = sent ? null : P.queue.shift(), nth = P.total - P.queue.length;
     const src = $("pz-source").value, theme = $("pz-theme").value;
     setStatus("Carregando puzzle…", "busy");
     $("pz-new").classList.remove("primary"); // the main action is on the board until it is solved
@@ -135,8 +138,11 @@
     const stage = $("pz-board").parentNode;
     if (src === "online") MC.motion.veil(stage);
     await MC.puzzlesReady;
-    let p, meta;
-    if (redo) {
+    let p = sent && offlineSet.find((x) => x.id === sent), meta;
+    if (sent && !p && req === P.req) MC.toast("O puzzle deste link não está no site. Aqui vai outro.");
+    if (p) {
+      meta = `Um amigo desafiou você. Dificuldade ${p.rating}`;
+    } else if (redo) {
       p = redo;
       meta = `Erro ${nth} de ${P.total} desta partida, na ordem em que aconteceram.`;
     } else if (src === "mistakes") {
@@ -210,6 +216,13 @@
     $("pz-srinfo").textContent = `Feitos: ${t.n}.${t.tried ? ` Certos de primeira: ${Math.round((100 * t.ok) / t.tried)}%.` : ""} Erros para rever agora: ${t.due}. Erros recuperados: ${t.won}.`;
   }
 
+  // the puzzle on the board, by its address: whoever opens the link tries the same one. Nothing else goes in it
+  async function dare() {
+    const url = `${location.origin}${location.pathname}#puzzles/${P.id}`, text = "Consegue resolver este puzzle de primeira?";
+    if (navigator.share) { try { await navigator.share({ title: "MagnumChess", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); MC.toast("Link copiado. Mande para um amigo."); } catch (e) { MC.toast("Não deu para copiar. O endereço é " + url); }
+  }
+
   // the mistakes of the game just analysed, one after the other
   MC.redoMistakes = function (list) {
     P.queue = [];
@@ -238,7 +251,8 @@
   }
 
   MC.initPuzzles = function () {
-    if (P.board) { updateSrInfo(); return; }
+    P.sent = (/^#puzzles\/(.+)/.exec(location.hash) || [])[1] || null; // redoMistakes calls this from other screens
+    if (P.board) { updateSrInfo(); if (P.sent) newPuzzle(); return; }
     P.board = new MC.Board($("pz-board"), $("pz-arrowLayer"), {
       getGame: () => P.game || new Chess(),
       onMove: onUserMove,
@@ -250,6 +264,7 @@
     $("pz-theme").onchange = $("pz-level").onchange = () => { syncTheme(); newPuzzle(); };
     $("pz-hint").onclick = hint;
     $("pz-solve").onclick = solve;
+    $("pz-dare").onclick = dare;
     updateSrInfo();
     newPuzzle();
   };

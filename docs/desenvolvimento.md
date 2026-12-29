@@ -126,6 +126,7 @@ node test/maquina.js
 node test/torre.js           # com "motor sino nevoa", as lutas com esses chefes
 node test/biblioteca.js
 node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam entre si
+node tools/minipartidas.js   # o Stockfish joga dos dois lados e precisa cumprir a meta de cada minipartida
 ```
 
 `progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, se todos os arquivos do site estão na lista offline de `sw.js` e se cada dica do Magno tem a sua gravação.

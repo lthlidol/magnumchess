@@ -76,4 +76,16 @@ for (const c of L.all) c.examples.forEach((e, i) => { if (e.slip === undefined) 
   assert.equal(L.state(c, srs(1, 0)), "estudando");
   assert.equal(L.state(c, Object.fromEntries(c.path.map((x) => ["lib:" + x.id, { box: 3, due: Date.now() + 1e9 }]))), "dominado");
 }
+// the order of what is left: easier first after misses, harder first after hits, and nothing lost on the way
+{
+  const list = L.byId.garfo.path, up = L.sorted(list), down = L.sorted(list, true), hard = (x) => x.level * 10 + { square: 0, stars: 1, move: 3, line: 6 }[x.kind] + (x.then || []).length;
+  up.forEach((x, i) => i && assert(hard(up[i - 1]) <= hard(x) && hard(down[i - 1]) >= hard(down[i])));
+  assert.deepEqual(new Set(up), new Set(list));
+  for (const c of L.all) { // an explanation in the middle of a lesson never moves
+    const s = c.unit.steps, at = s.findIndex((x) => !x.level);
+    for (const down of [false, true]) { const r = L.reorder(s, down); assert(r.length === s.length && r.every((x, i) => at < 0 || i < at || x === s[i]), c.id); }
+    const q = s.findIndex((x, i) => x.level && s.slice(i).some((y) => !y.level)), rest = q < 0 ? [] : s.slice(q), k = rest.findIndex((x) => !x.level);
+    if (q >= 0) assert.deepEqual(new Set(L.reorder(rest, true).slice(0, k)), new Set(rest.slice(0, k)), c.id);
+  }
+}
 console.log("ok: lições");

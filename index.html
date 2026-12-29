@@ -133,7 +133,10 @@
         <div class="streak" id="hm-streak"></div>
         <div class="meter proven"><i id="hm-meter"></i></div>
         <p class="note" id="hm-xp"></p>
+        <button id="hm-mend" hidden></button>
         <div class="library" id="hm-missions"></div>
+        <p class="note" id="hm-month"></p>
+        <div class="meter proven"><i id="hm-month-meter"></i></div>
         <p class="note" id="hm-tomorrow"></p>
       </div>
       <div class="block">
@@ -234,6 +237,7 @@
       <div class="block">
         <div class="meta" id="pz-meta"></div>
         <div class="explains" id="pz-magno" aria-live="polite" hidden></div>
+        <button id="pz-dare" hidden>Desafiar um amigo com este puzzle</button>
         <details><summary>Escolher tema e dificuldade</summary><div>
         <div class="field"><label for="pz-source">Fonte</label><select id="pz-source">
           <option value="offline">No site</option>
@@ -333,6 +337,7 @@
         <div class="field"><label for="p-preset">O que jogar</label><select id="p-preset">
           <option value="start">Partida completa</option>
           <optgroup label="Finais com objetivo" id="p-goals"></optgroup>
+          <optgroup label="Minipartidas do Curso" id="p-minis"></optgroup>
           <option value="aula" hidden>Posição da aula</option>
         </select></div>
         <div class="library" id="p-free">
@@ -969,7 +974,7 @@
   </section>
 
   <section class="section study" id="tab-relatorio">
-    <header class="intro"><h1>Relatório da partida</h1><p>Lance a lance, com o que cada um valeu.</p></header>
+    <header class="intro"><h1>Relatório da partida</h1><p>Lance a lance, com o que cada um valeu.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="evalbar" id="rp-bar" role="img" aria-label="Avaliação"><div class="evalfill" id="rp-fill"></div><span class="evalnum" id="rp-num">0.0</span></div>
       <div class="board-stage"><div class="board" id="rp-board"></div><svg class="arrow-layer" id="rp-arrowLayer"></svg></div>

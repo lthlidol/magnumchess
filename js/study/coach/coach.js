@@ -179,8 +179,30 @@
     { id: "g-philidor", name: "Segurar o empate com a torre (Philidor)", fen: "4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1", type: "draw", n: 15, concept: "philidor" },
   ];
 
+  // Minipartidas: one for each course, against the machine at full strength. win = points to be ahead of the start after n moves.
+  // Stockfish against itself reached every one of these goals (tools/minipartidas.js)
+  const MINIS = [
+    { id: "m-regras", course: "regras", name: "Capture os peões", fen: "4k3/pp3p2/8/8/8/8/8/R2QK3 w - - 0 1", type: "material", n: 8, win: 3, concept: "valor" },
+    { id: "m-rei-e-mate", course: "rei-e-mate", name: "Mate com dama e torre", fen: "4k3/8/8/8/8/8/8/Q5KR w - - 0 1", type: "mate", n: 10, concept: "corredor" },
+    { id: "m-principios", course: "principios", name: "Saia bem e roque", fen: "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", type: "castle", n: 8, concept: "roque" },
+    { id: "m-tatica-um", course: "tatica-um", name: "Ache o golpe e guarde o ganho", fen: "r5r1/3k1b2/p1p4p/3p1N2/5P2/4R2P/PPP2bPK/1R6 w - - 1 34", type: "material", n: 6, win: 3, concept: "garfo" },
+    { id: "m-mates", course: "mates", name: "Feche a rede de mate", fen: "r3r1k1/pp5p/1q1ppp1B/8/3pP3/1P1P4/P1P3PP/R2Q2K1 w - - 0 18", type: "mate", n: 4, concept: "xeque-mate" },
+    { id: "m-tatica-dois", course: "tatica-dois", name: "Tire o defensor", fen: "4r1k1/3nq3/6p1/1p2PQ2/1PpBP3/2P4P/6P1/6K1 w - - 0 36", type: "material", n: 6, win: 3, concept: "desvio" },
+    { id: "m-finais-um", course: "finais-um", name: "Leve o rei e promova", fen: "8/8/3k4/8/3K4/8/4P3/8 w - - 0 1", type: "promo", n: 25, concept: "oposicao" },
+    { id: "m-aberturas-um", course: "aberturas-um", name: "Saia da abertura com o rei seguro", fen: "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4", type: "castle", n: 12, concept: "desenvolvimento" },
+    { id: "m-peoes", course: "peoes", name: "Corra com o peão passado", fen: "6k1/5ppp/8/P7/8/8/5PPP/6K1 w - - 0 1", type: "promo", n: 8, concept: "passado" },
+    { id: "m-centro-pecas", course: "centro-pecas", name: "Prenda a peça sem saída", fen: "3r2r1/2kbq2p/Q4p1B/np2p3/8/2P2N2/PP3PPP/R3R2K b - - 0 22", type: "material", n: 6, win: 3, concept: "peca-presa" },
+    { id: "m-aberturas-dois", course: "aberturas-dois", name: "Siciliana: desenvolva e roque", fen: "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6", type: "castle", n: 12, concept: "siciliana" },
+    { id: "m-combinacoes", course: "combinacoes", name: "Sacrifique e dê mate", fen: "4r2k/pp3prp/5Q2/2pP1P2/8/1P3R2/P1P1q1PP/6RK b - - 6 24", type: "mate", n: 6, concept: "sacrificio" },
+    { id: "m-planos", course: "planos", name: "Ganhe material e mantenha", fen: "4r2k/pp1q2pp/2p3p1/4B3/3P1n2/8/PP2QPPP/4R1K1 w - - 10 28", type: "material", n: 6, win: 3, concept: "simplificacao" },
+    { id: "m-ataque-defesa", course: "ataque-defesa", name: "Conclua o ataque ao rei", fen: "r4r2/1pq2pk1/p2p1nb1/4p1Q1/4n2N/1BP5/P1P2PPP/R4RK1 w - - 11 23", type: "mate", n: 6, concept: "ataque-rei" },
+    { id: "m-finais-dois", course: "finais-dois", name: "Decida o final de torres", fen: "8/p5p1/1p1r4/4k1KP/8/8/P7/6R1 w - - 2 45", type: "material", n: 8, win: 3, concept: "espeto" },
+    { id: "m-competidor", course: "competidor", name: "Pense antes do lance óbvio", fen: "r4rk1/1b3p2/pq1p2p1/1p1Pp2Q/4R3/P7/1PP2PPP/R5K1 w - - 0 20", type: "material", n: 6, win: 3, concept: "comparar-candidatos" },
+  ];
+  const points = (fen, me) => Object.values(MC.pieceMap(fen)).reduce((t, p) => t + (p.color === me ? 1 : -1) * ({ p: 1, n: 3, b: 3, r: 5, q: 9 }[p.type] || 0), 0);
+
   const T = {
-    BOTS, GOALS, NAME, targets, motifs, gain, motives, idea, suggest, REASONS,
+    BOTS, GOALS, MINIS, mini: (course) => MINIS.find((m) => m.course === course), goal: (id) => [...GOALS, ...MINIS].find((g) => g.id === id) || null, NAME, targets, motifs, gain, motives, idea, suggest, REASONS,
     // did the move do what the player said it was for?
     didIt(reason, x) { return REASONS.find((q) => q.id === reason).did(sight(x)); },
     // a question that leads to the move without telling it
@@ -347,9 +369,13 @@
         if (own.some((p) => p.type === "q")) return true;
         if (!own.some((p) => p.type === "p")) return false;
       }
+      const up = ["material", "castle"].includes(goal.type) && last && last.color !== human ? points(game.fen(), human) - points(goal.fen, human) : null; // counted only after the reply
+      if (goal.type === "castle" && up !== null && up > -2 && game.history({ verbose: true }).some((m) => m.color === human && /[kq]/.test(m.flags))) return true;
+      if (goal.type === "material" && moves >= goal.n) return up === null ? null : up >= goal.win;
       return moves >= goal.n ? false : null;
     },
-    goalText: (g) => ({ mate: `Dê xeque-mate em até ${g.n} lances.`, promo: `Promova o peão em até ${g.n} lances, sem perder a dama.`, draw: `Não perca: segure o empate por ${g.n} lances.` })[g.type],
+    goalText: (g) => ({ mate: `Dê xeque-mate em até ${g.n} lances.`, promo: `Promova o peão em até ${g.n} lances, sem perder a dama.`, draw: `Não perca: segure o empate por ${g.n} lances.`,
+      material: `Jogue ${g.n} lances e termine com pelo menos ${g.win} pontos a mais do que agora. Dar mate também vale.`, castle: `Roque em até ${g.n} lances, sem perder peças no caminho.` })[g.type],
   };
   MC.coach = T;
 })(window.MC);

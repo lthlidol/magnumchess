@@ -72,6 +72,21 @@ assert.equal(T.goalResult(goal("g-promover"), at("8/4P1k1/8/8/8/8/8/4K3 w - - 0 
 assert.equal(T.goalResult(goal("g-promover"), at("8/4Pk2/8/8/8/8/8/4K3 w - - 0 1", "e8=Q+", "Kxe8"), "w", 1), false);
 assert.equal(T.goalResult(goal("g-oposicao"), at(goal("g-oposicao").fen), "b", 15), true);
 
+// minipartidas: one for each course, with a position, a goal that can be told and a topic to study
+{
+  const course = JSON.parse(require("fs").readFileSync(__dirname + "/../data/library/curso.json", "utf8")).stages.flatMap((s) => s.courses).map((c) => c.id);
+  assert.deepEqual(T.MINIS.map((m) => m.course), course);
+  T.MINIS.forEach((m) => assert(new Chess().load(m.fen) && T.goalText(m) && concepts.has(m.concept) && T.goal(m.id) === m, m.id));
+  const m = T.mini("regras"), c = T.mini("principios");
+  assert.equal(T.goalResult(m, at(m.fen, "Rxa7", "Ke7"), "w", 1), null, "só vale no fim dos lances");
+  assert.equal(T.goalResult(m, at(m.fen, "Rxa7", "Ke7"), "w", 8), false, "um peão é pouco");
+  assert.equal(T.goalResult(m, at(m.fen, "Rxa7", "Ke7", "Rxb7+", "Kf6", "Qf3+", "Kg7", "Qxf7+", "Kh8"), "w", 8), true);
+  assert.equal(T.goalResult(m, at(m.fen, "Rxa7", "Ke7", "Rxb7+", "Kf6", "Qf3+", "Kg7", "Qxf7+"), "w", 8), null, "espera a resposta do adversário");
+  assert.equal(T.goalResult(c, at(c.fen, "Bb5", "Nf6", "O-O", "a6"), "w", 2), true);
+  assert.equal(T.goalResult(c, at(c.fen, "Bb5", "Nf6", "O-O"), "w", 2), null);
+  assert.equal(T.goalResult(c, at(c.fen, "Bc4", "Nf6", "Nc3", "Nxe4", "O-O", "Nxc3"), "w", 3), null, "roque com uma peça a menos não serve");
+}
+
 // Reflexos
 assert.equal(D.net("4k3/8/8/3p4/8/8/8/3QK3 w - - 0 1", "Qxd5"), 1);
 assert.equal(D.net("4k3/8/4p3/3p4/8/8/8/3QK3 w - - 0 1", "Qxd5"), -8);
@@ -104,6 +119,16 @@ assert(!MC.habit.free("board", MC.LOOKS.board.find((x) => x.id === "ameixa")));
 P.set("settings.pieces", "<script>");
 assert.equal(MC.parseBackup(MC.makeBackup()).profile.settings.pieces, "classico");
 for (const x of MC.LOOKS.pieces) if (!["neon", "ouro", "holo"].includes(x.id)) assert("kqrbnp".split("").every((t) => MC.SPRITES[x.id][t].length === 3), x.id);
+
+// the challenge of the month: 15 days of study in one month open a board
+{
+  const old = P.get().days, june = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`2026-06-${String(i + 1).padStart(2, "0")}`, true]));
+  P.set("days", { ...june(14), "2026-07-01": true });
+  assert.deepEqual([MC.habit.months(), MC.habit.month(new Date(2026, 5, 20)).now, MC.habit.month(new Date(2026, 6, 2)).now], [0, 14, 1]);
+  P.set("days", june(15));
+  assert(MC.habit.months() === 1 && MC.habit.free("board", MC.LOOKS.board.find((x) => x.id === "cobre")));
+  P.set("days", old);
+}
 
 // a new look is announced once, and what was already open is never announced
 assert.deepEqual(MC.habit.news(), []);

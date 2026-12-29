@@ -205,6 +205,29 @@ const day = (d, h) => MC.dailyPuzzle(pool, new Date(2026, 11, d, h));
 assert(set.find((p) => p.fen === day(22, 0).fen).themes.includes("mateIn1"));
 assert.equal(day(22, 0).fen, day(22, 23).fen);
 assert.notEqual(day(22, 12).fen, day(23, 12).fen);
+// a run that has just ended comes back with three lessons in one day, once a month at most
+{
+  const day = (n) => new Date(2026, 2, n, 10).getTime(), study = (list) => Object.fromEntries(list.map((n) => [`2026-03-${String(n).padStart(2, "0")}`, true]));
+  P.set("mended", {}); P.set("lessonDay", null); P.set("days", study([1, 2, 3, 4]));
+  assert.equal(P.lost(day(5)), null, "ainda não quebrou");
+  assert.deepEqual(P.lost(day(7)), { n: 4, gap: ["2026-03-06", "2026-03-05"] });
+  assert.equal(P.lost(day(9)), null, "quatro dias é demais");
+  P.set("days", study([1, 2, 3, 4, 7]));
+  assert.deepEqual([P.lessonDone(day(7)), P.lessonDone(day(7)), P.lessonDone(day(7)), P.lessonDone(day(7))], [0, 0, 5, 0]);
+  assert.equal(P.streak(day(8)), 5);
+  assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.mended, P.get().mended);
+  P.set("lessonDay", null); P.set("days", study([1, 2, 3, 4, 7, 8, 9, 12]));
+  assert.equal(P.lost(day(12)), null, "uma vez por mês");
+  P.set("days", { ...study([1, 2, 3, 4, 7, 30, 31]), "2026-04-01": true, "2026-04-02": true });
+  const april = (n) => new Date(2026, 3, n, 18).getTime();
+  P.set("mended", { "2026-03-06": true });
+  assert.equal(P.lost(april(5)), null, "29 dias depois ainda não");
+  assert(P.lost(april(6)), "30 dias depois, sim");
+  P.set("days", study([1, 2, 3, 4, 5, 7])); P.set("mended", {});
+  assert.equal(P.lost(day(7)), null, "a folga já cobriu");
+  P.set("days", {}); P.set("lessonDay", null);
+}
+
 // Biblioteca: opening is not studying, repeating at once proves nothing, mastery needs two different days
 const L = MC.library;
 const skillData = JSON.parse(fs.readFileSync(root + "data/library/competencies.json"));

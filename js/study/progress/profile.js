@@ -42,6 +42,9 @@
     goals: [], // {c: competency, i: goal number, at, done}
     elo: { r: 800, n: 0 }, // training rating and how many results shaped it
     themes: {}, // puzzle theme -> {ok, n}
+    minis: {}, // minipartida of the Curso -> true when won
+    mended: {}, // days without study that three lessons gave back to the run
+    lessonDay: null, // {d: day, n: lessons finished in it}
     days: {}, // local "YYYY-MM-DD" -> true when something was studied
     backup: null, // {at, xp}: last backup downloaded
     diary: [], // {at: epochMs, text}, newest first
@@ -151,11 +154,31 @@
       for (const d = new Date(first + "T12:00"); dayKey(d) <= today; d.setDate(d.getDate() + 1)) { // noon: away from daylight-saving edges
         const day = dayKey(d);
         if (data.days[day]) { out.n++; if (out.n % 5 === 0) out.off = Math.min(2, out.off + 1); if (day !== today) out.rested = false; }
+        else if (data.mended[day]) out.rested = true; // given back: it neither breaks the run nor costs a day off
         else if (day !== today) { out.rested = out.off > 0; if (out.off) { out.off--; out.offs.push(day); } else out.n = 0; }
       }
       return out;
     },
     streak: (now) => P.chain(now).n,
+    // The run that has just ended, if it can still be brought back: three days of study or more, up to three days missed, and
+    // nothing brought back in the last 30 days. {n: its length, gap: the days missed} or null
+    lost(now = Date.now()) {
+      const d = new Date(dayKey(new Date(now)) + "T12:00"), gap = [];
+      d.setDate(d.getDate() - 1);
+      while (gap.length < 4 && !data.days[dayKey(d)] && !data.mended[dayKey(d)]) { gap.push(dayKey(d)); d.setDate(d.getDate() - 1); }
+      if (!gap.length || gap.length > 3 || Object.keys(data.mended).some((k) => now - new Date(k + "T12:00") < 30.5 * 86400000)) return null; // the last day given back is the one before the lessons, at noon
+      const n = P.chain(d.getTime()).n;
+      return n >= 3 && P.chain(now).n < n ? { n, gap } : null;
+    },
+    // a lesson of the Curso was finished; the third of the day brings back a run that has just ended. Returns its length then, or 0
+    lessonDone(now = Date.now()) {
+      const d = dayKey(new Date(now)), n = (data.lessonDay && data.lessonDay.d === d ? data.lessonDay.n : 0) + 1, lost = n === 3 && P.lost(now);
+      data.lessonDay = { d, n };
+      if (lost) lost.gap.forEach((k) => (data.mended[k] = true));
+      gained();
+      return lost ? P.streak(now) : 0;
+    },
+    lessonsToday: (now = Date.now()) => (data.lessonDay && data.lessonDay.d === dayKey(new Date(now)) ? data.lessonDay.n : 0),
     streakText() {
       const { n, off, rested } = P.chain(), days = (k) => `${k} dia${k > 1 ? "s" : ""}`;
       if (!n) return "Estude hoje para começar uma sequência";

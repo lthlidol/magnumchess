@@ -19,6 +19,7 @@
       { id: "jardim", name: "Jardim" },
       { id: "obsidiana", name: "Obsidiana", need: ["Chegue ao topo da Torre Clássica", () => MC.profile.get().tower.tops >= 1] },
       { id: "feltro", name: "Mesa de feltro", need: ["Chegue ao topo da Torre da Tática", () => MC.profile.get().towers.tatica.tops >= 1] },
+      { id: "cobre", name: "Cobre", need: ["Vença um desafio do mês: 15 dias de estudo", () => MC.habit.months() >= 1] },
       { id: "ameixa", name: "Ameixa", need: ["Chegue a uma sequência de 7 dias", () => MC.profile.streak() >= 7] },
     ],
     backdrop: [
@@ -39,7 +40,13 @@
     { key: "drills", of: 10, text: "Acerte 10 perguntas em Reflexos", go: "reflexos" },
   ];
 
+  const MONTH = 15; // days of study that win the challenge of a month
+  const inMonth = () => Object.keys(MC.profile.get().days).reduce((t, d) => ({ ...t, [d.slice(0, 7)]: (t[d.slice(0, 7)] || 0) + 1 }), {});
+
   const H = {
+    // the challenge of the month is read from the calendar, so it never disagrees with it
+    month: (date = new Date()) => ({ name: date.toLocaleDateString("pt-BR", { month: "long" }), now: inMonth()[date.toLocaleDateString("en-CA").slice(0, 7)] || 0, of: MONTH }),
+    months: () => Object.values(inMonth()).filter((n) => n >= MONTH).length, // won so far
     GOALS: { 20: "Leve", 30: "Normal", 60: "Intensa" },
     open: (look) => !look.need || look.need[1](),
     // a look once in use stays, even if a streak ends

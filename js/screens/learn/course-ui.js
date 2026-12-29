@@ -44,7 +44,7 @@
 
   // ---------- The trail: every stop of the course, in order, on one winding path ----------
   const T = { came: null }; // the stop just closed: the trail opens where it is
-  const NAMES = { revisao: "Meus erros e revisão", prova: "Prova" }, ICONS = { topicos: "book", revisao: "repeat", prova: "cap" };
+  const NAMES = { revisao: "Minipartida e revisão", prova: "Prova" }, ICONS = { topicos: "book", revisao: "repeat", prova: "cap" };
   const stopName = (s) => NAMES[s.kind] || new Intl.ListFormat("pt-BR").format(s.concepts.map((c) => c.name));
 
   function card(s, state, srs) {
@@ -65,7 +65,9 @@
     } else if (s.kind === "revisao") {
       const due = K.due(c), n = due.length, bad = L.errors().filter((x) => due.includes(x)).length;
       box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever${bad ? `, ${bad} que você errou` : ""}.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));
-      if (n) box.append(button("primary", "Rever agora", () => MC.openChallenges("d:" + c.id)));
+      const mini = MC.coach.mini(c.id), won = MC.profile.get().minis[mini.id];
+      box.prepend(el("p", "", `Minipartida: ${mini.name}. ${MC.coach.goalText(mini)}`), button(won ? "" : "primary", won ? "Vencida. Jogar de novo" : "Jogar a minipartida", () => MC.startMini(mini)));
+      if (n) box.append(button(won ? "primary" : "", "Rever agora", () => MC.openChallenges("d:" + c.id)));
     } else {
       const size = K.exam(c).length;
       box.append(el("p", "", `${size} questões, uma tentativa em cada. Aprovação com ${K.needed(size)} certas. Quem já sabe a matéria pode vir direto para cá.`),
@@ -75,7 +77,7 @@
   }
 
   const M = { open: null, seen: null, was: null, stars: 0 }; // was, stars: the trail as the player last saw it
-  const NS = "http://www.w3.org/2000/svg", COMING = { topicos: "a fazer", revisao: "revisão", prova: "a fazer" };
+  const NS = "http://www.w3.org/2000/svg", COMING = { topicos: "a fazer", revisao: "minipartida e revisão", prova: "a fazer" };
   // what each stop trains, told by its icon
   const KIND = { "padrão": "target", "técnica": "swords", final: "flag", abertura: "steps", regra: "pawn", "princípio": "star", conceito: "hint", pensamento: "eye" };
   const draw = (cls, size, layers) => { const e = document.createElementNS(NS, "svg"); e.setAttribute("class", cls); e.setAttribute("viewBox", `0 0 ${size[0]} ${size[1]}`); e.setAttribute("aria-hidden", "true"); layers.forEach(([c, d]) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", c); p.setAttribute("d", d); e.append(p); }); return e; };

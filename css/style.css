@@ -523,7 +523,7 @@ summary .note { flex: none; white-space: nowrap; }
 .entry-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (min-width: 960px) {
-  .study { grid-template: "board intro" auto "board panel" 1fr / var(--board) minmax(0, 560px); gap: var(--s4) var(--s6); padding: var(--s4) var(--s5); --board: clamp(272px, min(100cqw - 440px, 100dvh - var(--chrome, 266px)), 800px); }
+  .study { grid-template: "board intro" auto "board panel" 1fr / var(--board) minmax(0, 560px); gap: var(--s4) var(--s6); padding: var(--s4) var(--s5); --board: clamp(272px, min(100cqw - 440px, 100dvh - var(--chrome, 266px)), 1040px); }
 }
 /* One size and one place for the board on every screen: --chrome is the tallest set of bars around it.
    What does not fit beside it scrolls inside the panel, never the page. */
@@ -544,7 +544,7 @@ summary .note { flex: none; white-space: nowrap; }
 @supports (width: round(down, 9px, 8px)) {
   @media (min-width: 960px) and (min-height: 600px) { .board-col { --side: round(down, var(--board), 8px); } .board-col .board-stage, .board-col .board { width: var(--side); height: var(--side); } }
 }
-@media (max-height: 500px) { .top { position: static; } }
+@media (max-height: 560px) { .top { position: static; } }
 @media (min-width: 960px) {
   .doc { padding-top: var(--s6); }
   .doc h1 { font-size: var(--fs-huge); }
@@ -604,7 +604,7 @@ summary .note { flex: none; white-space: nowrap; }
 }
 
 /* Início: two doors. Faculdade, Pensar and Caderno */
-.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s3); width: 100%; }
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: var(--s3); width: 100%; }
 .doors button { justify-content: flex-start; min-height: 72px; padding: var(--s3) var(--s4); text-align: left; }
 .doors small { display: block; font: 400 var(--fs-small)/1.3 var(--font-ui); }
 .item.got { opacity: .75; }
@@ -748,15 +748,15 @@ body:has(#tab-licao.on), body:has(#tab-licao.on) main { padding-bottom: 0; }
 /* a black piece away from the board needs an outline on the dark theme */
 html[data-theme="dark"] :is(.scale, .flying) .pc.b { filter: drop-shadow(1px 0 0 var(--pc-white)) drop-shadow(-1px 0 0 var(--pc-white)) drop-shadow(0 1px 0 var(--pc-white)) drop-shadow(0 -1px 0 var(--pc-white)); }
 .flying > * { width: 100%; height: 100%; }
-@media (max-width: 860px) and (orientation: portrait) {
+@media (max-width: 959px) and (orientation: portrait) {
   #tab-licao { --board: clamp(300px, 100dvh - 408px, 100cqw - 2 * var(--px)); } /* the answer below must not cover the last rank */
   #tab-licao:has(.stage.show:not([hidden])) { --board: min(100cqw - 2 * var(--px), 100dvh - 296px); }
   #tab-licao:has(.stage:is(.choice, .order):not([hidden])) { --board: min(100cqw - 2 * var(--px), 100dvh - 456px); }
-  #tab-licao:has(.stage.weighs:not([hidden])) { --board: min(100cqw - 2 * var(--px), 100dvh - 446px); }
+  #tab-licao:has(.stage.weighs:not([hidden])) { --board: min(100cqw - 2 * var(--px), max(224px, 100dvh - 446px)); }
 }
 /* on a computer: the board on the left, what is asked and the button on the right */
-@media (min-width: 861px) and (min-height: 521px) {
-  #tab-licao:has(#li-work:not([hidden], .think, .talk-only, .build)) { --board: min(100dvh - 104px, 52vw, 680px); grid-template: auto auto auto auto 1fr auto / var(--board) minmax(0, 440px); justify-content: center; column-gap: var(--s6); }
+@media (min-width: 960px) and (min-height: 561px) {
+  #tab-licao:has(#li-work:not([hidden], .think, .talk-only, .build)) { --board: min(100dvh - 104px, 52vw, 1040px); grid-template: auto auto auto auto 1fr auto / var(--board) minmax(0, 440px); justify-content: center; column-gap: var(--s6); min-height: 0; }
   #tab-licao:has(#li-work:not([hidden], .think, .talk-only, .build)) > .focus-top { grid-column: 1 / -1; margin: 0 -100vw; padding-inline: calc(100vw + var(--s4)); }
   #tab-licao:has(#li-work:not([hidden], .think, .talk-only, .build)) > .talk { grid-area: 2 / 2; padding: var(--s3) 0 0; }
   #li-work:not([hidden], .think, .talk-only, .build) { display: contents; }
@@ -799,7 +799,7 @@ body:has(#tab-guiada.on), body:has(#tab-guiada.on) main { padding-bottom: 0; }
 #gu-foot .turn-btn { flex: 0 0 56px; }
 #gu-foot .verdict { font-weight: 700; }
 #gu-end .stats { flex-wrap: wrap; }
-@media (min-width: 960px) and (min-height: 501px) { /* a computer: the board at the left, everything else beside it, and nothing to scroll */
+@media (min-width: 960px) and (min-height: 561px) { /* a computer: the board at the left, everything else beside it, and nothing to scroll */
   #tab-guiada { --board: min(100dvh - 88px, 100cqw - 460px, 860px); grid-template: auto auto auto 1fr / var(--board) minmax(0, 460px); justify-content: center; column-gap: var(--s5); height: 100dvh; overflow: hidden; }
   #tab-guiada > .focus-top { grid-column: 1 / -1; margin: 0 -100vw; padding-inline: calc(100vw + var(--s4)); }
   #gu-work:not([hidden]) { display: contents; }
@@ -815,7 +815,7 @@ body:has(#tab-guiada.on), body:has(#tab-guiada.on) main { padding-bottom: 0; }
 }
 
 /* Partida on a phone: X, who is on the other side and the clocks take the place of the header */
-@media (max-width: 860px) and (min-height: 501px) {
+@media (max-width: 860px) and (min-height: 501px) and (orientation: portrait) {
   body:has(#tab-treino.on.focus) :is(.top > :not(.pillars), .subnav) { display: none; }
   body:has(#tab-treino.on.focus) .top { display: contents; } /* the menu at the bottom lives in it, and stays */
   #tab-treino.on.focus { --board: clamp(272px, min(100cqw - 32px, 100dvh - 360px), 560px); display: flex; gap: var(--s2); flex-direction: column; align-items: center; padding-top: 0; }
@@ -836,16 +836,17 @@ body:has(#tab-guiada.on), body:has(#tab-guiada.on) main { padding-bottom: 0; }
   .focus #p-clock-w > span { background: var(--pc-white); }
 }
 
-@media (max-width: 860px) and (min-height: 501px) and (max-height: 700px) { /* a short phone: the end of the game fits under the board even with two lines above it */
+@media (max-width: 860px) and (min-height: 501px) and (max-height: 700px) and (orientation: portrait) { /* a short phone: the end of the game fits under the board even with two lines above it */
   #tab-treino.on.focus { --board: clamp(272px, min(100cqw - 32px, 100dvh - 376px), 560px); }
   .focus > .intro, .focus > .board-col > :is(.status, .ends) { width: 100%; } /* wider than the board: fewer lines */
   .focus .ends .primary { min-height: var(--tap); }
 }
 
-/* Phone lying down: the menu goes to the side, the board takes the whole height and stays, and the rest runs beside it */
-@media (orientation: landscape) and (min-width: 560px) and (max-height: 500px) {
-  body, .study, #tab-licao { --board: calc(100dvh - 16px); }
-  #tab-guiada { --board: calc(100dvh - 72px); grid-template: auto auto auto 1fr / var(--board) minmax(0, 1fr); gap: 0 var(--s3); padding: 0 var(--s2); }
+/* Wider than tall, with no room for the layout of a computer: a phone lying down, half a screen, a small window or tablet.
+   The menu goes to the side, the board takes the whole height and stays, and the rest runs beside it */
+@media (orientation: landscape) and (min-width: 480px) and (max-height: 560px), (orientation: landscape) and (min-width: 480px) and (max-width: 959px) {
+  body, .study, #tab-licao { --board: min(100dvh - 16px, 100vw - 72px - max(208px, 32vw)); }
+  #tab-guiada { --board: min(100dvh - 72px, 100vw - max(208px, 36vw)); grid-template: auto auto auto 1fr / var(--board) minmax(0, 1fr); gap: 0 var(--s3); padding: 0 var(--s2); }
   #tab-guiada > .focus-top { grid-column: 1 / -1; min-height: 48px; }
   #gu-work:not([hidden]) { display: contents; }
   #gu-work > .board-stage { grid-area: 2 / 1 / 5 / 2; width: var(--board); margin-top: var(--s2); }
@@ -880,6 +881,46 @@ body:has(#tab-guiada.on), body:has(#tab-guiada.on) main { padding-bottom: 0; }
   #li-end { grid-column: 1 / -1; }
   .foot { align-self: end; padding: var(--s3); }
   body:has(#tab-licao.on) { --side: 0px; padding-left: env(safe-area-inset-left); }
+}
+
+/* the same, with height to spare: the search, the theme and the quick actions stay at hand, and what he says fits */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 959px) and (min-height: 501px) {
+  .top > .tools:not(.pillars) { display: flex; position: fixed; z-index: 26; left: 0; bottom: var(--s2); width: 72px; flex-direction: column; align-items: center; margin: 0; }
+  .pillars { justify-content: start; }
+  .tools .search.open.open { position: absolute; z-index: 26; left: 80px; right: auto; bottom: 0; width: min(420px, 100vw - 96px); margin: 0; }
+  .tools .search > .results { top: auto; bottom: calc(100% + 8px); }
+  .tools .menu { left: calc(100% + 8px); right: auto; top: auto; bottom: 0; }
+  #tab-guiada .talk .bubble { height: auto; min-height: 72px; max-height: 40dvh; }
+  body:has(:is(#tab-licao, #tab-guiada).on) .tools { display: none; }
+}
+/* the column beside the board is narrow: his face gives room to his words */
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 680px) {
+  .talk .mentor { gap: var(--s1); }
+  .talk .mentor .face { width: 44px; height: 44px; }
+  .talk .mentor .bubble { padding: var(--s2); font-size: var(--fs-small); }
+  .study .panel, .study .panel > * { min-width: 0; }
+  .sheet td > * { padding-inline: 2px; font-size: 12px; }
+}
+/* Relatório on a screen held upright: the board first, and then what he says */
+@media (max-width: 959px) and (orientation: portrait) { #tab-relatorio { grid-template-areas: "board" "intro" "panel"; } }
+@media (min-width: 481px) and (max-width: 959px) and (orientation: portrait) { #tab-relatorio { --board: clamp(272px, min(100cqw - 32px, 100dvh - 316px), 560px); } } /* an almost square screen: the last rank stays above the menu */
+/* a short phone: what covers the last ranks gives way */
+@media (max-width: 480px) and (max-height: 620px) and (orientation: portrait) {
+  #tab-licao:has(.foot:is(.ok, .err)) > .talk { display: none; } /* the answer takes the place of the question */
+  .focus .ends { flex-wrap: nowrap; }
+  .focus .ends button { flex: 1 1 0; min-width: 0; font-size: var(--fs-small); }
+}
+/* the outer screen of a foldable phone */
+@media (max-width: 319px) {
+  .study { --board: calc(100cqw - 16px); padding-inline: var(--s2); }
+  #tab-licao { --board: calc(100cqw - 2 * var(--px)); }
+  .top, .subnav { padding-inline: var(--s2); }
+  .top { gap: var(--s1); }
+  .doc { padding-inline: var(--s2); }
+  .pillar { font-size: 11px; letter-spacing: -.04em; }
+  .trilha-top, .ctrl, summary { flex-wrap: wrap; }
+  #tab-treino.on.focus.focus { --board: calc(100cqw - 16px); padding-inline: var(--s2); }
+  .focus #p-top { margin-inline: calc(-1 * var(--s2)); }
 }
 
 /* Curso: one winding path. The band of the course stays on top while its stops go by */
@@ -971,4 +1012,13 @@ body:has(#tab-curso.on) .mentor:has(> .bubble[hidden]), body:has(#tab-curso.on) 
 @media (max-width: 860px) { #cu-here { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 @media (max-width: 420px) { .company.left { left: 0; } .company.right { right: 0; } .company > svg { width: 92px; height: 92px; } .company.piece > svg { width: 76px; height: 76px; } }
 @media (min-width: 1180px) { body:has(#tab-curso.on) main { padding-right: 0; } }
-@media (max-height: 500px) { .leg-head { position: static; } }
+@media (max-height: 560px) { .leg-head { position: static; } }
+
+/* A large monitor, read from farther away: letters grow with the board */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  :root { --fs-caption: 16px; --fs-small: 17px; --fs-body: 20px; --fs-h3: 21px; --fs-h2: 25px; --fs-h1: 38px; --fs-huge: 50px; }
+  .study { grid-template-columns: var(--board) minmax(0, 720px); }
+  .doc { grid-template-columns: minmax(0, 1280px); }
+  .doc.two { grid-template-columns: repeat(2, minmax(0, 720px)); }
+  #tab-licao:has(#li-work:not([hidden], .think, .talk-only, .build)) { grid-template-columns: var(--board) minmax(0, 600px); }
+}

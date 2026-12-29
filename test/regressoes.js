@@ -153,5 +153,18 @@ for (const f of ["learn/unit-ui", "play/analysis"]) assert(/new MC\.Board\([^;]*
   // Curso: who speaks to the computer says what is written on the button
   assert(/\$\{here\}\. Você está aqui/.test(read("js/screens/learn/course-ui.js")), "Começar fora do nome do botão");
 }
-console.log("ok: 25 falhas corrigidas conferidas");
+// a puzzle sent by a friend waits its turn without taking a mistake out of the queue, and its address is only read in Puzzles
+{
+  const src = fs.readFileSync(`${__dirname}/../js/screens/practice/puzzles.js`, "utf8");
+  assert(/redo = sent \? null : P\.queue\.shift\(\)/.test(src) && src.includes("/^#puzzles\\/(.+)/.exec(location.hash)"), "link de puzzle");
+}
+// responsive: no size falls between two layouts, and Magno covers no board
+{
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8"), css = read("css/style.css"), html = read("index.html");
+  assert(/\(orientation: landscape\) and \(min-width: 480px\) and \(max-height: 560px\), \(orientation: landscape\) and \(min-width: 480px\) and \(max-width: 959px\)/.test(css), "janela deitada de 480 a 959 px");
+  assert(!/\(min-width: 960px\) and \(min-height: 501px\)/.test(css), "os dois desenhos valem ao mesmo tempo entre 501 e 560 px de altura");
+  assert(/id="tab-relatorio">\s*<header class="intro">.*<div class="talk"><\/div>/.test(html), "Magno em cima do tabuleiro no Relatório");
+  assert(/@media \(max-width: 319px\)/.test(css), "celular dobrável fechado");
+}
+console.log("ok: 30 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });

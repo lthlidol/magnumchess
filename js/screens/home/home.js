@@ -128,6 +128,12 @@
       b.onclick = () => MC.goTo(m.go);
       return b;
     }));
+    const m = MC.habit.month(), lost = MC.profile.lost(), done = MC.profile.lessonsToday();
+    $("hm-month").textContent = m.now >= m.of ? `Desafio de ${m.name} vencido: ${m.now} dias de estudo.` : `Desafio de ${m.name}: ${m.now} de ${m.of} dias de estudo.`;
+    $("hm-month-meter").style.setProperty("--v", Math.min(100, (100 * m.now) / m.of));
+    $("hm-mend").hidden = !lost || done >= 3;
+    if (lost) $("hm-mend").textContent = `Trazer de volta a sequência de ${lost.n} dias: ${done} de 3 lições hoje`;
+    $("hm-mend").onclick = () => { const n = MC.course.next(); if (n && n.c) MC.nextStep().go(); else MC.goTo("curso"); }; // an exam is not a lesson
   }
 
   // what Magno says on arrival; players from before he existed are introduced first

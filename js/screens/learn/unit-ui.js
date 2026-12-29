@@ -5,7 +5,7 @@
   const $ = MC.$, L = MC.library;
   // steps: ids in the order they are played; the first n are the lesson, the others came back. i = the one on the screen.
   // missed: ids that were not right at the first try; xp: how much the player had at the beginning; turn: an animation of an older step must not go on
-  const U = { c: null, steps: [], i: 0, n: 0, missed: [], xp: 0, ex: null, board: null, scale: null, turn: 0 };
+  const U = { c: null, steps: [], i: 0, n: 0, missed: [], xp: 0, run: 0, ex: null, board: null, scale: null, turn: 0 };
 
   const keep = (i) => MC.keep.set("unit", { id: U.c.id, steps: U.steps, i, n: U.n, missed: U.missed, xp: U.xp });
   const miss = (x) => { if (!U.missed.includes(x.id)) U.missed.push(x.id); };
@@ -158,6 +158,14 @@
     if (side) { U.scale.clear(...side.names); for (const s of ["left", "right"]) [...side[s]].forEach((k) => U.scale.put(s, k, s === "left" ? "w" : "b")); }
     say(x.ask);
   }
+  // Two misses in a row bring the easier questions forward, and three right ones the harder. Lessons made by hand keep their order
+  function adapt(ok) {
+    U.run = ok ? Math.max(1, U.run + 1) : Math.min(-1, U.run - 1);
+    if (U.c.unit.own || (U.run !== -2 && U.run !== 3)) return;
+    const rest = L.reorder(U.steps.slice(U.i + 1, U.n).map((id) => step(U.c, id)), U.run > 0).map((x) => x.id);
+    U.run = 0;
+    U.steps.splice(U.i + 1, rest.length, ...rest);
+  }
   function next() {
     U.i++;
     if (U.i < U.steps.length) open(); else end();
@@ -165,6 +173,7 @@
   function answered(ok) {
     const x = U.ex.x, back = U.i >= U.n;
     if (!ok) miss(x);
+    if (!back) adapt(!U.missed.includes(x.id));
     if (!back && U.missed.includes(x.id)) U.steps.push(x.id);
     keep(U.i + 1);
     progress(1);
@@ -184,6 +193,7 @@
     const all = asked(U.steps.slice(0, U.n)).length, right = all - U.missed.length, stars = 1 + (right >= all * .7) + (right === all);
     U.turn++;
     MC.keep.drop("unit");
+    const back = MC.profile.lessonDone();
     if (!MC.profile.get().seen[U.c.id]) MC.profile.set("seen." + U.c.id, true);
     $("li-work").hidden = true;
     $("li-end").hidden = false;
@@ -198,6 +208,7 @@
     $("li-out").textContent = MC.lessonFrom === "biblioteca" ? "Voltar à Biblioteca" : "Voltar à trilha";
     MC.effects.scene("done", "Lição concluída", U.c.unit.name);
     say(right === all ? "Tudo certo de primeira. Leve isto para a partida:" : "Você refez o que errou. É assim que se aprende. Leve isto para a partida:", "feliz");
+    if (back) MC.toast(`Sua sequência voltou: ${back} dias de estudo.`);
     $("li-out").focus({ preventScroll: true });
   }
 
@@ -230,6 +241,7 @@
     U.c = c;
     if (old && old.id === id && old.steps.every((k) => { const x = step(c, k); return x && (seenOnly(x) || L.hands(x)); })) Object.assign(U, { steps: old.steps, i: old.i, n: old.n, missed: old.missed, xp: old.xp });
     else { const steps = c.unit.steps.map((x) => x.id); Object.assign(U, { steps, i: 0, n: steps.length, missed: [], xp: MC.profile.xp() }); begin(c); }
+    U.run = 0;
     if (id === "torre" && !U.i) MC.scenes.once("desce"); // he is a rook: he shows it himself
     if (U.i < U.steps.length) open(); else end();
   };

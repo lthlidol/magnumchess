@@ -114,6 +114,18 @@
       return g;
     },
 
+    // exercises from the easiest to the hardest, or the other way: a square to click, then a move, then a whole line
+    sorted(list, down) {
+      const hard = (x) => x.level * 10 + { square: 0, stars: 1, move: 3, line: 6 }[x.kind] + (x.then || []).length;
+      return list.map((x, i) => [hard(x) * (down ? -1 : 1), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+    },
+
+    // what is left of a lesson in the new order; an explanation keeps its place, and what comes after it stays after
+    reorder(list, down) {
+      const stop = list.findIndex((x) => !x.level), n = stop < 0 ? list.length : stop;
+      return [...L.sorted(list.slice(0, n), down), ...list.slice(n)];
+    },
+
     // Stars: one piece alone, no opponent. The game in which only that piece moves, and always it
     solo(fen) {
       const g = L.game(fen), all = g.moves, piece = (fen.match(/[RBNQK]/) || [])[0].toLowerCase();

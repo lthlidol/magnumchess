@@ -644,6 +644,7 @@
     P.solution = p.solution;
     P.idx = 0;
     P.id = p.id;
+    $("pz-dare").hidden = !offlineSet.some((x) => x.id === p.id); // only what is in the site opens for the other person
     P.hintLevel = 0;
     P.failed = false;
     P.slip = null;
@@ -750,7 +751,9 @@
 
   async function newPuzzle() {
     const req = ++P.req; // a newer request cancels this one
-    const redo = P.queue.shift(), nth = P.total - P.queue.length;
+    const sent = P.sent;
+    P.sent = null;
+    const redo = sent ? null : P.queue.shift(), nth = P.total - P.queue.length;
     const src = $("pz-source").value, theme = $("pz-theme").value;
     setStatus("Carregando puzzle…", "busy");
     $("pz-new").classList.remove("primary"); // the main action is on the board until it is solved
@@ -759,8 +762,11 @@
     const stage = $("pz-board").parentNode;
     if (src === "online") MC.motion.veil(stage);
     await MC.puzzlesReady;
-    let p, meta;
-    if (redo) {
+    let p = sent && offlineSet.find((x) => x.id === sent), meta;
+    if (sent && !p && req === P.req) MC.toast("O puzzle deste link não está no site. Aqui vai outro.");
+    if (p) {
+      meta = `Um amigo desafiou você. Dificuldade ${p.rating}`;
+    } else if (redo) {
       p = redo;
       meta = `Erro ${nth} de ${P.total} desta partida, na ordem em que aconteceram.`;
     } else if (src === "mistakes") {
@@ -834,6 +840,13 @@
     $("pz-srinfo").textContent = `Feitos: ${t.n}.${t.tried ? ` Certos de primeira: ${Math.round((100 * t.ok) / t.tried)}%.` : ""} Erros para rever agora: ${t.due}. Erros recuperados: ${t.won}.`;
   }
 
+  // the puzzle on the board, by its address: whoever opens the link tries the same one. Nothing else goes in it
+  async function dare() {
+    const url = `${location.origin}${location.pathname}#puzzles/${P.id}`, text = "Consegue resolver este puzzle de primeira?";
+    if (navigator.share) { try { await navigator.share({ title: "MagnumChess", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); MC.toast("Link copiado. Mande para um amigo."); } catch (e) { MC.toast("Não deu para copiar. O endereço é " + url); }
+  }
+
   // the mistakes of the game just analysed, one after the other
   MC.redoMistakes = function (list) {
     P.queue = [];
@@ -862,7 +875,8 @@
   }
 
   MC.initPuzzles = function () {
-    if (P.board) { updateSrInfo(); return; }
+    P.sent = (/^#puzzles\/(.+)/.exec(location.hash) || [])[1] || null; // redoMistakes calls this from other screens
+    if (P.board) { updateSrInfo(); if (P.sent) newPuzzle(); return; }
     P.board = new MC.Board($("pz-board"), $("pz-arrowLayer"), {
       getGame: () => P.game || new Chess(),
       onMove: onUserMove,
@@ -874,6 +888,7 @@
     $("pz-theme").onchange = $("pz-level").onchange = () => { syncTheme(); newPuzzle(); };
     $("pz-hint").onclick = hint;
     $("pz-solve").onclick = solve;
+    $("pz-dare").onclick = dare;
     updateSrInfo();
     newPuzzle();
   };
@@ -987,7 +1002,7 @@
   // puts the kept game on the board. asked = the player pressed a button that leads to this very game; otherwise it waits, and offers
   function revive(s, next) {
     if (next && !(next.tower ? next.tower === s.tower : next.test ? s.test : next.pace && next.pace.cup && s.pace && s.pace.cup)) return false;
-    try { begin({ test: s.test, goal: MC.coach.GOALS.find((g) => g.id === s.goal) || null, lesson: s.lesson, tower: s.tower, pace: s.pace }, s); }
+    try { begin({ test: s.test, goal: MC.coach.goal(s.goal), lesson: s.lesson, tower: s.tower, pace: s.pace }, s); }
     catch (e) { MC.keep.drop("play"); return false; } // the Torre or the championship it belonged to is gone
     const go = () => {
       P.paused = P.thinking = false;
@@ -1048,8 +1063,9 @@
       return tellEnd(said.text, [...said.actions, ["Analisar partida", analyzeGame]]);
     }
     if (P.goal) {
-      if (res && !P.met) { P.met = true; MC.profile.bump("goals"); }
+      if (res && !P.met) { P.met = true; if (P.goal.course) MC.profile.set("minis." + P.goal.id, true); MC.profile.bump("goals"); }
       const again = ["Tentar de novo", start], study = ["Estudar o tema", () => MC.openConcept(P.goal.concept)];
+      if (P.goal.course) return tellEnd(res ? "Objetivo cumprido. Você usou a ideia numa partida de verdade." : "Ainda não foi. A posição é a mesma: tente de novo, com calma.", [res ? ["Voltar à trilha", () => MC.goTo("curso")] : again, res ? again : study]);
       return tellEnd(res ? "Objetivo cumprido. Repita amanhã, até fazer sem pensar." : "Ainda não foi. Olhe a técnica no tema e volte: a posição é a mesma.", [again, study]);
     }
     count();
@@ -1256,7 +1272,7 @@
   // new game with what is chosen on the screen
   function start() {
     const id = $("p-preset").value;
-    begin({ goal: MC.coach.GOALS.find((g) => g.id === id) || null, lesson: id === "aula" ? P.aula : null });
+    begin({ goal: MC.coach.goal(id), lesson: id === "aula" ? P.aula : null });
   }
   // opens the screen already on a chosen game
   function enter(what) { P.next = what; MC.goTo("treino"); }
@@ -1333,7 +1349,7 @@
     } else if (kept) MC.magno.close();
     else if (goal) tell(MC.coach.goalText(goal), { mood: "pensa" });
     else tell(P.bot ? `A máquina está no nível ${P.bot.r}. Ela sobe quando você vence e desce quando você perde.` : "Hoje o adversário é o Stockfish. Procure lances firmes.", { quiet: true });
-    if (!tower && !kept) MC.effects.scene("begin", test ? `Partida ${t.games.length + 1} de ${MC.coach.GAMES}` : cup ? `Rodada ${cup.round + 1}` : goal ? "Final" : "Partida", goal ? goal.name : versus(P.bot ? P.bot.name : "Stockfish"));
+    if (!tower && !kept) MC.effects.scene("begin", test ? `Partida ${t.games.length + 1} de ${MC.coach.GAMES}` : cup ? `Rodada ${cup.round + 1}` : goal ? (goal.course ? "Minipartida" : "Final") : "Partida", goal ? goal.name : versus(P.bot ? P.bot.name : "Stockfish"));
     if (kept) P.said = null;
     refresh();
     if (kept) return; // revive decides when it goes on
@@ -1519,6 +1535,13 @@
     start();
   };
 
+  // a minipartida, from the trail of the Curso
+  MC.startMini = function (goal) {
+    enter({ goal });
+    $("p-preset").value = goal.id;
+    showSetup();
+  };
+
   // only the fields that matter for what is chosen
   function showSetup() {
     const free = $("p-preset").value === "start";
@@ -1552,6 +1575,7 @@
   };
   function setup() {
     const option = (value, text) => new Option(text, value);
+    $("p-minis").append(...MC.coach.MINIS.map((g) => option(g.id, g.name)));
     $("p-goals").append(...MC.coach.GOALS.map((g) => option(g.id, g.name)));
     $("p-bot").append(option("maquina", "Máquina adaptável (acompanha você)"), option("stockfish", "Stockfish, força manual"));
     P.board = new MC.Board($("p-board"), $("p-arrowLayer"), {
@@ -4825,7 +4849,7 @@
 
   // ---------- The trail: every stop of the course, in order, on one winding path ----------
   const T = { came: null }; // the stop just closed: the trail opens where it is
-  const NAMES = { revisao: "Meus erros e revisão", prova: "Prova" }, ICONS = { topicos: "book", revisao: "repeat", prova: "cap" };
+  const NAMES = { revisao: "Minipartida e revisão", prova: "Prova" }, ICONS = { topicos: "book", revisao: "repeat", prova: "cap" };
   const stopName = (s) => NAMES[s.kind] || new Intl.ListFormat("pt-BR").format(s.concepts.map((c) => c.name));
 
   function card(s, state, srs) {
@@ -4846,7 +4870,9 @@
     } else if (s.kind === "revisao") {
       const due = K.due(c), n = due.length, bad = L.errors().filter((x) => due.includes(x)).length;
       box.append(el("p", "", n ? `${n} exercício${n > 1 ? "s" : ""} desta disciplina para rever${bad ? `, ${bad} que você errou` : ""}.` : "Nada para rever agora. O que você já fez volta aqui na data certa."));
-      if (n) box.append(button("primary", "Rever agora", () => MC.openChallenges("d:" + c.id)));
+      const mini = MC.coach.mini(c.id), won = MC.profile.get().minis[mini.id];
+      box.prepend(el("p", "", `Minipartida: ${mini.name}. ${MC.coach.goalText(mini)}`), button(won ? "" : "primary", won ? "Vencida. Jogar de novo" : "Jogar a minipartida", () => MC.startMini(mini)));
+      if (n) box.append(button(won ? "primary" : "", "Rever agora", () => MC.openChallenges("d:" + c.id)));
     } else {
       const size = K.exam(c).length;
       box.append(el("p", "", `${size} questões, uma tentativa em cada. Aprovação com ${K.needed(size)} certas. Quem já sabe a matéria pode vir direto para cá.`),
@@ -4856,7 +4882,7 @@
   }
 
   const M = { open: null, seen: null, was: null, stars: 0 }; // was, stars: the trail as the player last saw it
-  const NS = "http://www.w3.org/2000/svg", COMING = { topicos: "a fazer", revisao: "revisão", prova: "a fazer" };
+  const NS = "http://www.w3.org/2000/svg", COMING = { topicos: "a fazer", revisao: "minipartida e revisão", prova: "a fazer" };
   // what each stop trains, told by its icon
   const KIND = { "padrão": "target", "técnica": "swords", final: "flag", abertura: "steps", regra: "pawn", "princípio": "star", conceito: "hint", pensamento: "eye" };
   const draw = (cls, size, layers) => { const e = document.createElementNS(NS, "svg"); e.setAttribute("class", cls); e.setAttribute("viewBox", `0 0 ${size[0]} ${size[1]}`); e.setAttribute("aria-hidden", "true"); layers.forEach(([c, d]) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", c); p.setAttribute("d", d); e.append(p); }); return e; };
@@ -5287,7 +5313,7 @@
   const $ = MC.$, L = MC.library;
   // steps: ids in the order they are played; the first n are the lesson, the others came back. i = the one on the screen.
   // missed: ids that were not right at the first try; xp: how much the player had at the beginning; turn: an animation of an older step must not go on
-  const U = { c: null, steps: [], i: 0, n: 0, missed: [], xp: 0, ex: null, board: null, scale: null, turn: 0 };
+  const U = { c: null, steps: [], i: 0, n: 0, missed: [], xp: 0, run: 0, ex: null, board: null, scale: null, turn: 0 };
 
   const keep = (i) => MC.keep.set("unit", { id: U.c.id, steps: U.steps, i, n: U.n, missed: U.missed, xp: U.xp });
   const miss = (x) => { if (!U.missed.includes(x.id)) U.missed.push(x.id); };
@@ -5440,6 +5466,14 @@
     if (side) { U.scale.clear(...side.names); for (const s of ["left", "right"]) [...side[s]].forEach((k) => U.scale.put(s, k, s === "left" ? "w" : "b")); }
     say(x.ask);
   }
+  // Two misses in a row bring the easier questions forward, and three right ones the harder. Lessons made by hand keep their order
+  function adapt(ok) {
+    U.run = ok ? Math.max(1, U.run + 1) : Math.min(-1, U.run - 1);
+    if (U.c.unit.own || (U.run !== -2 && U.run !== 3)) return;
+    const rest = L.reorder(U.steps.slice(U.i + 1, U.n).map((id) => step(U.c, id)), U.run > 0).map((x) => x.id);
+    U.run = 0;
+    U.steps.splice(U.i + 1, rest.length, ...rest);
+  }
   function next() {
     U.i++;
     if (U.i < U.steps.length) open(); else end();
@@ -5447,6 +5481,7 @@
   function answered(ok) {
     const x = U.ex.x, back = U.i >= U.n;
     if (!ok) miss(x);
+    if (!back) adapt(!U.missed.includes(x.id));
     if (!back && U.missed.includes(x.id)) U.steps.push(x.id);
     keep(U.i + 1);
     progress(1);
@@ -5466,6 +5501,7 @@
     const all = asked(U.steps.slice(0, U.n)).length, right = all - U.missed.length, stars = 1 + (right >= all * .7) + (right === all);
     U.turn++;
     MC.keep.drop("unit");
+    const back = MC.profile.lessonDone();
     if (!MC.profile.get().seen[U.c.id]) MC.profile.set("seen." + U.c.id, true);
     $("li-work").hidden = true;
     $("li-end").hidden = false;
@@ -5480,6 +5516,7 @@
     $("li-out").textContent = MC.lessonFrom === "biblioteca" ? "Voltar à Biblioteca" : "Voltar à trilha";
     MC.effects.scene("done", "Lição concluída", U.c.unit.name);
     say(right === all ? "Tudo certo de primeira. Leve isto para a partida:" : "Você refez o que errou. É assim que se aprende. Leve isto para a partida:", "feliz");
+    if (back) MC.toast(`Sua sequência voltou: ${back} dias de estudo.`);
     $("li-out").focus({ preventScroll: true });
   }
 
@@ -5512,6 +5549,7 @@
     U.c = c;
     if (old && old.id === id && old.steps.every((k) => { const x = step(c, k); return x && (seenOnly(x) || L.hands(x)); })) Object.assign(U, { steps: old.steps, i: old.i, n: old.n, missed: old.missed, xp: old.xp });
     else { const steps = c.unit.steps.map((x) => x.id); Object.assign(U, { steps, i: 0, n: steps.length, missed: [], xp: MC.profile.xp() }); begin(c); }
+    U.run = 0;
     if (id === "torre" && !U.i) MC.scenes.once("desce"); // he is a rook: he shows it himself
     if (U.i < U.steps.length) open(); else end();
   };
@@ -5970,6 +6008,12 @@
       b.onclick = () => MC.goTo(m.go);
       return b;
     }));
+    const m = MC.habit.month(), lost = MC.profile.lost(), done = MC.profile.lessonsToday();
+    $("hm-month").textContent = m.now >= m.of ? `Desafio de ${m.name} vencido: ${m.now} dias de estudo.` : `Desafio de ${m.name}: ${m.now} de ${m.of} dias de estudo.`;
+    $("hm-month-meter").style.setProperty("--v", Math.min(100, (100 * m.now) / m.of));
+    $("hm-mend").hidden = !lost || done >= 3;
+    if (lost) $("hm-mend").textContent = `Trazer de volta a sequência de ${lost.n} dias: ${done} de 3 lições hoje`;
+    $("hm-mend").onclick = () => { const n = MC.course.next(); if (n && n.c) MC.nextStep().go(); else MC.goTo("curso"); }; // an exam is not a lesson
   }
 
   // what Magno says on arrival; players from before he existed are introduced first
@@ -6107,6 +6151,7 @@
     if (id === "licao" && concept) return "licao";
     if (id === "competencias" && concept) return "competencia";
     if (id === "faculdade" && concept) return "leitura";
+    if (id === "puzzles" && concept) return "puzzles"; // a puzzle sent by a friend
     if (id === "pensar") return id;
     if (id === "relatorio" || id === "guiada") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree

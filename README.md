@@ -15,7 +15,7 @@ Sem conta, sem custo e sem internet depois da primeira visita.</p>
 <a href="https://github.com/lthlidol/magnumchess/releases">Versões</a>
 </p>
 
-![Tela inicial: Jogar ou Estudar, posição do dia, o caminho das disciplinas e a sessão de 15 minutos](docs/img/inicio.png)
+![Tela inicial: Jogar ou Estudar, posição do dia, o Magno, o caminho das disciplinas e as sessões de 5, 15 e 30 minutos](docs/img/inicio.png)
 
 | Conceitos | Exercícios | Puzzles | Aulas | Linhas de abertura | Torres |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -55,7 +55,8 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 | 3ª Estratégia | Peões · Centro, casas e peças · Aberturas II · Tática III |
 | 4ª Maestria | Planos e vantagem · Ataque e defesa · Finais II · O jogador na partida |
 
-- **Lição:** cada tópico abre em uma coisa por tela. Primeiro você joga o exemplo, depois vê a ordem de pensar e responde até 8 perguntas no tabuleiro: lances para jogar, casas para clicar e o exemplo de memória. Nada de marcar alternativas, nem na prova. O que errar volta no fim.
+- **Lição:** cada tópico abre em uma coisa por tela. Primeiro você joga o exemplo, depois vê a ordem de pensar e responde até 8 perguntas no tabuleiro: lances para jogar, casas para clicar e o exemplo de memória. Nada de marcar alternativas, nem na prova. Depois de dois erros seguidos vêm as mais fáceis; depois de três acertos, as mais difíceis. O que errar volta no fim.
+- **Minipartida:** cada disciplina tem uma posição para jogar até o fim contra o Stockfish, com uma meta ligada ao tema.
 - **Balança:** em tópicos de troca, as peças capturadas voam para uma balança, que mostra se a troca valeu.
 - **Prova:** até 10 questões por disciplina. No fim dá para rever cada resposta, com a certa e o porquê.
 - **Nada fica trancado:** entre em um disco adiante, vá direto à prova ou faça a da etapa inteira, com 20 questões e aprovação com 16.
@@ -191,7 +192,10 @@ Prepara para jogar com relógio em três ritmos: **Normal** (10 ou 5 minutos), *
 - **Competências:** 15 habilidades com nota de 0 a 100, estimada ou comprovada, e a próxima atividade com o motivo dela. [Como a nota é calculada](docs/competencias.md).
 - **Diagnóstico:** cerca de 40 perguntas dizem os pontos fortes, os que faltam e por onde começar.
 - **Meu progresso:** calendário de estudo, acertos de primeira, erros a recuperar e 20 conquistas.
-- **Sequência que perdoa:** a cada cinco dias você ganha uma folga, usada sozinha quando um dia passa em branco. Não há vidas, ligas nem cobrança por faltar.
+- **Sequência que perdoa:** a cada cinco dias você ganha uma folga, usada sozinha quando um dia passa em branco. Se a sequência quebrar mesmo assim, três lições no mesmo dia a trazem de volta, uma vez a cada 30 dias.
+- **Desafio do mês:** 15 dias de estudo no mês. O primeiro vencido abre o tabuleiro Cobre.
+- **Desafiar um amigo:** mande o link do puzzle que está no tabuleiro. Ele não leva nome nem resultado.
+- **Sem castigo:** não há vidas, ligas nem cobrança por faltar.
 
 <p align="center"><img src="docs/img/faixa.svg" width="800" alt=""></p>
 
@@ -220,7 +224,7 @@ Na Partida ele fica junto do tabuleiro; no Curso, espera nas curvas da trilha; n
 | | |
 | :---: | --- |
 | <img src="docs/img/icones/tabuleiro.svg" width="32" alt=""> | **Tabuleiro:** arraste, clique ou use o teclado. Deixe o próximo lance marcado enquanto o adversário pensa, e desenhe setas e círculos com o botão direito. |
-| <img src="docs/img/icones/torre.svg" width="32" alt=""> | **Aparência:** sete estilos de peça, seis tabuleiros, sete fundos, tema claro e escuro. Parte deles se ganha estudando. |
+| <img src="docs/img/icones/torre.svg" width="32" alt=""> | **Aparência:** sete estilos de peça, sete tabuleiros, sete fundos, tema claro e escuro. Parte deles se ganha estudando. |
 | <img src="docs/img/icones/campeonato.svg" width="32" alt=""> | **Som e animação:** músicas e efeitos são gerados pelo próprio site. A música nunca entrega a avaliação da posição. O Magno tem sete cenas próprias, como o cochilo e a festa do xeque-mate. Tudo se desliga em Configurações ou em Ações rápidas, o raio do topo. |
 | <img src="docs/img/icones/professor.svg" width="32" alt=""> | **Para todos:** teclado, leitor de tela, contraste conferido nos dois temas e respeito a quem prefere menos movimento. |
 | <img src="docs/img/icones/computador.svg" width="32" alt=""> | **Sem internet:** depois da primeira visita, abre offline e pode ser instalado como aplicativo. Só a Revisão e os puzzles Online precisam de rede. |

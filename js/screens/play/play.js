@@ -106,7 +106,7 @@
   // puts the kept game on the board. asked = the player pressed a button that leads to this very game; otherwise it waits, and offers
   function revive(s, next) {
     if (next && !(next.tower ? next.tower === s.tower : next.test ? s.test : next.pace && next.pace.cup && s.pace && s.pace.cup)) return false;
-    try { begin({ test: s.test, goal: MC.coach.GOALS.find((g) => g.id === s.goal) || null, lesson: s.lesson, tower: s.tower, pace: s.pace }, s); }
+    try { begin({ test: s.test, goal: MC.coach.goal(s.goal), lesson: s.lesson, tower: s.tower, pace: s.pace }, s); }
     catch (e) { MC.keep.drop("play"); return false; } // the Torre or the championship it belonged to is gone
     const go = () => {
       P.paused = P.thinking = false;
@@ -167,8 +167,9 @@
       return tellEnd(said.text, [...said.actions, ["Analisar partida", analyzeGame]]);
     }
     if (P.goal) {
-      if (res && !P.met) { P.met = true; MC.profile.bump("goals"); }
+      if (res && !P.met) { P.met = true; if (P.goal.course) MC.profile.set("minis." + P.goal.id, true); MC.profile.bump("goals"); }
       const again = ["Tentar de novo", start], study = ["Estudar o tema", () => MC.openConcept(P.goal.concept)];
+      if (P.goal.course) return tellEnd(res ? "Objetivo cumprido. Você usou a ideia numa partida de verdade." : "Ainda não foi. A posição é a mesma: tente de novo, com calma.", [res ? ["Voltar à trilha", () => MC.goTo("curso")] : again, res ? again : study]);
       return tellEnd(res ? "Objetivo cumprido. Repita amanhã, até fazer sem pensar." : "Ainda não foi. Olhe a técnica no tema e volte: a posição é a mesma.", [again, study]);
     }
     count();
@@ -375,7 +376,7 @@
   // new game with what is chosen on the screen
   function start() {
     const id = $("p-preset").value;
-    begin({ goal: MC.coach.GOALS.find((g) => g.id === id) || null, lesson: id === "aula" ? P.aula : null });
+    begin({ goal: MC.coach.goal(id), lesson: id === "aula" ? P.aula : null });
   }
   // opens the screen already on a chosen game
   function enter(what) { P.next = what; MC.goTo("treino"); }
@@ -452,7 +453,7 @@
     } else if (kept) MC.magno.close();
     else if (goal) tell(MC.coach.goalText(goal), { mood: "pensa" });
     else tell(P.bot ? `A máquina está no nível ${P.bot.r}. Ela sobe quando você vence e desce quando você perde.` : "Hoje o adversário é o Stockfish. Procure lances firmes.", { quiet: true });
-    if (!tower && !kept) MC.effects.scene("begin", test ? `Partida ${t.games.length + 1} de ${MC.coach.GAMES}` : cup ? `Rodada ${cup.round + 1}` : goal ? "Final" : "Partida", goal ? goal.name : versus(P.bot ? P.bot.name : "Stockfish"));
+    if (!tower && !kept) MC.effects.scene("begin", test ? `Partida ${t.games.length + 1} de ${MC.coach.GAMES}` : cup ? `Rodada ${cup.round + 1}` : goal ? (goal.course ? "Minipartida" : "Final") : "Partida", goal ? goal.name : versus(P.bot ? P.bot.name : "Stockfish"));
     if (kept) P.said = null;
     refresh();
     if (kept) return; // revive decides when it goes on
@@ -638,6 +639,13 @@
     start();
   };
 
+  // a minipartida, from the trail of the Curso
+  MC.startMini = function (goal) {
+    enter({ goal });
+    $("p-preset").value = goal.id;
+    showSetup();
+  };
+
   // only the fields that matter for what is chosen
   function showSetup() {
     const free = $("p-preset").value === "start";
@@ -671,6 +679,7 @@
   };
   function setup() {
     const option = (value, text) => new Option(text, value);
+    $("p-minis").append(...MC.coach.MINIS.map((g) => option(g.id, g.name)));
     $("p-goals").append(...MC.coach.GOALS.map((g) => option(g.id, g.name)));
     $("p-bot").append(option("maquina", "Máquina adaptável (acompanha você)"), option("stockfish", "Stockfish, força manual"));
     P.board = new MC.Board($("p-board"), $("p-arrowLayer"), {

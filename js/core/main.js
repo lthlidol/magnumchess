@@ -101,6 +101,7 @@
     if (id === "licao" && concept) return "licao";
     if (id === "competencias" && concept) return "competencia";
     if (id === "faculdade" && concept) return "leitura";
+    if (id === "puzzles" && concept) return "puzzles"; // a puzzle sent by a friend
     if (id === "pensar") return id;
     if (id === "relatorio" || id === "guiada") return id;
     if (id === "arvore") return "competencias"; // address of the old knowledge tree

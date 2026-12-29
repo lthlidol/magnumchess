@@ -198,6 +198,7 @@ html[data-theme="light"] {
 /* looks chosen in Perfil */
 html[data-board="madeira"] { --sq-light: #f6e6c6; --sq-dark: #cf9d63; }
 html[data-board="jardim"] { --sq-light: #eef3d8; --sq-dark: #8fb377; }
+html[data-board="cobre"] { --sq-light: #f8e3d6; --sq-dark: #d6977a; }
 html[data-board="ameixa"] { --sq-light: #f7e4ef; --sq-dark: #c893bd; }
 html[data-board="obsidiana"] { --sq-light: #d3d7e6; --sq-dark: #8a90ab; }
 html[data-board="feltro"] { --sq-light: #ddf3e6; --sq-dark: #6db596; }
