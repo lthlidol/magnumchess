@@ -12,7 +12,7 @@
     hits: {}, // day -> true when the daily goal was reached
     test: null, // level test: {r, games: [{b: bot, s: score}], end}
     tower: { run: null, best: 0, score: 0, tops: 0, grade: 1, medals: {} }, // Torre Clássica: the climb going on (MC.tower.newRun), highest floor beaten, best score, times at the top, highest degree open, degree -> medal
-    towers: { tatica: { run: null, best: 0, score: 0, tops: 0, grade: 1, medals: {} } }, // the same for the others, once climbed; "semana" also has {week, last}
+    towers: { tatica: { run: null, best: 0, score: 0, tops: 0, grade: 1, medals: {} } }, // the same for the others, once climbed; "semana" also has {week, last}. After a climb, climb = {began, end, n: fights, size, top, floor, score} until its report is closed
     freed: null, // looks whose opening was already announced: "board:feltro"
     cup: null, // campeonato going on or just finished (MC.cup.start)
     pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, { n: 0, w: 0, d: 0, l: 0, flag: 0, cups: 0, best: 0 }])), // games by time control: lost on time, campeonatos won, best place

@@ -4,7 +4,7 @@ const assert = require("assert");
 const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = String(v)) }, document: { addEventListener() {}, documentElement: { setAttribute() {} } }, addEventListener() {} });
-for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower", "study/coach/golpes", "study/coach/arena", "world/sprites"]) require(`../js/${f}.js`);
+for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower-book", "study/coach/tower", "study/coach/golpes", "study/coach/arena", "study/coach/notebook", "world/sprites"]) require(`../js/${f}.js`);
 const { MC } = window, W = MC.tower, C = MC.coach, eq = assert.deepEqual;
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -194,6 +194,49 @@ if (process.argv[2] !== "motor") {
   for (const [k, v] of Object.entries(gain)) assert(k === "Cavalaria sozinha" ? v > 1 : v > 1.2, `${k}: ${v}`);
   assert(Math.max(...Object.values(gain)) < 3, "um conjunto de cartas rende demais");
   assert(gain["Trocas, completo"] > gain["Trocas e final"] && gain.Cavalos > gain["Cavalaria sozinha"]);
+  // ---------- Torre do Caderno, fantasma and report ----------
+  {
+    const B = MC.towerBook, P = MC.profile, game = (i, tags) => ({ at: 1e12 - i * 1e6, acc: 70, n: 20, bad: 1, tags, foe: "Pingo", mode: "" }), tagsOf = () => (P.set("retired", {}), B.tags());
+    P.set("games", [game(0, {})]); eq(B.missing(), 2);
+    P.set("games", [game(0, { garfo: 1, mate: 1 }), game(1, { garfo: 2, mate: 1 }), game(2, { garfo: 1, mate: 1 }), game(3, { garfo: 1, promocao: 1 })]);
+    eq(B.missing(), 0); eq(tagsOf().slice(-3), ["promocao", "mate", "garfo"]); eq([tagsOf().length, new Set(tagsOf()).size], [6, 6]);
+    P.set("retired", { indefesa: 1, chance: 2 }); const tags = B.tags();
+    eq(tags.length, 8); eq([...tags.slice(0, 2)].sort(), ["chance", "indefesa"]); eq(tags[7], "garfo"); assert(!tags.slice(2).includes("chance"));
+    P.set("retired", { garfo: 1 }); eq(B.tags().length, 6, "defeito que voltou não dá andar");
+    P.set("retired", Object.fromEntries(Object.keys(MC.notes.KIND).map((t) => [t, 1]))); P.set("games", [game(0, {})]); eq(B.tags().length, 13);
+    // the whole climb: the floors won are as light as the first, the boss is always the last
+    const run = W.bookRun(tags, { base: 800, seed: "s" }), at = (floor) => ({ ...run, floor }), top = at(7);
+    eq(Array.from({ length: 8 }, (_, i) => W.bot(at(i)).r), [600, 600, 600, 700, 800, 875, 950, 1050]);
+    eq(Array.from({ length: 8 }, (_, i) => W.boss(at(i))).indexOf(true), 7); assert(W.bot(top).boss); eq(W.aim(top), null); eq(W.aim(at(0)).id, "limpo");
+    for (const t in MC.notes.KIND) { assert(B.FLOOR[t].who.every((id) => W.known(id)), t); assert(concepts.has(B.lesson(t)), t); assert(B.rule(t, true).text.includes("encerra")); }
+    eq([W.rule(at(0)).max, W.rule(top).max, W.rule(top).tag], [0, 2, "garfo"]);
+    const f = { ...W.fight(at(0)), points: 80, streak: 4 }, once = B.fall(f); eq([once.points, once.streak, once.slips, B.fall(once).points], [30, 0, 1, 0]);
+    const g0 = new Chess(); g0.move("e4"); eq(W.ended(W.rule(top), g0, { slips: 1 }, "w"), null); eq(W.ended(W.rule(top), g0, { slips: 2 }, "w").color, "b"); eq(W.ended(W.rule(at(0)), g0, { slips: 9 }, "w"), null);
+    eq([W.aimMet(B.AIM, [], "w", { slips: 0 }), W.aimMet(B.AIM, [], "w", { slips: 1 })], [true, false]);
+    // each mistake in one position: the player's move, the answer, and whether it counts
+    const slip = (tag, fen, ...sans) => { const g = new Chess(fen), me = g.turn(); sans.forEach((s) => assert(g.move(s), s)); return !!B.slip(tag, fen, g.history({ verbose: true }), me); };
+    const OPEN = new Chess().fen();
+    eq([slip("mate", OPEN, "f3", "e5", "a3", "Qh4+"), slip("mate", OPEN, "e4", "e5")], [true, false]);
+    eq([slip("promocao", "7k/8/8/8/8/8/p6K/8 w - - 0 1", "Kg2", "a1=Q"), slip("promocao", "7k/8/8/8/8/8/p6K/8 w - - 0 1", "Kg2", "Kg7")], [true, false]);
+    eq([slip("indefesa", OPEN, "e4", "e5", "Qh5", "Nf6", "a3", "Nxh5"), slip("indefesa", OPEN, "e4", "d5", "Nf3", "dxe4")], [true, false]);
+    eq(slip("garfo", "4k3/8/8/3n4/8/8/8/R3K3 w - - 0 1", "Ke2", "Nc3+"), false);
+    eq(slip("garfo", "4k3/8/8/8/1n6/8/8/R3K3 w - - 0 1", "Kd1", "Kd7"), false);
+    eq(slip("garfo", "4k3/8/8/8/1n6/8/8/R3K3 w - - 0 1", "Ke2", "Nc2"), false, "um cavalo que só ataca a torre não é garfo");
+    eq(slip("garfo", "4k3/8/8/3n4/8/8/8/3RK2R w - - 0 1", "Rg1", "Nc3"), false);
+    eq(slip("garfo", "4k3/8/8/8/1n6/8/P7/R2K4 w - - 0 1", "Ke1", "Nc2+"), true);
+    eq([slip("chance", "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1", "Ke2", "Ke7"), slip("chance", "4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1", "Rxd5", "Ke7")], [true, false]);
+    eq([slip("plano", OPEN, "Nf3", "e6", "Ng1", "d6"), slip("plano", OPEN, "Nf3", "e6", "Nc3", "d6"), slip("plano", OPEN, "Nf3", "e5", "Ng1", "d6"), slip("plano", OPEN, "Nf3", "e5", "Nxe5", "d6")], [true, false, true, false]);
+    // the fantasma: only positions with what was played; missed again first, found lately last
+    MC.srs.clearMistakes(); eq([B.ghost().length, [1, 3, 4, 5].map(B.need)], [0, [1, 2, 2, 3]]);
+    ["garfo", "garfo", "mate", "garfo", "mate", "indefesa", ""].forEach((tag, i) => MC.srs.addGameMistake(`4k3/8/8/8/8/8/8/${i ? i + "Q" + (6 - i || "") : "Q6"}K w - - 0 1`.replace("0", ""), "h1h2", { at: i, tag, played: "h1g1" }));
+    const ids = B.ghost().map((m) => m.id); eq(ids.length, 5); eq(B.ghost().slice(0, 3).every((m) => m.tag === "garfo"), true); assert(B.ghost().every((m) => m.tag));
+    MC.srs.record(ids[0], true); MC.srs.record(ids[1], true); MC.srs.record(ids[1], true); MC.srs.record(ids[4], false); eq(B.ghost()[0].id, ids[4]); assert(!B.ghost().some((m) => m.id === ids[1]), "o que foi achado descansa");
+    // the report: only the games of that climb, never more than three, and nothing invented
+    P.set("retired", {}); P.set("games", [{ ...game(0, { garfo: 2, mate: 1 }), at: 60, mode: "torre-caderno", foe: "Íris" }, { ...game(0, { garfo: 1 }), at: 50, mode: "torre-caderno" }, { ...game(0, { plano: 9 }), at: 55, mode: "" }, { ...game(0, { plano: 9 }), at: 10, mode: "torre-caderno" }]);
+    eq(B.climb({ t: "caderno", began: 40, end: 70 }), { n: 2, list: [{ tag: "garfo", n: 3, foes: ["Pingo", "Íris"] }, { tag: "mate", n: 1, foes: ["Íris"] }] });
+    eq(B.climb({ t: "sino", began: 40, end: 70 }), { n: 0, list: [] });
+    P.reset(); MC.srs.clearMistakes();
+  }
   console.log(`ok: ${all.length} inimigos, ${W.CARDS.length} cartas, ${fights.length} lutas; sem cartas, ${Math.round(none / fights.length)} pontos por luta`);
 } else {
   delete global.window;

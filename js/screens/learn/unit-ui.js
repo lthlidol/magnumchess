@@ -205,7 +205,7 @@
     $("li-ok").textContent = `${right} de ${all}`;
     $("li-xp").textContent = "+" + Math.max(0, MC.profile.xp() - U.xp);
     $("li-take").replaceChildren(...U.c.summary.map(li));
-    $("li-out").textContent = MC.lessonFrom === "biblioteca" ? "Voltar à Biblioteca" : "Voltar à trilha";
+    $("li-out").textContent = { biblioteca: "Voltar à Biblioteca", torre: "Voltar à Torre", pensar: "Voltar ao fantasma" }[MC.lessonFrom] || "Voltar à trilha";
     MC.effects.scene("done", "Lição concluída", U.c.unit.name);
     say(right === all ? "Tudo certo de primeira. Leve isto para a partida:" : "Você refez o que errou. É assim que se aprende. Leve isto para a partida:", "feliz");
     if (back) MC.toast(`Sua sequência voltou: ${back} dias de estudo.`);
@@ -225,9 +225,9 @@
       U.scale = MC.scale($("li-scale"));
       U.ex = MC.exercisePlayer("li", U.board, answered);
       U.ex.onMiss = wrong;
-      const library = () => MC.lessonFrom === "biblioteca"; // back to where the topic was opened
-      $("li-close").onclick = () => { U.turn++; MC.goTo(library() ? "biblioteca" : "curso"); }; // every answer is already kept
-      $("li-out").onclick = () => { if (library()) MC.goTo("biblioteca"); else MC.closeStop(U.c.stop, U.c); };
+      const other = () => ({ biblioteca: "biblioteca", torre: "torre", pensar: "pensar/fantasma" })[MC.lessonFrom]; // back to where the topic was opened
+      $("li-close").onclick = () => { U.turn++; MC.goTo(other() || "curso"); }; // every answer is already kept
+      $("li-out").onclick = () => { if (other()) MC.goTo(other()); else MC.closeStop(U.c.stop, U.c); };
       $("li-read").onclick = () => MC.openConcept(U.c.id);
     }
     try { await L.load(); } catch (e) { MC.toast("Não foi possível carregar a lição. Verifique a internet e tente de novo."); return MC.goTo("curso"); }

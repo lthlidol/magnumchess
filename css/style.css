@@ -260,6 +260,11 @@ html[data-theme="light"] .streak .icon { color: var(--error); }
 .versus > div { display: grid; gap: var(--s1); justify-items: center; }
 .versus .bot-face, .versus .you { width: 96px; height: 96px; }
 .versus .you { display: grid; place-items: center; background: var(--sq-dark); }
+#to-now { scroll-margin-top: 136px; } /* below the bars at the top */
+.duel #pe-next { order: -1; scroll-margin-bottom: 96px; } /* above the bottom menu */
+.versus.ghost .bot-face { width: 64px; height: 64px; } .versus .coins .out { opacity: .25; }
+.fact > .bot-face { flex: none; width: 72px; height: 72px; }
+#to-ghost .row { flex-wrap: nowrap; }
 .versus .vs { font: 700 40px/1 var(--font-display); color: var(--error); }
 .coins { display: inline-flex; gap: var(--s1); color: var(--accent); }
 html[data-theme="light"] .coins { color: var(--warning); }

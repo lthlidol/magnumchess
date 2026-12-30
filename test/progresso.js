@@ -142,6 +142,10 @@ assert.deepEqual(MC.parseBackup(MC.makeBackup()).profile.tower, { run: null, bes
   P.set("towers.sino", box({ ...full, offer: null, box: null, saints: ["tal", "morphy", "capablanca"], bless: "" })); assert.deepEqual(back().towers.sino, P.get().towers.sino);
   P.set("towers.sino", box({ ...full, deck: "ouro", clauses: ["x", "metas"], foils: { cavalaria: "x", sino: "leve" }, bless: "eu", boost: { mult: 9 }, box: [{ idea: "x" }, { coins: 900 }] }));
   const q = back().towers.sino.run; assert.deepEqual([q.deck, q.clauses, q.foils, q.bless, q.boost, q.box], ["livre", ["metas"], {}, "", {}, []]);
+  // Torre do Caderno: more floors than the others, and the report that waits
+  const tags = ["mate", "garfo", "indefesa", "chance", "plano", "descoberto", "promocao"], mine = { ...W.bookRun(tags, { base: 800, seed: "c" }), n: 6, floor: 6 }, climb = { began: 5, end: 9, n: 7, size: 7, top: true, floor: 7, score: 900 };
+  P.set("towers.caderno", { ...box(mine), best: 7, tops: 1, climb }); P.set("towerAt", "caderno"); assert.deepEqual(back().towers.caderno, P.get().towers.caderno); assert.equal(back().towerAt, "caderno");
+  for (const bad of [{ tags: ["x"] }, { floor: 7 }, { order: [0, 1, 2, 3, 4] }]) { P.set("towers.caderno", box({ ...mine, ...bad })); assert.equal(back().towers.caderno.run, null); }
   P.set("towers", { tatica: P.get().towers.tatica }); P.set("towerAt", "classica");
 }
 { // the Coleção comes back whole, and invented things do not

@@ -17,6 +17,7 @@
     ensina: { name: "Agora você ensina", text: "O Magno errou. Mostre o que ele não viu e explique." },
     aula: { name: "Aula particular", text: "Dez minutos a partir de um erro seu." },
     antes: { name: "Você de antes", text: "Posições que você errou há um mês ou mais." },
+    fantasma: { name: "Seu fantasma", text: "Ele joga com as posições em que você mais errou. Ache o lance que faltou." },
     converter: { name: "Converter e resistir", text: "Posições ganhas e difíceis das suas partidas, para jogar de novo." },
     mestre: { name: "Lance do mestre", text: "Partidas clássicas. Adivinhe cada lance antes de ver." },
     repertorio: { name: "Meu repertório", text: "Poucas aberturas, bem lembradas." },
@@ -298,6 +299,54 @@
       }, true);
     },
 
+    // ---- the player of other days as an opponent: each position found again takes a life from him
+    fantasma() {
+      const B = MC.towerBook, list = B.ghost(), need = B.need(list.length), at = { i: 0, you: 0, it: 0, log: [] }, left = B.LEAST - list.length;
+      if (left > 0) return nobody(`O fantasma nasce dos seus erros. ${left === 1 ? "Falta 1 posição" : `Faltam ${left} posições`}: ${left === 1 ? "ela aparece" : "elas aparecem"} quando uma partida sua é analisada.`, "Jogar uma partida", MC.quickPlay);
+      const lives = (name, n) => { const s = el("span", "coins"); s.setAttribute("role", "img"); s.setAttribute("aria-label", `${name}: ${n} de ${need} vidas`); s.append(...Array.from({ length: need }, (_, i) => { const x = MC.icon("flame"); if (i >= n) x.classList.add("out"); return x; })); return s; };
+      const duel = () => { const v = el("div", "versus ghost"), you = el("div"), it = el("div"); you.append(el("b", "", MC.profile.get().name || "Você"), lives("Você", need - at.it)); it.append(MC.botFace("fantasma"), el("b", "", "Fantasma"), lives("Fantasma", need - at.you)); v.append(you, el("span", "vs", "VS"), it); return v; };
+      const round = () => {
+        const m = list[at.i];
+        M.turn++;
+        $("pe-ask").scrollIntoView({ block: "nearest" });
+        show(m.fen); opts(); next(""); text(duel());
+        ask(`Posição ${at.i + 1}: ache o lance que faltou`);
+        say(`As ${side(m.fen)} jogam.`, "busy");
+        solve(m, (won, slip) => {
+          at.i++; won ? at.you++ : at.it++;
+          at.log.push({ m, won });
+          MC.srs.record(m.id, won);
+          mark(won, "pen:fantasma:" + m.id, "meusErros", 3);
+          const same = !won && slip.missed === MC.sanOf(m.fen, m.played);
+          M.board.setArrow(null); // what was missing is told at the end
+          if (same && m.reply) { const g = new Chess(m.fen); g.move(mv(m.played)); const back = g.move(mv(m.reply)); if (back) { M.game.load(g.fen()); M.board.setLastMove(back); M.board.render(); } }
+          text(duel());
+          say(won ? "Você achou. Ele perdeu uma vida." : same ? "O mesmo lance daquele dia. Veja a resposta no tabuleiro." : `${slip.missed} também não resolve. Ele leva o ponto.`, won ? "ok" : "err");
+          const over = at.you >= need || at.it >= need;
+          next(over ? "Ver o resultado" : "Próxima posição", over ? end : round);
+          $("pe-next").scrollIntoView({ block: "nearest" });
+        }, true);
+      };
+      const end = () => {
+        const won = at.you >= need, lost = {};
+        at.log.filter((x) => !x.won).forEach(({ m }) => (lost[m.tag] = (lost[m.tag] || 0) + 1));
+        const tag = Object.keys(lost).sort((a, b) => lost[b] - lost[a])[0];
+        N.met("fantasma", won ? 1 : 0);
+        ask(won ? "Você venceu o seu fantasma" : "O fantasma venceu desta vez");
+        say(`${at.you} a ${at.it}.`, won ? "ok" : "err");
+        text(duel(), ...MC.magno.blocks([{ h: "Antes e agora", ol: at.log.map(({ m, won: ok }) => { const was = MC.sanOf(m.fen, m.played), good = MC.sanOf(m.fen, m.solution[0]); return ok ? `Antes, ${was}. Hoje você achou. O melhor é ${good}.` : `Antes, ${was}. Hoje ainda não. O lance era ${good}.`; }) }, { h: "Depois", p: [won ? "Ele volta com outras posições. As que você achou descansam primeiro." : "As posições perdidas voltam na próxima luta. Agora você sabe onde olhar."] }]));
+        opts(...(tag ? [button("item", `Estudar: ${N.KIND[tag].name.toLowerCase()}`, () => { MC.reviewPlan.study(tag); MC.openTopic(B.lesson(tag)); })] : []));
+        MC.effects.scene(won ? "win" : "lose", won ? "Vitória" : "Derrota", won ? "sobre quem você era" : "por enquanto");
+        next("Outra luta", begin);
+      };
+      show(new Chess().fen()); play(null); opts();
+      ask("Seu fantasma chegou");
+      say(`${list.length} posições. Quem perder ${need === 1 ? "1 vida" : `${need} vidas`} primeiro cai.`);
+      text(duel(), "Cada posição é de uma partida sua. Ele joga o lance que você jogou naquele dia. Ache um melhor e ele perde uma vida. Se não achar, quem perde é você.");
+      next("Enfrentar", round);
+      setTimeout(() => $("pe-next").scrollIntoView({ block: "nearest" }));
+    },
+
     converter() {
       const KINDS = { ganha: ["Ganha", "Você estava melhor e a vitória escapou. Converta."], dificil: ["Difícil", "Você estava pior. Resista o quanto der."], revanche: ["Revanche", "A posição de antes do erro que decidiu."] };
       const own = MC.profile.get().spots, preset = T.GOALS;
@@ -449,7 +498,7 @@
     });
   }
 
-  function begin() { M.turn++; PLAY[M.mode](); $("pe-ask").scrollIntoView({ block: "nearest" }); }
+  function begin() { M.turn++; $("tab-pensar").classList.toggle("duel", M.mode === "fantasma"); PLAY[M.mode](); $("pe-ask").scrollIntoView({ block: "nearest" }); }
   function open(mode) {
     if (M.mode !== mode) { M.right = M.n = 0; $("pe-score").textContent = ""; }
     M.mode = mode;

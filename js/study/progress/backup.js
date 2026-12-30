@@ -30,12 +30,13 @@
   }
 
   function cleanClimb(r, t) {
-    const T = MC.tower, int = (v, min, max) => Math.min(max, Math.max(min, Math.round(num(v, min)))), at = t === "semana" ? r.at : undefined, order = arr(r.order);
-    if (!Number.isInteger(r.floor) || r.floor < 0 || r.floor >= T.FLOORS || [...order].sort().join() !== "0,1,2,3,4" || (t === "semana" && !T.LIST.includes(at))) return null;
+    const T = MC.tower, int = (v, min, max) => Math.min(max, Math.max(min, Math.round(num(v, min)))), at = t === "semana" ? r.at : undefined, order = arr(r.order), tags = t === "caderno" ? arr(r.tags).filter((x) => Object.hasOwn(MC.notes.KIND, x)) : null, size = tags ? tags.length : T.FLOORS;
+    if (tags && (size < T.FLOORS || size > T.FLOORS + Object.keys(MC.notes.KIND).length)) return null;
+    if (!Number.isInteger(r.floor) || r.floor < 0 || r.floor >= size || order.length !== size - 1 || !Array.from({ length: size - 1 }, (_, i) => i).every((i) => order.includes(i)) || (t === "semana" && !T.LIST.includes(at))) return null;
     const ids = (list, ...kinds) => arr(list).filter((id) => T.CARDS.some((c) => c.id === id && (!kinds.length || kinds.includes(c.kind)))), once = (list) => [...new Set(list)], offer = once(ids(r.offer)).slice(0, 4);
     const fresh = Object.hasOwn(T.DECKS, r.deck), deck = fresh ? r.deck : "livre", clauses = T.CLAUSES.map((c) => c.id).filter((c) => arr(r.clauses).includes(c)), saint = (id) => T.SAINTS.some((x) => x.id === id), idea = (k) => !!k && T.CARDS.some((c) => c.idea === k);
     const styles = once(ids(r.cards, "estilo")), foils = mapObj(r.foils, (k, v) => styles.includes(k) && Object.hasOwn(T.FOILS, v), (v) => v), saints = once(arr(r.saints).filter(saint)).slice(0, 3);
-    return { v: 2, t, ...(at ? { at } : {}), grade: int(r.grade, 1, T.GRADES.length), base: int(r.base, 50, 2000), seed: str(r.seed), order, floor: r.floor, fichas: int(r.fichas, 1, 3), score: num(r.score), coins: int(r.coins, 0, 999),
+    return { v: 2, t, ...(at ? { at } : {}), ...(tags ? { tags } : {}), began: num(r.began), n: Math.round(num(r.n)), grade: int(r.grade, 1, T.GRADES.length), base: int(r.base, 50, 2000), seed: str(r.seed), order, floor: r.floor, fichas: int(r.fichas, 1, 3), score: num(r.score), coins: int(r.coins, 0, 999),
       deck, clauses, foils, bless: saint(r.bless) ? r.bless : "", saints: saints.length && !offer.length ? saints : null, boost: mapObj(r.boost, (k, v) => ["ritmo", "bau"].includes(k) && v === true, () => true),
       box: offer.length && Array.isArray(r.box) ? r.box.filter((x) => x && (x.coins === 2 || idea(x.idea))).slice(0, 4).map((x) => (x.idea ? { idea: x.idea } : { coins: 2 })) : null,
       cards: styles.slice(0, T.slots({ deck, cards: styles, foils })), items: ids(r.items, "ajuda").slice(0, T.ITEMS),
@@ -44,8 +45,9 @@
       offer: offer.length ? offer : null, shop: !offer.length && r.shop ? { list: once(ids(obj(r.shop).list)).slice(0, 3), rolls: int(obj(r.shop).rolls, 0, 99) } : null };
   }
   function cleanTower(v, t) {
-    const o = obj(v), T = MC.tower, tops = num(o.tops), grade = Math.min(T.GRADES.length, Math.max(1, Math.round(num(o.grade, tops ? 2 : 1)))), last = obj(o.last), day = (d) => /^\d{4}-\d\d-\d\d$/.test(d);
-    return { run: cleanRun(o.run, t), best: Math.min(tops ? T.FLOORS : T.FLOORS - 1, Math.round(num(o.best))), score: num(o.score), tops, grade, medals: mapObj(o.medals, (k, m) => /^[1-5]$/.test(k) && T.MEDALS.some((x) => x[0] === m), (m) => m),
+    const o = obj(v), T = MC.tower, tops = num(o.tops), grade = Math.min(T.GRADES.length, Math.max(1, Math.round(num(o.grade, tops ? 2 : 1)))), last = obj(o.last), c = obj(o.climb), high = t === "caderno" ? T.FLOORS + Object.keys(MC.notes.KIND).length : T.FLOORS, day = (d) => /^\d{4}-\d\d-\d\d$/.test(d);
+    return { run: cleanRun(o.run, t), best: Math.min(tops ? high : high - 1, Math.round(num(o.best))), score: num(o.score), tops, grade, medals: mapObj(o.medals, (k, m) => /^[1-5]$/.test(k) && T.MEDALS.some((x) => x[0] === m), (m) => m),
+      ...(num(c.end) ? { climb: { began: num(c.began), end: num(c.end), n: Math.round(num(c.n)), size: Math.min(high, Math.max(T.FLOORS, Math.round(num(c.size)))), top: c.top === true, floor: Math.min(high, Math.round(num(c.floor))), score: num(c.score) } } : {}),
       ...(t === "semana" && day(o.week) ? { week: o.week } : {}), ...(t === "semana" && day(last.week) && T.LIST.includes(last.at) ? { last: { week: last.week, at: last.at, score: num(last.score), floor: Math.min(T.FLOORS, num(last.floor)), top: last.top === true, level: num(last.level) } } : {}) };
   }
 
@@ -70,11 +72,11 @@
       test: p.test && Number.isFinite(p.test.r) ? { r: Math.min(1700, Math.max(50, p.test.r)), end: num(p.test.end),
         games: arr(p.test.games).filter((g) => g && (g.b === "maquina" || MC.coach.bot(g.b)) && [0, .5, 1].includes(g.s)).slice(0, MC.coach.GAMES).map((g) => ({ b: g.b, s: g.s })) } : null,
       tower: cleanTower(p.tower, "classica"),
-      towers: { tatica: cleanTower(obj(p.towers).tatica, "tatica"), ...Object.fromEntries([...MC.tower.LIST.slice(2), "semana"].filter((t) => obj(p.towers)[t]).map((t) => [t, cleanTower(p.towers[t], t)])) },
+      towers: { tatica: cleanTower(obj(p.towers).tatica, "tatica"), ...Object.fromEntries([...MC.tower.LIST.slice(2), "caderno", "semana"].filter((t) => obj(p.towers)[t]).map((t) => [t, cleanTower(p.towers[t], t)])) },
       freed: Array.isArray(p.freed) ? p.freed.filter((x) => typeof x === "string" && /^[a-z]+:[a-z]+$/.test(x)).slice(0, 50) : null,
       cup: cleanCup(p.cup),
       pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, Object.fromEntries(["n", "w", "d", "l", "flag", "cups", "best"].map((k) => [k, Math.round(num(obj(obj(p.pace)[m])[k]))]))])),
-      towerAt: [...MC.tower.LIST, "semana"].includes(p.towerAt) ? p.towerAt : "classica",
+      towerAt: [...MC.tower.LIST, "caderno", "semana"].includes(p.towerAt) ? p.towerAt : "classica",
       best: mapObj(p.best, (k, v) => /^[a-z]+$/.test(k) && num(v) > 0, (v) => num(v)),
       stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "think", "goals", "missions", "stars", "arena"].map((k) => [k, num(stats[k])])),
       lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),

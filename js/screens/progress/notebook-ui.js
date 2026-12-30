@@ -23,7 +23,7 @@
   // a defect that is gone, with ceremony
   MC.celebrate = function (tag) {
     MC.effects.scene("stageEnd", "Erro aposentado", N.KIND[tag].name);
-    MC.magno.tell(`${N.KIND[tag].name}: cinco partidas seguidas sem isso. Pode riscar do caderno. Fui eu que anotei, mas quem apagou foi você.`, { mood: "feliz", actions: [["Ver no caderno", () => MC.goTo("caderno")]] });
+    MC.magno.tell(`${N.KIND[tag].name}: cinco partidas seguidas sem isso. Pode riscar do caderno. Fui eu que anotei, mas quem apagou foi você. A Torre do Caderno ganha um andar na próxima subida.`, { mood: "feliz", actions: [["Ver o andar novo", () => { MC.profile.set("towerAt", "caderno"); MC.goTo("torre"); }], ["Ver no caderno", () => MC.goTo("caderno")]] });
   };
 
   function week() {

@@ -9,7 +9,7 @@
   const exam = (c) => MC.goTo(`curso/${c.id}/prova`);
 
   // the lesson of a topic; its X goes back to where it was opened
-  MC.openTopic = (id) => { MC.lessonFrom = location.hash === "#biblioteca" ? "biblioteca" : "curso"; MC.goTo("licao/" + id); };
+  MC.openTopic = (id) => { MC.lessonFrom = { "#biblioteca": "biblioteca", "#torre": "torre", "#pensar/fantasma": "pensar" }[location.hash] || "curso"; MC.goTo("licao/" + id); };
 
   // the one next step, wherever it is shown
   MC.nextStep = function () {

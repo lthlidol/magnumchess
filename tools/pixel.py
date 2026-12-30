@@ -231,6 +231,8 @@ FACES = {
     "lanterna": "....#### ...#.... ...#.### ....#ccc ...#cccc ..###### .#aaaaaa .#aaaaaa .#a##aaa .#aw#aaa .#aaaaaa .#aaa### .#abbbbb ..###### ..#ccccc ..######",
     "morcego": "........ ...#.... ...##... ...#c#.. ...#cc## ...#aaaa #..#aaaa ##.#a##a #b##aw#a #bb#aaaa #bbb#a## #bbb#aaw #b#b#aaa #..#b#aa ....#b## ......##",
     "arapuca": ".#.#.#.# .#a#a#a# #aaaaaaa #aa##aaa #aaw#aaa #aaaaaaa ######## #w#w#w#w ##..#### ...#cccc ##.#cccc #w#w#### ######## #aaaaaaa #bbbbbbb ########",
+    # the player of other days: a crown over a sheet
+    "fantasma": "......## ......#c .....### .#...#aa #c#.#aaa #a##aaaa .#aaaaaa .#a##aaa .#a#waaa .#aaaaaa .#aaaaaa ..#aaa## ..#aaaaa .#aaaaab .#ab#ab# ..#..#..",
     "assombro": "....#### ..##aaaa .#aaaaaa .#aaaaaa #aaaaaaa #aa##aaa #aa##aaa #aaw#aaa #aaaaaaa #aaaaa## #aaaaa## #aaaaaaa #baaabaa #bb#abb# #b#.#b#. ##...#..",
     "neblina": "........ .....### ....#aaa ..###aaa .#aaaaaa .#aaaaaa #aaaaaaa #aa##aaa #aaaw#aa #aaaaaaa #baaaaa# .#bbaaaa ..###### ........ ..bb.bbb .bbb..bb",
     "broto": "..###... .#aaa#.. .#baaa#. ..#bbaa# ...###b# ......#b ..###### .#cccccc .#c##ccc .#cw#ccc .#cccccc ..#cc### ..#ccccc ...#cccc ...##### ........",
@@ -375,6 +377,7 @@ SKYLINE = {
     "baile": ".......c .......a ......aa .....aaa ....aaaa ....aaaa .....aaa ......aa ....aaaa ....awaa ....awaa ....aaaa ....awaa ....awaa ....aaaa ....aacc ....aacc ...aaacc",
     "banquete": ".......c .....ccc ...ccccc ..cccccc .aaaaaaa ..aaaaaa ..awaawa ..awaawa ..aaaaaa ..aaaaaa ..awaacc ..awaacc ..aaaacc .aaaaaaa",
     "coroa": ".c..c..c .cc.cc.c .ccccccc .ccccccc ..aaaaaa ..aaawaa ..aaawaa ..aaaaaa ..aaaaaa ..aaawaa ..aaawaa ..aaaaaa ..aaaaaa ..aaaaaa ..aaaacc ..aaaacc ..aaaacc .aaaaaaa",
+    "caderno": ".ccccccc .aaaaaaa .awwwwwa .aaaaaaa .awwwwaa .aaaaaaa .awwwwwa .aaaaaaa .awwwwaa .aaaaaaa .aaaaaaa ..aaaacc ..aaaacc ..aaaacc .aaaaaaa",
     "semana": "..a...a. .ccccccc .ccccccc .aaaaaaa .awaawaa .awaawaa .aaaaaaa .awaawaa .awaawaa .aaaaaaa .aaaaaaa",
 }
 

@@ -108,6 +108,7 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 - **Agora você ensina:** o Magno errou, e você explica o que ele não viu.
 - **Aula particular:** dez minutos a partir de um erro seu.
 - **Você de antes:** posições que você errou há um mês ou mais.
+- **Seu fantasma:** uma luta com as posições em que você mais errou.
 - **Converter e resistir:** posições ganhas e difíceis das suas partidas, para jogar de novo.
 - **Lance do mestre:** partidas clássicas, para adivinhar cada lance antes de ver.
 - **Meu repertório:** poucas aberturas, bem lembradas.
@@ -148,6 +149,15 @@ Capturas e golpes valem pontos, e o multiplicador cresce com lances que não dei
 - **Cinco graus** de dificuldade e medalhas por pontuação. Chegar ao topo libera peças, tabuleiros e fundos.
 - **Subida da Semana:** os mesmos adversários, baús e lojas para todo mundo, com um cartão para guardar ou mostrar.
 - **Perder** gasta uma ficha, nunca as cartas.
+- **Relatório da subida:** no fim, até três fraquezas vistas nas suas lutas, cada uma com o botão "Estudar isto agora", que abre a lição certa, e uma tarefa para as próximas partidas.
+
+#### Torre do Caderno e o seu fantasma
+
+![A Torre do Caderno: cada andar leva o nome de um erro; ao lado, o relatório da subida e o fantasma](docs/img/torre-caderno.png)
+
+A **Torre do Caderno** é feita dos erros que se repetem nas suas partidas. Cada andar treina um (peça solta, garfo, mate...) e o chefe é o mais frequente. Cair no erro do andar custa pontos; contra o chefe, há um limite de deslizes. Cada erro que você aposenta no Caderno dá um andar novo à torre.
+
+O **fantasma** é você de outros dias: joga com até cinco posições em que você errou, e perde uma vida cada vez que você acha o lance que não tinha achado.
 
 ![Os dez chefes, de Muralha a Monarca](docs/img/chefes.svg)
 

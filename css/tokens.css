@@ -105,6 +105,7 @@
   --bt-escudeiro-a: #9aa3c4; --bt-escudeiro-b: #6b7399; --bt-escudeiro-c: #d1495b;
   --bt-alquimista-a: #5fd0a0; --bt-alquimista-b: #2f9a72; --bt-alquimista-c: #dfe4f4;
   --bt-carcereiro-a: #ffc24a; --bt-carcereiro-b: #c98420; --bt-carcereiro-c: #9aa3c4;
+  --bt-fantasma-a: #cfe0ff; --bt-fantasma-b: #8596d6; --bt-fantasma-c: #ffd24a;
   --bt-monarca-a: #f0c8a0; --bt-monarca-b: #7a3fb0; --bt-monarca-c: #ffd24a;
 
   /* cards of the Torre by kind: the colour of the drawing and of the frame, and its shade */
@@ -143,7 +144,7 @@
   --mp-4-ground: #a99be0; --mp-4-leaf: #7fb0b4; --mp-4-leaf-2: #5a8892; --mp-4-trunk: #4f4463;
   --mp-stone: #dfe4f4; --mp-stone-2: #a5afd2; --mp-roof: #d1495b;
   /* walls of the Torres */
-  --tw-classica: #8596d6; --tw-tatica: #d9702c; --tw-colina: #6fa36b; --tw-sino: #c98a3c; --tw-nevoa: #8ba3b8; --tw-formigueiro: #b0693f; --tw-poente: #d96a7a; --tw-baile: #b57bd0; --tw-banquete: #c0504a; --tw-coroa: #7a63c9; --tw-semana: #4f9fb8;
+  --tw-classica: #8596d6; --tw-tatica: #d9702c; --tw-colina: #6fa36b; --tw-sino: #c98a3c; --tw-nevoa: #8ba3b8; --tw-formigueiro: #b0693f; --tw-poente: #d96a7a; --tw-baile: #b57bd0; --tw-banquete: #c0504a; --tw-coroa: #7a63c9; --tw-caderno: #4aa38f; --tw-semana: #4f9fb8;
   --tw-lit: #ffe08a; --tw-night: #26305f;
   --mp-now: #ffd24a; --mp-now-2: #e0a82c; --mp-next-2: #93a0d4;
 

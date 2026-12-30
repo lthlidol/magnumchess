@@ -61,6 +61,7 @@ js/
       notebook.js      Caderno do Magno: defeitos, semana, tarefa, boletim, sessões e Raio-X
       tower.js         as dez Torres: adversários, chefes, pontos, cartas, loja, graus e Subida da Semana
       tower-extra.js   Torre: baralhos, contrato, cartas especiais, bênçãos, objetivos extras, prêmios de pular a loja e histórias
+      tower-book.js    Torre do Caderno: andares, deslizes, posições do fantasma e fraquezas de uma subida
       golpes.js        Coleção: golpes de uma partida e experiência da peça favorita
       arena.js         Arena: regras de xadrez para tabuleiro de qualquer tamanho, máquina, mini tabuleiros e horda
       tower-old.js     regras das duas Torres de antes, só para terminar subidas já começadas

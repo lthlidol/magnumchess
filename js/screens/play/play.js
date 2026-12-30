@@ -157,7 +157,7 @@
     if (P.tower) {
       count();
       P.run = MC.towerRun(P.tower);
-      const past = P.game.history({ verbose: true }), spots = MC.tower.track(P.start, past, P.human), aim = MC.tower.aim(P.run), star = res === 1 && MC.tower.aimMet(aim, past, P.human);
+      const past = P.game.history({ verbose: true }), spots = MC.tower.track(P.start, past, P.human), aim = MC.tower.aim(P.run), star = res === 1 && MC.tower.aimMet(aim, past, P.human, P.fight);
       P.board.render(); // the fog lifts
       renderSheet();
       const said = MC.towerEnd(res, P.fight, myMoves(), P.tower, Object.keys(spots).filter((k) => spots[k]), star);
@@ -209,7 +209,7 @@
   }
 
   // floors where the engine's view of the game says little about how well it was played
-  const strange = () => !!P.rule && !!P.rule.kind && !["embaralhado", "relampago"].includes(P.rule.kind);
+  const strange = () => !!P.rule && !!P.rule.kind && !["embaralhado", "relampago", "erro"].includes(P.rule.kind);
   const foggy = () => !!P.rule && P.rule.kind === "nevoa" && !P.over;
   function renderSheet(marks) {
     const first = P.start.split(" ")[1] === P.human ? 0 : 1, sans = P.game.history().map((m, i) => (foggy() && i % 2 !== first ? "?" : m));
@@ -231,7 +231,7 @@
       const done = MC.coach.goalResult(P.goal, P.game, P.human, myMoves() - (P.game.turn() === P.human ? 0 : 1));
       if (done !== null) { finish(done ? 1 : 0, done ? "Objetivo cumprido." : "O objetivo não foi cumprido."); return false; }
     }
-    const end = P.rule && !P.game.in_checkmate() && MC.tower.ended(P.rule, P.game);
+    const end = P.rule && !P.game.in_checkmate() && MC.tower.ended(P.rule, P.game, P.fight, P.human);
     if (end) { P.extra = true; finish(!end.color ? .5 : end.color === P.human ? 1 : 0, end.text); return false; }
     if (!P.game.game_over()) { keep(); return true; }
     if (P.game.in_checkmate()) finish(P.game.turn() === P.human ? 0 : 1, "Xeque-mate.");
@@ -354,6 +354,7 @@
     if (P.clockOn) P.time[P.human === "w" ? "b" : "w"] += P.inc;
     P.board.setLastMove(mv);
     P.turnAt = Date.now();
+    slip();
     if (!refresh()) return;
     if (P.test && myMoves() >= MC.coach.MOVES) return decide();
     startTimer();
@@ -363,6 +364,16 @@
     if (!plan) return;
     if (P.game.moves({ square: plan.from, verbose: true }).some((m) => m.to === plan.to)) onUserMove(plan.from, plan.to, "q");
     else { setStatus(`${did}. O lance que você planejou não é mais possível.`, "busy"); P.board.render(); }
+  }
+
+  // Torre do Caderno: the answer just played shows whether the player fell into the mistake of this floor
+  function slip() {
+    const what = P.rule && P.rule.tag && MC.towerBook.slip(P.rule.tag, P.start, P.game.history({ verbose: true }), P.human);
+    if (!what) return;
+    P.fight = MC.towerBook.fall(P.fight);
+    $("p-source").textContent = `Deslize: ${what}. Menos ${MC.towerBook.COST} pontos.`;
+    MC.sound.fx("wrong");
+    callout("Deslize");
   }
 
   // ---- level test ----
@@ -550,28 +561,34 @@
   // what anyone can see on the board: the music follows it
   MC.gameMood = function () {
     const lead = Object.values(MC.pieceMap(P.game.fen())).reduce((t, p) => t + (p.type === "k" ? 0 : MC.VALUE[p.type] * (p.color === P.human ? 1 : -1)), 0);
-    return { song: P.tower ? "torre" : "jogar", floor: P.tower && P.bot ? (P.bot.boss ? 7 : (P.over ? P.run : MC.towerRun(P.tower) || P.run).floor) : 0, phase: MC.phaseOf(P.game.fen(), P.game.history().length), check: P.game.in_check(), lead, hurry: P.clockOn && P.time[P.human] < Math.min(30000, P.total * .3) };
+    return { song: P.tower ? "torre" : "jogar", floor: P.tower && P.bot ? (P.bot.boss ? 7 : Math.min(6, (P.over ? P.run : MC.towerRun(P.tower) || P.run).floor)) : 0, phase: MC.phaseOf(P.game.fen(), P.game.history().length), check: P.game.in_check(), lead, hurry: P.clockOn && P.time[P.human] < Math.min(30000, P.total * .3) };
   };
 
   // ---- post-game analysis: Magno looks at every finished game by himself, says one thing and offers one training ----
   // one analysis for each game on the board: the button and the end of the game share it. null when a new game began before the end
   function study() {
-    const verbose = P.game.history({ verbose: true }), { at, spent, flagged, human, res, start: from, bot, pace } = P, key = [at, P.game.fen(), res].join();
+    const verbose = P.game.history({ verbose: true }), { at, spent, flagged, human, res, start: from, bot, pace, tower } = P, key = [at, P.game.fen(), res].join();
     if (P.study && P.study.key === key) return P.study;
     const s = (P.study = { key, tick: null }), foe = bot ? bot.name : "Stockfish", me = MC.profile.get().name || "Você";
     s.run = MC.examine(from, verbose, 150, (n, of) => { if (P.at !== at && !s.tick) return false; if (s.tick) s.tick(n, of); })
-      .then((seen) => seen && { ...seen, start: from, verbose, human, spent, at, res, flag: flagged, mode: pace ? pace.mode : "", rule: strange() ? P.rule.name : "", extra: P.extra, names: { [human]: me, [human === "w" ? "b" : "w"]: foe }, from: "treino" });
+      .then((seen) => seen && { ...seen, start: from, verbose, human, spent, at, res, flag: flagged, mode: pace ? pace.mode : tower ? "torre-" + tower : "", rule: strange() ? P.rule.name : "", extra: P.extra, names: { [human]: me, [human === "w" ? "b" : "w"]: foe }, from: "treino" });
     return s;
   }
   async function notice() {
-    const { at } = P, d = await study().run;
+    const { at, tower } = P;
+    P.looking = at;
+    const d = await study().run;
+    const sum = d && (d.sum || MC.notes.file(d));
+    if (P.looking === at) P.looking = 0;
+    if (tower) MC.climbSeen();
     if (!d || P.at !== at) return;
-    const sum = d.sum || MC.notes.file(d), o = MC.notes.observe(sum), won = MC.notes.retire();
+    const o = MC.notes.observe(sum), won = MC.notes.retire();
     if (!$("tab-treino").classList.contains("on")) return;
     if (won.length) return MC.celebrate(won[0]);
     MC.magno.add(o.text);
     if (o.tag) $("p-ends").append(endButton("Treinar isso em 10 minutos", () => MC.goTo("pensar/aula"), ""));
   }
+  MC.looking = () => !!P.looking; // the last game is still being analysed
   async function analyzeGame(e) {
     if (!P.game.history().length) { setStatus("Jogue pelo menos um lance antes de analisar.", "err"); return; }
     stopTimer();
@@ -613,11 +630,11 @@
     const goal = MC.tower.goal(run);
     $("p-goal").textContent = goal ? `meta ${goal}` : "";
     $("p-goal").classList.toggle("met", !!goal && P.fight.points >= goal);
-    $("p-state").textContent = P.rule ? MC.tower.state(P.rule, P.game, P.human) : "";
+    $("p-state").textContent = P.rule ? MC.tower.state(P.rule, P.game, P.human, P.fight) : "";
     deck(run);
     $("p-mult").textContent = `×${MC.tower.mult(run, P.fight)}`;
     $("p-undo").disabled = P.over || !P.saved || !MC.tower.canHelp(run, "volta", P.fight);
-    const aim = MC.tower.aim(run), past = aim && P.game.history({ verbose: true }), state = aim && MC.tower.aimState(aim, past, P.human);
+    const aim = MC.tower.aim(run), past = aim && P.game.history({ verbose: true }), state = aim && MC.tower.aimState(aim, past, P.human, P.fight);
     $("p-aim").hidden = !aim;
     if (aim) { $("p-aim").className = "aim " + state; $("p-aim").replaceChildren(MC.icon(state === "perdido" ? "close" : "star"), `Objetivo extra: ${aim.text}${state ? ` ${state === "feito" ? "Feito, falta vencer." : "Não dá mais."}` : ""}`); }
     $("p-back").textContent = !P.over && P.fight.back > 0 ? "Você pode desfazer um lance nesta luta, sem gastar carta." : "";

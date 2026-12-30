@@ -2,7 +2,7 @@
 // The ten Torres: five opponents in a drawn order and a boss with a rule of its own. Score, cards, coins, shop and degrees. No screen code here.
 // Points = (piece + bonus) x multiplier, an idea that comes from CHECKMUNCH; cards that combine come from Balatro. A card only counts when the move leaves nothing loose.
 (function (MC) {
-  const OLD = MC.towerOld, C = MC.coach, X = MC.towerExtra;
+  const OLD = MC.towerOld, C = MC.coach, X = MC.towerExtra, B = MC.towerBook;
   const POINTS = { p: 10, n: 30, b: 30, r: 50, q: 90, k: 0 }, NAME = { p: "Peão", n: "Cavalo", b: "Bispo", r: "Torre", q: "Dama", k: "Rei" };
   const FLOORS = 6, STEP = 3, SLOTS = 5, ITEMS = 2; // STEP: sound moves in a row for each step of the multiplier
   const CENTRE = ["d4", "e4", "d5", "e5"], START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -195,14 +195,19 @@
     ...X, CARDS, TOWERS, LIST, FICHAS: 3, FLOORS, SLOTS, ITEMS, GRADES, KINDS, MARKS, EXTRA, MEDALS, STRONG,
     card: (id, run) => (W.old(run) ? OLD.card(id) : [...CARDS, ...X.SAINTS].find((c) => c.id === id)),
     old: (run) => !!run && !run.v, // begun with the rules of tower-old.js
-    of: (run) => (W.old(run) ? OLD.of(run) : TOWERS[run.at || run.t]), // at: the Torre behind the Subida da Semana
-    size: (run) => (W.old(run) ? OLD.size(run.t) : FLOORS),
+    of: (run) => (W.old(run) ? OLD.of(run) : run.tags ? { ...B, concept: B.lesson(run.tags[run.floor]), bots: B.bots(run.tags, W.known) } : TOWERS[run.at || run.t]), // at: the Torre behind the Subida da Semana. tags: the mistakes of the Torre do Caderno, one a floor
+    known: (id) => LIST.flatMap((t) => TOWERS[t].bots).find((b) => b.id === id),
+    size: (run) => (W.old(run) ? OLD.size(run.t) : run.tags ? run.tags.length : FLOORS),
+    boss: (run) => run.floor === W.size(run) - 1,
+    foe: (run) => W.of(run).bots[W.boss(run) ? W.size(run) - 1 : run.order[run.floor]],
+    // place in GOALS and FORCE: floors won by retiring a mistake are at the bottom, as light as the first
+    step: (run) => Math.max(0, run.floor - (W.size(run) - FLOORS)),
 
     // base = level of the player when the climb began, so that a free game in the middle of it changes nothing
     // deck: a key of DECKS. clauses: what the player accepted in the contract
     newRun(t, { base = C.level(MC.profile.get()), grade = 1, seed = String(Date.now()), at, deck = "livre", clauses = [] } = {}) {
       const d = X.DECKS[deck], fichas = W.tokens(grade, deck), less = clauses.includes("ficha") && fichas > 1;
-      return { v: 2, t, ...(at ? { at } : {}), grade, base, seed, order: shuffle([0, 1, 2, 3, 4], random(seed + "ordem")), floor: 0, fichas: fichas - (less ? 1 : 0), score: 0, coins: d.coins || 0,
+      return { v: 2, t, ...(at ? { at } : {}), began: Date.now(), n: 0, grade, base, seed, order: shuffle([0, 1, 2, 3, 4], random(seed + "ordem")), floor: 0, fichas: fichas - (less ? 1 : 0), score: 0, coins: d.coins || 0,
         deck, clauses: clauses.filter((c) => c !== "ficha" || less), cards: [...(d.cards || [])], items: [], studies: { ...d.studies }, marks: {}, pacts: {}, vet: 0, foils: {}, boost: {}, bless: "", saints: null, box: null, offer: null, shop: null };
     },
     tokens: (grade, deck) => (grade >= 3 ? 2 : 3) + (W.kit({ deck }).fichas || 0), // before the contract
@@ -212,19 +217,20 @@
     heat: (run) => X.CLAUSES.reduce((t, c) => t + (W.signed(run, c.id) ? c.w : 0), 0), // each point: 10% more score; each two, a coin in every win
     // Monday of the week: its climb is the same for everybody, except that the strength follows each player
     week(now = new Date()) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)); return d.toLocaleDateString("en-CA"); },
+    bookRun: (tags = B.tags(), opts) => ({ ...W.newRun("caderno", opts), tags, order: tags.slice(1).map((_, i) => i) }),
     weekRun(week = W.week()) { const rnd = random("semana" + week); return W.newRun("semana", { seed: "semana" + week, at: LIST[Math.floor(rnd() * LIST.length)] }); },
 
     bot(run) {
       if (W.old(run)) return OLD.bot(run);
-      const boss = run.floor === FLOORS - 1, b = TOWERS[run.at || run.t].bots[boss ? 5 : run.order[run.floor]];
-      const m = C.machine(run.base + FORCE[run.floor] + 100 * (run.grade - 1) + (W.signed(run, "forca") ? 100 : 0) - (boss && b.rule.ease || 0)), k = Math.min(1, .2 + m.temp / 150); // the stronger, the less it pays for its taste
+      const boss = W.boss(run), b = W.foe(run);
+      const m = C.machine(run.base + FORCE[W.step(run)] + 100 * (run.grade - 1) + (W.signed(run, "forca") ? 100 : 0) - (boss && b.rule.ease || 0)), k = Math.min(1, .2 + m.temp / 150); // the stronger, the less it pays for its taste
       return { ...m, id: b.id, name: b.name, bio: b.bio, how: b.how, boss, likes: Object.fromEntries(Object.entries(b.likes).map(([x, v]) => [x, v * k])) };
     },
     // what changes on this floor: {name, text, kind, concept, fen, clock: [minutes, seconds a move], must, limit}
     rule(run) {
       if (W.old(run)) return OLD.rule(run);
-      const t = W.of(run), boss = run.floor === FLOORS - 1 || (run.grade >= 5 && run.floor === FLOORS - 2);
-      const r = { concept: t.concept, ...(boss ? t.bots[5].rule : t.bots[run.order[run.floor]].rule) };
+      const t = W.of(run), boss = W.boss(run) || (run.grade >= 5 && run.floor === W.size(run) - 2);
+      const r = { concept: t.concept, ...(run.tags ? B.rule(run.tags[run.floor], boss) : boss ? t.bots[5].rule : W.foe(run).rule) };
       if (r.kind === "embaralhado") r.fen = shuffled(random(run.seed + "fundo" + run.floor));
       if (!r.clock && run.grade > 1) r.clock = [run.grade > 4 ? 5 : 10, 0];
       if (W.signed(run, "relogio")) r.clock = r.clock ? [Math.ceil(r.clock[0] / 2), r.clock[1]] : [10, 0];
@@ -236,18 +242,20 @@
       }
       return { ...r, fen: f.join(" ") };
     },
-    human: (run, r) => (W.old(run) ? OLD.human(run) : (r || {}).human || (run.floor < FLOORS - 1 && (W.of(run).bots[run.order[run.floor]].rule || {}).human) || (run.floor === FLOORS - 1 && W.of(run).bots[5].rule.human) || (run.floor % 2 ? "b" : "w")),
-    goal: (run) => (W.old(run) ? 0 : Math.round(GOALS[run.floor] * (run.grade > 3 ? 1.25 : 1) * (W.kit(run).goal || 1) * (W.signed(run, "metas") ? 1.2 : 1))),
+    human: (run, r) => (W.old(run) ? OLD.human(run) : (r || {}).human || (W.foe(run).rule || {}).human || (run.floor % 2 ? "b" : "w")),
+    goal: (run) => (W.old(run) ? 0 : Math.round(GOALS[W.step(run)] * (run.grade > 3 ? 1.25 : 1) * (W.kit(run).goal || 1) * (W.signed(run, "metas") ? 1.2 : 1))),
     // one more goal of this fight, or null with a boss, whose rule is enough
     aim(run) {
-      if (!run || W.old(run) || run.floor === FLOORS - 1) return null;
+      if (!run || W.old(run) || W.boss(run)) return null;
+      if (run.tags) return B.AIM;
       const r = W.rule(run), me = W.human(run, r), list = r.kind ? [] : X.AIMS.filter((a) => a.fits(r.fen || START, me));
       return list.length ? list[Math.floor(random(run.seed + "alvo" + run.floor)() * list.length)] : null;
     },
     // "" still possible, "feito" reached whatever comes next, "perdido"
-    aimState: (aim, moves, me) => (aim.done ? (aim.done(moves, me) ? "feito" : "") : aim.holds(moves, me) ? "" : "perdido"),
-    aimMet: (aim, moves, me) => !!aim && (aim.done || aim.holds)(moves, me),
-    medal(score, grade) { const all = GOALS.reduce((a, b) => a + b) * (grade > 3 ? 1.25 : 1), m = MEDALS.find((x) => score >= all * x[1]); return m ? m[0] : ""; },
+    // f: the counters of the fight
+    aimState: (aim, moves, me, f) => (aim.done ? (aim.done(moves, me) ? "feito" : "") : aim.holds(moves, me, f) ? "" : "perdido"),
+    aimMet: (aim, moves, me, f) => !!aim && (aim.done || aim.holds)(moves, me, f),
+    medal(score, grade, size = FLOORS) { const all = (GOALS.reduce((a, b) => a + b) + (size - FLOORS) * GOALS[0]) * (grade > 3 ? 1.25 : 1), m = MEDALS.find((x) => score >= all * x[1]); return m ? m[0] : ""; },
 
     // ---------- the extra rule of a floor ----------
     kindAt, checksOf,
@@ -264,10 +272,11 @@
       }
       return list.length < all.length ? list.map(uci) : null;
     },
-    // did the last move end the fight by the extra rule? {color: who won, "" for a draw, text}
-    ended(rule, game) {
+    // did the last move end the fight by the extra rule? {color: who won, "" for a draw, text}. f, me: the counters of the fight and the colour of the player
+    ended(rule, game, f = {}, me = "w") {
       const past = game.history({ verbose: true }), m = past.pop();
       if (!m) return null;
+      if (rule.max && f.slips >= rule.max) return { color: me === "w" ? "b" : "w", text: `Limite de deslizes: ${rule.name.toLowerCase()}.` };
       const x = EXTRA[kindAt(rule, past.length)];
       if (x && x.won(m, checksOf(rule, past, m.color))) return { color: m.color, text: x.end };
       if (rule.limit && past.length + 1 >= rule.limit * 2) {
@@ -277,7 +286,8 @@
       return null;
     },
     // what the panel says about the extra rule now, or ""
-    state(rule, game, me) {
+    state(rule, game, me, f = {}) {
+      if (rule.tag) return `Deslizes: ${f.slips || 0}${rule.max ? ` de ${rule.max}` : ""}.`;
       const past = game.history({ verbose: true }), kind = kindAt(rule, past.length), out = [], left = (n) => (n === 1 ? "Falta 1 lance" : `Faltam ${n} lances`);
       if (rule.kind === "rodizio") out.push(`Agora: ${EXTRA[kind].name.toLowerCase()}. ${left(Math.ceil((TURN - (past.length % TURN)) / 2))} para: ${EXTRA[kindAt(rule, past.length + TURN)].name.toLowerCase()}.`);
       if (kind === "xeques") out.push(`Xeques: você ${checksOf(rule, past, me)}, adversário ${checksOf(rule, past, me === "w" ? "b" : "w")}.`);
@@ -391,7 +401,7 @@
         const saved = run.items.includes("ficha"), fichas = run.fichas - (saved ? 0 : 1);
         return { run: fichas ? { ...(saved ? W.spend(base, "ficha") : base), fichas } : null, score: run.score, coins: [], saved };
       }
-      const goal = W.goal(run), met = f.points >= goal, top = run.floor === FLOORS - 1, heat = W.heat(run), score = run.score + Math.round(f.points * (1 + heat / 10)), coins = [["vitória", 4 + (W.kit(run).pay || 0)]];
+      const goal = W.goal(run), met = f.points >= goal, top = W.boss(run), heat = W.heat(run), score = run.score + Math.round(f.points * (1 + heat / 10)), coins = [["vitória", 4 + (W.kit(run).pay || 0)]];
       if (met) coins.push(["meta", 3]);
       const over = met ? Math.min(3, Math.floor((f.points - goal) / (goal * .25))) : 0, saved = Math.min(3, Math.floor(run.coins / 5));
       if (over) coins.push(["acima da meta", over]);
@@ -452,7 +462,7 @@
     // the prize for passing by the shop, while nothing was bought or changed there
     skip(run) {
       if (W.old(run) || !run.shop || run.shop.rolls || run.shop.list.length < 3) return null;
-      const list = Object.keys(X.SKIPS).filter((k) => (run.floor < FLOORS - 1 || !["moedas", "bau"].includes(k)) && (k !== "ficha" || run.fichas < W.tokens(run.grade, run.deck))), id = list[Math.floor(random(run.seed + "pular" + run.floor)() * list.length)];
+      const list = Object.keys(X.SKIPS).filter((k) => (!W.boss(run) || !["moedas", "bau"].includes(k)) && (k !== "ficha" || run.fichas < W.tokens(run.grade, run.deck))), id = list[Math.floor(random(run.seed + "pular" + run.floor)() * list.length)];
       return { id, ...X.SKIPS[id] };
     },
     pass(run) {
