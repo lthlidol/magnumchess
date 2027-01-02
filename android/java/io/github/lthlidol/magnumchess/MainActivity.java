@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(web);
+        web.requestFocus(); // without it the page thinks nobody is looking until the first touch
         if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
     }
 
