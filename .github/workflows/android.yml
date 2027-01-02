@@ -24,10 +24,12 @@ jobs:
         run: |
           sudo chmod 666 /dev/kvm
           sdk=$ANDROID_HOME/cmdline-tools/latest/bin
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" # avdmanager and the emulator look in different folders by themselves
+          mkdir -p "$ANDROID_AVD_HOME"
           yes | $sdk/sdkmanager "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
           echo no | $sdk/avdmanager create avd -n prova -k "system-images;android-35;google_apis;x86_64" -d pixel_6
-          nohup $ANDROID_HOME/emulator/emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulador.log 2>&1 &
-          timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          nohup $ANDROID_HOME/emulator/emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > emulador.log 2>&1 &
+          timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat emulador.log; exit 1; }
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Usar o aplicativo
         run: node test/android.js build/*-teste-*.apk
