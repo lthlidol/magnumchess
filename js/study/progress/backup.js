@@ -2,7 +2,7 @@
 // Export and import of all progress as one JSON file.
 (function (MC) {
   const $ = MC.$;
-  const KEYS = { profile: "mc_profile_v1", srs: "mc_srs_v1", mistakes: "mc_mistakes_v1" };
+  const KEYS = { profile: "mc_profile_v1", srs: "mc_srs_v1", mistakes: "mc_mistakes_v1", events: "mc_events_v1" };
 
   // A backup is an outside file: copy only known fields, with the expected types.
   const num = (v, def) => (Number.isFinite(v) && v >= 0 ? v : def || 0);
@@ -66,7 +66,7 @@
         ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)), mentor: obj(p.settings).mentor !== false, letter: obj(p.settings).letter === "leitura" ? "leitura" : "pixel", tv: obj(p.settings).tv === true, threats: typeof obj(p.settings).threats === "boolean" ? p.settings.threats : null,
         ...Object.fromEntries(Object.entries(MC.LOOKS).map(([k, list]) => [k, (list.find((x) => x.id === obj(p.settings)[k]) || list[0]).id])) },
       intro: p.intro && Number.isFinite(p.intro.at) ? { at: p.intro.at, exp: Object.keys(MC.coach.START).includes(p.intro.exp) ? p.intro.exp : "basico" } : null,
-      goal: [20, 30, 60].includes(p.goal) ? p.goal : 30,
+      items: MC.events.GOALS.includes(p.items) ? p.items : { 20: 5, 60: 30 }[p.goal] || 15, // backups from before counted XP
       day: p.day && /^\d{4}-\d\d-\d\d$/.test(p.day.d) ? { d: p.day.d, ...Object.fromEntries(["xp", "puzzles", "study", "games", "drills", "missions"].map((k) => [k, num(p.day[k])])) } : null,
       hits: mapObj(p.hits, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
       test: p.test && Number.isFinite(p.test.r) ? { r: Math.min(1700, Math.max(50, p.test.r)), end: num(p.test.end),
@@ -126,8 +126,11 @@
       habits: mapObj(p.habits, (k, v) => /^[a-z-]+$/.test(k) && Array.isArray(v), (v) => v.slice(0, 10).map((x) => ([0, 1, 2].includes(x) ? x : null))),
     };
   }
-  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(MC.srs.TOP, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen),
-    ...(typeof v.first === "boolean" ? { first: v.first } : {}), ...(num(v.miss) > 0 ? { miss: v.miss } : {}), ...(v.won === true ? { won: true } : {}), ...(v.past === true ? { past: true } : {}) }));
+  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (x) => cleanItem(MC.srs.upgrade({ ...x, ...(x.box === undefined ? {} : { box: Math.max(1, Math.round(num(x.box, 1))) }) })));
+  const cleanItem = (v) => ({ h: Math.min(MC.srs.MAX, Math.max(MC.srs.MIN, num(v.h, 1))), at: num(v.at), due: v.due, seen: num(v.seen),
+    ...(typeof v.first === "boolean" ? { first: v.first } : {}), ...(num(v.miss) > 0 ? { miss: v.miss } : {}), ...(v.won === true ? { won: true } : {}), ...(v.past === true ? { past: true } : {}) });
+  const cleanEvents = (l) => arr(l).filter((e) => e && Number.isFinite(e.at) && MC.events.KINDS.includes(e.k)).slice(-3000)
+    .map((e) => ({ at: e.at, k: e.k, ...(typeof e.id === "string" ? { id: str(e.id, 120) } : {}), ...(typeof e.ok === "boolean" ? { ok: e.ok } : {}), ...(e.r === true ? { r: true } : {}) }));
   const cleanMistakes = (list) => arr(list)
     .filter((m) => m && typeof m.id === "string" && typeof m.fen === "string" && new Chess().load(m.fen) &&
       arr(m.solution).length && m.solution.every((u) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)))
@@ -140,11 +143,11 @@
   const cleanLook = (l) => (!l || !Number.isFinite(l.at) ? null : { at: l.at, ids: arr(l.ids).filter(Number.isFinite).slice(0, MC.reviewPlan.WINDOW), acc: Math.min(100, num(l.acc)), bad: num(l.bad), tags: mapObj(l.tags, (k, v) => Object.hasOwn(MC.notes.KIND, k) && num(v) > 0, (v) => v) });
   const okLine = (l) => l && typeof l.rival === "string" && typeof l.name === "string" && ["w", "b"].includes(l.color) && typeof l.moves === "string" && l.moves.length <= 300 && ((g) => l.moves.split(" ").every((m) => g.move(m)))(new Chess());
 
-  // text -> {profile, srs, mistakes}; throws if it is not a MagnumChess backup
+  // text -> {profile, srs, mistakes, events}; throws if it is not a MagnumChess backup
   MC.parseBackup = function (text) {
     const b = JSON.parse(text.replace(/^\uFEFF/, ""));
     if (!b || b.app !== "magnumchess" || !b.profile) throw new Error("not a backup");
-    return { profile: cleanProfile(obj(b.profile)), srs: cleanSrs(b.srs), mistakes: cleanMistakes(b.mistakes) };
+    return { profile: cleanProfile(obj(b.profile)), srs: cleanSrs(b.srs), mistakes: cleanMistakes(b.mistakes), events: cleanEvents(b.events) };
   };
 
   MC.makeBackup = function () {

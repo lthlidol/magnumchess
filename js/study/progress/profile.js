@@ -7,7 +7,7 @@
     // motion: true/false = chosen, null = follow the system. threats: the same, null = on for beginners. Sound stays off until the player accepts it
     settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho", palette: "original", letter: "pixel", tv: false, threats: null },
     intro: null, // {at, exp}: first visit finished
-    goal: 30, // XP wanted per day
+    items: 15, // things wanted per day: 5, 15 or 30 (MC.events)
     day: null, // {d: day, ...counters when it began}: what was done today is the difference
     hits: {}, // day -> true when the daily goal was reached
     test: null, // level test: {r, games: [{b: bot, s: score}], end}
@@ -66,6 +66,9 @@
     try {
       const saved = JSON.parse(localStorage.getItem(KEY));
       const p = Object.assign(structuredClone(DEFAULT), saved);
+      // the goal used to be XP: light, normal and intense stay what they were
+      if (saved && !saved.items) p.items = { 20: 5, 60: 30 }[saved.goal] || 15;
+      delete p.goal;
       // profile from before the competencies: its Biblioteca answers are evidence too
       if (saved && !saved.evid) p.evid = p.libLog.map((e) => ({ at: e.at, id: e.ex, ok: e.ok, by: "lib" })).reverse();
       p.settings = Object.assign({}, DEFAULT.settings, p.settings);
@@ -108,6 +111,8 @@
       P.today();
       data.stats[statKey] = (data.stats[statKey] || 0) + (by || 1);
       if (statKey === "puzzlesSolved") { const d = dayKey(new Date()); if (data.puz.d !== d) data.puz = { d, n: P.puzzleRun() + 1 }; }
+      if (statKey === "gamesPlayed") MC.events.add("partida");
+      if (["visSolved", "think", "arena"].includes(statKey)) MC.events.add("pensar", { ok: true });
       if (statKey !== "puzzlesTried") data.days[dayKey(new Date())] = true; // opening a puzzle is not studying
       gained();
     },
@@ -176,6 +181,8 @@
       return [dayKey(new Date(now)), dayKey(back)].includes(data.puz.d) ? data.puz.n : 0;
     },
     streak: (now) => P.chain(now).n,
+    // the run ends tonight: two days or more, nothing studied today and no day off kept. Returns its length, or 0
+    atRisk(now = Date.now()) { const c = P.chain(now); return c.n >= 2 && !c.off && !data.days[dayKey(new Date(now))] ? c.n : 0; },
     // The run that has just ended, if it can still be brought back: three days of study or more, up to three days missed, and
     // nothing brought back in the last 30 days. {n: its length, gap: the days missed} or null
     lost(now = Date.now()) {
@@ -190,6 +197,7 @@
     lessonDone(now = Date.now()) {
       const d = dayKey(new Date(now)), n = (data.lessonDay && data.lessonDay.d === d ? data.lessonDay.n : 0) + 1, lost = n === 3 && P.lost(now);
       data.lessonDay = { d, n };
+      MC.events.add("licao");
       if (lost) lost.gap.forEach((k) => (data.mended[k] = true));
       gained();
       return lost ? P.streak(now) : 0;
@@ -214,7 +222,7 @@
     // worth a backup: 200 XP not saved anywhere else, and two weeks since the last one
     unsaved(now = Date.now()) { const b = data.backup; return P.xp() - (b ? b.xp : 0) >= 200 && (!b || now - b.at >= 14 * 86400000); },
     // the diary, the name and the preferences are not progress: they survive
-    reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary, studies: data.studies, thesis: data.thesis, rep: data.rep, intro: data.intro, name: data.name, settings: data.settings, goal: data.goal }); P.save(); applyTheme(); },
+    reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary, studies: data.studies, thesis: data.thesis, rep: data.rep, intro: data.intro, name: data.name, settings: data.settings, items: data.items }); P.save(); applyTheme(); },
   };
 
   function applyTheme() {

@@ -52,17 +52,14 @@
       MC.courseTrack($("hm-track"));
     } catch (e) { greet("Não foi possível carregar o curso. Verifique a internet e recarregue a página."); } // the other suggestions still show
     const box = $("hm-todo"), p = MC.profile.get();
-    const all = await MC.puzzlesReady; // what is due needs the whole set; everything above is already on the screen
-    const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true).length;
+    await MC.puzzlesReady; // what is due needs the whole set; everything above is already on the screen
+    const due = await MC.review.count().catch(() => 0);
     const todo = [], g = MC.savedGame(), ex = MC.keep.get("exam"), of = ex && MC.course.byId[ex.c];
     if (MC.notes.past().list.length) todo.push(["repeat", "Você de antes", "Uma posição que venceu você há um mês", () => MC.goTo("pensar/antes")]);
     if (g) todo.push(["pawn", g.tower ? "Continuar a luta da Torre" : "Continuar a partida", `Contra ${g.foe}, ${MC.gameLength(g)}`, () => MC.goTo("treino")]);
     if (of && ex.ok.length) todo.push(["book", "Continuar a prova", `${of.name}, questão ${ex.ok.length + 1} de ${ex.ids.length}`, () => MC.goTo(`curso/${ex.c}/prova`)]);
     if (MC.profile.unsaved()) todo.push(["star", "Baixar um backup", "Limpar o navegador apaga o progresso. O arquivo guarda tudo", () => { MC.goTo("configuracoes"); $("bk-export").focus(); $("bk-export").scrollIntoView({ block: "center" }); }]);
     if (!p.test || !p.test.end) todo.push(["target", p.test ? `Continuar o desafio: ${MC.notes.times(MC.coach.GAMES - p.test.games.length, "partida", "partidas")}` : "Desafio do Magno", "Cinco partidas curtas para medir a sua força", MC.startTest]);
-    if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
-    const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;
-    if (lib) todo.push(["repeat", `Rever ${lib} exercício${lib > 1 ? "s" : ""} da Biblioteca`, "Já está na hora de repetir", () => MC.openChallenges("rever")]);
     if (!p.diag || !p.diag.end) todo.push(["target", p.diag && p.diag.answers ? "Continuar o diagnóstico" : "Fazer o diagnóstico", "Cerca de 40 perguntas, em 4 blocos, dão nota às suas competências", () => MC.goTo("diagnostico")]);
     else if (next) todo.push(["book", "Treinar: " + next.c.name, next.why, () => MC.goTo("competencias/" + next.c.id)]);
     todo.push(["eye", "Estudo de caso", "Uma posição em 5 etapas, da visão ao plano", () => MC.openChallenges("i")]);
@@ -78,12 +75,21 @@
       return b;
     }));
     renderDay();
-    renderSession(due + lib);
+    door(due);
+    renderSession(due);
+  }
+
+  // one main action on the screen: what is about to be forgotten, and without it the next step of the course
+  function door(due) {
+    $("hm-review").hidden = !due;
+    $("hm-go").classList.toggle("primary", !due);
+    $("hm-reviewnote").textContent = `${MC.notes.times(Math.min(due, MC.review.SIZE), "item", "itens")}, cerca de ${MC.notes.times(MC.review.minutes(due), "minuto", "minutos")}`;
+    $("hm-review").onclick = MC.review.start;
   }
 
   // ---- a session with a beginning and an end, made of what is pending
   const STEPS = {
-    rever: ["Rever o que está na hora", "O que você aprendeu e ia esquecer", () => (Object.entries(MC.srs.all()).some(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()) ? MC.openChallenges("rever") : MC.openPuzzles("", "srs"))],
+    rever: ["Rever o que está na hora", "O que você aprendeu e ia esquecer", () => MC.review.start()],
     puzzles: ["Cinco puzzles", "Aquecimento, na sua força", () => MC.openPuzzles("")],
     curso: ["Próxima parada do Curso", "Uma ideia nova, com exercícios", () => MC.nextStep().go()],
     pensar: ["Uma posição em voz alta", "Ameaça, candidatos e resposta", () => MC.goTo("pensar/voz")],
@@ -115,9 +121,9 @@
   }
 
   function renderDay() {
-    const goal = MC.profile.get().goal, xp = MC.profile.today().xp;
-    $("hm-meter").style.setProperty("--v", Math.min(100, (100 * xp) / goal));
-    $("hm-xp").textContent = xp >= goal ? `Meta cumprida: ${xp} XP hoje.` : `${xp} de ${goal} XP hoje.`;
+    const goal = MC.profile.get().items, n = MC.events.today();
+    $("hm-meter").style.setProperty("--v", Math.min(100, (100 * n) / goal));
+    $("hm-xp").textContent = `${n >= goal ? `Meta cumprida: ${MC.notes.times(n, "item", "itens")} hoje.` : `${n} de ${goal} itens hoje.`} Exercício, puzzle e posição valem 1; partida vale 5.`;
     $("hm-streak").replaceChildren(MC.icon("flame"), MC.profile.streakText());
     $("hm-missions").replaceChildren(...MC.habit.missions().map((m) => {
       const b = document.createElement("button"), n = document.createElement("span");
@@ -143,6 +149,8 @@
     if (!p.intro) return MC.magno.tell("Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
     // the computer asks for less movement and the player never chose: he asks, once
     if (p.settings.motion === null && !MC.motion.on()) return MC.magno.tell("Seu computador pede menos movimento, por isso estou parado. Quer me ver em ação?", { quiet: true, actions: [["Ligar animações", () => { MC.setMotion(true); MC.scenes.daily("entrada"); }], ["Deixar assim", () => MC.setMotion(false)]] });
+    const risk = hour >= 17 ? MC.profile.atRisk() : 0;
+    if (risk) return MC.magno.tell(`${hi}. Sua sequência de ${risk} dias termina hoje. Um exercício já a mantém.`, { actions: [["Fazer um agora", () => $($("hm-review").hidden ? "hm-go" : "hm-review").click()]] });
     const away = MC.notes.away(), task = MC.notes.homework(), name = p.name ? ", " + p.name : "";
     if (away >= 7) return MC.magno.tell(`${hi}${name}. Que bom ver você. Seu lugar está como você deixou. Começamos leve?`, { mood: "feliz", actions: [["Cinco minutos", () => { $("hm-times").firstElementChild.click(); $("hm-session").scrollIntoView({ block: "center" }); }], ["Só jogar", MC.quickPlay]] });
     if (task && !task.done && task.games.length) next = `Foco da semana: ${MC.notes.KIND[task.tag].focus} ${next}`;

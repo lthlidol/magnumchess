@@ -50,7 +50,13 @@
   function card(s, state, srs) {
     const box = el("div", "stop-card"), c = s.course, n = K.next(), now = c.stops.find((x) => K.stopState(x, srs, n) === "atual");
     if (state === "adiante" && s.kind !== "revisao" && n) box.append(el("p", "note", now ? `Antes desta vem: ${stopName(now)}. Pode entrar assim mesmo.` : `Você está em ${n.course.name}. Pode entrar assim mesmo.`));
-    if (s.kind === "topicos") {
+    if (s.kind === "topicos" && !K.unlocked(c, srs)) {
+      const prev = K.list[K.list.indexOf(c) - 1], begun = K.started(prev, srs);
+      box.replaceChildren(el("p", "", `Fechada. Abre com a prova de ${prev.name}, ou com todos os tópicos dela começados e ${Math.round(100 * K.OPEN)}% de acerto.`),
+        el("p", "note", `Agora: ${begun} de ${prev.concepts.length} tópicos${begun ? `, ${Math.round(100 * K.rate(prev))}% de acerto` : ""}.`),
+        button("primary", "Continuar de onde estou", () => MC.nextStep().go()),
+        button("", "Já sei: fazer a prova desta", () => exam(c)));
+    } else if (s.kind === "topicos") {
       const todo = s.concepts.find((x) => K.waits(x, srs)), to = todo || s.concepts[0], list = el("div", "library");
       list.append(...s.concepts.map((x) => MC.conceptItem(x, srs)));
       box.append(list);
@@ -112,15 +118,15 @@
     return p;
   }
 
-  function node(s, i, srs, now) {
+  function node(s, i, srs, now, shut) {
     const state = K.stopState(s, srs, now), li = el("li"), box = s.kind === "revisao", b = button(`stop ${state}${box ? " chest" : ""}`, "", () => toggle(s, b)), due = box ? K.due(s.course).length : 0;
     const ready = box && s.course.stops.every((x) => x.kind !== "topicos" || K.stopState(x, srs, now) === "feita");
-    if (box) b.append(scene(ready ? "caixa-aberta" : "caixa")); else b.append(draw("coin", [22, 21], DISC), MC.icon(s.kind === "prova" ? "trophy" : (s.lessons.length ? "book" : KIND[s.concepts[0].type] || "hint")));
+    if (box) b.append(scene(ready ? "caixa-aberta" : "caixa")); else b.append(draw("coin", [22, 21], DISC), MC.icon(s.kind === "prova" ? "trophy" : shut ? "lock" : (s.lessons.length ? "book" : KIND[s.concepts[0].type] || "hint")));
     const here = state !== "atual" ? "" : s.kind === "prova" ? "Fazer a prova" : s.concepts.some((c) => L.state(c, srs) !== "novo") ? "Continuar" : "Começar";
     if (here) { b.setAttribute("aria-current", "step"); b.append(el("span", "stop-here", here)); }
     if (due) b.append(el("span", "stop-due", due));
     b.dataset.tip = stopName(s);
-    b.setAttribute("aria-label", `${stopName(s)}. ${here ? `${here}. Você está aqui` : due ? `${due} para rever` : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
+    b.setAttribute("aria-label", `${stopName(s)}. ${here ? `${here}. Você está aqui` : due ? `${due} para rever` : shut && s.kind === "topicos" ? "Fechada" : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
     b.setAttribute("aria-expanded", false);
     li.style.setProperty("--bend", bend(i).toFixed(3));
     li.append(b);
@@ -184,12 +190,13 @@
     y.courses.forEach((c, n) => {
       const leg = el("section", "leg"), head = el("div", "leg-head"), t = el("div"), book = button("leg-book", "", () => open(c)), list = el("ol");
       let met = 0;
-      t.append(el("small", "", `Etapa ${k + 1}, disciplina ${n + 1}`), el("h3", "", c.name));
+      const shut = !K.unlocked(c, srs);
+      t.append(el("small", "", `Etapa ${k + 1}, disciplina ${n + 1}${shut ? ", fechada" : ""}`), el("h3", "", c.name));
       book.append(MC.icon("book"));
       book.setAttribute("aria-label", "Abrir a disciplina " + c.name);
       book.dataset.tip = "Tópicos e prova";
       head.append(t, book);
-      c.stops.forEach((s, m) => { const li = node(s, i, srs, now); if (n || m) li.prepend(link(i, (m ? 36 : 76) + (m && i === cur ? 40 : 0), i <= cur)); li.append(prop(i, k)); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
+      c.stops.forEach((s, m) => { const li = node(s, i, srs, now, shut); if (n || m) li.prepend(link(i, (m ? 36 : 76) + (m && i === cur ? 40 : 0), i <= cur)); li.append(prop(i, k)); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
       leg.append(head, list);
       land.append(leg);
     });
@@ -320,9 +327,10 @@
     if (!c) return;
     document.title = c.name + " | MagnumChess";
     const srs = MC.srs.all(), n = K.started(c, srs), r = K.result(c), todo = c.concepts.find((x) => L.state(x, srs) === "novo"), size = K.exam(c).length;
-    $("cd-count").textContent = `${n} de ${c.concepts.length} tópicos estudados`;
+    $("cd-count").textContent = `${n} de ${c.concepts.length} tópicos estudados${shut ? `. Fechada: abre com a prova de ${K.list[K.list.indexOf(c) - 1].name}, ou com os tópicos dela começados e ${Math.round(100 * K.OPEN)}% de acerto` : ""}`;
     $("cd-meter").style.setProperty("--v", (100 * n) / c.concepts.length);
-    $("cd-go").hidden = !todo;
+    const shut = !K.unlocked(c, srs);
+    $("cd-go").hidden = !todo || shut;
     if (todo) { $("cd-go").textContent = (n ? "Continuar: " : "Começar: ") + todo.name; $("cd-go").onclick = () => MC.openTopic(todo.id); }
     $("cd-list").replaceChildren(...c.concepts.map((x) => MC.conceptItem(x, srs)));
     const lessons = [...new Set(c.concepts.map((x) => x.lesson).filter(Boolean))].map((l) => MC.LESSONS.find((x) => x.id === l));
@@ -330,7 +338,7 @@
     $("cd-lab").hidden = !lessons.length;
     $("cd-rule").textContent = `${size} questões, uma tentativa em cada. Aprovação com ${K.needed(size)} certas. Pode repetir quando quiser.`;
     $("cd-last").textContent = r ? `${r.pass ? "Aprovado" : "Última tentativa"}: ${r.ok} de ${r.n} em ${new Date(r.at).toLocaleDateString("pt-BR")}.` : "";
-    $("cd-exam").classList.toggle("primary", !todo && !K.passed(c));
+    $("cd-exam").classList.toggle("primary", (!todo || shut) && !K.passed(c));
     $("cd-exam").onclick = () => exam(c);
   };
 

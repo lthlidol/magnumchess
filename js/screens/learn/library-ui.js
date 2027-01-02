@@ -463,7 +463,7 @@
       ...failed.map((c) => MC.skillItem(c)));
   }
 
-  function advanceChallenge() { if (D.run && D.run.i < D.run.g.steps.length - 1) nextStep(); else nextChallenge(); }
+  function advanceChallenge() { if (D.run && D.run.i < D.run.g.steps.length - 1) nextStep(); else if (!MC.review.next()) nextChallenge(); }
   function nextChallenge() {
     const steps = $("de-task").value === "i";
     $("de-result").replaceChildren();
@@ -477,12 +477,12 @@
   }
   function pickChallenge() {
     const task = $("de-task").value, skill = task.startsWith("c:") && MC.skills.byId[task.slice(2)];
-    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : task.startsWith("d:") ? MC.course.due(MC.course.byId[task.slice(2)]) : task === "erros" ? L.errors() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
+    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.review() : task.startsWith("d:") ? MC.course.due(MC.course.byId[task.slice(2)]) : task === "erros" ? L.errors() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
     const fresh = pool.filter((x) => !same(x) && (x.puzzle ? !MC.srs.state(x.id) : L.counts(x)));
     const from = fresh.length ? fresh : pool.filter((x) => pool.length === 1 || !same(x));
     const empty = !from.length;
     $("de-help").hidden = empty;
-    $("de-info").textContent = empty ? "" : `${plural(pool.length, "exercício", "exercícios")} neste filtro, ${fresh.length} para contar agora.`;
+    $("de-info").textContent = empty ? "" : MC.review.label() || `${plural(pool.length, "exercício", "exercícios")} neste filtro, ${fresh.length} para contar agora.`;
     if (empty) {
       MC.magno.card($("de-magno"));
       D.x = null;
@@ -508,7 +508,7 @@
     if (old) old.remove();
     $("de-task").add(new Option("Rever: " + MC.course.byId[task.slice(2)].name, task), 1);
   }
-  MC.openChallenges = async function (task) { MC.goTo("desafios"); await MC.initChallenges(); if (L.index) { if (task.startsWith("d:")) reviewOf(task); $("de-task").value = task; nextChallenge(); } };
+  MC.openChallenges = async function (task) { MC.review.stop(); MC.goTo("desafios"); await MC.initChallenges(); if (L.index) { if (task.startsWith("d:")) reviewOf(task); $("de-task").value = task; nextChallenge(); } };
 
   let starting = null;
   MC.initChallenges = function () { return (starting = starting || startChallenges()); };
@@ -531,7 +531,7 @@
     group.append(...MC.skills.list.filter(MC.skills.measurable).map((c) => new Option(c.name, "c:" + c.id)));
     $("de-task").appendChild(group);
     L.index.levels.forEach((t, i) => $("de-level").add(new Option("Até " + t.toLowerCase(), i + 1)));
-    $("de-task").onchange = $("de-level").onchange = $("de-timed").onchange = nextChallenge;
+    $("de-task").onchange = $("de-level").onchange = $("de-timed").onchange = () => { MC.review.stop(); nextChallenge(); };
     $("de-new").onclick = advanceChallenge;
     nextChallenge();
   }

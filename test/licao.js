@@ -2,7 +2,7 @@
 const assert = require("assert"), store = {};
 const { Chess } = require("../vendor/chess/chess.js");
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v), removeItem: (k) => delete store[k] }, document: { getElementById: () => null, addEventListener() {}, documentElement: { setAttribute() {} } } });
-for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/progress/backup", "study/coach/coach", "study/content/drills", "study/content/lessons", "study/content/narrate", "study/progress/skills", "study/content/library", "study/content/explain", "study/content/course"]) require("../js/" + f + ".js");
+for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/progress/events", "study/progress/backup", "study/coach/coach", "study/content/drills", "study/content/lessons", "study/content/narrate", "study/progress/skills", "study/content/library", "study/content/explain", "study/content/course"]) require("../js/" + f + ".js");
 const { MC } = window, L = MC.library, K = MC.course, data = (f) => require("../data/library/" + f), index = data("index.json"), units = data("licoes.json");
 L.fill(index, index.modules.map((m) => data(m.file)), data("pratica.json"), data("integrados.json"), data("treino.json"), data("fixacao.json"), units, data("balanca.json"));
 K.fill(data("curso.json"));
@@ -70,11 +70,11 @@ MC.skills.list.forEach((s) => MC.skills.stats(s));
 for (const c of L.all) c.examples.forEach((e, i) => { if (e.slip === undefined) return; assert(e.line[e.slip], c.id); assert(!L.exById[`${c.id}-lance${i ? i + 1 : ""}-${e.slip + 1}`], c.id + ": pede o erro do exemplo"); });
 // answers given when there were options: a mastered topic stays mastered, a begun one stays begun, and none of them comes back in the course
 {
-  const c = L.byId["par-bispos"], old = c.exercises.map((x) => "lib:" + x.id), srs = (box, due) => Object.fromEntries(old.map((k) => [k, { box, due }]));
+  const c = L.byId["par-bispos"], old = c.exercises.map((x) => "lib:" + x.id), srs = (h, due) => Object.fromEntries(old.map((k) => [k, { h, due }]));
   assert(c.exercises.every((x) => !L.hands(x)));
-  assert.equal(L.state(c, srs(3, Date.now() + 1e9)), "dominado");
+  assert.equal(L.state(c, srs(6, Date.now() + 1e9)), "dominado");
   assert.equal(L.state(c, srs(1, 0)), "estudando");
-  assert.equal(L.state(c, Object.fromEntries(c.path.map((x) => ["lib:" + x.id, { box: 3, due: Date.now() + 1e9 }]))), "dominado");
+  assert.equal(L.state(c, Object.fromEntries(c.path.map((x) => ["lib:" + x.id, { h: 6, due: Date.now() + 1e9 }]))), "dominado");
 }
 // the order of what is left: easier first after misses, harder first after hits, and nothing lost on the way
 {

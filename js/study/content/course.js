@@ -59,6 +59,14 @@
       return s.concepts.some((c) => MC.library.state(c, srs) === "novo") ? 0 : 1 + (n > of / 2) + (n === of && !d.some((x) => x.open));
     },
     waits,
+    // A course opens by mastery: the one before it passed in the exam, or with every topic begun and OPEN of the answers right.
+    // What was already begun never closes, and the exam of a closed course is the way in for those who know it
+    OPEN: .7,
+    rate(course) { const lib = MC.profile.get().library, all = course.concepts.map((c) => lib[c.id]).filter(Boolean), n = all.reduce((t, x) => t + x.n, 0); return n ? all.reduce((t, x) => t + x.ok, 0) / n : 0; },
+    unlocked(course, srs = MC.srs.all()) {
+      const prev = K.list[K.list.indexOf(course) - 1];
+      return !prev || K.passed(course) || K.passed(prev) || K.started(course, srs) > 0 || (K.started(prev, srs) === prev.concepts.length && K.rate(prev) >= K.OPEN);
+    },
     started(course, srs = MC.srs.all()) { return course.concepts.filter((c) => MC.library.state(c, srs) !== "novo").length; },
 
     // first course without a passed exam: its next new topic, or the exam when none is left. null = every exam passed

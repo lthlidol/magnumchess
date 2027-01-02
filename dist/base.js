@@ -597,7 +597,7 @@ window.MC = window.MC || {};
 "use strict";
 // The same code runs in the browser and inside the Android app (android/). What differs between the two lives here.
 (function (MC) {
-  MC.VERSION = "1.8.0-beta.3"; // the only place: the app and its file name take it from here
+  MC.VERSION = "1.8.0-beta.4"; // the only place: the app and its file name take it from here
   MC.SITE = "https://lthlidol.github.io/magnumchess/";
   const phone = window.MagnumAndroid; // put there by the app
   MC.inApp = !!phone;
@@ -1116,7 +1116,7 @@ window.MC = window.MC || {};
     // motion: true/false = chosen, null = follow the system. threats: the same, null = on for beginners. Sound stays off until the player accepts it
     settings: { theme: "dark", motion: null, voice: false, speech: false, music: false, volume: 60, mentor: true, pieces: "classico", board: "azul", backdrop: "redemoinho", palette: "original", letter: "pixel", tv: false, threats: null },
     intro: null, // {at, exp}: first visit finished
-    goal: 30, // XP wanted per day
+    items: 15, // things wanted per day: 5, 15 or 30 (MC.events)
     day: null, // {d: day, ...counters when it began}: what was done today is the difference
     hits: {}, // day -> true when the daily goal was reached
     test: null, // level test: {r, games: [{b: bot, s: score}], end}
@@ -1175,6 +1175,9 @@ window.MC = window.MC || {};
     try {
       const saved = JSON.parse(localStorage.getItem(KEY));
       const p = Object.assign(structuredClone(DEFAULT), saved);
+      // the goal used to be XP: light, normal and intense stay what they were
+      if (saved && !saved.items) p.items = { 20: 5, 60: 30 }[saved.goal] || 15;
+      delete p.goal;
       // profile from before the competencies: its Biblioteca answers are evidence too
       if (saved && !saved.evid) p.evid = p.libLog.map((e) => ({ at: e.at, id: e.ex, ok: e.ok, by: "lib" })).reverse();
       p.settings = Object.assign({}, DEFAULT.settings, p.settings);
@@ -1217,6 +1220,8 @@ window.MC = window.MC || {};
       P.today();
       data.stats[statKey] = (data.stats[statKey] || 0) + (by || 1);
       if (statKey === "puzzlesSolved") { const d = dayKey(new Date()); if (data.puz.d !== d) data.puz = { d, n: P.puzzleRun() + 1 }; }
+      if (statKey === "gamesPlayed") MC.events.add("partida");
+      if (["visSolved", "think", "arena"].includes(statKey)) MC.events.add("pensar", { ok: true });
       if (statKey !== "puzzlesTried") data.days[dayKey(new Date())] = true; // opening a puzzle is not studying
       gained();
     },
@@ -1285,6 +1290,8 @@ window.MC = window.MC || {};
       return [dayKey(new Date(now)), dayKey(back)].includes(data.puz.d) ? data.puz.n : 0;
     },
     streak: (now) => P.chain(now).n,
+    // the run ends tonight: two days or more, nothing studied today and no day off kept. Returns its length, or 0
+    atRisk(now = Date.now()) { const c = P.chain(now); return c.n >= 2 && !c.off && !data.days[dayKey(new Date(now))] ? c.n : 0; },
     // The run that has just ended, if it can still be brought back: three days of study or more, up to three days missed, and
     // nothing brought back in the last 30 days. {n: its length, gap: the days missed} or null
     lost(now = Date.now()) {
@@ -1299,6 +1306,7 @@ window.MC = window.MC || {};
     lessonDone(now = Date.now()) {
       const d = dayKey(new Date(now)), n = (data.lessonDay && data.lessonDay.d === d ? data.lessonDay.n : 0) + 1, lost = n === 3 && P.lost(now);
       data.lessonDay = { d, n };
+      MC.events.add("licao");
       if (lost) lost.gap.forEach((k) => (data.mended[k] = true));
       gained();
       return lost ? P.streak(now) : 0;
@@ -1323,7 +1331,7 @@ window.MC = window.MC || {};
     // worth a backup: 200 XP not saved anywhere else, and two weeks since the last one
     unsaved(now = Date.now()) { const b = data.backup; return P.xp() - (b ? b.xp : 0) >= 200 && (!b || now - b.at >= 14 * 86400000); },
     // the diary, the name and the preferences are not progress: they survive
-    reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary, studies: data.studies, thesis: data.thesis, rep: data.rep, intro: data.intro, name: data.name, settings: data.settings, goal: data.goal }); P.save(); applyTheme(); },
+    reset() { data = Object.assign(structuredClone(DEFAULT), { diary: data.diary, studies: data.studies, thesis: data.thesis, rep: data.rep, intro: data.intro, name: data.name, settings: data.settings, items: data.items }); P.save(); applyTheme(); },
   };
 
   function applyTheme() {
@@ -1349,87 +1357,92 @@ window.MC = window.MC || {};
 })(window.MC);
 
 "use strict";
-// Spaced repetition (Leitner) + mistake-puzzle store, in localStorage.
+// Spaced repetition by half-life + mistake-puzzle store, in localStorage.
 (function (MC) {
   const SRS_KEY = "mc_srs_v1";       // ids "riv:<position>" are the lines against rivals.
-  // id -> {box:1..7, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
+  // id -> {h: half-life in days, at: last answer, due: when it enters the review, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
   const MIS_KEY = "mc_mistakes_v1";  // array of generated puzzles
-  const INTERVAL_DAYS = [0, 1, 3, 7, 16, 35, 90]; // box 1..7 -> days until due
-  const DAY = 86400000, TOP = INTERVAL_DAYS.length;
+  const DAY = 86400000, MIN = .5, NEW = 1.5; // the first right answer makes it 3 days, and it comes back the next day
+  const KEEP = .8, WAIT = Math.log2(1 / KEEP); // below this chance of remembering it is reviewed: after this part of a half-life
+  const MAX = 90 / WAIT; // never more than 90 days away
+  const OLD = [0, 1, 3, 7, 16, 35, 90]; // days of the boxes used until v1.8.0-beta.3
 
   function read(k, def) { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   const day = (at) => new Date(at).toLocaleDateString("en-CA");
-  // records older than first/miss: what can still be known from the box
-  function facts(st) {
-    if (!st) return {};
-    const first = st.first ?? (st.box === st.seen + 1 ? true : st.box === 1 && st.seen === 1 ? false : undefined);
-    return { first, miss: st.miss || (st.box === 1 ? 1 : 0), won: st.won };
+  // a record with a box becomes one with a half-life. Its date stays; what is not written is known only as far as the box tells
+  function upgrade(st) {
+    if (!st.box) return st;
+    const { box, ...rest } = st, days = OLD[Math.min(OLD.length, box) - 1], first = st.first ?? (box === st.seen + 1 ? true : box === 1 && st.seen === 1 ? false : undefined), miss = st.miss || (box === 1 ? 1 : 0);
+    if (first !== undefined) rest.first = first;
+    if (miss) rest.miss = miss;
+    return { ...rest, h: Math.max(MIN, days / WAIT), at: box === 1 ? miss : Math.max(0, st.due - days * DAY) };
   }
+  const all = () => Object.fromEntries(Object.entries(read(SRS_KEY, {})).map(([id, st]) => [id, upgrade(st)]));
+  // chance of remembering now: half after one half-life
+  const chance = (st, now = Date.now()) => 2 ** (-Math.max(0, now - st.at) / DAY / st.h);
+  // in the review of the day. `due` is kinder to a miss: it can be tried again at once in the lists of mistakes, but in the review it waits some hours
+  const ready = (st, now = Date.now()) => now - st.at >= st.h * WAIT * DAY - 1000;
   const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : id.startsWith("rep:") ? "rep" : id.startsWith("riv:") ? "rival" : "puzzle");
 
   const S = {
-    TOP,
-    intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(TOP, box)) - 1],
-    nextBox: (box, success) => (success ? Math.min(TOP, (box || 1) + 1) : 1),
-
-    all: () => read(SRS_KEY, {}),
+    MIN, MAX, EXTRA: 24, // half-life where extra practice starts
+    upgrade, chance, ready, all,
+    firm: (st) => !!st && st.h >= 4 * NEW, // right twice in a row
     // drop every record whose id starts with the prefix
-    forget(prefix) { write(SRS_KEY, Object.fromEntries(Object.entries(read(SRS_KEY, {})).filter(([id]) => !id.startsWith(prefix)))); },
-    state(id) { return read(SRS_KEY, {})[id] || null; },
+    forget(prefix) { write(SRS_KEY, Object.fromEntries(Object.entries(all()).filter(([id]) => !id.startsWith(prefix)))); },
+    state(id) { return all()[id] || null; },
 
-    // success = solved with no hint/fail; updates box + due
-    // from = box where a new id starts: extra practice that goes well comes back only much later
-    record(id, success, from = 1) {
-      const all = read(SRS_KEY, {});
-      const cur = all[id] || { box: from, due: 0, seen: 0 };
-      const box = S.nextBox(cur.box, success), now = Date.now(), old = facts(all[id]);
+    // success = solved with no hint or miss: the half-life doubles. A miss halves it, and the item can be tried again at once among the mistakes
+    // from = half-life where a new id starts: extra practice that goes well comes back only much later
+    record(id, success, from = NEW) {
+      const list = all(), old = list[id], now = Date.now(), h = Math.min(MAX, Math.max(MIN, (old ? old.h : from) * (success ? 2 : .5)));
       // right on the day of the mistake may be memory: it is recovered on another day
-      const miss = !success ? now : old.miss && day(old.miss) === day(now) ? old.miss : 0;
-      all[id] = { box, due: now + S.intervalDays(box) * DAY, seen: (cur.seen || 0) + 1, first: all[id] ? old.first : success };
-      if (miss) all[id].miss = miss;
-      if (cur.past) all[id].past = true;
-      if (old.won || (old.miss && !miss)) all[id].won = true;
-      write(SRS_KEY, all);
-      return all[id];
+      const was = (old && old.miss) || 0, miss = !success ? now : was && day(was) === day(now) ? was : 0;
+      const st = (list[id] = { h, at: now, due: success ? now + h * WAIT * DAY : now, seen: ((old && old.seen) || 0) + 1 }), first = old ? old.first : success;
+      if (first !== undefined) st.first = first;
+      if (miss) st.miss = miss === now && success ? now - 1 : miss; // missed and right in the same instant: the last answer is the right one
+      if (old && old.past) st.past = true;
+      if ((old && old.won) || (was && !miss)) st.won = true;
+      write(SRS_KEY, list);
+      MC.events.add(kindOf(id), { id, ok: success, ...(old ? { r: true } : {}) });
+      return st;
     },
 
-    // from a pool [{id,...}], return those due now, then (unless onlySeen) the never seen
+    // from a pool [{id,...}], return those due now, then the never seen. onlySeen = the review of the day, without them
     dueQueue(pool, onlySeen) {
-      const all = read(SRS_KEY, {});
-      const now = Date.now();
+      const list = all(), now = Date.now();
       const neu = [], due = [];
       pool.forEach((p) => {
-        const st = all[p.id];
+        const st = list[p.id];
         if (!st) neu.push(p);
-        else if (st.due <= now) due.push(p);
+        else if (onlySeen ? ready(st, now) : st.due <= now) due.push(p);
       });
-      due.sort((a, b) => all[a.id].due - all[b.id].due);
+      due.sort((a, b) => chance(list[a.id], now) - chance(list[b.id], now) || list[a.id].due - list[b.id].due); // the closest to forgotten first
       return onlySeen ? due : due.concat(neu);
     },
 
     // what was done of one kind ("lib", "game" or "puzzle"). known = still has its content here, so it can be reviewed
     tally(kind, known = () => true) {
       const t = { n: 0, tried: 0, ok: 0, errors: 0, due: 0, won: 0 }, now = Date.now(); // tried = first try known
-      Object.entries(read(SRS_KEY, {})).filter(([id]) => kindOf(id) === kind).forEach(([id, st]) => {
-        const f = facts(st);
+      Object.entries(all()).filter(([id]) => kindOf(id) === kind).forEach(([id, st]) => {
         t.n++;
-        if (f.first !== undefined) t.tried++;
-        if (f.first) t.ok++;
-        if (f.miss && known(id)) { t.errors++; if (st.due <= now) t.due++; }
-        else if (f.won) t.won++;
+        if (st.first !== undefined) t.tried++;
+        if (st.first) t.ok++;
+        if (st.miss && known(id)) { t.errors++; if (st.due <= now) t.due++; }
+        else if (st.won) t.won++;
       });
       return t;
     },
     // of a pool, the missed ones whose review is due, oldest first
     errors(pool, key = (p) => p.id) {
-      const all = read(SRS_KEY, {}), now = Date.now(), st = (p) => all[key(p)];
-      return pool.filter((p) => facts(st(p)).miss && st(p).due <= now).sort((a, b) => st(a).due - st(b).due);
+      const list = all(), now = Date.now(), st = (p) => list[key(p)];
+      return pool.filter((p) => st(p) && st(p).miss && st(p).due <= now).sort((a, b) => st(a).due - st(b).due);
     },
 
     // a position of long ago that was solved now: it is not offered again
-    past(id) { const all = read(SRS_KEY, {}); all[id].past = true; write(SRS_KEY, all); },
+    past(id) { const list = all(); list[id].past = true; write(SRS_KEY, list); },
 
     // mistakes
     mistakes() { return read(MIS_KEY, []); },
@@ -1458,6 +1471,52 @@ window.MC = window.MC || {};
     write(MIS_KEY, kept);
   }
   MC.srs = S;
+})(window.MC);
+
+"use strict";
+// What was done, one line for each thing, oldest first. The goal of the day and the habit figures are read from here. No screen code.
+(function (MC) {
+  const KEY = "mc_events_v1", DAY = 86400000, MAX = 3000; // shortcut: 3000 lines (about 200 KB), some two months of heavy use; the calendar keeps every day in the profile
+  const KINDS = ["lib", "puzzle", "game", "rep", "rival", "pensar", "partida", "licao"]; // the first five are the kinds of the spaced review
+  const WEIGHT = { partida: 5, licao: 0 }; // a whole game is worth five items; a lesson is already counted by its exercises
+  const REST = 30 * 60000; // half an hour without doing anything: another visit
+  const read = () => { try { const l = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  const key = (at) => new Date(at).toLocaleDateString("en-CA");
+  const shift = (day, n) => { const d = new Date(day + "T12:00"); d.setDate(d.getDate() + n); return key(d); }; // noon: away from daylight-saving edges
+
+  const E = {
+    KEY, KINDS, GOALS: [5, 15, 30],
+    all: read,
+    // {at, k: kind, id, ok, r: it had been seen before, so it was a review}
+    add(k, more = {}) {
+      if (MC.profile.wiped()) return;
+      const list = read(), last = list[list.length - 1], at = Date.now(), twin = last && at - last.at < 1000 && (k === "pensar") !== (last.k === "pensar");
+      if (twin && k === "pensar") return; // the same answer, which the spaced review has just written
+      if (twin && !["partida", "licao"].includes(k)) list.pop();
+      list.push({ at, k, ...more });
+      try { localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch (e) {} // full storage: the profile still counts
+    },
+    clear() { try { localStorage.removeItem(KEY); } catch (e) {} },
+
+    // items done today
+    today(now = Date.now()) { const d = key(now); return read().filter((e) => key(e.at) === d).reduce((t, e) => t + (WEIGHT[e.k] ?? 1), 0); },
+    // answers of reviews since a moment: {ok, n}
+    reviews(since) { const l = read().filter((e) => e.r && e.at >= since); return { ok: l.filter((e) => e.ok).length, n: l.length }; },
+
+    // Does the player come back, and remember? All of it from this device.
+    // back[1 | 7 | 30] = {ok, n}: of the study days old enough to tell, after how many there was study again within that many days
+    habit(now = Date.now()) {
+      const studied = MC.profile.get().days, today = key(now), days = Object.keys(studied).filter((d) => d <= today).sort(), list = read(), starts = [];
+      const back = Object.fromEntries([1, 7, 30].map((n) => {
+        const told = days.map((d, i) => ({ came: !!days[i + 1] && days[i + 1] <= shift(d, n), over: shift(d, n) < today })).filter((x) => x.came || x.over);
+        return [n, { ok: told.filter((x) => x.came).length, n: told.length }];
+      }));
+      list.forEach((e, i) => { if (!i || e.at - list[i - 1].at > REST) starts.push(e.at); });
+      const week = starts.filter((at) => now - at < 7 * DAY).length, before = starts.filter((at) => now - at >= 7 * DAY && now - at < 28 * DAY).length, old = list.length ? Math.min(3, Math.floor((now - list[0].at) / (7 * DAY))) : 0;
+      return { back, reviews: E.reviews(now - 30 * DAY), week, usual: old ? before / old : null }; // usual: visits a week in up to three weeks before this one
+    },
+  };
+  MC.events = E;
 })(window.MC);
 
 "use strict";
@@ -2161,7 +2220,7 @@ window.MC = window.MC || {};
     ghost() {
       const all = MC.srs.mistakes().filter((m) => m.played && m.tag && N().KIND[m.tag]), srs = MC.srs.all(), n = {};
       all.forEach((m) => (n[m.tag] = (n[m.tag] || 0) + 1));
-      const turn = (m) => { const s = srs[m.id]; return !s ? 1 : s.box === 1 ? 0 : s.box; };
+      const turn = (m) => { const s = srs[m.id]; return !s ? 1 : s.miss === s.at ? 0 : 1 + s.h; };
       return all.sort((a, b) => turn(a) - turn(b) || n[b.tag] - n[a.tag] || b.at - a.at).slice(0, ROUNDS);
     },
     // hits that decide a fight of n positions, for either side
@@ -3049,7 +3108,6 @@ window.MC = window.MC || {};
     // the challenge of the month is read from the calendar, so it never disagrees with it
     month: (date = new Date()) => ({ name: date.toLocaleDateString("pt-BR", { month: "long" }), now: inMonth()[date.toLocaleDateString("en-CA").slice(0, 7)] || 0, of: MONTH }),
     months: () => Object.values(inMonth()).filter((n) => n >= MONTH).length, // won so far
-    GOALS: { 20: "Leve", 30: "Normal", 60: "Intensa" },
     open: (look) => !look.need || look.need[1](),
     // a look once in use stays, even if a streak ends
     free: (kind, look) => H.open(look) || saved(kind) === look.id,
@@ -3070,7 +3128,7 @@ window.MC = window.MC || {};
     // called after each gain; returns what has just been reached, once a day each
     check() {
       const P = MC.profile, today = P.today(), p = P.get(), out = [];
-      if (today.xp >= p.goal && !p.hits[p.day.d]) { P.set("hits." + p.day.d, true); out.push("goal"); }
+      if (MC.events.today() >= p.items && !p.hits[p.day.d]) { P.set("hits." + p.day.d, true); out.push("goal"); }
       if (p.stats.missions === p.day.missions && H.missions().every((m) => m.now >= m.of)) { P.set("stats.missions", p.stats.missions + 1); out.push("missions"); }
       return out;
     },
@@ -5082,7 +5140,7 @@ window.MC = window.MC || {};
 // Export and import of all progress as one JSON file.
 (function (MC) {
   const $ = MC.$;
-  const KEYS = { profile: "mc_profile_v1", srs: "mc_srs_v1", mistakes: "mc_mistakes_v1" };
+  const KEYS = { profile: "mc_profile_v1", srs: "mc_srs_v1", mistakes: "mc_mistakes_v1", events: "mc_events_v1" };
 
   // A backup is an outside file: copy only known fields, with the expected types.
   const num = (v, def) => (Number.isFinite(v) && v >= 0 ? v : def || 0);
@@ -5146,7 +5204,7 @@ window.MC = window.MC || {};
         ...Object.fromEntries(["voice", "speech", "music"].map((k) => [k, obj(p.settings)[k] === true])), volume: Math.min(100, num(obj(p.settings).volume, 60)), mentor: obj(p.settings).mentor !== false, letter: obj(p.settings).letter === "leitura" ? "leitura" : "pixel", tv: obj(p.settings).tv === true, threats: typeof obj(p.settings).threats === "boolean" ? p.settings.threats : null,
         ...Object.fromEntries(Object.entries(MC.LOOKS).map(([k, list]) => [k, (list.find((x) => x.id === obj(p.settings)[k]) || list[0]).id])) },
       intro: p.intro && Number.isFinite(p.intro.at) ? { at: p.intro.at, exp: Object.keys(MC.coach.START).includes(p.intro.exp) ? p.intro.exp : "basico" } : null,
-      goal: [20, 30, 60].includes(p.goal) ? p.goal : 30,
+      items: MC.events.GOALS.includes(p.items) ? p.items : { 20: 5, 60: 30 }[p.goal] || 15, // backups from before counted XP
       day: p.day && /^\d{4}-\d\d-\d\d$/.test(p.day.d) ? { d: p.day.d, ...Object.fromEntries(["xp", "puzzles", "study", "games", "drills", "missions"].map((k) => [k, num(p.day[k])])) } : null,
       hits: mapObj(p.hits, (k, v) => v === true && /^\d{4}-\d\d-\d\d$/.test(k), () => true),
       test: p.test && Number.isFinite(p.test.r) ? { r: Math.min(1700, Math.max(50, p.test.r)), end: num(p.test.end),
@@ -5206,8 +5264,11 @@ window.MC = window.MC || {};
       habits: mapObj(p.habits, (k, v) => /^[a-z-]+$/.test(k) && Array.isArray(v), (v) => v.slice(0, 10).map((x) => ([0, 1, 2].includes(x) ? x : null))),
     };
   }
-  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(MC.srs.TOP, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen),
-    ...(typeof v.first === "boolean" ? { first: v.first } : {}), ...(num(v.miss) > 0 ? { miss: v.miss } : {}), ...(v.won === true ? { won: true } : {}), ...(v.past === true ? { past: true } : {}) }));
+  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (x) => cleanItem(MC.srs.upgrade({ ...x, ...(x.box === undefined ? {} : { box: Math.max(1, Math.round(num(x.box, 1))) }) })));
+  const cleanItem = (v) => ({ h: Math.min(MC.srs.MAX, Math.max(MC.srs.MIN, num(v.h, 1))), at: num(v.at), due: v.due, seen: num(v.seen),
+    ...(typeof v.first === "boolean" ? { first: v.first } : {}), ...(num(v.miss) > 0 ? { miss: v.miss } : {}), ...(v.won === true ? { won: true } : {}), ...(v.past === true ? { past: true } : {}) });
+  const cleanEvents = (l) => arr(l).filter((e) => e && Number.isFinite(e.at) && MC.events.KINDS.includes(e.k)).slice(-3000)
+    .map((e) => ({ at: e.at, k: e.k, ...(typeof e.id === "string" ? { id: str(e.id, 120) } : {}), ...(typeof e.ok === "boolean" ? { ok: e.ok } : {}), ...(e.r === true ? { r: true } : {}) }));
   const cleanMistakes = (list) => arr(list)
     .filter((m) => m && typeof m.id === "string" && typeof m.fen === "string" && new Chess().load(m.fen) &&
       arr(m.solution).length && m.solution.every((u) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)))
@@ -5220,11 +5281,11 @@ window.MC = window.MC || {};
   const cleanLook = (l) => (!l || !Number.isFinite(l.at) ? null : { at: l.at, ids: arr(l.ids).filter(Number.isFinite).slice(0, MC.reviewPlan.WINDOW), acc: Math.min(100, num(l.acc)), bad: num(l.bad), tags: mapObj(l.tags, (k, v) => Object.hasOwn(MC.notes.KIND, k) && num(v) > 0, (v) => v) });
   const okLine = (l) => l && typeof l.rival === "string" && typeof l.name === "string" && ["w", "b"].includes(l.color) && typeof l.moves === "string" && l.moves.length <= 300 && ((g) => l.moves.split(" ").every((m) => g.move(m)))(new Chess());
 
-  // text -> {profile, srs, mistakes}; throws if it is not a MagnumChess backup
+  // text -> {profile, srs, mistakes, events}; throws if it is not a MagnumChess backup
   MC.parseBackup = function (text) {
     const b = JSON.parse(text.replace(/^\uFEFF/, ""));
     if (!b || b.app !== "magnumchess" || !b.profile) throw new Error("not a backup");
-    return { profile: cleanProfile(obj(b.profile)), srs: cleanSrs(b.srs), mistakes: cleanMistakes(b.mistakes) };
+    return { profile: cleanProfile(obj(b.profile)), srs: cleanSrs(b.srs), mistakes: cleanMistakes(b.mistakes), events: cleanEvents(b.events) };
   };
 
   MC.makeBackup = function () {
@@ -5535,16 +5596,16 @@ window.MC = window.MC || {};
         MC.profile.evidence({ id: x.id, ok, by: "puz", d: MC.ratingLevel(x.puzzle.rating), t: x.puzzle.themes });
         return { counted: true };
       }
-      if (x.step) { MC.profile.evidence({ id: x.id, ok, by: "lib" }); return { counted: true }; } // not in the spaced review: a step alone makes no sense
+      if (x.step) { MC.events.add("lib", { id: x.id, ok }); MC.profile.evidence({ id: x.id, ok, by: "lib" }); return { counted: true }; } // not in the spaced review: a step alone makes no sense
       const counted = L.counts(x);
-      if (counted) { MC.srs.record(sid(x), ok, x.extra ? 4 : 1); MC.profile.study(x.concept.id, x.id, ok, ms); }
+      if (counted) { MC.srs.record(sid(x), ok, x.extra ? MC.srs.EXTRA : undefined); MC.profile.study(x.concept.id, x.id, ok, ms); }
       MC.profile.evidence({ id: x.id, ok, by: "lib" });
       return { counted, days: Math.max(0, Math.ceil((MC.srs.state(sid(x)).due - Date.now()) / DAY)) };
     },
 
     // "novo", "estudando", "rever" (something is due) or "dominado" (every exercise right twice, on different days)
     state(c, srs = MC.srs.all()) {
-      const own = c.exercises.filter(hands), all = [...c.exercises, ...c.extra], got = (list) => list.every((x) => (srs[sid(x)] || {}).box >= 3);
+      const own = c.exercises.filter(hands), all = [...c.exercises, ...c.extra], got = (list) => list.every((x) => MC.srs.firm(srs[sid(x)]));
       if (!all.some((x) => srs[sid(x)])) return "novo";
       if (all.some((x) => hands(x) && srs[sid(x)] && srs[sid(x)].due <= Date.now())) return "rever";
       // a topic mastered when it still asked questions with options stays mastered
@@ -5556,6 +5617,8 @@ window.MC = window.MC || {};
     answer: (x) => (x.kind === "move" ? x.accept.join(" ou ") : x.kind === "square" ? x.squares.join(", ") : x.kind === "choice" ? x.options[x.right] : x.line.join(" ")),
     // missed and not recovered yet, ready to be tried again
     errors: () => MC.srs.errors(L.exercises, sid),
+    // of those, what belongs to the review of the day
+    review() { const srs = MC.srs.all(); return L.due().filter((x) => hands(x) && MC.srs.ready(srs[sid(x)])); },
     due() { const srs = MC.srs.all(); return L.exercises.filter((x) => srs[sid(x)] && srs[sid(x)].due <= Date.now()); },
 
     // what to study now: reviews first, then the easiest new concept whose prerequisites were started
@@ -6171,6 +6234,14 @@ window.MC = window.MC || {};
       return s.concepts.some((c) => MC.library.state(c, srs) === "novo") ? 0 : 1 + (n > of / 2) + (n === of && !d.some((x) => x.open));
     },
     waits,
+    // A course opens by mastery: the one before it passed in the exam, or with every topic begun and OPEN of the answers right.
+    // What was already begun never closes, and the exam of a closed course is the way in for those who know it
+    OPEN: .7,
+    rate(course) { const lib = MC.profile.get().library, all = course.concepts.map((c) => lib[c.id]).filter(Boolean), n = all.reduce((t, x) => t + x.n, 0); return n ? all.reduce((t, x) => t + x.ok, 0) / n : 0; },
+    unlocked(course, srs = MC.srs.all()) {
+      const prev = K.list[K.list.indexOf(course) - 1];
+      return !prev || K.passed(course) || K.passed(prev) || K.started(course, srs) > 0 || (K.started(prev, srs) === prev.concepts.length && K.rate(prev) >= K.OPEN);
+    },
     started(course, srs = MC.srs.all()) { return course.concepts.filter((c) => MC.library.state(c, srs) !== "novo").length; },
 
     // first course without a passed exam: its next new topic, or the exam when none is left. null = every exam passed

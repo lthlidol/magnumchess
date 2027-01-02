@@ -112,11 +112,11 @@
 
   <!-- ============ CHEGADA ============ -->
   <section class="section doc" id="tab-chegada">
-    <header class="intro"><h1>Magno, seu professor</h1><p id="in-step"></p></header>
+    <header class="intro"><h1>Magno, seu professor</h1><p>Uma pergunta, e o primeiro lance é seu.</p></header>
     <div class="panel"><div class="block">
       <div class="big" id="in-teacher"></div>
-      <div id="in-namebox" hidden><form class="row" id="in-form"><div class="field"><label for="in-name">Nome ou apelido</label><input id="in-name" autocomplete="nickname" maxlength="30"></div><button class="primary">Continuar</button></form></div>
     </div></div>
+    <label class="chk"><input type="checkbox" id="in-sound"> Com som e música</label>
     <button class="chip" id="in-skip">Pular e ir para o Início</button>
   </section>
 
@@ -125,8 +125,9 @@
     <header class="intro">
       <h1>Hoje é jogo ou estudo?</h1>
       <div class="doors">
-        <button class="primary" id="hm-play"><svg class="icon" aria-hidden="true"><use href="#i-pawn"/></svg><span>Jogar<small id="hm-playnote">Uma partida, sem interrupções</small></span></button>
+        <button class="primary" id="hm-review" hidden><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span>Revisão de hoje<small id="hm-reviewnote"></small></span></button>
         <button class="primary" id="hm-go" disabled><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Estudar<small id="hm-gonote">Carregando…</small></span></button>
+        <button id="hm-play"><svg class="icon" aria-hidden="true"><use href="#i-pawn"/></svg><span>Jogar<small id="hm-playnote">Uma partida, sem interrupções</small></span></button>
       </div>
       <div class="talk"></div>
     </header>
@@ -823,6 +824,11 @@
         <p class="note" id="pf-run"></p>
       </div>
       <div class="block">
+        <h2>Hábito e memória</h2>
+        <dl class="figures" id="pf-habit"></dl>
+        <p class="note" id="pf-habitn"></p>
+      </div>
+      <div class="block">
         <h2>Números</h2>
         <dl class="figures" id="pf-stats"></dl>
         <div class="library" id="pf-first"></div>
@@ -863,7 +869,7 @@
       <div class="block">
         <h2>Preferências</h2>
         <div class="field"><label for="pf-name">Nome</label><input id="pf-name" autocomplete="nickname"></div>
-        <div class="field"><label for="pf-goal">Meta por dia</label><select id="pf-goal"><option value="20">Leve, 20 XP</option><option value="30">Normal, 30 XP</option><option value="60">Intensa, 60 XP</option></select></div>
+        <div class="field"><label for="pf-goal">Meta por dia</label><select id="pf-goal"><option value="5">Leve, 5 itens</option><option value="15">Normal, 15 itens</option><option value="30">Intensa, 30 itens</option></select></div>
         <label class="chk"><input type="checkbox" id="pf-theme"> Tema claro</label>
         <label class="chk"><input type="checkbox" id="pf-letter"> Letra de pontos</label>
         <label class="chk"><input type="checkbox" id="pf-tv"> TV antiga: linhas de tela sobre os tabuleiros</label>

@@ -73,7 +73,8 @@ js/
     progress/          o que o jogador já fez
       profile.js       perfil e estatísticas (localStorage)
       skills.js        competências: evidências, nota e recomendação
-      srs.js           repetição espaçada
+      srs.js           repetição espaçada, por meia-vida
+      events.js        o que foi feito, uma linha por vez: meta do dia, visitas e retorno
       backup.js        exportar e restaurar
   screens/             telas, nas mesmas áreas do menu
     home/              Início, tela de título (title.js) e primeira visita
@@ -129,6 +130,7 @@ Cada teste também roda sozinho. `academia.js` confere as aulas (posições, lan
 ```
 node test/academia.js        # mais rápido em três terminais: 0 3, 1 3 e 2 3
 node test/progresso.js
+node test/habito.js           # eventos, meta, retorno e abertura por domínio
 node test/licao.js
 node test/cenas.js            # quando cada cena do Magno aparece
 node test/guiada.js           # onde a Revisão guiada para
@@ -147,7 +149,7 @@ node test/professor.js       # com "motor 0" a "motor 3", os adversários jogam 
 node tools/minipartidas.js   # o Stockfish joga dos dois lados e precisa cumprir a meta de cada minipartida
 ```
 
-`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, se todos os arquivos do site estão na lista offline de `sw.js` e se cada dica do Magno tem a sua gravação.
+`progresso.js` executa a solução de cada puzzle e confere as regras de Elo, notas das competências, diagnóstico, metas, sequência de dias, visualização e backup, se todos os arquivos do site estão na lista offline de `sw.js` e se cada dica do Magno tem a sua gravação. `habito.js` confere os eventos, a meta do dia, as contas de retorno, a sequência em risco e a abertura das disciplinas por domínio.
 
 O ESLint (`no-undef`) acusa qualquer nome usado sem existir. Ele serve só para conferir: o site continua sem pacotes. Antes da primeira conferência, rode `npm ci --ignore-scripts`. Uma função nova do navegador entra na lista de `eslint.config.js`.
 

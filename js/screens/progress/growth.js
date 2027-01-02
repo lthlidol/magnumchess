@@ -54,8 +54,8 @@
     };
     $("pf-mentor").checked = MC.profile.get().settings.mentor;
     $("pf-mentor").onchange = () => { MC.profile.set("settings.mentor", $("pf-mentor").checked); MC.magno.apply(); };
-    $("pf-goal").value = MC.profile.get().goal;
-    $("pf-goal").onchange = () => MC.profile.set("goal", +$("pf-goal").value);
+    $("pf-goal").value = MC.profile.get().items;
+    $("pf-goal").onchange = () => MC.profile.set("items", +$("pf-goal").value);
   }
 
   // pieces, boards and backdrops; what is locked says how to earn it
@@ -72,6 +72,16 @@
       }));
     }
     $("pf-sample").replaceChildren(..."kqrbnp".split("").flatMap((t, i) => ["w", "b"].map((c, j) => { const d = el("div", "sq " + ((i + j) % 2 ? "d" : "l")); d.append(MC.piece(t, c)); return d; })));
+  }
+
+  // does the player come back, and remember? Only what there is already enough to tell
+  function renderHabit() {
+    const { back, reviews, week, usual } = MC.events.habit(), pct = (x) => `${Math.round((100 * x.ok) / x.n)}%`, rows = [
+      ["Voltou no dia seguinte", back[1]], ["Voltou em até 7 dias", back[7]], ["Voltou em até 30 dias", back[30]], ["Acertos nas revisões, em 30 dias", reviews],
+    ].filter(([, x]) => x.n).map(([k, x]) => [k, `${pct(x)} (${x.ok} de ${x.n})`]);
+    if (week) rows.push(["Visitas em 7 dias", `${week}${usual === null ? "" : `, antes ${usual.toFixed(1).replace(".", ",")} por semana`}`]);
+    $("pf-habit").replaceChildren(...rows.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
+    $("pf-habitn").textContent = rows.length ? "Conta depois de cada dia de estudo. A sequência mostra hábito; o que importa é voltar e lembrar. Estes números ficam só neste aparelho." : "Estude em dois dias diferentes para começar a medir.";
   }
 
   // done, right at the first try and mistakes, for each kind of exercise
@@ -119,6 +129,7 @@
       if (!MC.keepCopy()) { $("pf-status").textContent = "Nada mudou: não há espaço para a cópia que permite desfazer. Baixe um backup e use \"Apagar todos os meus dados\"."; return; }
       MC.profile.reset();
       MC.srs.forget("");
+      MC.events.clear();
       MC.keep.drop("play");
       MC.keep.drop("exam");
       MC.motion.apply(MC.profile.get().settings.motion);
@@ -203,6 +214,7 @@
     $("pf-stats").replaceChildren(...rows.map(([k, v, of = ""]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v + of)); return d; }));
     $("pf-first").replaceChildren(...(rows.length ? [] : [el("p", "", "Tudo começa com um. Escolha o seu:"), invite("Fazer a primeira aula", () => MC.goTo("aulas")), invite("Resolver o primeiro puzzle", () => MC.goTo("puzzles")), invite("Jogar a primeira partida", () => MC.goTo("treino"))]));
 
+    renderHabit();
     renderTally();
 
     const themes = $("pf-themes");

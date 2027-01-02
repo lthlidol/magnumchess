@@ -166,12 +166,21 @@
     })), 300);
   };
   // the HUD: run of days and XP, in sight on every screen with a header and in the game
+  let hud = null; // what it showed last
   MC.hud = function () {
-    const days = MC.profile.streak(), xp = MC.profile.xp();
+    const days = MC.profile.streak(), xp = MC.profile.xp(), risk = MC.profile.atRisk() > 0, was = hud;
+    hud = { days, xp };
     document.querySelectorAll(".score").forEach((a) => {
       a.querySelector("[data-run]").textContent = days;
       a.querySelector("[data-xp]").textContent = xp > 9999 ? Math.floor(xp / 1000) + "k" : xp;
-      a.setAttribute("aria-label", `Sequência de ${days} ${days === 1 ? "dia" : "dias"}, ${xp} XP. Ver o progresso`);
+      a.classList.toggle("risk", risk); // the run ends tonight
+      a.setAttribute("aria-label", `Sequência de ${days} ${days === 1 ? "dia" : "dias"}${risk ? ", termina hoje sem estudo" : ""}, ${xp} XP. Ver o progresso`);
+      for (const [cls, up] of [["lit", was && days > was.days], ["up", was && xp > was.xp]]) {
+        if (!up) continue;
+        a.classList.remove(cls);
+        void a.offsetWidth; // restart the animation
+        a.classList.add(cls);
+      }
     });
   };
   MC.profile.onGain = () => { MC.hud(); MC.unlocks(); gains(); };

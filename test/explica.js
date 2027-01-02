@@ -3,7 +3,7 @@ const assert = require("assert");
 const { Chess } = require("../vendor/chess/chess.js");
 const store = {};
 Object.assign(global, { Chess, window: { MC: {} }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v), removeItem() {} }, document: { getElementById: () => null, addEventListener() {}, documentElement: { setAttribute() {} } } });
-for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/content/drills", "study/content/lessons", "study/content/narrate", "study/content/library", "study/content/explain"]) require("../js/" + f + ".js");
+for (const f of ["core/util", "study/progress/profile", "study/progress/srs", "study/progress/events", "study/coach/coach", "study/content/drills", "study/content/lessons", "study/content/narrate", "study/content/library", "study/content/explain"]) require("../js/" + f + ".js");
 const { MC } = window, L = MC.library, X = MC.explain, data = (f) => require("../data/library/" + f), index = data("index.json"), set = require("../data/puzzles/puzzles-offline.json");
 L.fill(index, index.modules.map((m) => data(m.file)), data("pratica.json"), data("integrados.json"), data("treino.json"), data("fixacao.json"));
 let seed = 11;

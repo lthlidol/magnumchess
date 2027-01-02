@@ -13,17 +13,19 @@ const FEN = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", 
 // a mistake kept with the short id of the older versions, already reviewed
 store.mc_mistakes_v1 = JSON.stringify([{ id: "mis_r1bqkbnrpppp1ppp_4", fen: FEN, solution: ["f1b5"] }, { id: "mis_r1bqkbnrpppp1ppp_4", fen: other, solution: ["e1g1"] }]);
 store.mc_srs_v1 = JSON.stringify({ mis_r1bqkbnrpppp1ppp_4: { box: 2, due: 5, seen: 1 }, abc: { box: 1, due: 1, seen: 1 } });
-for (const f of ["core/util", "core/engine", "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower-book", "study/coach/tower", "study/coach/golpes", "study/coach/arena", "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/content/lessons", "study/progress/backup"]) require("../js/" + f + ".js");
+for (const f of ["core/util", "core/engine", "study/progress/profile", "study/progress/srs", "study/progress/events", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower-book", "study/coach/tower", "study/coach/golpes", "study/coach/arena", "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/content/lessons", "study/progress/backup"]) require("../js/" + f + ".js");
 const { MC } = window, P = MC.profile, S = MC.srs;
 
 // mistakes: one record for each position, and the old ones are moved to the new id
 assert.equal(new Set(S.mistakes().map((m) => m.id)).size, 2);
-assert.deepEqual(S.mistakes().map((m) => S.state(m.id).box), [2, 2]);
+assert.deepEqual(S.mistakes().map((m) => Math.round(S.state(m.id).h)), [3, 3]);
+const stay = S.state(S.mistakes()[1].id).due;
+assert.equal(stay, 5, "quem já usava o site mantém a data da revisão");
 assert.deepEqual(Object.keys(S.all()).sort()[0], "abc");
 assert.equal(S.state("mis_r1bqkbnrpppp1ppp_4"), null);
 const [a, b] = S.mistakes();
 S.record(a.id, true);
-assert.equal(S.state(b.id).box, 2, "rever um erro não mexe no outro");
+assert.equal(Math.round(S.state(b.id).h), 3, "rever um erro não mexe no outro");
 assert.notEqual(S.addGameMistake(FEN.replace(" w ", " b "), "d7d6").id, a.id);
 
 // a position already overcome stays overcome after another review

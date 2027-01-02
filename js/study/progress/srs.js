@@ -1,85 +1,90 @@
 "use strict";
-// Spaced repetition (Leitner) + mistake-puzzle store, in localStorage.
+// Spaced repetition by half-life + mistake-puzzle store, in localStorage.
 (function (MC) {
   const SRS_KEY = "mc_srs_v1";       // ids "riv:<position>" are the lines against rivals.
-  // id -> {box:1..7, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
+  // id -> {h: half-life in days, at: last answer, due: when it enters the review, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
   const MIS_KEY = "mc_mistakes_v1";  // array of generated puzzles
-  const INTERVAL_DAYS = [0, 1, 3, 7, 16, 35, 90]; // box 1..7 -> days until due
-  const DAY = 86400000, TOP = INTERVAL_DAYS.length;
+  const DAY = 86400000, MIN = .5, NEW = 1.5; // the first right answer makes it 3 days, and it comes back the next day
+  const KEEP = .8, WAIT = Math.log2(1 / KEEP); // below this chance of remembering it is reviewed: after this part of a half-life
+  const MAX = 90 / WAIT; // never more than 90 days away
+  const OLD = [0, 1, 3, 7, 16, 35, 90]; // days of the boxes used until v1.8.0-beta.3
 
   function read(k, def) { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
   const day = (at) => new Date(at).toLocaleDateString("en-CA");
-  // records older than first/miss: what can still be known from the box
-  function facts(st) {
-    if (!st) return {};
-    const first = st.first ?? (st.box === st.seen + 1 ? true : st.box === 1 && st.seen === 1 ? false : undefined);
-    return { first, miss: st.miss || (st.box === 1 ? 1 : 0), won: st.won };
+  // a record with a box becomes one with a half-life. Its date stays; what is not written is known only as far as the box tells
+  function upgrade(st) {
+    if (!st.box) return st;
+    const { box, ...rest } = st, days = OLD[Math.min(OLD.length, box) - 1], first = st.first ?? (box === st.seen + 1 ? true : box === 1 && st.seen === 1 ? false : undefined), miss = st.miss || (box === 1 ? 1 : 0);
+    if (first !== undefined) rest.first = first;
+    if (miss) rest.miss = miss;
+    return { ...rest, h: Math.max(MIN, days / WAIT), at: box === 1 ? miss : Math.max(0, st.due - days * DAY) };
   }
+  const all = () => Object.fromEntries(Object.entries(read(SRS_KEY, {})).map(([id, st]) => [id, upgrade(st)]));
+  // chance of remembering now: half after one half-life
+  const chance = (st, now = Date.now()) => 2 ** (-Math.max(0, now - st.at) / DAY / st.h);
+  // in the review of the day. `due` is kinder to a miss: it can be tried again at once in the lists of mistakes, but in the review it waits some hours
+  const ready = (st, now = Date.now()) => now - st.at >= st.h * WAIT * DAY - 1000;
   const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : id.startsWith("rep:") ? "rep" : id.startsWith("riv:") ? "rival" : "puzzle");
 
   const S = {
-    TOP,
-    intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(TOP, box)) - 1],
-    nextBox: (box, success) => (success ? Math.min(TOP, (box || 1) + 1) : 1),
-
-    all: () => read(SRS_KEY, {}),
+    MIN, MAX, EXTRA: 24, // half-life where extra practice starts
+    upgrade, chance, ready, all,
+    firm: (st) => !!st && st.h >= 4 * NEW, // right twice in a row
     // drop every record whose id starts with the prefix
-    forget(prefix) { write(SRS_KEY, Object.fromEntries(Object.entries(read(SRS_KEY, {})).filter(([id]) => !id.startsWith(prefix)))); },
-    state(id) { return read(SRS_KEY, {})[id] || null; },
+    forget(prefix) { write(SRS_KEY, Object.fromEntries(Object.entries(all()).filter(([id]) => !id.startsWith(prefix)))); },
+    state(id) { return all()[id] || null; },
 
-    // success = solved with no hint/fail; updates box + due
-    // from = box where a new id starts: extra practice that goes well comes back only much later
-    record(id, success, from = 1) {
-      const all = read(SRS_KEY, {});
-      const cur = all[id] || { box: from, due: 0, seen: 0 };
-      const box = S.nextBox(cur.box, success), now = Date.now(), old = facts(all[id]);
+    // success = solved with no hint or miss: the half-life doubles. A miss halves it, and the item can be tried again at once among the mistakes
+    // from = half-life where a new id starts: extra practice that goes well comes back only much later
+    record(id, success, from = NEW) {
+      const list = all(), old = list[id], now = Date.now(), h = Math.min(MAX, Math.max(MIN, (old ? old.h : from) * (success ? 2 : .5)));
       // right on the day of the mistake may be memory: it is recovered on another day
-      const miss = !success ? now : old.miss && day(old.miss) === day(now) ? old.miss : 0;
-      all[id] = { box, due: now + S.intervalDays(box) * DAY, seen: (cur.seen || 0) + 1, first: all[id] ? old.first : success };
-      if (miss) all[id].miss = miss;
-      if (cur.past) all[id].past = true;
-      if (old.won || (old.miss && !miss)) all[id].won = true;
-      write(SRS_KEY, all);
-      return all[id];
+      const was = (old && old.miss) || 0, miss = !success ? now : was && day(was) === day(now) ? was : 0;
+      const st = (list[id] = { h, at: now, due: success ? now + h * WAIT * DAY : now, seen: ((old && old.seen) || 0) + 1 }), first = old ? old.first : success;
+      if (first !== undefined) st.first = first;
+      if (miss) st.miss = miss === now && success ? now - 1 : miss; // missed and right in the same instant: the last answer is the right one
+      if (old && old.past) st.past = true;
+      if ((old && old.won) || (was && !miss)) st.won = true;
+      write(SRS_KEY, list);
+      MC.events.add(kindOf(id), { id, ok: success, ...(old ? { r: true } : {}) });
+      return st;
     },
 
-    // from a pool [{id,...}], return those due now, then (unless onlySeen) the never seen
+    // from a pool [{id,...}], return those due now, then the never seen. onlySeen = the review of the day, without them
     dueQueue(pool, onlySeen) {
-      const all = read(SRS_KEY, {});
-      const now = Date.now();
+      const list = all(), now = Date.now();
       const neu = [], due = [];
       pool.forEach((p) => {
-        const st = all[p.id];
+        const st = list[p.id];
         if (!st) neu.push(p);
-        else if (st.due <= now) due.push(p);
+        else if (onlySeen ? ready(st, now) : st.due <= now) due.push(p);
       });
-      due.sort((a, b) => all[a.id].due - all[b.id].due);
+      due.sort((a, b) => chance(list[a.id], now) - chance(list[b.id], now) || list[a.id].due - list[b.id].due); // the closest to forgotten first
       return onlySeen ? due : due.concat(neu);
     },
 
     // what was done of one kind ("lib", "game" or "puzzle"). known = still has its content here, so it can be reviewed
     tally(kind, known = () => true) {
       const t = { n: 0, tried: 0, ok: 0, errors: 0, due: 0, won: 0 }, now = Date.now(); // tried = first try known
-      Object.entries(read(SRS_KEY, {})).filter(([id]) => kindOf(id) === kind).forEach(([id, st]) => {
-        const f = facts(st);
+      Object.entries(all()).filter(([id]) => kindOf(id) === kind).forEach(([id, st]) => {
         t.n++;
-        if (f.first !== undefined) t.tried++;
-        if (f.first) t.ok++;
-        if (f.miss && known(id)) { t.errors++; if (st.due <= now) t.due++; }
-        else if (f.won) t.won++;
+        if (st.first !== undefined) t.tried++;
+        if (st.first) t.ok++;
+        if (st.miss && known(id)) { t.errors++; if (st.due <= now) t.due++; }
+        else if (st.won) t.won++;
       });
       return t;
     },
     // of a pool, the missed ones whose review is due, oldest first
     errors(pool, key = (p) => p.id) {
-      const all = read(SRS_KEY, {}), now = Date.now(), st = (p) => all[key(p)];
-      return pool.filter((p) => facts(st(p)).miss && st(p).due <= now).sort((a, b) => st(a).due - st(b).due);
+      const list = all(), now = Date.now(), st = (p) => list[key(p)];
+      return pool.filter((p) => st(p) && st(p).miss && st(p).due <= now).sort((a, b) => st(a).due - st(b).due);
     },
 
     // a position of long ago that was solved now: it is not offered again
-    past(id) { const all = read(SRS_KEY, {}); all[id].past = true; write(SRS_KEY, all); },
+    past(id) { const list = all(); list[id].past = true; write(SRS_KEY, list); },
 
     // mistakes
     mistakes() { return read(MIS_KEY, []); },

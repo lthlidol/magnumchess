@@ -74,6 +74,9 @@ output { align-self: center; min-width: 2ch; font-weight: 700; }
 .score b:first-of-type { margin-right: var(--s1); }
 .score .icon { color: var(--accent); }
 .score .icon:first-child { color: var(--warning); }
+.score.risk .icon:first-child { color: var(--text-2); }
+.score.risk { position: relative; }
+.score.risk::before { content: "!"; position: absolute; left: var(--s2); top: calc(50% - 8px); z-index: 1; width: 24px; font: 700 16px/1 var(--font-display); text-align: center; color: var(--warning); } /* the run ends tonight: a sign, and not only a colour */
 .score:focus-visible { outline-offset: -4px; }
 .focus-top .score { margin-left: auto; }
 .tools .icon-btn { width: 48px; height: 48px; } /* as tall as the search beside them */
@@ -1192,3 +1195,5 @@ html[data-theme] .tally > .count.fire :is(b, span) { color: var(--mg-scarf); }
 /* yellow does not read on white: the same signs in the ink of the light theme */
 html[data-theme="light"] .score .icon { color: var(--ferrugem); }
 html[data-theme="light"] :is(.subtab-ind, .menu button)::before { background: var(--primary); }
+/* 44 px at least for the finger */
+@media (pointer: coarse), (max-width: 600px) { .chip, #gs-q { min-height: 44px; } }
