@@ -232,59 +232,83 @@
 })(window.MC);
 
 "use strict";
-// Chegada: Magno meets the player. Every question can be skipped and changed later in Perfil.
+// Chegada: one question, and then the first puzzle. Name, goal and sound wait in Configurações; measuring the strength is an offer for later.
 (function (MC) {
-  const $ = MC.$, A = {};
-  const tell = (text, mood, actions) => MC.magno.say($("in-teacher"), text, { mood, actions });
-  const set = (k, v) => MC.profile.set(k, v);
-  function step(n) { $("in-step").textContent = n ? `Pergunta ${n} de 4` : ""; $("in-namebox").hidden = n !== 1; }
+  const $ = MC.$;
+  const FIRST = { basico: ["mateIn1", 400], casual: ["mateIn1", 900], serio: ["mateIn2", 1300] }; // theme and difficulty of the first puzzle
+  const meet = (exp) => MC.profile.set("intro", { at: Date.now(), exp });
 
-  function hello() {
-    step(0);
-    tell("Bem-vindo. Eu sou o Magno. Já fui torre de muita partida; hoje eu ensino. Posso falar com você em voz alta, com um jazz baixinho durante as partidas?", "calmo",
-      [["Pode, com som", () => { sound(true); name(); }, "primary"], ["Prefiro silêncio", () => { sound(false); name(); }]]);
-  }
-  function sound(on) { set("settings.voice", on); set("settings.music", on); MC.sound.apply(); }
-  function name() {
-    step(1);
-    $("in-name").value = MC.profile.get().name || "";
-    tell("Como devo chamar você?", "calmo");
-    $("in-name").focus();
-  }
-  function experience() {
-    const n = $("in-name").value.trim();
-    set("name", n);
-    step(2);
-    const pick = (exp) => () => { A.exp = exp; goal(); };
-    tell(`${n ? n + ". Bom nome para uma súmula." : "Sem nome, então. Mistério também é estratégia."} Quanto xadrez você já jogou?`, "feliz",
-      [["Nunca joguei", pick("nunca")], ["Sei mover as peças", pick("basico")], ["Jogo de vez em quando", pick("casual")], ["Jogo sempre, estudo", pick("serio")]]);
-  }
-  function goal() {
-    step(3);
-    const pick = (g) => () => { set("goal", g); test(); };
-    tell("Pouco todo dia vale mais que muito no domingo. Quanto por dia?", "calmo",
-      [["Leve, 5 minutos", pick(20)], ["Normal, 10 minutos", pick(30)], ["Intensa, 20 minutos", pick(60)]]);
-  }
-  function test() {
-    set("intro", { at: Date.now(), exp: A.exp });
-    step(4);
-    // someone who does not know the rules has nothing to measure yet
-    if (A.exp === "nunca") {
-      return tell("Então temos sorte: nenhum vício para corrigir. Primeiro as regras. Quando você souber mover todas as peças, eu proponho cinco partidas contra a máquina para medir a sua força.", "feliz",
-        [["Começar pelas regras", () => MC.goTo("curso"), "primary"], ["Ver o site", () => MC.goTo("inicio")]]);
+  async function begin(exp) {
+    meet(exp);
+    // someone who does not know the rules begins by them, on the board too
+    if (exp === "nunca") {
+      try { await MC.library.load(); } catch (e) { MC.goTo("curso"); return; }
+      return MC.nextStep().go();
     }
-    tell(`Tenho um desafio: cinco partidas curtas, e eu estimo o seu Elo. ${A.exp === "serio" ? "Quem estuda costuma achar que já sabe o resultado. Quase sempre erra." : "A maioria deixa para depois. Curioso: são os mesmos que me perguntam por que não melhoram."} Dá para parar entre uma e outra. Aceita?`, "pensa",
-      [["Aceito o desafio", MC.startTest, "primary"], ["Agora não", later]]);
+    const [theme, r] = FIRST[exp], all = await MC.puzzlesReady, p = all.filter((x) => x.themes.includes(theme)).sort((a, b) => Math.abs(a.rating - r) - Math.abs(b.rating - r))[0];
+    if (!p) return MC.goTo("inicio"); // no internet on the first visit: the home says what failed
+    MC.trainList([{ ...p, meta: "Seu primeiro puzzle aqui.", first: true }]);
   }
-  function later() {
-    tell("Tudo bem. O desafio fica no Início, sem prazo. Começamos pelo curso, do seu ponto.", "calmo", [["Ir para o Início", () => MC.goTo("inicio"), "primary"]]);
-  }
+  // after the first puzzle, whatever the result
+  MC.firstDone = function (ok) {
+    MC.magno.tell(`${ok ? "Mate. Bom começo." : "Agora você já viu a ideia, e ela volta na revisão para conferir."} Guardei o seu lugar: nada de cadastro.`, { mood: "feliz", stay: true,
+      actions: [["Ir para o Início", () => MC.goTo("inicio")], ["Medir a minha força", MC.startTest]] });
+  };
 
   MC.initWelcome = function () {
-    $("in-form").onsubmit = (e) => { e.preventDefault(); experience(); };
-    $("in-skip").onclick = () => { if (!MC.profile.get().intro) set("intro", { at: Date.now(), exp: "basico" }); MC.goTo("inicio"); };
-    hello();
+    MC.puzzlesReady; // on its way while the player reads
+    $("in-sound").checked = MC.profile.get().settings.voice;
+    $("in-sound").onchange = () => { for (const k of ["voice", "music"]) MC.profile.set("settings." + k, $("in-sound").checked); MC.sound.apply(); };
+    $("in-skip").onclick = () => { if (!MC.profile.get().intro) meet("basico"); MC.goTo("inicio"); };
+    MC.magno.say($("in-teacher"), "Eu sou o Magno. Já fui torre de muita partida; hoje eu ensino. Quanto xadrez você já jogou?", { mood: "calmo",
+      actions: [["Nunca joguei", "nunca"], ["Sei mover as peças", "basico"], ["Jogo de vez em quando", "casual"], ["Jogo sempre, estudo", "serio"]].map(([text, exp]) => [text, () => begin(exp)]) });
   };
+})(window.MC);
+
+"use strict";
+// Revisão de hoje: up to ten items that are about to be forgotten, first the exercises of the course, then the puzzles and the mistakes of own games.
+// It uses the screens Desafios and Puzzles; this file only decides what comes next and when it ends.
+(function (MC) {
+  const SIZE = 10;
+  let on = null; // {at, of}
+  const lib = () => MC.library.review();
+  const puzzles = async () => MC.srs.dueQueue((await MC.puzzlesReady).concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true);
+
+  const R = {
+    SIZE,
+    async count() { await MC.library.load(); return lib().length + (await puzzles()).length; },
+    minutes: (n) => Math.max(1, Math.round(Math.min(SIZE, n) * .4)),
+    stop() { on = null; },
+    // "Revisão de hoje: 3 de 10", while one is going on
+    label: () => (on ? `Revisão de hoje: ${Math.min(on.of, MC.events.reviews(on.at).n + 1)} de ${on.of}. ` : ""),
+    async start() {
+      const n = await R.count().catch(() => 0);
+      if (!n) return MC.toast("Nada para rever agora.");
+      on = { at: Date.now(), of: Math.min(SIZE, n) };
+      R.next();
+    },
+    // true = there is a review going on, and it chose the next screen
+    next() {
+      if (!on) return false;
+      const kept = on, done = MC.events.reviews(on.at);
+      if (done.n >= on.of) { end(done); return true; }
+      (async () => {
+        const course = lib().length, rest = course ? 1 : (await puzzles()).length;
+        if (on !== kept) return; // left meanwhile
+        if (!rest) return end(done);
+        if (course) MC.openChallenges("rever"); else MC.openPuzzles("", "srs");
+        on = kept; // the two above put an end to any review
+      })();
+      return true;
+    },
+  };
+  function end({ ok, n }) {
+    on = null;
+    MC.goTo("inicio");
+    MC.effects.scene("done", "Revisão de hoje", `${ok} de ${n} na memória`);
+    MC.magno.tell(ok === n ? "Tudo no lugar. O que você acertou agora demora o dobro para voltar." : `Você lembrou ${ok} de ${n}. O que escapou volta em algumas horas, e é assim que fixa.`, { mood: ok * 2 >= n ? "feliz" : "calmo" });
+  }
+  MC.review = R;
 })(window.MC);
 
 "use strict";
@@ -951,7 +975,7 @@
     P.board.setLastMove(null);
     P.board.render();
     setStatus(`${P.game.turn() === "w" ? "Brancas" : "Pretas"} jogam. Ache a melhor jogada.`, "busy");
-    MC.scenes.find();
+    if (!p.first) MC.scenes.find(); // nothing between a newcomer and the first move
   }
 
   // asking for help costs only until the first result of the puzzle
@@ -1025,6 +1049,7 @@
     $("pz-new").classList.add("primary");
     setStatus(success ? "Resolvido!" : "Resolvido com ajuda. Ele volta na revisão espaçada.", "ok");
     explain(success ? "feliz" : "calmo");
+    if (P.puzzle.first) MC.effects.after(() => MC.firstDone(success));
     return true;
   }
 
@@ -1067,7 +1092,7 @@
       meta = "Posição de uma partida sua, em que você errou.";
     } else if (src === "srs") {
       p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true)[0];
-      meta = "Revisão espaçada";
+      meta = MC.review.label() || "Revisão espaçada";
       if (p) [p, meta] = again(p, meta);
     } else if (src === "erros") {
       p = MC.srs.errors(offlineSet)[0];
@@ -1125,6 +1150,7 @@
     $("pz-new").classList.add("primary");
     setStatus("Solução mostrada.", "ok");
     explain("calmo");
+    if (P.puzzle.first) MC.firstDone(false);
   }
 
   function updateSrInfo() {
@@ -1157,6 +1183,7 @@
   // open the tab on a theme or source (Início and Biblioteca link here)
   MC.openPuzzles = function (theme, source, keep) {
     if (!keep) P.queue = [];
+    MC.review.stop();
     MC.goTo("puzzles");
     $("pz-source").value = source || "offline";
     $("pz-theme").value = theme;
@@ -1181,8 +1208,8 @@
     });
     $("pz-theme").append(...Object.entries(MC.THEMES).map(([k, name]) => new Option(name, k)));
     MC.puzzlesReady.then((all) => { $("pz-source").options[0].textContent = `No site (${all.length} puzzles)`; updateSrInfo(); });
-    $("pz-new").onclick = newPuzzle;
-    $("pz-source").onchange = () => { P.queue = []; syncTheme(); newPuzzle(); };
+    $("pz-new").onclick = () => { if (!MC.review.next()) newPuzzle(); };
+    $("pz-source").onchange = () => { P.queue = []; MC.review.stop(); syncTheme(); newPuzzle(); };
     $("pz-theme").onchange = $("pz-level").onchange = () => { syncTheme(); newPuzzle(); };
     $("pz-hint").onclick = hint;
     $("pz-solve").onclick = solve;
@@ -4534,8 +4561,8 @@
     };
     $("pf-mentor").checked = MC.profile.get().settings.mentor;
     $("pf-mentor").onchange = () => { MC.profile.set("settings.mentor", $("pf-mentor").checked); MC.magno.apply(); };
-    $("pf-goal").value = MC.profile.get().goal;
-    $("pf-goal").onchange = () => MC.profile.set("goal", +$("pf-goal").value);
+    $("pf-goal").value = MC.profile.get().items;
+    $("pf-goal").onchange = () => MC.profile.set("items", +$("pf-goal").value);
   }
 
   // pieces, boards and backdrops; what is locked says how to earn it
@@ -4552,6 +4579,16 @@
       }));
     }
     $("pf-sample").replaceChildren(..."kqrbnp".split("").flatMap((t, i) => ["w", "b"].map((c, j) => { const d = el("div", "sq " + ((i + j) % 2 ? "d" : "l")); d.append(MC.piece(t, c)); return d; })));
+  }
+
+  // does the player come back, and remember? Only what there is already enough to tell
+  function renderHabit() {
+    const { back, reviews, week, usual } = MC.events.habit(), pct = (x) => `${Math.round((100 * x.ok) / x.n)}%`, rows = [
+      ["Voltou no dia seguinte", back[1]], ["Voltou em até 7 dias", back[7]], ["Voltou em até 30 dias", back[30]], ["Acertos nas revisões, em 30 dias", reviews],
+    ].filter(([, x]) => x.n).map(([k, x]) => [k, `${pct(x)} (${x.ok} de ${x.n})`]);
+    if (week) rows.push(["Visitas em 7 dias", `${week}${usual === null ? "" : `, antes ${usual.toFixed(1).replace(".", ",")} por semana`}`]);
+    $("pf-habit").replaceChildren(...rows.map(([k, v]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v)); return d; }));
+    $("pf-habitn").textContent = rows.length ? "Conta depois de cada dia de estudo. A sequência mostra hábito; o que importa é voltar e lembrar. Estes números ficam só neste aparelho." : "Estude em dois dias diferentes para começar a medir.";
   }
 
   // done, right at the first try and mistakes, for each kind of exercise
@@ -4599,6 +4636,7 @@
       if (!MC.keepCopy()) { $("pf-status").textContent = "Nada mudou: não há espaço para a cópia que permite desfazer. Baixe um backup e use \"Apagar todos os meus dados\"."; return; }
       MC.profile.reset();
       MC.srs.forget("");
+      MC.events.clear();
       MC.keep.drop("play");
       MC.keep.drop("exam");
       MC.motion.apply(MC.profile.get().settings.motion);
@@ -4683,6 +4721,7 @@
     $("pf-stats").replaceChildren(...rows.map(([k, v, of = ""]) => { const d = el("div"); d.append(el("dt", "", k), el("dd", "", v + of)); return d; }));
     $("pf-first").replaceChildren(...(rows.length ? [] : [el("p", "", "Tudo começa com um. Escolha o seu:"), invite("Fazer a primeira aula", () => MC.goTo("aulas")), invite("Resolver o primeiro puzzle", () => MC.goTo("puzzles")), invite("Jogar a primeira partida", () => MC.goTo("treino"))]));
 
+    renderHabit();
     renderTally();
 
     const themes = $("pf-themes");
@@ -5483,7 +5522,7 @@
       ...failed.map((c) => MC.skillItem(c)));
   }
 
-  function advanceChallenge() { if (D.run && D.run.i < D.run.g.steps.length - 1) nextStep(); else nextChallenge(); }
+  function advanceChallenge() { if (D.run && D.run.i < D.run.g.steps.length - 1) nextStep(); else if (!MC.review.next()) nextChallenge(); }
   function nextChallenge() {
     const steps = $("de-task").value === "i";
     $("de-result").replaceChildren();
@@ -5497,12 +5536,12 @@
   }
   function pickChallenge() {
     const task = $("de-task").value, skill = task.startsWith("c:") && MC.skills.byId[task.slice(2)];
-    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.due() : task.startsWith("d:") ? MC.course.due(MC.course.byId[task.slice(2)]) : task === "erros" ? L.errors() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
+    const pool = task === "i" ? [] : skill ? MC.skills.pool(skill, +$("de-level").value, D.puzzles) : task === "rever" ? L.review() : task.startsWith("d:") ? MC.course.due(MC.course.byId[task.slice(2)]) : task === "erros" ? L.errors() : L.pool(task === "" ? null : +task, +$("de-level").value, D.puzzles);
     const fresh = pool.filter((x) => !same(x) && (x.puzzle ? !MC.srs.state(x.id) : L.counts(x)));
     const from = fresh.length ? fresh : pool.filter((x) => pool.length === 1 || !same(x));
     const empty = !from.length;
     $("de-help").hidden = empty;
-    $("de-info").textContent = empty ? "" : `${plural(pool.length, "exercício", "exercícios")} neste filtro, ${fresh.length} para contar agora.`;
+    $("de-info").textContent = empty ? "" : MC.review.label() || `${plural(pool.length, "exercício", "exercícios")} neste filtro, ${fresh.length} para contar agora.`;
     if (empty) {
       MC.magno.card($("de-magno"));
       D.x = null;
@@ -5528,7 +5567,7 @@
     if (old) old.remove();
     $("de-task").add(new Option("Rever: " + MC.course.byId[task.slice(2)].name, task), 1);
   }
-  MC.openChallenges = async function (task) { MC.goTo("desafios"); await MC.initChallenges(); if (L.index) { if (task.startsWith("d:")) reviewOf(task); $("de-task").value = task; nextChallenge(); } };
+  MC.openChallenges = async function (task) { MC.review.stop(); MC.goTo("desafios"); await MC.initChallenges(); if (L.index) { if (task.startsWith("d:")) reviewOf(task); $("de-task").value = task; nextChallenge(); } };
 
   let starting = null;
   MC.initChallenges = function () { return (starting = starting || startChallenges()); };
@@ -5551,7 +5590,7 @@
     group.append(...MC.skills.list.filter(MC.skills.measurable).map((c) => new Option(c.name, "c:" + c.id)));
     $("de-task").appendChild(group);
     L.index.levels.forEach((t, i) => $("de-level").add(new Option("Até " + t.toLowerCase(), i + 1)));
-    $("de-task").onchange = $("de-level").onchange = $("de-timed").onchange = nextChallenge;
+    $("de-task").onchange = $("de-level").onchange = $("de-timed").onchange = () => { MC.review.stop(); nextChallenge(); };
     $("de-new").onclick = advanceChallenge;
     nextChallenge();
   }
@@ -5847,7 +5886,13 @@
   function card(s, state, srs) {
     const box = el("div", "stop-card"), c = s.course, n = K.next(), now = c.stops.find((x) => K.stopState(x, srs, n) === "atual");
     if (state === "adiante" && s.kind !== "revisao" && n) box.append(el("p", "note", now ? `Antes desta vem: ${stopName(now)}. Pode entrar assim mesmo.` : `Você está em ${n.course.name}. Pode entrar assim mesmo.`));
-    if (s.kind === "topicos") {
+    if (s.kind === "topicos" && !K.unlocked(c, srs)) {
+      const prev = K.list[K.list.indexOf(c) - 1], begun = K.started(prev, srs);
+      box.replaceChildren(el("p", "", `Fechada. Abre com a prova de ${prev.name}, ou com todos os tópicos dela começados e ${Math.round(100 * K.OPEN)}% de acerto.`),
+        el("p", "note", `Agora: ${begun} de ${prev.concepts.length} tópicos${begun ? `, ${Math.round(100 * K.rate(prev))}% de acerto` : ""}.`),
+        button("primary", "Continuar de onde estou", () => MC.nextStep().go()),
+        button("", "Já sei: fazer a prova desta", () => exam(c)));
+    } else if (s.kind === "topicos") {
       const todo = s.concepts.find((x) => K.waits(x, srs)), to = todo || s.concepts[0], list = el("div", "library");
       list.append(...s.concepts.map((x) => MC.conceptItem(x, srs)));
       box.append(list);
@@ -5909,15 +5954,15 @@
     return p;
   }
 
-  function node(s, i, srs, now) {
+  function node(s, i, srs, now, shut) {
     const state = K.stopState(s, srs, now), li = el("li"), box = s.kind === "revisao", b = button(`stop ${state}${box ? " chest" : ""}`, "", () => toggle(s, b)), due = box ? K.due(s.course).length : 0;
     const ready = box && s.course.stops.every((x) => x.kind !== "topicos" || K.stopState(x, srs, now) === "feita");
-    if (box) b.append(scene(ready ? "caixa-aberta" : "caixa")); else b.append(draw("coin", [22, 21], DISC), MC.icon(s.kind === "prova" ? "trophy" : (s.lessons.length ? "book" : KIND[s.concepts[0].type] || "hint")));
+    if (box) b.append(scene(ready ? "caixa-aberta" : "caixa")); else b.append(draw("coin", [22, 21], DISC), MC.icon(s.kind === "prova" ? "trophy" : shut ? "lock" : (s.lessons.length ? "book" : KIND[s.concepts[0].type] || "hint")));
     const here = state !== "atual" ? "" : s.kind === "prova" ? "Fazer a prova" : s.concepts.some((c) => L.state(c, srs) !== "novo") ? "Continuar" : "Começar";
     if (here) { b.setAttribute("aria-current", "step"); b.append(el("span", "stop-here", here)); }
     if (due) b.append(el("span", "stop-due", due));
     b.dataset.tip = stopName(s);
-    b.setAttribute("aria-label", `${stopName(s)}. ${here ? `${here}. Você está aqui` : due ? `${due} para rever` : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
+    b.setAttribute("aria-label", `${stopName(s)}. ${here ? `${here}. Você está aqui` : due ? `${due} para rever` : shut && s.kind === "topicos" ? "Fechada" : state === "feita" && !box ? "Feita" : COMING[s.kind]}.`);
     b.setAttribute("aria-expanded", false);
     li.style.setProperty("--bend", bend(i).toFixed(3));
     li.append(b);
@@ -5981,12 +6026,13 @@
     y.courses.forEach((c, n) => {
       const leg = el("section", "leg"), head = el("div", "leg-head"), t = el("div"), book = button("leg-book", "", () => open(c)), list = el("ol");
       let met = 0;
-      t.append(el("small", "", `Etapa ${k + 1}, disciplina ${n + 1}`), el("h3", "", c.name));
+      const shut = !K.unlocked(c, srs);
+      t.append(el("small", "", `Etapa ${k + 1}, disciplina ${n + 1}${shut ? ", fechada" : ""}`), el("h3", "", c.name));
       book.append(MC.icon("book"));
       book.setAttribute("aria-label", "Abrir a disciplina " + c.name);
       book.dataset.tip = "Tópicos e prova";
       head.append(t, book);
-      c.stops.forEach((s, m) => { const li = node(s, i, srs, now); if (n || m) li.prepend(link(i, (m ? 36 : 76) + (m && i === cur ? 40 : 0), i <= cur)); li.append(prop(i, k)); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
+      c.stops.forEach((s, m) => { const li = node(s, i, srs, now, shut); if (n || m) li.prepend(link(i, (m ? 36 : 76) + (m && i === cur ? 40 : 0), i <= cur)); li.append(prop(i, k)); if (i % 4 === 0) li.append(company(c, i, met++, srs)); list.append(li); i++; });
       leg.append(head, list);
       land.append(leg);
     });
@@ -6117,9 +6163,10 @@
     if (!c) return;
     document.title = c.name + " | MagnumChess";
     const srs = MC.srs.all(), n = K.started(c, srs), r = K.result(c), todo = c.concepts.find((x) => L.state(x, srs) === "novo"), size = K.exam(c).length;
-    $("cd-count").textContent = `${n} de ${c.concepts.length} tópicos estudados`;
+    $("cd-count").textContent = `${n} de ${c.concepts.length} tópicos estudados${shut ? `. Fechada: abre com a prova de ${K.list[K.list.indexOf(c) - 1].name}, ou com os tópicos dela começados e ${Math.round(100 * K.OPEN)}% de acerto` : ""}`;
     $("cd-meter").style.setProperty("--v", (100 * n) / c.concepts.length);
-    $("cd-go").hidden = !todo;
+    const shut = !K.unlocked(c, srs);
+    $("cd-go").hidden = !todo || shut;
     if (todo) { $("cd-go").textContent = (n ? "Continuar: " : "Começar: ") + todo.name; $("cd-go").onclick = () => MC.openTopic(todo.id); }
     $("cd-list").replaceChildren(...c.concepts.map((x) => MC.conceptItem(x, srs)));
     const lessons = [...new Set(c.concepts.map((x) => x.lesson).filter(Boolean))].map((l) => MC.LESSONS.find((x) => x.id === l));
@@ -6127,7 +6174,7 @@
     $("cd-lab").hidden = !lessons.length;
     $("cd-rule").textContent = `${size} questões, uma tentativa em cada. Aprovação com ${K.needed(size)} certas. Pode repetir quando quiser.`;
     $("cd-last").textContent = r ? `${r.pass ? "Aprovado" : "Última tentativa"}: ${r.ok} de ${r.n} em ${new Date(r.at).toLocaleDateString("pt-BR")}.` : "";
-    $("cd-exam").classList.toggle("primary", !todo && !K.passed(c));
+    $("cd-exam").classList.toggle("primary", (!todo || shut) && !K.passed(c));
     $("cd-exam").onclick = () => exam(c);
   };
 
@@ -6971,17 +7018,14 @@
       MC.courseTrack($("hm-track"));
     } catch (e) { greet("Não foi possível carregar o curso. Verifique a internet e recarregue a página."); } // the other suggestions still show
     const box = $("hm-todo"), p = MC.profile.get();
-    const all = await MC.puzzlesReady; // what is due needs the whole set; everything above is already on the screen
-    const due = MC.srs.dueQueue(all.concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true).length;
+    await MC.puzzlesReady; // what is due needs the whole set; everything above is already on the screen
+    const due = await MC.review.count().catch(() => 0);
     const todo = [], g = MC.savedGame(), ex = MC.keep.get("exam"), of = ex && MC.course.byId[ex.c];
     if (MC.notes.past().list.length) todo.push(["repeat", "Você de antes", "Uma posição que venceu você há um mês", () => MC.goTo("pensar/antes")]);
     if (g) todo.push(["pawn", g.tower ? "Continuar a luta da Torre" : "Continuar a partida", `Contra ${g.foe}, ${MC.gameLength(g)}`, () => MC.goTo("treino")]);
     if (of && ex.ok.length) todo.push(["book", "Continuar a prova", `${of.name}, questão ${ex.ok.length + 1} de ${ex.ids.length}`, () => MC.goTo(`curso/${ex.c}/prova`)]);
     if (MC.profile.unsaved()) todo.push(["star", "Baixar um backup", "Limpar o navegador apaga o progresso. O arquivo guarda tudo", () => { MC.goTo("configuracoes"); $("bk-export").focus(); $("bk-export").scrollIntoView({ block: "center" }); }]);
     if (!p.test || !p.test.end) todo.push(["target", p.test ? `Continuar o desafio: ${MC.notes.times(MC.coach.GAMES - p.test.games.length, "partida", "partidas")}` : "Desafio do Magno", "Cinco partidas curtas para medir a sua força", MC.startTest]);
-    if (due) todo.push(["repeat", `Rever ${due} puzzle${due > 1 ? "s" : ""}`, "Já está na hora de repetir", () => MC.openPuzzles("", "srs")]);
-    const lib = Object.entries(MC.srs.all()).filter(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()).length;
-    if (lib) todo.push(["repeat", `Rever ${lib} exercício${lib > 1 ? "s" : ""} da Biblioteca`, "Já está na hora de repetir", () => MC.openChallenges("rever")]);
     if (!p.diag || !p.diag.end) todo.push(["target", p.diag && p.diag.answers ? "Continuar o diagnóstico" : "Fazer o diagnóstico", "Cerca de 40 perguntas, em 4 blocos, dão nota às suas competências", () => MC.goTo("diagnostico")]);
     else if (next) todo.push(["book", "Treinar: " + next.c.name, next.why, () => MC.goTo("competencias/" + next.c.id)]);
     todo.push(["eye", "Estudo de caso", "Uma posição em 5 etapas, da visão ao plano", () => MC.openChallenges("i")]);
@@ -6997,12 +7041,21 @@
       return b;
     }));
     renderDay();
-    renderSession(due + lib);
+    door(due);
+    renderSession(due);
+  }
+
+  // one main action on the screen: what is about to be forgotten, and without it the next step of the course
+  function door(due) {
+    $("hm-review").hidden = !due;
+    $("hm-go").classList.toggle("primary", !due);
+    $("hm-reviewnote").textContent = `${MC.notes.times(Math.min(due, MC.review.SIZE), "item", "itens")}, cerca de ${MC.notes.times(MC.review.minutes(due), "minuto", "minutos")}`;
+    $("hm-review").onclick = MC.review.start;
   }
 
   // ---- a session with a beginning and an end, made of what is pending
   const STEPS = {
-    rever: ["Rever o que está na hora", "O que você aprendeu e ia esquecer", () => (Object.entries(MC.srs.all()).some(([id, s]) => id.startsWith("lib:") && s.due <= Date.now()) ? MC.openChallenges("rever") : MC.openPuzzles("", "srs"))],
+    rever: ["Rever o que está na hora", "O que você aprendeu e ia esquecer", () => MC.review.start()],
     puzzles: ["Cinco puzzles", "Aquecimento, na sua força", () => MC.openPuzzles("")],
     curso: ["Próxima parada do Curso", "Uma ideia nova, com exercícios", () => MC.nextStep().go()],
     pensar: ["Uma posição em voz alta", "Ameaça, candidatos e resposta", () => MC.goTo("pensar/voz")],
@@ -7034,9 +7087,9 @@
   }
 
   function renderDay() {
-    const goal = MC.profile.get().goal, xp = MC.profile.today().xp;
-    $("hm-meter").style.setProperty("--v", Math.min(100, (100 * xp) / goal));
-    $("hm-xp").textContent = xp >= goal ? `Meta cumprida: ${xp} XP hoje.` : `${xp} de ${goal} XP hoje.`;
+    const goal = MC.profile.get().items, n = MC.events.today();
+    $("hm-meter").style.setProperty("--v", Math.min(100, (100 * n) / goal));
+    $("hm-xp").textContent = `${n >= goal ? `Meta cumprida: ${MC.notes.times(n, "item", "itens")} hoje.` : `${n} de ${goal} itens hoje.`} Exercício, puzzle e posição valem 1; partida vale 5.`;
     $("hm-streak").replaceChildren(MC.icon("flame"), MC.profile.streakText());
     $("hm-missions").replaceChildren(...MC.habit.missions().map((m) => {
       const b = document.createElement("button"), n = document.createElement("span");
@@ -7062,6 +7115,8 @@
     if (!p.intro) return MC.magno.tell("Eu sou o Magno, o professor daqui. Seu progresso está guardado. Podemos nos apresentar?", { quiet: true, actions: [["Conhecer o Magno", () => MC.goTo("chegada")]] });
     // the computer asks for less movement and the player never chose: he asks, once
     if (p.settings.motion === null && !MC.motion.on()) return MC.magno.tell("Seu computador pede menos movimento, por isso estou parado. Quer me ver em ação?", { quiet: true, actions: [["Ligar animações", () => { MC.setMotion(true); MC.scenes.daily("entrada"); }], ["Deixar assim", () => MC.setMotion(false)]] });
+    const risk = hour >= 17 ? MC.profile.atRisk() : 0;
+    if (risk) return MC.magno.tell(`${hi}. Sua sequência de ${risk} dias termina hoje. Um exercício já a mantém.`, { actions: [["Fazer um agora", () => $($("hm-review").hidden ? "hm-go" : "hm-review").click()]] });
     const away = MC.notes.away(), task = MC.notes.homework(), name = p.name ? ", " + p.name : "";
     if (away >= 7) return MC.magno.tell(`${hi}${name}. Que bom ver você. Seu lugar está como você deixou. Começamos leve?`, { mood: "feliz", actions: [["Cinco minutos", () => { $("hm-times").firstElementChild.click(); $("hm-session").scrollIntoView({ block: "center" }); }], ["Só jogar", MC.quickPlay]] });
     if (task && !task.done && task.games.length) next = `Foco da semana: ${MC.notes.KIND[task.tag].focus} ${next}`;
@@ -7256,12 +7311,21 @@
     })), 300);
   };
   // the HUD: run of days and XP, in sight on every screen with a header and in the game
+  let hud = null; // what it showed last
   MC.hud = function () {
-    const days = MC.profile.streak(), xp = MC.profile.xp();
+    const days = MC.profile.streak(), xp = MC.profile.xp(), risk = MC.profile.atRisk() > 0, was = hud;
+    hud = { days, xp };
     document.querySelectorAll(".score").forEach((a) => {
       a.querySelector("[data-run]").textContent = days;
       a.querySelector("[data-xp]").textContent = xp > 9999 ? Math.floor(xp / 1000) + "k" : xp;
-      a.setAttribute("aria-label", `Sequência de ${days} ${days === 1 ? "dia" : "dias"}, ${xp} XP. Ver o progresso`);
+      a.classList.toggle("risk", risk); // the run ends tonight
+      a.setAttribute("aria-label", `Sequência de ${days} ${days === 1 ? "dia" : "dias"}${risk ? ", termina hoje sem estudo" : ""}, ${xp} XP. Ver o progresso`);
+      for (const [cls, up] of [["lit", was && days > was.days], ["up", was && xp > was.xp]]) {
+        if (!up) continue;
+        a.classList.remove(cls);
+        void a.offsetWidth; // restart the animation
+        a.classList.add(cls);
+      }
     });
   };
   MC.profile.onGain = () => { MC.hud(); MC.unlocks(); gains(); };

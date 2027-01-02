@@ -36,6 +36,7 @@ assert(/\.pc\.b :is\(\.pc-edge, \.pc-lines\) \{ fill: var\(--pc-white\)/.test(fs
 const store = {};
 global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
 require("../js/study/progress/profile.js");
+require("../js/study/progress/events.js");
 const P = global.window.MC.profile, day = (back) => new Date(Date.now() - back * 86400000).toLocaleDateString("en-CA");
 assert.equal(P.puzzleRun(), 0);
 P.bump("puzzlesSolved"); P.bump("puzzlesSolved");

@@ -54,7 +54,6 @@
     // the challenge of the month is read from the calendar, so it never disagrees with it
     month: (date = new Date()) => ({ name: date.toLocaleDateString("pt-BR", { month: "long" }), now: inMonth()[date.toLocaleDateString("en-CA").slice(0, 7)] || 0, of: MONTH }),
     months: () => Object.values(inMonth()).filter((n) => n >= MONTH).length, // won so far
-    GOALS: { 20: "Leve", 30: "Normal", 60: "Intensa" },
     open: (look) => !look.need || look.need[1](),
     // a look once in use stays, even if a streak ends
     free: (kind, look) => H.open(look) || saved(kind) === look.id,
@@ -75,7 +74,7 @@
     // called after each gain; returns what has just been reached, once a day each
     check() {
       const P = MC.profile, today = P.today(), p = P.get(), out = [];
-      if (today.xp >= p.goal && !p.hits[p.day.d]) { P.set("hits." + p.day.d, true); out.push("goal"); }
+      if (MC.events.today() >= p.items && !p.hits[p.day.d]) { P.set("hits." + p.day.d, true); out.push("goal"); }
       if (p.stats.missions === p.day.missions && H.missions().every((m) => m.now >= m.of)) { P.set("stats.missions", p.stats.missions + 1); out.push("missions"); }
       return out;
     },

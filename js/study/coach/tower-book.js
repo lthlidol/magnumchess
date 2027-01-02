@@ -81,7 +81,7 @@
     ghost() {
       const all = MC.srs.mistakes().filter((m) => m.played && m.tag && N().KIND[m.tag]), srs = MC.srs.all(), n = {};
       all.forEach((m) => (n[m.tag] = (n[m.tag] || 0) + 1));
-      const turn = (m) => { const s = srs[m.id]; return !s ? 1 : s.box === 1 ? 0 : s.box; };
+      const turn = (m) => { const s = srs[m.id]; return !s ? 1 : s.miss === s.at ? 0 : 1 + s.h; };
       return all.sort((a, b) => turn(a) - turn(b) || n[b.tag] - n[a.tag] || b.at - a.at).slice(0, ROUNDS);
     },
     // hits that decide a fight of n positions, for either side

@@ -1,7 +1,7 @@
 "use strict";
 // The same code runs in the browser and inside the Android app (android/). What differs between the two lives here.
 (function (MC) {
-  MC.VERSION = "1.8.0-beta.3"; // the only place: the app and its file name take it from here
+  MC.VERSION = "1.8.0-beta.4"; // the only place: the app and its file name take it from here
   MC.SITE = "https://lthlidol.github.io/magnumchess/";
   const phone = window.MagnumAndroid; // put there by the app
   MC.inApp = !!phone;

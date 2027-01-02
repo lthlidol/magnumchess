@@ -6,13 +6,13 @@ const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".
 const PARTS = {
   base: [
     "core/motion", "world/sprites", "core/util", "core/app", "core/engine", "core/board",
-    "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower-book", "study/coach/tower", "study/coach/golpes", "study/coach/arena",
+    "study/progress/profile", "study/progress/srs", "study/progress/events", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower-book", "study/coach/tower", "study/coach/golpes", "study/coach/arena",
     "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/coach/review-plan", "study/coach/own-book", "study/content/drills", "world/sound",
     "world/world", "world/effects", "world/scenes", "study/content/lessons", "study/progress/backup", "study/content/narrate",
     "study/content/library", "study/content/explain", "study/progress/skills", "study/content/course", "study/content/compose",
   ],
   telas: [
-    "screens/practice/reflex", "screens/home/welcome", "screens/play/analysis", "screens/play/review-panels", "screens/play/review", "screens/practice/puzzles",
+    "screens/practice/reflex", "screens/home/welcome", "screens/practice/daily-review", "screens/play/analysis", "screens/play/review-panels", "screens/play/review", "screens/practice/puzzles",
     "screens/play/play", "screens/play/tower", "screens/play/cup", "screens/play/report", "screens/play/guided", "screens/practice/lab",
     "screens/learn/academy", "screens/practice/think", "screens/practice/mind", "screens/practice/arena", "screens/progress/growth", "screens/progress/collection", "screens/progress/notebook-ui",
     "screens/learn/listen", "screens/learn/library-ui", "screens/progress/skills-ui", "screens/learn/course-ui", "screens/learn/scale", "screens/learn/unit-ui",

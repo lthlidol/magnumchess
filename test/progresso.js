@@ -8,7 +8,7 @@ global.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { s
 store.mc_profile_v1 = JSON.stringify({ name: "Ana", stats: { puzzlesSolved: 2 } }); // profile saved by phase 1
 global.window = { MC: {} };
 const SOURCES = require("fs").readdirSync(__dirname + "/../js", { recursive: true }).sort((a, b) => a.startsWith("screens") - b.startsWith("screens")); // tower.js: the rules, not the screen
-for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "coach", "tower-old", "tower-extra", "tower", "golpes", "arena", "cup", "habit", "notebook", "review-plan", "library", "skills", "course", "compose", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
+for (const f of ["util", "profile", "narrate", "lessons", "think", "growth", "backup", "srs", "events", "coach", "tower-old", "tower-extra", "tower", "golpes", "arena", "cup", "habit", "notebook", "review-plan", "library", "skills", "course", "compose", "home"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
 const MC = window.MC, P = MC.profile;
 
 // puzzles: replaying the solution through stepLine must finish the line
@@ -96,7 +96,8 @@ MC.parseBackup(MC.makeBackup());
 store.mc_srs_v1 = JSON.stringify({ a: { box: 3, due: 5, seen: 2 } });
 const back = MC.parseBackup(MC.makeBackup());
 assert.deepEqual(back.profile, JSON.parse(JSON.stringify(P.get())));
-assert.deepEqual(back.srs, { a: { box: 3, due: 5, seen: 2 } });
+assert.deepEqual(back.srs, { a: MC.srs.upgrade({ box: 3, due: 5, seen: 2 }) });
+assert.deepEqual([back.srs.a.due, Math.round(back.srs.a.h)], [5, 9], "a caixa antiga vira meia-vida, na mesma data");
 // done, right at the first try, mistakes: a miss is recovered only on another day
 {
   const real = Date.now, R = MC.srs, at = (d) => (Date.now = () => new Date(2026, 5, d, 12).getTime()), tally = () => Object.values(R.tally("puzzle", (id) => id !== "online"));

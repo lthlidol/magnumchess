@@ -6,7 +6,7 @@ global.localStorage = { getItem: (k) => store[k] || null, setItem: (k, v) => (st
 global.document = { documentElement: { setAttribute() {}, dataset: {} } };
 global.matchMedia = () => ({ matches: false });
 const SOURCES = require("fs").readdirSync(__dirname + "/../js", { recursive: true }).sort((a, b) => a.startsWith("screens") - b.startsWith("screens"));
-for (const f of ["util", "profile", "srs", "coach", "tower-old", "tower-extra", "tower", "golpes", "arena"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
+for (const f of ["util", "profile", "srs", "events", "coach", "tower-old", "tower-extra", "tower", "golpes", "arena"]) require(__dirname + "/../js/" + SOURCES.find((p) => p.endsWith(`/${f}.js`)));
 const { MC } = window, G = MC.golpes, A = MC.arena;
 
 // ---------- blows ----------

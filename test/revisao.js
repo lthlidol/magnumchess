@@ -8,7 +8,7 @@ global.structuredClone = structuredClone;
 window.localStorage = global.localStorage;
 const MC = window.MC, load = (f) => eval(fs.readFileSync(root + "js/" + f + ".js", "utf8"));
 MC.pieceMap = () => ({});
-for (const f of ["study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/notebook", "study/coach/review-plan", "study/coach/own-book", "study/content/drills"]) load(f);
+for (const f of ["study/progress/profile", "study/progress/srs", "study/progress/events", "study/coach/coach", "study/coach/notebook", "study/coach/review-plan", "study/coach/own-book", "study/content/drills"]) load(f);
 const R = MC.reviewPlan, P = () => MC.profile.get(), DAY = 86400000, now = Date.now();
 const game = (at, tags = {}, acc = 80) => ({ at, tags, acc, bad: Object.keys(tags).length, res: 1, phases: {}, punish: { ok: 0, n: 0 }, had: false, low: false });
 
@@ -80,8 +80,19 @@ assert.equal(MC.srs.tally("puzzle").n, 0, "linha de rival não entra na conta do
   let t = now;
   Date.now = () => t;
   for (let i = 0; i < 8; i++) { const st = MC.srs.record("longe", true); days.push(Math.round((st.due - t) / DAY)); t = st.due; }
-  assert.deepEqual(days, [1, 3, 7, 16, 35, 90, 90, 90]);
-  assert.equal(MC.srs.record("longe", false).box, 1);
+  assert.deepEqual(days, [1, 2, 4, 8, 15, 31, 62, 90]);
+  // a miss halves the half-life and waits in the review; the floor is half a day. Below 80% of chance an item is due
+  const far = MC.srs.state("longe").h, miss = MC.srs.record("longe", false);
+  assert.deepEqual([miss.h, miss.due], [far / 2, t]);
+  for (let i = 0; i < 12; i++) MC.srs.record("longe", false);
+  assert.equal(MC.srs.state("longe").h, .5);
+  // what was missed is free among the mistakes at once, and enters the review of the day some hours later
+  const pool = [{ id: "longe" }], queue = () => MC.srs.dueQueue(pool, true).length;
+  assert.deepEqual([MC.srs.errors(pool).length, queue()], [1, 0]);
+  t += 4 * 3600000;
+  assert.equal(queue(), 1);
+  const st = MC.srs.record("novo", true), C = MC.srs.chance;
+  assert.deepEqual([st.h, C(st, t), +C(st, t + 3 * DAY).toFixed(3), +C(st, st.due).toFixed(3)], [3, 1, .5, .8]);
   Date.now = real;
 }
 

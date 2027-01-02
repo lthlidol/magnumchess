@@ -37,7 +37,7 @@
     P.board.setLastMove(null);
     P.board.render();
     setStatus(`${P.game.turn() === "w" ? "Brancas" : "Pretas"} jogam. Ache a melhor jogada.`, "busy");
-    MC.scenes.find();
+    if (!p.first) MC.scenes.find(); // nothing between a newcomer and the first move
   }
 
   // asking for help costs only until the first result of the puzzle
@@ -111,6 +111,7 @@
     $("pz-new").classList.add("primary");
     setStatus(success ? "Resolvido!" : "Resolvido com ajuda. Ele volta na revisão espaçada.", "ok");
     explain(success ? "feliz" : "calmo");
+    if (P.puzzle.first) MC.effects.after(() => MC.firstDone(success));
     return true;
   }
 
@@ -153,7 +154,7 @@
       meta = "Posição de uma partida sua, em que você errou.";
     } else if (src === "srs") {
       p = MC.srs.dueQueue(offlineSet.concat(MC.srs.mistakes(), MC.reviewPlan.lineItems()), true)[0];
-      meta = "Revisão espaçada";
+      meta = MC.review.label() || "Revisão espaçada";
       if (p) [p, meta] = again(p, meta);
     } else if (src === "erros") {
       p = MC.srs.errors(offlineSet)[0];
@@ -211,6 +212,7 @@
     $("pz-new").classList.add("primary");
     setStatus("Solução mostrada.", "ok");
     explain("calmo");
+    if (P.puzzle.first) MC.firstDone(false);
   }
 
   function updateSrInfo() {
@@ -243,6 +245,7 @@
   // open the tab on a theme or source (Início and Biblioteca link here)
   MC.openPuzzles = function (theme, source, keep) {
     if (!keep) P.queue = [];
+    MC.review.stop();
     MC.goTo("puzzles");
     $("pz-source").value = source || "offline";
     $("pz-theme").value = theme;
@@ -267,8 +270,8 @@
     });
     $("pz-theme").append(...Object.entries(MC.THEMES).map(([k, name]) => new Option(name, k)));
     MC.puzzlesReady.then((all) => { $("pz-source").options[0].textContent = `No site (${all.length} puzzles)`; updateSrInfo(); });
-    $("pz-new").onclick = newPuzzle;
-    $("pz-source").onchange = () => { P.queue = []; syncTheme(); newPuzzle(); };
+    $("pz-new").onclick = () => { if (!MC.review.next()) newPuzzle(); };
+    $("pz-source").onchange = () => { P.queue = []; MC.review.stop(); syncTheme(); newPuzzle(); };
     $("pz-theme").onchange = $("pz-level").onchange = () => { syncTheme(); newPuzzle(); };
     $("pz-hint").onclick = hint;
     $("pz-solve").onclick = solve;

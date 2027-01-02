@@ -161,16 +161,16 @@
         MC.profile.evidence({ id: x.id, ok, by: "puz", d: MC.ratingLevel(x.puzzle.rating), t: x.puzzle.themes });
         return { counted: true };
       }
-      if (x.step) { MC.profile.evidence({ id: x.id, ok, by: "lib" }); return { counted: true }; } // not in the spaced review: a step alone makes no sense
+      if (x.step) { MC.events.add("lib", { id: x.id, ok }); MC.profile.evidence({ id: x.id, ok, by: "lib" }); return { counted: true }; } // not in the spaced review: a step alone makes no sense
       const counted = L.counts(x);
-      if (counted) { MC.srs.record(sid(x), ok, x.extra ? 4 : 1); MC.profile.study(x.concept.id, x.id, ok, ms); }
+      if (counted) { MC.srs.record(sid(x), ok, x.extra ? MC.srs.EXTRA : undefined); MC.profile.study(x.concept.id, x.id, ok, ms); }
       MC.profile.evidence({ id: x.id, ok, by: "lib" });
       return { counted, days: Math.max(0, Math.ceil((MC.srs.state(sid(x)).due - Date.now()) / DAY)) };
     },
 
     // "novo", "estudando", "rever" (something is due) or "dominado" (every exercise right twice, on different days)
     state(c, srs = MC.srs.all()) {
-      const own = c.exercises.filter(hands), all = [...c.exercises, ...c.extra], got = (list) => list.every((x) => (srs[sid(x)] || {}).box >= 3);
+      const own = c.exercises.filter(hands), all = [...c.exercises, ...c.extra], got = (list) => list.every((x) => MC.srs.firm(srs[sid(x)]));
       if (!all.some((x) => srs[sid(x)])) return "novo";
       if (all.some((x) => hands(x) && srs[sid(x)] && srs[sid(x)].due <= Date.now())) return "rever";
       // a topic mastered when it still asked questions with options stays mastered
@@ -182,6 +182,8 @@
     answer: (x) => (x.kind === "move" ? x.accept.join(" ou ") : x.kind === "square" ? x.squares.join(", ") : x.kind === "choice" ? x.options[x.right] : x.line.join(" ")),
     // missed and not recovered yet, ready to be tried again
     errors: () => MC.srs.errors(L.exercises, sid),
+    // of those, what belongs to the review of the day
+    review() { const srs = MC.srs.all(); return L.due().filter((x) => hands(x) && MC.srs.ready(srs[sid(x)])); },
     due() { const srs = MC.srs.all(); return L.exercises.filter((x) => srs[sid(x)] && srs[sid(x)].due <= Date.now()); },
 
     // what to study now: reviews first, then the easiest new concept whose prerequisites were started

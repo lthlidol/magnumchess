@@ -244,7 +244,7 @@ As explicações são montadas a partir da posição, no próprio navegador, e u
 
 ![Magno, a torre que ensina, convida para o desafio das cinco partidas](docs/img/magno.png)
 
-Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele pergunta o nome, a experiência e a meta por dia, e propõe um desafio: cinco partidas curtas que estimam a sua força. Dá para recusar, parar no meio e voltar depois.
+Magno é uma torre antiga, com óculos, cachecol e bigode de musgo. Na primeira visita ele faz uma pergunta só, quanto xadrez você já jogou, e abre o primeiro puzzle. Depois oferece um desafio: cinco partidas curtas que estimam a sua força. Dá para recusar, parar no meio e voltar depois.
 
 Na Partida ele fica junto do tabuleiro; no Curso, espera nas curvas da trilha; nas outras telas, flutua, e um toque traz uma dica do lugar onde você está. Ele segue os lances com os olhos, reage às respostas e aponta quando espera uma escolha sua. As dicas têm voz gravada. Em Configurações dá para deixá-lo aparecer só quando tem algo a dizer.
 
