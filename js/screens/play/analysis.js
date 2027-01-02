@@ -123,6 +123,33 @@
   }
   function goPly(ply) { A.ply = ply; rebuild(); afterChange(null); }
   function loadGame(start, moves) { A.start = start; A.moves = moves; goPly(moves.length); }
+  // one game of a text that came from outside. false = the rules do not accept it
+  function readGame(text) {
+    const g = new Chess();
+    if (!text.trim() || !g.load_pgn(text.trim())) return false;
+    loadGame(g.header().FEN || new Chess().fen(), g.history({ verbose: true }));
+    return true;
+  }
+  const headOf = (pgn, k) => ((new RegExp(`\\[${k} "([^"]*)"\\]`).exec(pgn) || [])[1] || "").replace(/^\?$/, "");
+  // a file or a text given by the person or by another app: a PGN with one or many games, or a position
+  MC.openGameText = function (text) {
+    MC.goTo("analise");
+    clearInvalid();
+    const games = MC.splitPgn(text), box = $("a-manybox"), pick = $("a-many");
+    box.hidden = true;
+    $("a-load").open = true;
+    if (new Chess().load(text.trim())) { MC.openFenInAnalysis(text.trim()); return true; }
+    const open = (i) => { $("a-pgnIn").value = games[i]; clearInvalid(); if (readGame(games[i])) return true; MC.fieldError($("a-pgnIn"), "Esta partida não pôde ser lida: pode ser uma variante do xadrez ou não ser um PGN."); return false; };
+    if (!games.length) { MC.fieldError($("a-pgnIn"), "O arquivo está vazio."); return false; }
+    const ok = open(0);
+    if (games.length > 1) {
+      pick.replaceChildren(...games.map((g, i) => new Option(`${i + 1}. ${headOf(g, "White") || "Brancas"} x ${headOf(g, "Black") || "Pretas"}${headOf(g, "Date") ? ", " + headOf(g, "Date").replace(/\.\?\?/g, "") : ""}`.slice(0, 90), i)));
+      pick.onchange = () => open(+pick.value);
+      box.hidden = false;
+    } else $("a-load").open = !ok;
+    return ok;
+  };
+  const FILE_LIMIT = 2e6; // bytes: some thousand games
   const clearInvalid = () => ["a-fenIn", "a-pgnIn"].forEach((f) => MC.fieldError($(f)));
   function updateNav() {
     $("a-prev").disabled = A.ply <= 0;
@@ -150,10 +177,16 @@
       else MC.fieldError($("a-fenIn"), "Posição inválida. O FEN tem 8 fileiras separadas por / e depois w ou b, quem joga.");
     };
     $("a-loadPgn").onclick = () => {
-      const g = new Chess();
       clearInvalid();
-      if ($("a-pgnIn").value.trim() && g.load_pgn($("a-pgnIn").value.trim())) loadGame(g.header().FEN || new Chess().fen(), g.history({ verbose: true }));
-      else MC.fieldError($("a-pgnIn"), "Partida inválida. Cole os lances assim: 1. e4 e5 2. Nf3 Nc6.");
+      if (!readGame($("a-pgnIn").value)) MC.fieldError($("a-pgnIn"), "Partida inválida. Cole os lances assim: 1. e4 e5 2. Nf3 Nc6.");
+    };
+    $("a-pick").onclick = () => $("a-file").click();
+    $("a-file").onchange = async () => {
+      const file = $("a-file").files[0];
+      $("a-file").value = ""; // choosing the same file again must fire
+      if (!file) return;
+      if (file.size > FILE_LIMIT) return MC.fieldError($("a-pgnIn"), "Arquivo grande demais: o limite é 2 MB.");
+      MC.openGameText(await file.text().catch(() => ""));
     };
     afterChange(null);
   };

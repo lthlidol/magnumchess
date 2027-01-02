@@ -72,7 +72,7 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 | --- | --- |
 | **Aulas** | 31 aulas interativas, do valor das peças aos finais, com dica em duas etapas |
 | **Biblioteca** | 232 conceitos, cada um com lição e página de leitura: definição, passo a passo e erro comum. Busca em português ou inglês |
-| **Aberturas** | Árvore com 3865 linhas nomeadas e a ideia das 10 principais |
+| **Aberturas** | Árvore com 3865 linhas nomeadas, a ideia das 10 principais e a árvore das suas próprias partidas |
 | **Glossário** | 53 termos em português simples |
 | **Faculdade** | Aula magna da semana, 19 grandes jogadores, história, experimentos, problemas para resolver e criar, mapa dos conceitos, especialização em finais de torre e um trabalho final |
 
@@ -90,7 +90,7 @@ Uma trilha só, da primeira à última disciplina. Cada disco é uma parte com d
 | **Desafios** | 20 tipos de exercício, com ou sem relógio, e posições em cinco etapas, da visão ao plano |
 | **Pensar** | Nove treinos do jeito de pensar, e não só da resposta |
 | **Arena** | Salve a posição (três lances sem perder nada), Horda (ondas de peças variadas) e mini tabuleiros de 5×5 e 6×6 |
-| **Reflexos** | Cinco treinos curtos com recorde: coordenadas, ameaças, lances seguros, corrida e sem errar |
+| **Reflexos** | Seis treinos curtos com recorde: coordenadas, ameaças, lances seguros, xeques e capturas, corrida e sem errar |
 | **Visualização** | Imagine de 1 a 8 lances sem o tabuleiro se mexer |
 | **Cálculo** | Resolva a linha inteira com o tabuleiro parado |
 | **Laboratório** | Monte posições, mude um detalhe e veja o efeito, ou crie um problema de mate |
@@ -194,7 +194,7 @@ Prepara para jogar com relógio em três ritmos: **Normal** (10 ou 5 minutos), *
 ![Relatório: o lance jogado ao lado do melhor, o gráfico parado no lance decisivo e o comentário do Magno](docs/img/relatorio.png)
 
 - **Relatório:** cada lance recebe um selo, de Brilhante a Capivarada, que bate na casa com um som próprio para cada nível, e o lance fraco aparece ao lado do melhor. O gráfico se desenha e para no lance que decidiu a partida. Dá para tentar de novo e refazer os erros em ordem.
-- **Análise:** avaliação, melhor lance, nome da abertura e comentário de cada lance em palavras. Aceita FEN e PGN.
+- **Análise:** avaliação, melhor lance, nome da abertura e comentário de cada lance em palavras. Aceita FEN e PGN, colado ou de um arquivo.
 - **Revisão:** abre as suas partidas públicas do Lichess ou do Chess.com, só pelo nome de usuário. Os erros viram exercícios.
 - **Revisão guiada:** a partida se passa sozinha e para nos lances que importam, com o selo de cada lance batendo na casa. O Magno explica, e você volta à posição para achar um lance melhor.
 - **Raio-X:** lê até 20 dessas partidas e aponta por onde começar o Curso. O resumo cai em blocos, com um som por bloco, e um aviso diz de quantas partidas os erros foram anotados no Caderno.
@@ -257,6 +257,7 @@ Na Partida ele fica junto do tabuleiro; no Curso, espera nas curvas da trilha; n
 | <img src="docs/img/icones/campeonato.svg" width="32" alt=""> | **Som e animação:** músicas e efeitos são gerados pelo próprio site. O menu tem som de cursor, e vitória, nível novo e prova têm a sua vinheta. A música nunca entrega a avaliação da posição. O Magno tem sete cenas próprias, como o cochilo e a festa do xeque-mate. Tudo se desliga em Configurações ou em Ações rápidas, o raio do topo. |
 | <img src="docs/img/icones/professor.svg" width="32" alt=""> | **Para todos:** teclado, leitor de tela, contraste conferido nos dois temas e respeito a quem prefere menos movimento. |
 | <img src="docs/img/icones/computador.svg" width="32" alt=""> | **Sem internet:** depois da primeira visita, abre offline e pode ser instalado como aplicativo. Só a Revisão e os puzzles Online precisam de rede. |
+| <img src="docs/img/icones/tabuleiro.svg" width="32" alt=""> | **Aplicativo para Android (em teste):** os mesmos arquivos do site dentro de um APK, sem anúncio e sem loja. Como instalar e montar: [docs/android.md](docs/android.md). |
 | <img src="docs/img/icones/dados.svg" width="32" alt=""> | **Seus dados:** ficam só no seu navegador. |
 
 A lista completa, tela por tela, está em [Funcionalidades](docs/funcionalidades.md).
@@ -291,6 +292,7 @@ Abra `http://localhost:8000`. Não há nada para instalar nem compilar.
 | [`data`](data) | Biblioteca, Faculdade, aberturas, puzzles e falas |
 | [`assets`](assets) | Áudio, letra e ícones |
 | [`vendor`](vendor) | Stockfish e chess.js |
+| [`android`](android) | O aplicativo: uma tela que abre os arquivos do site |
 | [`test`](test), [`tools`](tools) | Testes e geradores |
 | [`docs`](docs) | Documentação e imagens |
 | `aulas`, `aberturas`, `biblioteca`, `glossario`, `privacidade` | Páginas de texto com endereço próprio, geradas por `tools/paginas.js` |
@@ -302,6 +304,7 @@ Abra `http://localhost:8000`. Não há nada para instalar nem compilar.
 | [Funcionalidades](docs/funcionalidades.md) | O que cada tela faz |
 | [Conteúdo](docs/conteudo.md) | Formato dos conceitos e do curso, e livros estudados |
 | [Competências](docs/competencias.md) | Como a nota é calculada |
+| [Android](docs/android.md) | Instalar, montar, assinar e publicar o aplicativo |
 | [Desenvolvimento](docs/desenvolvimento.md) | Regras do projeto, estrutura, testes e design |
 
 ## Licenças

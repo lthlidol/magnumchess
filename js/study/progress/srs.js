@@ -2,10 +2,10 @@
 // Spaced repetition (Leitner) + mistake-puzzle store, in localStorage.
 (function (MC) {
   const SRS_KEY = "mc_srs_v1";       // ids "riv:<position>" are the lines against rivals.
-  // id -> {box:1..5, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
+  // id -> {box:1..7, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
   const MIS_KEY = "mc_mistakes_v1";  // array of generated puzzles
-  const INTERVAL_DAYS = [0, 1, 3, 7, 16]; // box 1..5 -> days until due
-  const DAY = 86400000;
+  const INTERVAL_DAYS = [0, 1, 3, 7, 16, 35, 90]; // box 1..7 -> days until due
+  const DAY = 86400000, TOP = INTERVAL_DAYS.length;
 
   function read(k, def) { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -20,8 +20,9 @@
   const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : id.startsWith("rep:") ? "rep" : id.startsWith("riv:") ? "rival" : "puzzle");
 
   const S = {
-    intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(5, box)) - 1],
-    nextBox: (box, success) => (success ? Math.min(5, (box || 1) + 1) : 1),
+    TOP,
+    intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(TOP, box)) - 1],
+    nextBox: (box, success) => (success ? Math.min(TOP, (box || 1) + 1) : 1),
 
     all: () => read(SRS_KEY, {}),
     // drop every record whose id starts with the prefix

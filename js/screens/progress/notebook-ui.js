@@ -122,6 +122,6 @@
     card();
     $("cm-lesson").onclick = () => MC.goTo("pensar/aula");
     $("cm-past").onclick = () => MC.goTo("pensar/antes");
-    $("cm-save").onclick = () => card().toBlob((b) => { const a = document.createElement("a"), url = URL.createObjectURL(b); a.href = url; a.download = "magnumchess-cartao.png"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+    $("cm-save").onclick = () => card().toBlob((b) => MC.saveFile(b, "magnumchess-cartao.png"));
   };
 })(window.MC);

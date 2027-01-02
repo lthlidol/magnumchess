@@ -37,6 +37,8 @@ Aprender uma ideia nova, com exemplo e exercício.
 - **Domínio de um conceito:** abrir a página não conta. É preciso acertar todos os exercícios dele de primeira em dois dias diferentes, e ele volta para revisão depois.
 - **Lance bom fora da resposta:** nos exercícios da Biblioteca o Stockfish confere o lance antes de marcar erro. Se ficar a até meio peão do melhor, você tenta de novo sem perder o acerto. Em "Meus erros", um lance assim resolve a posição.
 - **Aberturas:** árvore navegável com 3865 linhas nomeadas e a ideia das 10 principais.
+  - **Minhas partidas:** as suas últimas 200 partidas públicas (Lichess ou Chess.com) viram uma árvore no mesmo tabuleiro: em cada posição, os lances que você e os adversários jogaram, com vitórias, empates e derrotas. Magno aponta a linha que mais custa pontos, de quatro partidas para cima. Trocar entre Livro e Minhas partidas mantém a linha, para comparar. Fica guardado no navegador e abre sem internet.
+  - **Pôr no repertório:** a linha do tabuleiro vai para Pensar, Meu repertório, e volta para revisão.
 - **Glossário:** termos de xadrez em português, com busca.
 - **Faculdade** (Estudar): 46 textos com pergunta (aulas magnas, jogadores, história, experimentos, perguntas abertas, computador e torneio), 16 problemas de mate em 2, mapa do conhecimento, caderno de estudos, reciclagem (seis questões dois meses depois da aprovação), especialização em finais de torre e mestrado. No mestrado o motor confere os lances; o texto, quem confere é o aluno.
 
@@ -53,13 +55,14 @@ Repetir até reconhecer sozinho.
 - **Posições integradas (estudo de caso):** em Desafios, uma posição em 5 etapas (visão, padrão, decisão, cálculo e avaliação). No fim aparece em qual competência você travou.
 - **Contra o relógio:** opção em Desafios com 30 segundos a 2 minutos por exercício, conforme a dificuldade. Tempo esgotado conta como erro, e o resultado entra na nota de "Gestão de tempo".
 - **Treino por competência:** em Desafios, exercícios da competência escolhida na dificuldade em que você está.
+- **Revisão espaçada:** o que você acerta volta em 1, 3, 7, 16, 35 e 90 dias; o que erra volta no mesmo dia.
 - **Pensar** (Praticar): Pense em voz alta (ameaça, dois candidatos, resposta esperada), Tem golpe ou não?, Qual é o plano?, Agora você ensina, Aula particular, Você de antes (erros de um mês ou mais), Seu fantasma (luta com as posições em que você mais errou), Converter e resistir, Lance do mestre e Meu repertório (até 5 linhas de cada cor, com revisão espaçada).
 - **Arena:** três treinos sob pressão, cada um com o seu recorde.
   - **Salve a posição:** o adversário já ameaça algo. São três lances contra o Stockfish sem perder nada; se você perder, a tela mostra o lance que segurava. São 49 posições, escolhidas perto do seu nível.
   - **Horda:** ondas de sete tipos (Cavalaria, Bispos, Infantaria, Torres, Mistura, Artilharia e Realeza), sem rei. Seu exército não se recompõe, e entre as ondas você escolhe um de dois reforços. A última peça de uma onda foge depois de seis lances sozinha, para ninguém ter de persegui-la.
   - **Mini tabuleiros:** xadrez em 5×5 ou 6×6, em três forças. O peão anda uma casa e não há roque.
 - **Quanta certeza você tem?:** aparece em cerca de um terço dos exercícios, é opcional e não muda a nota.
-- **Reflexos:** cinco treinos curtos com recorde: Coordenadas, "Qual é a ameaça?", "Lance seguro?", Corrida (3 minutos) e Sem errar.
+- **Reflexos:** seis treinos curtos com recorde: Coordenadas, "Qual é a ameaça?", "Lance seguro?", "Xeques e capturas" (mostrar no tabuleiro cada um deles, e só então jogar o melhor lance), Corrida (3 minutos) e Sem errar.
 - **Visualização:** imagine de 1 a 8 lances sem o tabuleiro se mexer e diga qual lance é possível no fim.
 - **Cálculo:** resolva a linha inteira com o tabuleiro parado.
 - **Laboratório:** além de montar posições, experimentos (mude um detalhe, preveja o efeito, o motor mede) e teste de problemas de mate em 1 ou 2, com aviso quando há mais de uma solução.
@@ -116,7 +119,7 @@ Jogar com relógio.
 
 Entender o que aconteceu na partida.
 
-- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, escolha da peça na promoção, feedback de cada lance em palavras (Melhor/Excelente/Bom/Imprecisão/Erro/Capivarada), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN e planilha da partida, em que cada lance é clicável.
+- **Análise:** avaliação (barra), melhor lance em SAN, nome da abertura ao vivo, seta do melhor lance, escolha da peça na promoção, feedback de cada lance em palavras (Melhor/Excelente/Bom/Imprecisão/Erro/Capivarada), destaque de peças penduradas, dicas de princípios de abertura, carregar FEN/PGN, colado ou de um arquivo (com várias partidas, uma lista para escolher), e planilha da partida, em que cada lance é clicável.
 - **Relatório da partida:** precisão dos dois lados, gráfico clicável, tabela de selos, erros por fase e por tempo e o conceito para estudar. Serve às partidas daqui e às da Revisão. O gráfico se desenha aos poucos e para no lance que mais mudou a chance de vitória, também dito em texto. "Decisivo" pula para o próximo lance que mudou a partida, "Tentar de novo" volta à posição do erro e o motor confere a sua resposta, e "Refazer os erros" abre todos na ordem.
 - **Revisão guiada:** a partida se passa sozinha e para nos seus lances que importam, 12 no máximo. O Magno explica, o tabuleiro mostra a resposta que pune o erro, e você volta à posição para achar um lance melhor, com até duas dicas. Uma linha diz quem está melhor. No fim, a precisão e quantos erros você corrigiu sem ver a resposta. Abre pela Revisão ou pelo Relatório.
 - **Relatório na Revisão:** quem sai da Revisão guiada antes de começar aponta onde acha que o jogo virou antes de ver o motor. Mostra o lance que saiu das aberturas conhecidas, permite jogar de novo dali e guardar a posição.
@@ -193,7 +196,7 @@ Vale em qualquer tela.
 
 Nada sai do seu aparelho.
 
-- **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
+- **Sem internet ou com sinal ruim:** depois da primeira visita o site abre na hora com a cópia do aparelho e pode ser instalado como aplicativo. Uma versão nova é baixada por trás e avisa "Versão nova pronta"; o aviso não aparece durante lição, prova, exercício ou partida. Só Revisão e puzzles Online precisam de rede.
 - **Backup:** baixa e restaura todo o progresso em um arquivo JSON (Configurações).
 - **Seus dados:** "Zerar progresso" mantém diário, nome e preferências; "Apagar todos os meus dados" remove tudo, também em outras abas abertas. O Início lembra do backup quando há 200 XP ou mais fora dele e já se passaram duas semanas do último.
 - **Zerar com volta:** zerar o progresso ou restaurar um backup guarda uma cópia por 7 dias, que o botão Desfazer traz de volta.

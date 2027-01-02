@@ -143,7 +143,8 @@ details > div { display: grid; gap: var(--s3); padding: var(--s2) 0; }
 .coord.rank { top: 2px; left: 3px; }
 .coord.file { bottom: 2px; right: 3px; }
 .arrow-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; color: var(--mark); }
-.arrow-layer .plan { color: var(--hang); opacity: .8; }
+.arrow-layer .plan, .arrow-layer .missed { color: var(--hang); opacity: .8; }
+.arrow-layer .found { color: var(--found); opacity: .75; }
 .promo { position: absolute; inset: 0; z-index: 6; margin: auto; width: max-content; height: max-content; display: flex; gap: var(--s1); padding: var(--s2); background: var(--surface); border: var(--px) solid var(--control); box-shadow: var(--shadow); }
 .promo button { width: 56px; height: 56px; padding: 2px; background: var(--sq-dark); }
 .promo button:hover:not(:disabled) { background: var(--sq-light); }
@@ -1161,3 +1162,11 @@ html[data-theme] .tally > .count.fire :is(b, span) { color: var(--mg-scarf); }
 .goal-step > div { flex: 1; min-width: 0; }
 .goal-mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: var(--px) solid var(--control); }
 .goal-step.done .goal-mark { background: var(--success); border-color: var(--success); color: var(--surface); }
+
+/* Aberturas, Minhas partidas: wins, draws and losses of a move */
+.wdl { display: flex; gap: 2px; height: 6px; margin-top: var(--s1); }
+.wdl i { flex: var(--n) 0 0; background: var(--success); }
+.wdl .d { background: var(--control); }
+.wdl .l { background: var(--error); }
+.item > span:has(> .wdl) { flex: 1; min-width: 0; }
+.item .count.low { color: var(--error); font-weight: 700; }

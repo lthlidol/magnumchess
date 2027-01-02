@@ -219,8 +219,8 @@
 
   // the puzzle on the board, by its address: whoever opens the link tries the same one. Nothing else goes in it
   async function dare() {
-    const url = `${location.origin}${location.pathname}#puzzles/${P.id}`, text = "Consegue resolver este puzzle de primeira?";
-    if (navigator.share) { try { await navigator.share({ title: "MagnumChess", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    const url = `${MC.inApp ? MC.SITE : location.origin + location.pathname}#puzzles/${P.id}`, text = "Consegue resolver este puzzle de primeira?";
+    if (await MC.share(text, url)) return;
     try { await navigator.clipboard.writeText(`${text} ${url}`); MC.toast("Link copiado. Mande para um amigo."); } catch (e) { MC.toast("Não deu para copiar. O endereço é " + url); }
   }
 

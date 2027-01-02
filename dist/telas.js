@@ -2,6 +2,7 @@
 // Reflexos: quick rounds on one board. The rules of each training are in study/drills.js.
 (function (MC) {
   const $ = MC.$, D = MC.drills;
+  const LABELS = [["Fica segura", "Perde material"], ["Achei todos", ""]]; // what the two buttons of an answer say
   const R = { mode: "casas", board: null, game: new Chess(), on: false, q: null, right: 0, n: 0, run: 0, end: 0, timer: null, wait: null, pool: [], slips: [] };
   const say = (t, cls) => { $("rx-status").textContent = t; $("rx-dot").className = "dot " + cls; };
   const tell = (t, o) => MC.magno.tell(t, o);
@@ -13,7 +14,7 @@
     $("rx-left").textContent = !R.on ? "" : m.secs ? `Tempo ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : m.count ? `Pergunta ${Math.min(R.n + 1, m.count)} de ${m.count}` : "";
     $("rx-best").textContent = MC.profile.get().best[R.mode] ? `Recorde: ${MC.profile.get().best[R.mode]}.` : "Sem recorde ainda.";
   }
-  function stop() { clearInterval(R.timer); clearTimeout(R.wait); R.on = false; R.board.opts.interactive = false; $("rx-yes").hidden = $("rx-no").hidden = true; $("rx-go").textContent = "Começar"; }
+  function stop() { clearInterval(R.timer); clearTimeout(R.wait); R.on = false; R.board.opts.interactive = false; $("rx-yes").hidden = $("rx-no").hidden = true; $("rx-go").textContent = "Começar"; lead(false); }
   function finish() {
     const best = MC.profile.get().best[R.mode] || 0, m = rule(), record = R.right > best;
     stop();
@@ -31,6 +32,7 @@
     for (const { q, given, mode } of box) {
       if (mode === "casas") out.push({ h: `${q.sq}, e não ${given}`, p: [`A letra é a coluna e o número é a fileira. ${q.sq} fica na coluna ${q.sq[0]}, fileira ${q.sq[1]}. A casa a1 está sempre à esquerda de quem joga de brancas.`] });
       else if (mode === "seguro") out.push(...X.safety(q));
+      else if (mode === "xeques" && given.left) out.push({ h: `Faltou ver: ${given.left.map((m) => m.san).join(", ")}`, p: [`Nesta posição havia ${given.of} ${given.of === 1 ? "lance" : "lances"} de xeque ou captura. Passe por uma peça de cada vez, da dama aos peões: que casas ela alcança, e o que há nelas?`] });
       else out.push(...X.puzzle(q, given && mode !== "ameaca" ? given : {}).filter((b) => !/^Na sua partida|^O que estava/.test(b.h)).map((b, i) => (i ? b : { ...b, h: `${mode === "ameaca" ? "A ameaça" : "Você deixou passar"}: ${MC.sanOf(q.fen, q.solution[0])}` })));
     }
     if (out.length) out.push({ h: "Na sua partida", p: [TAKE[R.mode]] });
@@ -40,6 +42,7 @@
     casas: "Diga o nome da casa a cada lance que fizer. Em uma semana você lê uma partida sem procurar.",
     ameaca: "Depois de cada lance dele, pergunte antes de tudo: se ele jogasse de novo, o que faria? Só então pense no seu lance.",
     seguro: "Antes de soltar a peça, conte: quantos atacam a casa, quantos defendem, e quem vale menos. A peça mais barata captura primeiro.",
+    xeques: "Antes de cada lance seu, percorra primeiro os xeques, depois as capturas. São poucos, e quase todo golpe começa por um deles.",
     corrida: "Na pressa, olhe sempre na mesma ordem: xeques, capturas, ameaças. A ordem fixa é o que dá velocidade.",
     semerro: "O erro costuma vir no lance que parece óbvio. Achou um bom? Gaste mais cinco segundos na melhor resposta dele.",
   };
@@ -53,7 +56,7 @@
     Object.assign(R, { slips: [], on: true, right: 0, n: 0, run: 0, q: null, end: Date.now() + (rule().secs || 0) * 1000 });
     R.set = set;
     // easy first, a little shuffled
-    R.pool = (mode === "ameaca" ? D.threats(set) : set).map((p) => [p, mode === "ameaca" ? Math.random() : p.rating + Math.random() * 300]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+    R.pool = (mode === "ameaca" ? D.threats(set) : mode === "xeques" ? D.busy(set) : set).map((p) => [p, mode === "ameaca" ? Math.random() : p.rating + Math.random() * 300]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
     $("rx-go").textContent = "Parar";
     MC.magno.close();
     MC.sound.fx("begin");
@@ -66,6 +69,7 @@
     R.board.sel = null;
     R.board.flip = flip;
     R.board.marks = [];
+    R.board.notes = [];
     R.board.setLastMove(null);
     R.board.setArrow(null);
     R.board.render();
@@ -88,7 +92,7 @@
       show(R.q.fen, g.turn() === "b");
       b.setArrow(R.q.uci);
       $("rx-ask").textContent = `${MC.sanOf(R.q.fen, R.q.uci)}: a peça fica segura?`;
-      $("rx-yes").hidden = $("rx-no").hidden = false;
+      answers(0);
       return say("Conte quem ataca e quem defende a casa.", "busy");
     }
     const p = (R.q = R.pool.shift());
@@ -102,6 +106,12 @@
     R.idx = 0;
     show(p.fen, turn === "b");
     b.opts.interactive = true;
+    if (R.mode === "xeques") {
+      Object.assign(R, { all: D.forcing(p.fen), found: new Set(), best: false });
+      $("rx-ask").textContent = `As ${side(turn)} jogam. Mostre todos os xeques e capturas.`;
+      answers(1);
+      return say("Mova a peça como se fosse jogar: ela volta, e a seta fica.", "busy");
+    }
     $("rx-ask").textContent = `As ${side(turn)} jogam e ganham.`;
     say("Ache o melhor lance.", "busy");
   }
@@ -118,7 +128,7 @@
     score();
     R.q = { ...R.q, done: true };
     R.board.opts.interactive = false;
-    R.wait = setTimeout(R.mode === "semerro" && !ok ? finish : next, ok ? 450 : 2600); // time to read what was wrong
+    R.wait = setTimeout(R.mode === "semerro" && !ok ? finish : next, ok ? 450 : R.mode === "xeques" ? 4500 : 2600); // time to read what was wrong
   }
 
   function onSquare(sq) {
@@ -136,6 +146,7 @@
   }
   function onMove(from, to) {
     if (!R.on || R.q.done) return false;
+    if (R.mode === "xeques" && !R.best) return point(from, to);
     const r = MC.stepLine(R.game, R.q.solution, R.idx, from, to);
     if (!r) return false;
     if (!r.ok) { R.board.setArrow(R.q.solution[R.idx]); answer(false, `Era ${MC.sanOf(R.game.fen(), R.q.solution[R.idx])}.`, { missed: r.sans[0], fen: R.game.fen(), want: MC.sanOf(R.game.fen(), R.q.solution[R.idx]) }); return false; }
@@ -144,8 +155,44 @@
     if (r.done) answer(true);
     return true;
   }
+  const answers = (k) => { $("rx-yes").textContent = LABELS[k][0]; $("rx-no").textContent = LABELS[k][1]; $("rx-yes").hidden = false; $("rx-no").hidden = !LABELS[k][1]; lead(k === 1); };
+  const lead = (yes) => { $("rx-yes").classList.toggle("primary", yes); $("rx-go").classList.toggle("primary", !yes); }; // the yellow button is the next step
+
+  // Xeques e capturas: first every one of them, each with its arrow; then the best move
+  function point(from, to) {
+    const m = R.all.find((x) => x.uci === from + to);
+    if (!m) {
+      const any = R.game.moves({ square: from, verbose: true }).find((x) => x.to === to);
+      if (any) { MC.sound.fx("slip"); say(`${any.san} não dá xeque nem captura nada. Procure outro.`, "err"); }
+      return false;
+    }
+    if (R.found.has(m.uci)) { say(`${m.san} já está marcado.`, "busy"); return false; }
+    R.found.add(m.uci);
+    R.board.notes = [...R.board.notes, { uci: m.uci, kind: "found" }];
+    R.board.drawArrow();
+    MC.sound.fx(m.check ? "check" : "note");
+    say(`${m.san}: ${m.check && m.capture ? "xeque e captura" : m.check ? "xeque" : "captura"}. ${R.found.size} ${R.found.size === 1 ? "achado" : "achados"}.`, "ok");
+    return false;
+  }
+  function allFound() {
+    const left = R.all.filter((m) => !R.found.has(m.uci));
+    $("rx-yes").hidden = true;
+    if (left.length) {
+      R.board.notes = [...R.board.notes, ...left.map((m) => ({ uci: m.uci, kind: "missed" }))];
+      R.board.sel = null;
+      R.board.render();
+      R.board.drawArrow();
+      return answer(false, `${left.length === 1 ? "Faltou" : "Faltaram"}: ${left.map((m) => m.san).join(", ")}.`, { left, of: R.all.length });
+    }
+    R.best = true;
+    R.q = { ...R.q, solution: R.q.solution.slice(0, 1) }; // here the first move is enough
+    MC.sound.fx("right");
+    $("rx-ask").textContent = "Eram esses. Agora jogue o melhor lance.";
+    say(R.all.some((m) => m.uci === R.q.solution[0].slice(0, 4)) ? "Ele está entre as setas." : "Desta vez não é nenhum dos marcados.", "busy");
+  }
   function safe(yes) {
     if (!R.on || !R.q || R.q.done) return;
+    if (R.mode === "xeques") return allFound();
     const n = Math.abs(R.q.net), sq = R.q.uci.slice(2, 4);
     answer(yes === R.q.safe, R.q.safe ? `Era seguro: as trocas em ${sq} não custam nada.` : `Não era: em ${sq} você perde ${n} ${n === 1 ? "ponto" : "pontos"}.`);
   }
@@ -365,6 +412,33 @@
   }
   function goPly(ply) { A.ply = ply; rebuild(); afterChange(null); }
   function loadGame(start, moves) { A.start = start; A.moves = moves; goPly(moves.length); }
+  // one game of a text that came from outside. false = the rules do not accept it
+  function readGame(text) {
+    const g = new Chess();
+    if (!text.trim() || !g.load_pgn(text.trim())) return false;
+    loadGame(g.header().FEN || new Chess().fen(), g.history({ verbose: true }));
+    return true;
+  }
+  const headOf = (pgn, k) => ((new RegExp(`\\[${k} "([^"]*)"\\]`).exec(pgn) || [])[1] || "").replace(/^\?$/, "");
+  // a file or a text given by the person or by another app: a PGN with one or many games, or a position
+  MC.openGameText = function (text) {
+    MC.goTo("analise");
+    clearInvalid();
+    const games = MC.splitPgn(text), box = $("a-manybox"), pick = $("a-many");
+    box.hidden = true;
+    $("a-load").open = true;
+    if (new Chess().load(text.trim())) { MC.openFenInAnalysis(text.trim()); return true; }
+    const open = (i) => { $("a-pgnIn").value = games[i]; clearInvalid(); if (readGame(games[i])) return true; MC.fieldError($("a-pgnIn"), "Esta partida não pôde ser lida: pode ser uma variante do xadrez ou não ser um PGN."); return false; };
+    if (!games.length) { MC.fieldError($("a-pgnIn"), "O arquivo está vazio."); return false; }
+    const ok = open(0);
+    if (games.length > 1) {
+      pick.replaceChildren(...games.map((g, i) => new Option(`${i + 1}. ${headOf(g, "White") || "Brancas"} x ${headOf(g, "Black") || "Pretas"}${headOf(g, "Date") ? ", " + headOf(g, "Date").replace(/\.\?\?/g, "") : ""}`.slice(0, 90), i)));
+      pick.onchange = () => open(+pick.value);
+      box.hidden = false;
+    } else $("a-load").open = !ok;
+    return ok;
+  };
+  const FILE_LIMIT = 2e6; // bytes: some thousand games
   const clearInvalid = () => ["a-fenIn", "a-pgnIn"].forEach((f) => MC.fieldError($(f)));
   function updateNav() {
     $("a-prev").disabled = A.ply <= 0;
@@ -392,10 +466,16 @@
       else MC.fieldError($("a-fenIn"), "Posição inválida. O FEN tem 8 fileiras separadas por / e depois w ou b, quem joga.");
     };
     $("a-loadPgn").onclick = () => {
-      const g = new Chess();
       clearInvalid();
-      if ($("a-pgnIn").value.trim() && g.load_pgn($("a-pgnIn").value.trim())) loadGame(g.header().FEN || new Chess().fen(), g.history({ verbose: true }));
-      else MC.fieldError($("a-pgnIn"), "Partida inválida. Cole os lances assim: 1. e4 e5 2. Nf3 Nc6.");
+      if (!readGame($("a-pgnIn").value)) MC.fieldError($("a-pgnIn"), "Partida inválida. Cole os lances assim: 1. e4 e5 2. Nf3 Nc6.");
+    };
+    $("a-pick").onclick = () => $("a-file").click();
+    $("a-file").onchange = async () => {
+      const file = $("a-file").files[0];
+      $("a-file").value = ""; // choosing the same file again must fire
+      if (!file) return;
+      if (file.size > FILE_LIMIT) return MC.fieldError($("a-pgnIn"), "Arquivo grande demais: o limite é 2 MB.");
+      MC.openGameText(await file.text().catch(() => ""));
     };
     afterChange(null);
   };
@@ -582,6 +662,7 @@
     }));
   }
   const fetchGames = (site, u, n) => (site === "lichess" ? fetchLichess(u, n) : fetchChessCom(u, n));
+  MC.publicGames = { fetch: fetchGames, why: (e) => why(e) }; // Aberturas reads the same games
 
   // thinking time of each half-move, from the clocks written in the game: what was left before, less what is left now, plus the increment
   MC.clockTimes = function (pgn, control) {
@@ -1052,8 +1133,8 @@
 
   // the puzzle on the board, by its address: whoever opens the link tries the same one. Nothing else goes in it
   async function dare() {
-    const url = `${location.origin}${location.pathname}#puzzles/${P.id}`, text = "Consegue resolver este puzzle de primeira?";
-    if (navigator.share) { try { await navigator.share({ title: "MagnumChess", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    const url = `${MC.inApp ? MC.SITE : location.origin + location.pathname}#puzzles/${P.id}`, text = "Consegue resolver este puzzle de primeira?";
+    if (await MC.share(text, url)) return;
     try { await navigator.clipboard.writeText(`${text} ${url}`); MC.toast("Link copiado. Mande para um amigo."); } catch (e) { MC.toast("Não deu para copiar. O endereço é " + url); }
   }
 
@@ -2227,7 +2308,7 @@
     say(r.top ? "Topo alcançado" : `${r.floor} de ${W.FLOORS} andares vencidos`, 530, 40, "--text");
     say(`${MC.profile.get().name || "Jogador"}, nível ${r.level}`, 590, 34, "--text");
     say("lthlidol.github.io/magnumchess", 656, 28, "--text-2");
-    c.toBlob((b) => { const a = document.createElement("a"), url = URL.createObjectURL(b); a.href = url; a.download = `magnumchess-semana-${r.week}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+    c.toBlob((b) => MC.saveFile(b, `magnumchess-semana-${r.week}.png`));
   }
 
   MC.initTower = function () {
@@ -3087,9 +3168,24 @@
     if (!res.ok) throw new Error("HTTP " + res.status);
     return (tree = await res.json());
   };
-  const O = { tree: null, path: [], game: new Chess(), board: null };
-  const nodeAt = (path) => path.reduce((n, m) => n && n[m], O.tree);
+  const O = { tree: null, path: [], game: new Chess(), board: null, from: "livro", color: "w", mine: null, leak: null };
+  const nodeAt = (path) => path.reduce((n, m) => n && n[m], O.tree) || {}; // outside the book there is nothing
   const countNodes = (n) => Object.values(n).reduce((sum, c) => sum + 1 + countNodes(c), 0);
+  const own = () => O.from === "minhas" && O.mine;
+  const B = MC.ownBook, percent = (x) => `${Math.round(100 * x.pts)}%`;
+  const numbered = (path) => path.map((m, i) => (i % 2 ? "" : i / 2 + 1 + ". ") + m).join(" ");
+
+  // the moves that lead on from here: {san, size} from the book, or {san, n, w, d, l, pts} from the own games
+  const onward = (path) => (own() ? B.next(B.of(O.mine.games, O.color), path.join(" "))
+    : Object.entries(nodeAt(path)).map(([san, n]) => ({ san, size: countNodes(n) })).sort((a, b) => b.size - a.size));
+
+  function resultBar(x) {
+    const bar = el("span", "wdl");
+    bar.setAttribute("aria-hidden", "true");
+    ["w", "d", "l"].forEach((k) => { const i = el("i", k); i.style.setProperty("--n", x[k]); bar.append(i); });
+    return bar;
+  }
+  const wdl = (x) => `${x.w} V, ${x.d} E, ${x.l} D`;
 
   function goPath(path) {
     O.path = path;
@@ -3101,35 +3197,105 @@
     O.board.render();
 
     $("op-name").textContent = name ? `${name.name} (${name.eco})` : "Posição inicial";
-    $("op-path").textContent = path.map((m, i) => (i % 2 ? "" : i / 2 + 1 + ". ") + m).join(" ");
+    $("op-path").textContent = numbered(path);
     const line = path.join(" ") + " ";
     const idea = MC.OPENING_IDEAS.filter((o) => line.startsWith(o.moves + " ")).sort((a, b) => b.moves.length - a.moves.length)[0];
     $("op-idea").textContent = idea ? `${idea.name}: ${idea.idea}` : "";
     $("op-status").textContent = "";
+    $("op-kept").textContent = "";
     $("op-back").disabled = $("op-reset").disabled = !path.length;
+    $("op-rep").hidden = path.length < 3;
+    $("op-rep").textContent = `Pôr no repertório de ${side() === "w" ? "brancas" : "pretas"}`;
 
-    const box = $("op-moves");
-    box.innerHTML = "";
-    const kids = Object.entries(nodeAt(path)).map(([san, n]) => ({ san, size: countNodes(n) })).sort((a, b) => b.size - a.size);
-    kids.forEach(({ san, size }) => {
-      O.game.move(san);
+    const box = $("op-moves"), book = nodeAt(path), kids = onward(path), myTurn = O.game.turn() === O.color;
+    box.replaceChildren();
+    kids.forEach((x) => {
+      O.game.move(x.san);
       const op = MC.openingFor(O.game.fen());
       O.game.undo();
-      const b = el("button", "item");
-      b.append(el("strong", "", san), " " + (op ? op.name : ""), el("span", "count", size || ""));
-      b.onclick = () => goPath([...path, san]);
+      const b = el("button", "item"), text = el("span");
+      text.append(el("strong", "", x.san), " " + (op ? op.name : ""));
+      if (own()) {
+        text.append(el("small", "", `${MC.notes.times(x.n, "partida", "partidas")}: ${wdl(x)}${myTurn && !book[x.san] && path.length < 8 ? ". Fora do livro" : ""}`), resultBar(x));
+        b.append(text, el("span", "count" + (B.isLow(x) ? " low" : ""), percent(x)));
+      } else b.append(text, el("span", "count", x.size || ""));
+      b.onclick = () => goPath([...path, x.san]);
       box.appendChild(b);
     });
-    if (!kids.length) box.appendChild(el("p", "note", "Fim da linha no livro. Continue na Análise."));
+    if (!kids.length) box.appendChild(el("p", "note", !own() ? "Fim da linha no livro. Continue na Análise." : path.length ? "Nenhuma partida sua foi além daqui. Veja no Livro o que costuma vir depois." : "Nenhuma partida sua com esta cor."));
   }
+  const side = () => (O.from === "minhas" ? O.color : O.board.flip ? "b" : "w");
 
   function onBookMove(from, to, promo) {
     const mv = O.game.move({ from, to, promotion: promo });
     if (!mv) return false;
     O.game.undo();
-    if (!nodeAt(O.path)[mv.san]) { $("op-status").textContent = `${mv.san} não está no livro.`; return false; }
+    if (!onward(O.path).some((x) => x.san === mv.san)) { $("op-status").textContent = own() ? `Você ainda não jogou ${mv.san} aqui.` : `${mv.san} não está no livro.`; return false; }
     goPath([...O.path, mv.san]);
     return true;
+  }
+
+  // "livro" or "minhas": the same board and the same line, so one can be compared with the other
+  function choose(from, keepPath) {
+    O.from = from;
+    $("op-from").querySelectorAll("button").forEach((b) => { const on = b.dataset.from === from; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $("op-color").querySelectorAll("button").forEach((b) => { const on = b.dataset.c === O.color; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const mine = from === "minhas", ready = mine && !!O.mine;
+    $("op-mine").hidden = !mine;
+    $("op-mainbox").hidden = mine;
+    $("op-color").hidden = !ready;
+    $("op-legend").textContent = ready ? "À direita, quanto dos pontos você fez com o lance. Empate vale meio." : mine ? "" : "O número é quantas posições o livro tem a partir do lance.";
+    if (mine) {
+      O.board.flip = O.color === "b";
+      if (!ready) $("op-search").open = true;
+      tellLeak();
+    }
+    if (mine && !ready) { goPath([]); $("op-moves").replaceChildren(el("p", "note", "Busque as suas partidas para ver a sua árvore.")); return; }
+    goPath(keepPath ? O.path : []);
+  }
+  function tellLeak() {
+    const go = $("op-goleak"), box = $("op-leak"), all = O.mine ? B.total(B.of(O.mine.games, O.color), "") : { n: 0 };
+    O.leak = O.mine && B.leak(O.mine.games, O.color);
+    go.hidden = !O.leak;
+    box.hidden = !O.mine;
+    if (!O.mine) return;
+    const head = all.n ? `${MC.notes.times(all.n, "partida", "partidas")} de ${O.color === "w" ? "brancas" : "pretas"}: ${wdl(all)}.` : "";
+    box.textContent = O.leak ? `${head} O que mais custa pontos: ${numbered(O.leak.path.split(" "))}. Você fez ${percent(O.leak)} dos pontos em ${O.leak.n} partidas.`
+      : all.n ? `${head} Nenhuma linha se repete e vai mal. Siga com as suas aberturas.` : "Nenhuma partida sua com esta cor.";
+  }
+
+  async function fetchMine() {
+    const u = $("op-user").value.trim(), site = $("op-site").value, told = (t) => ($("op-told").textContent = t), btn = $("op-fetch");
+    if (!u) { MC.fieldError($("op-user"), "Digite o nome de usuário."); $("op-user").focus(); return; }
+    MC.fieldError($("op-user"));
+    btn.disabled = true;
+    told("Buscando partidas… Pode levar meio minuto.");
+    try {
+      const found = (await MC.publicGames.fetch(site, u, B.GAMES)).map((g) => B.read(g, u.toLowerCase())).filter(Boolean);
+      const got = B.clean({ user: u, site, at: Date.now(), games: found });
+      if (!got) { told("Nenhuma partida encerrada de xadrez comum foi encontrada."); return; }
+      O.mine = got;
+      const kept = MC.keep.set("games", got);
+      told(`${MC.notes.times(got.games.length, "partida lida", "partidas lidas")}, de ${u}.${kept ? "" : " Não há espaço para guardar: ao sair, será preciso buscar de novo."}`);
+      $("op-search").open = false;
+      if (!B.of(got.games, O.color).length) O.color = O.color === "w" ? "b" : "w";
+      choose("minhas");
+      MC.effects.cascade($("op-moves"), 60);
+      MC.sound.fx("done");
+      $("op-goleak").hidden || $("op-goleak").focus({ preventScroll: true });
+    } catch (e) {
+      if (e.user) { MC.fieldError($("op-user"), e.why); told(""); } else told(MC.publicGames.why(e));
+    } finally { btn.disabled = false; }
+  }
+
+  // the line on the board goes to Pensar, Meu repertório
+  function keepLine() {
+    const c = side(), line = O.path.join(" "), rep = MC.profile.get().rep, told = $("op-kept");
+    if (rep[c].includes(line)) { told.textContent = "Essa linha já está no repertório."; return; }
+    if (rep[c].length >= 5) { told.textContent = "Já são 5 linhas dessa cor. Tire uma em Pensar, Meu repertório."; return; }
+    MC.profile.set("rep", { ...rep, [c]: [...rep[c], line] });
+    MC.sound.fx("note");
+    told.replaceChildren("Guardada. ", Object.assign(el("button", "", "Treinar agora"), { onclick: () => MC.goTo("pensar/repertorio") }));
   }
 
   let opening = null; // shared by whoever needs the book ready
@@ -3137,7 +3303,7 @@
   MC.openOpening = async function (moves) {
     MC.goTo("aberturas");
     await MC.initOpenings();
-    if (O.tree) goPath(moves.split(" "));
+    if (O.tree) { choose("livro"); goPath(moves.split(" ")); }
   };
 
   async function startOpenings() {
@@ -3154,16 +3320,24 @@
       return;
     }
     O.board.opts.interactive = true;
+    O.mine = B.clean(MC.keep.get("games"));
+    if (O.mine) { $("op-user").value = O.mine.user; $("op-site").value = O.mine.site; $("op-told").textContent = `Última busca: ${new Date(O.mine.at).toLocaleDateString("pt-BR")}.`; }
     MC.OPENING_IDEAS.forEach((o) => {
       const b = el("button", "chip", o.name);
       b.onclick = () => goPath(o.moves.split(" "));
       $("op-main").appendChild(b);
     });
+    $("op-from").querySelectorAll("button").forEach((b) => (b.onclick = () => choose(b.dataset.from, true)));
+    $("op-color").querySelectorAll("button").forEach((b) => (b.onclick = () => { O.color = b.dataset.c; choose("minhas"); }));
+    $("op-goleak").onclick = () => { goPath(O.leak.path.split(" ")); MC.sound.fx("note"); if (!MC.magno.wide()) $("op-board").scrollIntoView({ block: "start" }); };
+    $("op-fetch").onclick = fetchMine;
+    $("op-user").addEventListener("keydown", (e) => { if (e.key === "Enter") fetchMine(); });
     $("op-back").onclick = () => goPath(O.path.slice(0, -1));
     $("op-reset").onclick = () => goPath([]);
-    $("op-flip").onclick = () => O.board.toggleFlip();
+    $("op-flip").onclick = () => { O.board.toggleFlip(); goPath(O.path); };
     $("op-open").onclick = () => MC.openFenInAnalysis(O.game.fen());
-    goPath([]);
+    $("op-rep").onclick = keepLine;
+    choose("livro");
     MC.motion.reveal($("op-moves"));
   }
 
@@ -4421,7 +4595,7 @@
     if (copy) MC.motion.hold($("pf-undo"), `Desfazer: voltar ao progresso de ${new Date(copy.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`, () => {
       if (MC.undoCopy()) location.reload(); else $("pf-status").textContent = "O navegador não deixou desfazer. Nada mudou.";
     });
-    $("pf-save").onclick = () => { MC.saveBackup(); $("pf-status").textContent = "Backup baixado."; };
+    $("pf-save").onclick = async () => { $("pf-status").textContent = await MC.saveBackup() ? "Backup baixado." : "O backup não foi salvo."; };
 
     MC.motion.hold($("pf-wipe"), "Apagar todos os meus dados", () => {
       if (!MC.wipe()) { $("pf-wiped").textContent = "O navegador não deixou apagar. Limpe os dados do site nas opções dele."; return; }
@@ -4756,7 +4930,7 @@
     card();
     $("cm-lesson").onclick = () => MC.goTo("pensar/aula");
     $("cm-past").onclick = () => MC.goTo("pensar/antes");
-    $("cm-save").onclick = () => card().toBlob((b) => { const a = document.createElement("a"), url = URL.createObjectURL(b); a.href = url; a.download = "magnumchess-cartao.png"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+    $("cm-save").onclick = () => card().toBlob((b) => MC.saveFile(b, "magnumchess-cartao.png"));
   };
 })(window.MC);
 
@@ -6979,6 +7153,7 @@
     const cur = $("subnav").querySelector(".on"); // on a phone the row is wider than the screen. After the change of section, which decides its width
     if (cur) $("subnav").scrollLeft = cur.offsetLeft - ($("subnav").clientWidth - cur.offsetWidth) / 2;
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
+    MC.update.at(id);
     MC.sound.hush();
     MC.listen.stop();
     MC.effects.clear();
@@ -7131,14 +7306,16 @@
     });
     $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); MC.look.apply(); };
     initHeader();
+    $("pf-version").textContent = `Versão ${MC.VERSION}${MC.inApp ? ", aplicativo para Android" : ""}.`;
     // what the first screen does not need waits until it is up: names of openings, engine (whoever needs it earlier starts it) and the offline copy
     addEventListener("load", () => setTimeout(() => {
       MC.loadOpenings();
       MC.engine.init();
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+      MC.update.start();
     }, 3000));
     const p = MC.profile.get(), fresh = !p.intro && !MC.profile.xp() && !location.hash;
     if (fresh) MC.goTo("chegada"); else show(fromAddress());
+    MC.incoming();
     addEventListener("popstate", () => { if (!MC.motion.layerBack()) show(fromAddress()); });
     $("skip").onclick = (e) => { e.preventDefault(); $("conteudo").focus(); };
     const net = () => ($("offline").hidden = navigator.onLine);

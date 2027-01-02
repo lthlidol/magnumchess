@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The version comes from js/core/app.js (tools/android.sh). The package name can never change: with another one, the phone sees another app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.lthlidol.magnumchess">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+    <!-- only for the games of Lichess and Chess.com and the Online puzzles, when the player asks -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- allowBackup off: the privacy page says nothing leaves the device unless the player sends it -->
+    <application
+        android:label="MagnumChess"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/App"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- a PGN file opened in a file manager, in an e-mail or in the downloads -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/x-chess-pgn" />
+                <data android:mimeType="application/vnd.chess-pgn" />
+            </intent-filter>
+            <!-- the same when who sends does not know the type, but the address ends in .pgn -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.pgn" />
+            </intent-filter>
+            <!-- "Compartilhar" of another app: the file, or the moves as text -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-chess-pgn" />
+                <data android:mimeType="application/vnd.chess-pgn" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

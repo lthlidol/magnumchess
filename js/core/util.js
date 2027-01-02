@@ -96,6 +96,9 @@ window.MC = window.MC || {};
   // ---- one user move in a puzzle line, plus the scripted reply ----
   // Any checkmate is accepted, even if the solution lists another one.
   // null = illegal; else {ok, done, idx, sans, moves}. A wrong move is undone.
+  // the games of a PGN file, each with its own headers. At most `max`: a database of thousands would not fit a list
+  MC.splitPgn = (text, max = 300) => text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split(/\n(?=\[Event )/).map((t) => t.trim()).filter(Boolean).slice(0, max);
+
   MC.stepLine = function (game, solution, idx, from, to) {
     const uci = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" });
     const right = solution[idx].slice(0, 4) === from + to;

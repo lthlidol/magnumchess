@@ -131,7 +131,7 @@
     if (copy) MC.motion.hold($("pf-undo"), `Desfazer: voltar ao progresso de ${new Date(copy.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`, () => {
       if (MC.undoCopy()) location.reload(); else $("pf-status").textContent = "O navegador não deixou desfazer. Nada mudou.";
     });
-    $("pf-save").onclick = () => { MC.saveBackup(); $("pf-status").textContent = "Backup baixado."; };
+    $("pf-save").onclick = async () => { $("pf-status").textContent = await MC.saveBackup() ? "Backup baixado." : "O backup não foi salvo."; };
 
     MC.motion.hold($("pf-wipe"), "Apagar todos os meus dados", () => {
       if (!MC.wipe()) { $("pf-wiped").textContent = "O navegador não deixou apagar. Limpe os dados do site nas opções dele."; return; }

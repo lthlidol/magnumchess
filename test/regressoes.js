@@ -171,5 +171,24 @@ for (const f of ["learn/unit-ui", "play/analysis"]) assert(/new MC\.Board\([^;]*
   const css = fs.readFileSync(`${__dirname}/../css/style.css`, "utf8");
   assert(!/^\.count \{[^}]*display: none/m.test(css) && !/[,}]\s*\.count \{[^}]*display: none/.test(css), "contador de missões e conquistas escondido");
 }
-console.log("ok: 31 falhas corrigidas conferidas");
+// a stuck network left the page blank: nothing of this version may wait for it (test/offline.js tries it)
+{
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
+  assert(/hit \|\| fetch\(e\.request\)/.test(read("sw.js")), "o site espera a rede para abrir");
+  assert(!/location\.(origin|host)/.test(read("js/screens/practice/puzzles.js").replace("MC.inApp ? MC.SITE : location.origin", "")), "link do aplicativo que não abre em lugar nenhum");
+}
+// Android: the Back button did nothing, because WebView.goBack() and the old onBackPressed were not enough
+{
+  const read = (f) => fs.readFileSync(`${__dirname}/../android/${f}`, "utf8"), java = read("java/io/github/lthlidol/magnumchess/MainActivity.java");
+  assert(java.includes("registerOnBackInvokedCallback") && !/web\.goBack\(\)/.test(java) && read("AndroidManifest.xml").includes('enableOnBackInvokedCallback="true"'), "Voltar do Android");
+}
+// a PGN saved with the invisible mark of Windows was refused, and two games in a file became one
+{
+  const one = '[Event "a"]\r\n[White "Ana"]\r\n\r\n1. e4 e5 1-0', list = MC.splitPgn("\uFEFF" + one + "\r\n\r\n" + one.replace("Ana", "Rui"));
+  assert.equal(list.length, 2);
+  assert(list.every((t) => new Chess().load_pgn(t)) && list[1].includes("Rui"));
+  assert.deepEqual(MC.splitPgn("1. e4 e5"), ["1. e4 e5"]);
+  assert.deepEqual(MC.splitPgn("  \n"), []);
+}
+console.log("ok: 34 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });
