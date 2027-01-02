@@ -125,7 +125,7 @@
       habits: mapObj(p.habits, (k, v) => /^[a-z-]+$/.test(k) && Array.isArray(v), (v) => v.slice(0, 10).map((x) => ([0, 1, 2].includes(x) ? x : null))),
     };
   }
-  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(5, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen),
+  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(MC.srs.TOP, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen),
     ...(typeof v.first === "boolean" ? { first: v.first } : {}), ...(num(v.miss) > 0 ? { miss: v.miss } : {}), ...(v.won === true ? { won: true } : {}), ...(v.past === true ? { past: true } : {}) }));
   const cleanMistakes = (list) => arr(list)
     .filter((m) => m && typeof m.id === "string" && typeof m.fen === "string" && new Chess().load(m.fen) &&
@@ -165,8 +165,8 @@
     }
   };
 
-  // Kept only to go back: the unfinished game (play), the unfinished exam (exam), the session of the day (session), the lesson left halfway (unit) and the copy made before replacing the progress (undo)
-  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", session: "mc_session_v1", unit: "mc_unit_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
+  // Kept only to go back: the unfinished game (play), the unfinished exam (exam), the session of the day (session), the lesson left halfway (unit), the openings of the own public games (games) and the copy made before replacing the progress (undo)
+  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", session: "mc_session_v1", unit: "mc_unit_v1", games: "mc_games_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
   MC.keep = {
     get(k) {
       try {

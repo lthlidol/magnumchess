@@ -414,6 +414,9 @@ window.MC = window.MC || {};
   // ---- one user move in a puzzle line, plus the scripted reply ----
   // Any checkmate is accepted, even if the solution lists another one.
   // null = illegal; else {ok, done, idx, sans, moves}. A wrong move is undone.
+  // the games of a PGN file, each with its own headers. At most `max`: a database of thousands would not fit a list
+  MC.splitPgn = (text, max = 300) => text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split(/\n(?=\[Event )/).map((t) => t.trim()).filter(Boolean).slice(0, max);
+
   MC.stepLine = function (game, solution, idx, from, to) {
     const uci = (u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" });
     const right = solution[idx].slice(0, 4) === from + to;
@@ -594,7 +597,7 @@ window.MC = window.MC || {};
 "use strict";
 // The same code runs in the browser and inside the Android app (android/). What differs between the two lives here.
 (function (MC) {
-  MC.VERSION = "1.8.0-beta.1"; // the only place: the app and its file name take it from here
+  MC.VERSION = "1.8.0-beta.2"; // the only place: the app and its file name take it from here
   MC.SITE = "https://lthlidol.github.io/magnumchess/";
   const phone = window.MagnumAndroid; // put there by the app
   MC.inApp = !!phone;
@@ -623,6 +626,14 @@ window.MC = window.MC || {};
     if (phone) { phone.share(`${text} ${url}`); return true; }
     if (!navigator.share) return false;
     try { await navigator.share({ title: "MagnumChess", text, url }); return true; } catch (e) { return e.name === "AbortError"; }
+  };
+
+  // A game that another app handed over, by opening a file or sharing a text. The app keeps it until the page asks, at the start and each time one arrives
+  MC.incoming = function () {
+    if (!phone || !phone.incoming) return;
+    const got = phone.incoming();
+    if (got === "!") MC.toast("Não consegui ler esse arquivo. Abra um PGN de até 2 MB.");
+    else if (got) MC.openGameText(got);
   };
 
   // A new version is downloaded whole in the background and only enters when the person asks or when every tab is closed.
@@ -804,6 +815,7 @@ window.MC = window.MC || {};
       this.queue = []; // moves made since the last drawing, for world/effects.js
       this.pre = null; // {from, to}: move planned while the opponent thinks
       this.plans = []; // arrows and circles drawn by the player: "e2e4", or "e4e4" for a circle
+      this.notes = []; // arrows an exercise keeps: {uci, kind: "found" or "missed"}
       this.grab = null; // piece being dragged
       MC.gridNav(boardEl);
       boardEl.addEventListener("pointerdown", (e) => this.down(e));
@@ -1004,23 +1016,21 @@ window.MC = window.MC || {};
       const svg = this.svg;
       if (!svg) return;
       svg.innerHTML = "";
-      if (!this.arrow && !this.plans.length) return;
+      if (!this.arrow && !this.plans.length && !this.notes.length) return;
       const size = this.el.clientWidth / 8;
       this.tip = "tip-" + this.el.id; // each board its own: with one id for all, the tip takes the colour of another board
       svg.setAttribute("width", size * 8);
       svg.setAttribute("height", size * 8);
-      svg.innerHTML =
-        '<defs><marker id="' + this.tip + '" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
-        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker><marker id="' + this.tip + 'p" class="plan" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
-        [...this.plans.map((p) => this.arrowLine(p, size, " class=\"plan\"")), this.arrow ? this.arrowLine(this.arrow, size, "") : ""].join("");
+      svg.innerHTML = "<defs>" + ["", "plan", "found", "missed"].map((k) => `<marker id="${this.tip}${k}" class="${k}" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker>`).join("") + "</defs>" +
+        [...this.notes.map((n) => this.arrowLine(n.uci, size, n.kind)), ...this.plans.map((p) => this.arrowLine(p, size, "plan")), this.arrow ? this.arrowLine(this.arrow, size, "") : ""].join("");
     }
     arrowLine(uci, size, more) {
       const a = this.squareCenter(uci.slice(0, 2), size), b = this.squareCenter(uci.slice(2, 4), size);
-      if (uci.slice(0, 2) === uci.slice(2, 4)) return `<circle${more} cx="${a.x}" cy="${a.y}" r="${size * .42}" fill="none" stroke="currentColor" stroke-width="${size * .08}"/>`;
+      if (uci.slice(0, 2) === uci.slice(2, 4)) return `<circle class="${more}" cx="${a.x}" cy="${a.y}" r="${size * .42}" fill="none" stroke="currentColor" stroke-width="${size * .08}"/>`;
       const head = size * 0.33, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
       const bx = b.x - (dx / len) * head, by = b.y - (dy / len) * head;
-      return `<line${more} x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
-        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${this.tip}${more ? "p" : ""})"/>`;
+      return `<line class="${more}" x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
+        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${this.tip}${more})"/>`;
     }
   }
   MC.Board = Board;
@@ -1306,10 +1316,10 @@ window.MC = window.MC || {};
 // Spaced repetition (Leitner) + mistake-puzzle store, in localStorage.
 (function (MC) {
   const SRS_KEY = "mc_srs_v1";       // ids "riv:<position>" are the lines against rivals.
-  // id -> {box:1..5, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
+  // id -> {box:1..7, due: epochMs, seen, first: right at the first try, miss: when it was last missed (gone once recovered), won: a miss was recovered}
   const MIS_KEY = "mc_mistakes_v1";  // array of generated puzzles
-  const INTERVAL_DAYS = [0, 1, 3, 7, 16]; // box 1..5 -> days until due
-  const DAY = 86400000;
+  const INTERVAL_DAYS = [0, 1, 3, 7, 16, 35, 90]; // box 1..7 -> days until due
+  const DAY = 86400000, TOP = INTERVAL_DAYS.length;
 
   function read(k, def) { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1324,8 +1334,9 @@ window.MC = window.MC || {};
   const kindOf = (id) => (id.startsWith("lib:") ? "lib" : id.startsWith("mis_") ? "game" : id.startsWith("rep:") ? "rep" : id.startsWith("riv:") ? "rival" : "puzzle");
 
   const S = {
-    intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(5, box)) - 1],
-    nextBox: (box, success) => (success ? Math.min(5, (box || 1) + 1) : 1),
+    TOP,
+    intervalDays: (box) => INTERVAL_DAYS[Math.max(1, Math.min(TOP, box)) - 1],
+    nextBox: (box, success) => (success ? Math.min(TOP, (box || 1) + 1) : 1),
 
     all: () => read(SRS_KEY, {}),
     // drop every record whose id starts with the prefix
@@ -3351,6 +3362,73 @@ window.MC = window.MC || {};
 })(window.MC);
 
 "use strict";
+// The openings of the player's own public games, as a tree: which moves were played in each position and how the games ended. No screen code here.
+(function (MC) {
+  const PLIES = 24, GAMES = 200, WEAK = 4, LOW = .4; // half-moves kept of each game; games kept; times a line needs before it says anything; share of the points that is low
+
+  // the first moves of a PGN, without reading the whole game: only what the rules accept. "" when it starts from another position
+  function opening(pgn) {
+    if (/\[(SetUp "1"|FEN )/.test(pgn)) return "";
+    const text = pgn.replace(/^\s*\[.*\]\s*$/gm, "").replace(/\{[^}]*\}/g, " "), g = new Chess();
+    for (const word of text.split(/\s+/)) {
+      const san = word.replace(/^\d+\.+/, "").replace(/[!?]+$/, "");
+      if (!san || /^\$\d+$/.test(san)) continue;
+      if (g.history().length >= PLIES || !g.move(san)) break;
+    }
+    return g.history().join(" ");
+  }
+  const RES = { "1-0": 1, "0-1": 0, "1/2-1/2": .5 };
+  const starts = (line, path) => !path || line === path || line.startsWith(path + " ");
+  const sum = (list) => { const t = { n: list.length, w: 0, d: 0, l: 0 }; list.forEach((g) => t[g.r === 1 ? "w" : g.r === .5 ? "d" : "l"]++); return { ...t, pts: t.n ? (t.w + t.d / 2) / t.n : 0 }; };
+
+  const B = {
+    PLIES, GAMES, WEAK, LOW, opening,
+    // {c: colour, r: result for the player, m: moves} of a game as the search brings it; null when it does not count
+    read(g, user) {
+      const c = g.whiteName.toLowerCase() === user ? "w" : g.blackName.toLowerCase() === user ? "b" : null, res = RES[(/\[Result "([^"]*)"\]/.exec(g.pgn) || [])[1]];
+      if (!c || res === undefined) return null;
+      const m = opening(g.pgn);
+      return m ? { c, r: c === "w" ? res : 1 - res, m } : null;
+    },
+    // what was kept in the browser is an outside value too
+    clean(k) {
+      if (!k || typeof k.user !== "string" || !Array.isArray(k.games)) return null;
+      const games = k.games.filter((g) => g && ["w", "b"].includes(g.c) && [0, .5, 1].includes(g.r) && typeof g.m === "string" && g.m).slice(0, GAMES);
+      return games.length ? { user: k.user.slice(0, 40), site: k.site === "chesscom" ? "chesscom" : "lichess", at: +k.at || 0, games } : null;
+    },
+    of: (games, c) => games.filter((g) => g.c === c),
+    total: (games, path) => sum(games.filter((g) => starts(g.m, path))),
+    // [{san, n, w, d, l, pts}] of a position, the most played first
+    next(games, path) {
+      const by = new Map(), at = path ? path.split(" ").length : 0;
+      for (const g of games) {
+        if (!starts(g.m, path)) continue;
+        const san = g.m.split(" ")[at];
+        if (san) by.set(san, [...(by.get(san) || []), g]);
+      }
+      return [...by].map(([san, list]) => ({ san, ...sum(list) })).sort((a, b) => b.n - a.n || b.pts - a.pts);
+    },
+    isLow: (x) => x.n >= WEAK && x.pts < LOW,
+    // the line that costs most points against what the player usually makes: {path, n, pts} or null. Ends after a move of the player, from the third half-move on
+    leak(games, color) {
+      const mine = B.of(games, color), usual = sum(mine).pts, by = new Map();
+      for (const g of mine) {
+        const m = g.m.split(" ");
+        for (let i = 3; i <= Math.min(m.length, 12); i++) if ((i % 2 === 1) === (color === "w")) { const k = m.slice(0, i).join(" "); by.set(k, [...(by.get(k) || []), g]); }
+      }
+      let best = null;
+      for (const [path, list] of by) {
+        const s = sum(list), cost = (usual - s.pts) * s.n;
+        if (s.n < WEAK || s.pts >= Math.min(LOW + .1, usual - .05)) continue;
+        if (!best || cost > best.cost + 1e-9 || (Math.abs(cost - best.cost) < 1e-9 && path.length > best.path.length)) best = { path, ...s, cost }; // the same games: the longer line says more
+      }
+      return best;
+    },
+  };
+  MC.ownBook = B;
+})(window.MC);
+
+"use strict";
 // Reflexos: the questions of each quick training. No screen code here.
 (function (MC) {
   const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
@@ -3378,6 +3456,7 @@ window.MC = window.MC || {};
       casas: { name: "Coordenadas", secs: 45, text: "Magno diz a casa, você clica nela. O tabuleiro vira de lado sem avisar." },
       ameaca: { name: "Qual é a ameaça?", count: 10, text: "Não é a sua vez de atacar: ache o que o adversário quer fazer. É o hábito que mais salva peças." },
       seguro: { name: "Lance seguro?", count: 10, text: "A seta mostra um lance. Diga se a peça fica segura na casa nova, contando as trocas." },
+      xeques: { name: "Xeques e capturas", count: 6, text: "Mostre no tabuleiro cada xeque e cada captura de quem joga. Só depois escolha o melhor lance." },
       corrida: { name: "Corrida", secs: 180, text: "Puzzles contra o relógio. Acertos seguidos dão tempo, erro tira 10 segundos." },
       semerro: { name: "Sem errar", text: "Puzzles cada vez mais difíceis, sem relógio. Termina no primeiro erro." },
     },
@@ -3396,6 +3475,19 @@ window.MC = window.MC || {};
       if (!p.themes.includes("mateIn1")) return false;
       return new Chess(p.fen).moves({ verbose: true }).some((m) => m.to === sq && m.san.endsWith("#"));
     },
+    // every check and capture of the side to move, one for each pair of squares: what to look at before anything else
+    forcing(fen) {
+      const all = new Map();
+      for (const m of new Chess(fen).moves({ verbose: true })) {
+        const check = /[+#]$/.test(m.san);
+        if (!check && !m.captured) continue;
+        const k = m.from + m.to, had = all.get(k);
+        if (!had || (check && !had.check)) all.set(k, { uci: k, san: m.san, check, capture: !!m.captured }); // of the promotions, the one that checks
+      }
+      return [...all.values()];
+    },
+    // positions with enough to find, and not too much
+    busy: (set, rnd = Math.random) => { const out = []; for (const p of [...set].sort(() => rnd() - .5)) { const n = D.forcing(p.fen).length; if (n >= 2 && n <= 6) out.push(p); if (out.length === D.MODES.xeques.count) break; } return out; },
     // {fen, uci, safe, net}: half of them safe; only moves with something to think about
     safety(set, rnd = Math.random) {
       const want = rnd() < .5;
@@ -5069,7 +5161,7 @@ window.MC = window.MC || {};
       habits: mapObj(p.habits, (k, v) => /^[a-z-]+$/.test(k) && Array.isArray(v), (v) => v.slice(0, 10).map((x) => ([0, 1, 2].includes(x) ? x : null))),
     };
   }
-  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(5, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen),
+  const cleanSrs = (s) => mapObj(s, (k, v) => v && Number.isFinite(v.due), (v) => ({ box: Math.min(MC.srs.TOP, Math.max(1, Math.round(num(v.box, 1)))), due: v.due, seen: num(v.seen),
     ...(typeof v.first === "boolean" ? { first: v.first } : {}), ...(num(v.miss) > 0 ? { miss: v.miss } : {}), ...(v.won === true ? { won: true } : {}), ...(v.past === true ? { past: true } : {}) }));
   const cleanMistakes = (list) => arr(list)
     .filter((m) => m && typeof m.id === "string" && typeof m.fen === "string" && new Chess().load(m.fen) &&
@@ -5109,8 +5201,8 @@ window.MC = window.MC || {};
     }
   };
 
-  // Kept only to go back: the unfinished game (play), the unfinished exam (exam), the session of the day (session), the lesson left halfway (unit) and the copy made before replacing the progress (undo)
-  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", session: "mc_session_v1", unit: "mc_unit_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
+  // Kept only to go back: the unfinished game (play), the unfinished exam (exam), the session of the day (session), the lesson left halfway (unit), the openings of the own public games (games) and the copy made before replacing the progress (undo)
+  const LATER = { play: "mc_play_v1", exam: "mc_exam_v1", session: "mc_session_v1", unit: "mc_unit_v1", games: "mc_games_v1", undo: "mc_undo_v1" }, UNDO_DAYS = 7;
   MC.keep = {
     get(k) {
       try {

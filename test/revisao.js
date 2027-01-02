@@ -8,7 +8,7 @@ global.structuredClone = structuredClone;
 window.localStorage = global.localStorage;
 const MC = window.MC, load = (f) => eval(fs.readFileSync(root + "js/" + f + ".js", "utf8"));
 MC.pieceMap = () => ({});
-for (const f of ["study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/notebook", "study/coach/review-plan"]) load(f);
+for (const f of ["study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/notebook", "study/coach/review-plan", "study/coach/own-book", "study/content/drills"]) load(f);
 const R = MC.reviewPlan, P = () => MC.profile.get(), DAY = 86400000, now = Date.now();
 const game = (at, tags = {}, acc = 80) => ({ at, tags, acc, bad: Object.keys(tags).length, res: 1, phases: {}, punish: { ok: 0, n: 0 }, had: false, low: false });
 
@@ -73,4 +73,48 @@ assert.equal(P().lines.length, 1);
 MC.srs.record(R.lineItems()[0].id, false);
 assert.equal(MC.srs.tally("rival").n, 1);
 assert.equal(MC.srs.tally("puzzle").n, 0, "linha de rival não entra na conta dos puzzles");
-console.log("ok: padrões, comparação, meta, marcas e linhas");
+
+// spaced review: each right answer on its day takes it further, up to 90 days; a miss goes back to one day... and the day itself
+{
+  const real = Date.now, days = [];
+  let t = now;
+  Date.now = () => t;
+  for (let i = 0; i < 8; i++) { const st = MC.srs.record("longe", true); days.push(Math.round((st.due - t) / DAY)); t = st.due; }
+  assert.deepEqual(days, [1, 3, 7, 16, 35, 90, 90, 90]);
+  assert.equal(MC.srs.record("longe", false).box, 1);
+  Date.now = real;
+}
+
+// Minhas partidas: what is read from a game, the tree and the line that costs most
+{
+  const B = MC.ownBook, pgn = (w, b, res, moves, head = "") => ({ whiteName: w, blackName: b, pgn: `[White "${w}"]\n[Black "${b}"]\n[Result "${res}"]\n${head}\n${moves} ${res}` });
+  assert.deepEqual(B.read(pgn("Eu", "x", "1-0", "1. e4 { [%clk 0:03:00] } 1... e5 { [%clk 0:02:59] } 2. Nf3! $1 Nc6"), "eu"), { c: "w", r: 1, m: "e4 e5 Nf3 Nc6" });
+  assert.deepEqual(B.read(pgn("x", "Eu", "1-0", "1. e4 c5"), "eu"), { c: "b", r: 0, m: "e4 c5" });
+  assert.equal(B.read(pgn("Eu", "x", "*", "1. e4 c5"), "eu"), null, "partida em andamento");
+  assert.equal(B.read(pgn("a", "b", "1-0", "1. e4 c5"), "eu"), null);
+  assert.equal(B.read(pgn("Eu", "x", "1-0", "1. e4 c5", '[FEN "8/8/8/8/8/8/8/K1k5 w - - 0 1"]\n'), "eu"), null, "começou de outra posição");
+  assert.equal(B.opening("1. e4 e5 " + "2. Nf3 Nc6 3. Ng1 Nb8 ".repeat(9)).split(" ").length, B.PLIES);
+  const many = (n, c, r, m) => Array.from({ length: n }, () => ({ c, r, m }));
+  const games = [...many(6, "w", 1, "e4 e5 Nf3 Nc6 Bb5"), ...many(4, "w", 0, "e4 c5 Nf3 d6 d4"), ...many(1, "w", .5, "d4 d5"), ...many(5, "b", 0, "e4 e5 Nf3 f6 Nxe5 fxe5")];
+  const top = B.next(B.of(games, "w"), "");
+  assert.deepEqual(top.map((x) => [x.san, x.n, x.w, x.d, x.l]), [["e4", 10, 6, 0, 4], ["d4", 1, 0, 1, 0]]);
+  assert.deepEqual(B.next(B.of(games, "w"), "e4").map((x) => x.san), ["e5", "c5"]);
+  assert.deepEqual(B.next(B.of(games, "w"), "e4 e5 Nf3 Nc6 Bb5"), []);
+  assert(B.isLow(B.next(B.of(games, "w"), "e4")[1]) && !B.isLow(top[1]), "uma partida só não diz nada");
+  assert.equal(B.leak(games, "w").path, "e4 c5 Nf3 d6 d4");
+  assert.equal(B.leak(games, "b"), null, "perder todas não aponta uma linha");
+  assert.equal(B.clean({ user: "eu", games: [{ c: "x" }, 5, null] }), null);
+  assert.equal(B.clean({ user: "eu", site: "outro", games: [...games, { c: "w", r: 3, m: "e4" }] }).games.length, games.length);
+}
+
+// Xeques e capturas: every one of them, each pair of squares once
+{
+  const D = MC.drills;
+  assert.deepEqual(D.forcing("4k3/8/8/3p4/4P3/8/8/4K2R w K - 0 1").map((m) => [m.san, m.check, m.capture]).sort(), [["Rh8+", true, false], ["exd5", false, true]].sort());
+  assert.deepEqual(D.forcing("3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1").map((m) => m.san), ["exd8=Q+"], "as quatro promoções são uma seta só");
+  assert.deepEqual(D.forcing(new global.Chess().fen()), []);
+  const set = JSON.parse(fs.readFileSync(root + "data/puzzles/puzzles-offline.json", "utf8")).filter((p) => p.rating <= 1100), got = D.busy(set);
+  assert.equal(got.length, D.MODES.xeques.count);
+  assert(got.every((p) => D.forcing(p.fen).length >= 2 && D.forcing(p.fen).length <= 6) && new Set(got).size === got.length);
+}
+console.log("ok: padrões, comparação, meta, marcas, linhas, intervalos, minhas partidas e xeques e capturas");

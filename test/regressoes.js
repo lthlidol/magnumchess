@@ -182,5 +182,13 @@ for (const f of ["learn/unit-ui", "play/analysis"]) assert(/new MC\.Board\([^;]*
   const read = (f) => fs.readFileSync(`${__dirname}/../android/${f}`, "utf8"), java = read("java/io/github/lthlidol/magnumchess/MainActivity.java");
   assert(java.includes("registerOnBackInvokedCallback") && !/web\.goBack\(\)/.test(java) && read("AndroidManifest.xml").includes('enableOnBackInvokedCallback="true"'), "Voltar do Android");
 }
-console.log("ok: 33 falhas corrigidas conferidas");
+// a PGN saved with the invisible mark of Windows was refused, and two games in a file became one
+{
+  const one = '[Event "a"]\r\n[White "Ana"]\r\n\r\n1. e4 e5 1-0', list = MC.splitPgn("\uFEFF" + one + "\r\n\r\n" + one.replace("Ana", "Rui"));
+  assert.equal(list.length, 2);
+  assert(list.every((t) => new Chess().load_pgn(t)) && list[1].includes("Rui"));
+  assert.deepEqual(MC.splitPgn("1. e4 e5"), ["1. e4 e5"]);
+  assert.deepEqual(MC.splitPgn("  \n"), []);
+}
+console.log("ok: 34 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -21,7 +21,7 @@ for (const bg of ["bg", "surface", "surface-2", "bd-1", "bd-2", "bd-3"]) {
 }
 for (const fg of ["success", "warning", "error"]) PAIRS.push([fg, "surface", 4.5], ...["bg", "bd-1", "bd-2", "bd-3"].map((bg) => [fg, bg, 4.5]));
 PAIRS.push(["on-accent", "accent", 4.5], ["text", "error-soft", 4.5], ["sq-text", "sq-light", 4.5], ["sq-text", "sq-dark", 4.5],
-  ["mark", "sq-light", 3], ["mark", "sq-dark", 3], ["sq-text", "sq-last-dark", 4.5], ["mark", "sq-last-dark", 3], ["pc-black", "sq-dark", 3], ["hang", "sq-light", 3]);
+  ["mark", "sq-light", 3], ["mark", "sq-dark", 3], ["sq-text", "sq-last-dark", 4.5], ["mark", "sq-last-dark", 3], ["pc-black", "sq-dark", 3], ["hang", "sq-light", 3], ["found", "sq-light", 3], ["found", "sq-dark", 3]);
 for (const [name, t] of [["escuro", dark], ["claro", light], ...looks.trim().split("\n").map((l) => [l.split("{")[0], { ...dark, ...vars(l) }])])
   for (const [fg, bg, min] of PAIRS) assert(ratio(t[fg], t[bg]) >= min, `${name}: ${fg} sobre ${bg} = ${ratio(t[fg], t[bg]).toFixed(2)}, mínimo ${min}`);
 

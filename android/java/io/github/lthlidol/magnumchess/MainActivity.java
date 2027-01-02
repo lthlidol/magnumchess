@@ -22,8 +22,11 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -34,7 +37,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     // reserved by Google for files inside an app: no real site answers there. Progress is tied to this address, so it can never change
     private static final String HOST = "appassets.androidplatform.net", HOME = "https://" + HOST + "/index.html";
-    private static final int OPEN = 1, SAVE = 2;
+    private static final int OPEN = 1, SAVE = 2, LIMIT = 2_000_000; // bytes of a game from another app
     private static final Map<String, String> TYPES = new HashMap<>();
     static {
         String[] all = {"html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json",
@@ -46,6 +49,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> chosen; // the page waits for a file
     private byte[] toSave;
+    private Intent given; // a game from another app, until the page takes it
 
     @Override
     protected void onCreate(Bundle state) {
@@ -60,7 +64,44 @@ public class MainActivity extends Activity {
         });
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
+        if (state == null) given = gameOf(getIntent()); // turned or brought back by the system: that game was already opened
         open(state);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        Intent game = gameOf(intent);
+        if (game == null) return;
+        synchronized (this) { given = game; }
+        web.evaluateJavascript("window.MC && MC.incoming && MC.incoming()", null);
+    }
+
+    private static Intent gameOf(Intent i) {
+        boolean again = (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0; // reopened from the recent apps
+        return !again && (Intent.ACTION_VIEW.equals(i.getAction()) || Intent.ACTION_SEND.equals(i.getAction())) ? i : null;
+    }
+
+    /** The text of the game; "!" when it cannot be read. The page checks it by the rules of chess. */
+    @SuppressWarnings("deprecation") // the typed getParcelableExtra only exists from Android 13 on
+    private String read(Intent i) {
+        Uri file = Intent.ACTION_VIEW.equals(i.getAction()) ? i.getData() : (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM);
+        if (file == null) {
+            CharSequence text = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            return text == null || text.length() > LIMIT ? "!" : text.toString();
+        }
+        if (!"content".equals(file.getScheme())) return "!"; // never a path: it could point to the files of this very app
+        try (InputStream in = getContentResolver().openInputStream(file)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] part = new byte[16384];
+            for (int n; (n = in.read(part)) > 0;) {
+                out.write(part, 0, n);
+                if (out.size() > LIMIT) return "!";
+            }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (IOException | RuntimeException e) {
+            return "!";
+        }
     }
 
     private void open(Bundle state) {
@@ -128,6 +169,16 @@ public class MainActivity extends Activity {
                 toSave = bytes;
                 ask(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, name), SAVE);
             });
+        }
+
+        @JavascriptInterface
+        public String incoming() { // each game is given once. Runs outside the thread of the screen, so a slow file does not freeze it
+            Intent game;
+            synchronized (MainActivity.this) {
+                game = given;
+                given = null;
+            }
+            return game == null ? "" : read(game);
         }
 
         @JavascriptInterface

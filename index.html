@@ -188,7 +188,9 @@
           <summary>Carregar partida ou posição</summary>
           <div>
             <div class="field"><label for="a-pgnIn">Partida (PGN)</label><textarea id="a-pgnIn" rows="3" placeholder="1. e4 e5 2. Nf3 Nc6"></textarea></div>
-            <button id="a-loadPgn">Carregar partida</button>
+            <div class="ctrl"><button id="a-loadPgn">Carregar partida</button><button id="a-pick">Escolher arquivo</button></div>
+            <input type="file" id="a-file" accept=".pgn,.txt" hidden>
+            <div class="field" id="a-manybox" hidden><label for="a-many">Partidas do arquivo</label><select id="a-many"></select></div>
             <div class="field"><label for="a-fenIn">Posição (FEN)</label><textarea id="a-fenIn" rows="2"></textarea></div>
             <button id="a-loadFen">Carregar posição</button>
           </div>
@@ -682,7 +684,7 @@
     </div>
   </section>
   <section class="section study" id="tab-aberturas">
-    <header class="intro"><h1>Aberturas</h1><p>Navegue pelo livro de aberturas, lance por lance.</p><div class="talk"></div></header>
+    <header class="intro"><h1>Aberturas</h1><p>O livro de aberturas e as suas próprias partidas, lance por lance.</p><div class="talk"></div></header>
     <div class="board-col">
       <div class="board-stage"><div class="board" id="op-board"></div></div>
       <div class="ctrl"><button id="op-back">Voltar</button><button id="op-reset">Início</button><button id="op-flip"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Girar</button></div>
@@ -690,19 +692,35 @@
     </div>
     <div class="panel">
       <div class="block">
-        <h2>Principais</h2>
-        <div class="chips" id="op-main"></div>
+        <div class="chips" id="op-from" role="group" aria-label="De onde vêm os lances"><button class="chip" data-from="livro">Livro</button><button class="chip" data-from="minhas">Minhas partidas</button></div>
+        <div id="op-mine" class="library" hidden>
+          <div class="chips" id="op-color" role="group" aria-label="Com que peças você jogou"><button class="chip" data-c="w">De brancas</button><button class="chip" data-c="b">De pretas</button></div>
+          <p class="lesson-text" id="op-leak"></p>
+          <button class="primary" id="op-goleak" hidden>Ver essa linha</button>
+          <details id="op-search"><summary>Buscar minhas partidas</summary><div>
+            <p class="note">Leio as suas últimas 200 partidas públicas. Só o nome de usuário, sem login.</p>
+            <div class="row"><div class="field"><label for="op-user">Usuário</label><input id="op-user" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+            <div class="field"><label for="op-site">Site</label><select id="op-site"><option value="lichess">lichess.org</option><option value="chesscom">chess.com</option></select></div></div>
+            <button id="op-fetch">Buscar partidas</button>
+            <p class="note" id="op-told" role="status"></p>
+          </div></details>
+        </div>
       </div>
       <div class="block">
         <h2 id="op-name"></h2>
         <div class="meta" id="op-path"></div>
         <p class="lesson-text" id="op-idea"></p>
-        <button id="op-open">Abrir na Análise</button>
+        <div class="ctrl"><button id="op-open">Abrir na Análise</button><button id="op-rep">Pôr no repertório</button></div>
+        <p class="note" id="op-kept" role="status"></p>
       </div>
       <div class="block">
         <h2>Continuações</h2>
-        <p class="note">O número é quantas posições o livro tem a partir do lance.</p>
+        <p class="note" id="op-legend"></p>
         <div class="scroll" id="op-moves"></div>
+      </div>
+      <div class="block" id="op-mainbox">
+        <h2>Principais</h2>
+        <div class="chips" id="op-main"></div>
       </div>
     </div>
   </section>
@@ -1104,7 +1122,7 @@
       </div>
       <div class="block"><h2>Quando o site fala com outros serviços</h2>
         <ul class="tips">
-          <li><b>Revisão:</b> o nome de usuário que você digita, o seu ou o de um rival, vai para o Lichess ou para o Chess.com, que devolvem as partidas públicas. O site nunca pede senha.</li>
+          <li><b>Revisão:</b> o nome de usuário que você digita, o seu ou o de um rival, vai para o Lichess ou para o Chess.com, que devolvem as partidas públicas. O mesmo vale para "Minhas partidas", em Aberturas: os primeiros lances delas ficam guardados neste navegador. O site nunca pede senha.</li>
           <li><b>Puzzles Online:</b> só quando você escolhe essa fonte, o puzzle é pedido ao Lichess.</li>
           <li><b>Hospedagem:</b> as páginas são servidas pelo GitHub Pages.</li>
         </ul>

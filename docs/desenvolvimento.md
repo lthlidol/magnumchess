@@ -39,7 +39,7 @@ js/
     main.js            navegação e endereços
     first.js           roda antes de a página aparecer: tema e primeira tela
     board.js           tabuleiro
-    app.js             versão, atualização, e salvar e compartilhar no navegador ou no aplicativo
+    app.js             versão, atualização, e salvar, compartilhar e receber partidas no navegador ou no aplicativo
     engine.js          worker do Stockfish (fila de 1 análise)
     util.js            FEN/SAN, aberturas, peças penduradas
     motion.js          animações (lógica)
@@ -60,6 +60,8 @@ js/
     coach/             o professor
       coach.js         adversários da Torre, máquina adaptável, selos e motivo dos erros, desafio de nível, finais com objetivo
       notebook.js      Caderno do Magno: defeitos, semana, tarefa, boletim, sessões e Raio-X
+      review-plan.js   padrões, meta, partidas marcadas e linhas da Revisão
+      own-book.js      árvore das aberturas das suas partidas públicas
       tower.js         as dez Torres: adversários, chefes, pontos, cartas, loja, graus e Subida da Semana
       tower-extra.js   Torre: baralhos, contrato, cartas especiais, bênçãos, objetivos extras, prêmios de pular a loja e histórias
       tower-book.js    Torre do Caderno: andares, deslizes, posições do fantasma e fraquezas de uma subida

@@ -14,6 +14,13 @@ Pede Android 8 ou mais novo e o "Android System WebView" atualizado. A única pe
 
 **Assinatura oficial (SHA-256):** `C4:16:83:AE:62:77:EE:BC:61:77:70:87:92:37:3B:97:61:04:5B:66:46:72:09:59:32:AE:E6:F5:FD:43:8E:CF`
 
+## Abrir partidas
+
+- **Arquivo `.pgn`:** toque nele no gerenciador de arquivos, no e-mail ou nos downloads e escolha MagnumChess. A partida abre na Análise; se o arquivo tem várias, aparece uma lista.
+- **Compartilhar:** em outro aplicativo de xadrez, compartilhe a partida como texto (PGN) ou como arquivo e escolha MagnumChess.
+
+O limite é 2 MB. Se o gerenciador não oferecer o MagnumChess, abra a Análise, "Carregar partida ou posição", "Escolher arquivo".
+
 ## Montar
 
 Sem Gradle e sem pacotes: só Java 17 ou mais novo, Node e o kit do Android (`platforms;android-36` e `build-tools;36.0.0`).
@@ -26,7 +33,7 @@ Sem a chave, o APK sai com "sem-chave" no nome: serve para experimentar, mas nã
 
 ## Testar
 
-`test/android.js` usa o aplicativo num Android de verdade: abre sem internet, confere todos os arquivos, joga com o motor, usa o Voltar, pede para salvar o backup, deita a tela, fecha, atualiza e confere o progresso. O GitHub roda isso em cada pull request (`.github/workflows/android.yml`) e guarda as telas em "telas". Com um celular ligado por USB e a depuração ativa (o teste mexe no progresso do aplicativo e desliga a rede por um momento):
+`test/android.js` usa o aplicativo num Android de verdade: abre sem internet, confere todos os arquivos, joga com o motor, usa o Voltar, pede para salvar o backup, deita a tela, recebe uma partida de outro aplicativo, fecha, atualiza e confere o progresso. O GitHub roda isso em cada pull request (`.github/workflows/android.yml`) e guarda as telas em "telas". Com um celular ligado por USB e a depuração ativa (o teste mexe no progresso do aplicativo e desliga a rede por um momento):
 
 ```bash
 bash tools/android.sh teste && node test/android.js build/*-teste-*.apk

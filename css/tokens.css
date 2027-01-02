@@ -157,6 +157,7 @@
   --sq-last-dark: #dcbc4c;
   --sq-plan: #f0a48c;        /* move planned for later */
   --mark: #1f2e86;           /* hint, arrow, legal moves, keyboard cursor */
+  --found: #064a28;          /* arrows of what the player already found */
   --hang: #c2185b;
   --pc-white: #ffffff;
   --pc-black: #141b3c;

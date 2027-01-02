@@ -55,6 +55,7 @@
       this.queue = []; // moves made since the last drawing, for world/effects.js
       this.pre = null; // {from, to}: move planned while the opponent thinks
       this.plans = []; // arrows and circles drawn by the player: "e2e4", or "e4e4" for a circle
+      this.notes = []; // arrows an exercise keeps: {uci, kind: "found" or "missed"}
       this.grab = null; // piece being dragged
       MC.gridNav(boardEl);
       boardEl.addEventListener("pointerdown", (e) => this.down(e));
@@ -255,23 +256,21 @@
       const svg = this.svg;
       if (!svg) return;
       svg.innerHTML = "";
-      if (!this.arrow && !this.plans.length) return;
+      if (!this.arrow && !this.plans.length && !this.notes.length) return;
       const size = this.el.clientWidth / 8;
       this.tip = "tip-" + this.el.id; // each board its own: with one id for all, the tip takes the colour of another board
       svg.setAttribute("width", size * 8);
       svg.setAttribute("height", size * 8);
-      svg.innerHTML =
-        '<defs><marker id="' + this.tip + '" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2">' +
-        '<path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker><marker id="' + this.tip + 'p" class="plan" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker></defs>' +
-        [...this.plans.map((p) => this.arrowLine(p, size, " class=\"plan\"")), this.arrow ? this.arrowLine(this.arrow, size, "") : ""].join("");
+      svg.innerHTML = "<defs>" + ["", "plan", "found", "missed"].map((k) => `<marker id="${this.tip}${k}" class="${k}" orient="auto" markerWidth="4" markerHeight="4" refX="2" refY="2"><path d="M0,0 L4,2 L0,4 z" fill="currentColor"/></marker>`).join("") + "</defs>" +
+        [...this.notes.map((n) => this.arrowLine(n.uci, size, n.kind)), ...this.plans.map((p) => this.arrowLine(p, size, "plan")), this.arrow ? this.arrowLine(this.arrow, size, "") : ""].join("");
     }
     arrowLine(uci, size, more) {
       const a = this.squareCenter(uci.slice(0, 2), size), b = this.squareCenter(uci.slice(2, 4), size);
-      if (uci.slice(0, 2) === uci.slice(2, 4)) return `<circle${more} cx="${a.x}" cy="${a.y}" r="${size * .42}" fill="none" stroke="currentColor" stroke-width="${size * .08}"/>`;
+      if (uci.slice(0, 2) === uci.slice(2, 4)) return `<circle class="${more}" cx="${a.x}" cy="${a.y}" r="${size * .42}" fill="none" stroke="currentColor" stroke-width="${size * .08}"/>`;
       const head = size * 0.33, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
       const bx = b.x - (dx / len) * head, by = b.y - (dy / len) * head;
-      return `<line${more} x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
-        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${this.tip}${more ? "p" : ""})"/>`;
+      return `<line class="${more}" x1="${a.x}" y1="${a.y}" x2="${bx}" y2="${by}" stroke="currentColor" stroke-width="${size * 0.16}" ` +
+        `stroke-linecap="butt" opacity="0.85" marker-end="url(#${this.tip}${more})"/>`;
     }
   }
   MC.Board = Board;

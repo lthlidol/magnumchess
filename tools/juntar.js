@@ -7,7 +7,7 @@ const PARTS = {
   base: [
     "core/motion", "world/sprites", "core/util", "core/app", "core/engine", "core/board",
     "study/progress/profile", "study/progress/srs", "study/coach/coach", "study/coach/tower-old", "study/coach/tower-extra", "study/coach/tower-book", "study/coach/tower", "study/coach/golpes", "study/coach/arena",
-    "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/coach/review-plan", "study/content/drills", "world/sound",
+    "study/coach/cup", "study/coach/habit", "study/coach/notebook", "study/coach/review-plan", "study/coach/own-book", "study/content/drills", "world/sound",
     "world/world", "world/effects", "world/scenes", "study/content/lessons", "study/progress/backup", "study/content/narrate",
     "study/content/library", "study/content/explain", "study/progress/skills", "study/content/course", "study/content/compose",
   ],

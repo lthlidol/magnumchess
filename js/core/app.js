@@ -1,7 +1,7 @@
 "use strict";
 // The same code runs in the browser and inside the Android app (android/). What differs between the two lives here.
 (function (MC) {
-  MC.VERSION = "1.8.0-beta.1"; // the only place: the app and its file name take it from here
+  MC.VERSION = "1.8.0-beta.2"; // the only place: the app and its file name take it from here
   MC.SITE = "https://lthlidol.github.io/magnumchess/";
   const phone = window.MagnumAndroid; // put there by the app
   MC.inApp = !!phone;
@@ -30,6 +30,14 @@
     if (phone) { phone.share(`${text} ${url}`); return true; }
     if (!navigator.share) return false;
     try { await navigator.share({ title: "MagnumChess", text, url }); return true; } catch (e) { return e.name === "AbortError"; }
+  };
+
+  // A game that another app handed over, by opening a file or sharing a text. The app keeps it until the page asks, at the start and each time one arrives
+  MC.incoming = function () {
+    if (!phone || !phone.incoming) return;
+    const got = phone.incoming();
+    if (got === "!") MC.toast("Não consegui ler esse arquivo. Abra um PGN de até 2 MB.");
+    else if (got) MC.openGameText(got);
   };
 
   // A new version is downloaded whole in the background and only enters when the person asks or when every tab is closed.

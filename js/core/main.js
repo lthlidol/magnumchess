@@ -241,6 +241,7 @@
     }, 3000));
     const p = MC.profile.get(), fresh = !p.intro && !MC.profile.xp() && !location.hash;
     if (fresh) MC.goTo("chegada"); else show(fromAddress());
+    MC.incoming();
     addEventListener("popstate", () => { if (!MC.motion.layerBack()) show(fromAddress()); });
     $("skip").onclick = (e) => { e.preventDefault(); $("conteudo").focus(); };
     const net = () => ($("offline").hidden = navigator.onLine);

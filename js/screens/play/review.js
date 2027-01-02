@@ -48,6 +48,7 @@
     }));
   }
   const fetchGames = (site, u, n) => (site === "lichess" ? fetchLichess(u, n) : fetchChessCom(u, n));
+  MC.publicGames = { fetch: fetchGames, why: (e) => why(e) }; // Aberturas reads the same games
 
   // thinking time of each half-move, from the clocks written in the game: what was left before, less what is left now, plus the increment
   MC.clockTimes = function (pgn, control) {

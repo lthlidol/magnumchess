@@ -57,6 +57,21 @@ const start = () => sh(`am start -W -n ${APP}/.MainActivity`);
   await p.run("MC.goTo('treino')"); await sleep(1500); shot("4-deitado");
   sh("settings put system user_rotation 0");
 
+  // a game shared by another app opens in Análise, with the app open and closed; a text that is no game is told
+  const share = (text) => sh(`am start -W -a android.intent.action.SEND -t text/plain -n ${APP}/.MainActivity --es android.intent.extra.TEXT '${text}'`);
+  const moves = () => p.run("location.hash + ' ' + document.querySelectorAll('#a-sheet button').length");
+  share("1. d4 d5 2. c4 e6 3. Nc3");
+  await until("a partida compartilhada", async () => (await moves()) === "#analise 5", 15000);
+  await sleep(1500); shot("5-partida-recebida");
+  share("bom dia");
+  await until("o aviso de que não é partida", () => p.run("document.getElementById('a-pgnIn').getAttribute('aria-invalid') === 'true'"), 15000);
+  p.close(); sh(`am force-stop ${APP}`);
+  share("1. e4 c5"); p = await page();
+  await until("a partida com o aplicativo fechado", async () => (await moves()) === "#analise 2", 20000);
+  // the system knows that the app opens a .pgn file
+  assert(sh("cmd package query-activities --brief -a android.intent.action.VIEW -d content://x/partida.pgn -t application/x-chess-pgn").includes(APP), "fora da lista de quem abre .pgn");
+  assert(sh("cmd package query-activities --brief -a android.intent.action.VIEW -d content://x/partida.pgn -t application/octet-stream").includes(APP), "arquivo .pgn sem tipo");
+
   // closed by the system and opened again; then another copy installed over it: the progress stays
   await sleep(6000); // Chromium writes localStorage a few seconds later
   assert.deepEqual(p.bad, [], "erro na página"); p.close();
