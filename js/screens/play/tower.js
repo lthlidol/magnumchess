@@ -346,7 +346,7 @@
     say(r.top ? "Topo alcançado" : `${r.floor} de ${W.FLOORS} andares vencidos`, 530, 40, "--text");
     say(`${MC.profile.get().name || "Jogador"}, nível ${r.level}`, 590, 34, "--text");
     say("lthlidol.github.io/magnumchess", 656, 28, "--text-2");
-    c.toBlob((b) => { const a = document.createElement("a"), url = URL.createObjectURL(b); a.href = url; a.download = `magnumchess-semana-${r.week}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+    c.toBlob((b) => MC.saveFile(b, `magnumchess-semana-${r.week}.png`));
   }
 
   MC.initTower = function () {

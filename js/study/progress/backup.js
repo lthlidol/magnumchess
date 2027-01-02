@@ -203,13 +203,12 @@
     addEventListener("pageshow", (e) => { if (e.persisted) MC.profile.reload(); }); // back button: the page slept and heard nothing
   }
 
-  MC.saveBackup = function () {
+  MC.saveBackup = async function () {
+    const old = MC.profile.get().backup;
     MC.profile.set("backup", { at: Date.now(), xp: MC.profile.xp() });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([MC.makeBackup()], { type: "application/json" }));
-    a.download = `magnumchess-${new Date().toLocaleDateString("en-CA")}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const ok = await MC.saveFile(new Blob([MC.makeBackup()], { type: "application/json" }), `magnumchess-${new Date().toLocaleDateString("en-CA")}.json`);
+    if (!ok) MC.profile.set("backup", old); // given up in the app: the reminder must come back
+    return ok;
   };
 
   let pending = null;
@@ -218,9 +217,8 @@
   MC.initBackup = function () {
     pending = null;
     $("bk-apply").hidden = true;
-    $("bk-export").onclick = () => {
-      MC.saveBackup();
-      say("Backup baixado. Guarde o arquivo: ele contém o seu diário.");
+    $("bk-export").onclick = async () => {
+      say(await MC.saveBackup() ? "Backup baixado. Guarde o arquivo: ele contém o seu diário." : "O backup não foi salvo.");
     };
     $("bk-import").onclick = () => $("bk-file").click();
     $("bk-file").onchange = async () => {

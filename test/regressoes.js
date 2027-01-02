@@ -171,5 +171,11 @@ for (const f of ["learn/unit-ui", "play/analysis"]) assert(/new MC\.Board\([^;]*
   const css = fs.readFileSync(`${__dirname}/../css/style.css`, "utf8");
   assert(!/^\.count \{[^}]*display: none/m.test(css) && !/[,}]\s*\.count \{[^}]*display: none/.test(css), "contador de missões e conquistas escondido");
 }
-console.log("ok: 31 falhas corrigidas conferidas");
+// a stuck network left the page blank: nothing of this version may wait for it (test/offline.js tries it)
+{
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
+  assert(/hit \|\| fetch\(e\.request\)/.test(read("sw.js")), "o site espera a rede para abrir");
+  assert(!/location\.(origin|host)/.test(read("js/screens/practice/puzzles.js").replace("MC.inApp ? MC.SITE : location.origin", "")), "link do aplicativo que não abre em lugar nenhum");
+}
+console.log("ok: 32 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });

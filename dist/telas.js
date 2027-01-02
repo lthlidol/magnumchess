@@ -1052,8 +1052,8 @@
 
   // the puzzle on the board, by its address: whoever opens the link tries the same one. Nothing else goes in it
   async function dare() {
-    const url = `${location.origin}${location.pathname}#puzzles/${P.id}`, text = "Consegue resolver este puzzle de primeira?";
-    if (navigator.share) { try { await navigator.share({ title: "MagnumChess", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    const url = `${MC.inApp ? MC.SITE : location.origin + location.pathname}#puzzles/${P.id}`, text = "Consegue resolver este puzzle de primeira?";
+    if (await MC.share(text, url)) return;
     try { await navigator.clipboard.writeText(`${text} ${url}`); MC.toast("Link copiado. Mande para um amigo."); } catch (e) { MC.toast("Não deu para copiar. O endereço é " + url); }
   }
 
@@ -2227,7 +2227,7 @@
     say(r.top ? "Topo alcançado" : `${r.floor} de ${W.FLOORS} andares vencidos`, 530, 40, "--text");
     say(`${MC.profile.get().name || "Jogador"}, nível ${r.level}`, 590, 34, "--text");
     say("lthlidol.github.io/magnumchess", 656, 28, "--text-2");
-    c.toBlob((b) => { const a = document.createElement("a"), url = URL.createObjectURL(b); a.href = url; a.download = `magnumchess-semana-${r.week}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+    c.toBlob((b) => MC.saveFile(b, `magnumchess-semana-${r.week}.png`));
   }
 
   MC.initTower = function () {
@@ -4421,7 +4421,7 @@
     if (copy) MC.motion.hold($("pf-undo"), `Desfazer: voltar ao progresso de ${new Date(copy.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`, () => {
       if (MC.undoCopy()) location.reload(); else $("pf-status").textContent = "O navegador não deixou desfazer. Nada mudou.";
     });
-    $("pf-save").onclick = () => { MC.saveBackup(); $("pf-status").textContent = "Backup baixado."; };
+    $("pf-save").onclick = async () => { $("pf-status").textContent = await MC.saveBackup() ? "Backup baixado." : "O backup não foi salvo."; };
 
     MC.motion.hold($("pf-wipe"), "Apagar todos os meus dados", () => {
       if (!MC.wipe()) { $("pf-wiped").textContent = "O navegador não deixou apagar. Limpe os dados do site nas opções dele."; return; }
@@ -4756,7 +4756,7 @@
     card();
     $("cm-lesson").onclick = () => MC.goTo("pensar/aula");
     $("cm-past").onclick = () => MC.goTo("pensar/antes");
-    $("cm-save").onclick = () => card().toBlob((b) => { const a = document.createElement("a"), url = URL.createObjectURL(b); a.href = url; a.download = "magnumchess-cartao.png"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
+    $("cm-save").onclick = () => card().toBlob((b) => MC.saveFile(b, "magnumchess-cartao.png"));
   };
 })(window.MC);
 
@@ -6979,6 +6979,7 @@
     const cur = $("subnav").querySelector(".on"); // on a phone the row is wider than the screen. After the change of section, which decides its width
     if (cur) $("subnav").scrollLeft = cur.offsetLeft - ($("subnav").clientWidth - cur.offsetWidth) / 2;
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
+    MC.update.at(id);
     MC.sound.hush();
     MC.listen.stop();
     MC.effects.clear();
@@ -7131,11 +7132,12 @@
     });
     $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); MC.look.apply(); };
     initHeader();
+    $("pf-version").textContent = `Versão ${MC.VERSION}${MC.inApp ? ", aplicativo para Android" : ""}.`;
     // what the first screen does not need waits until it is up: names of openings, engine (whoever needs it earlier starts it) and the offline copy
     addEventListener("load", () => setTimeout(() => {
       MC.loadOpenings();
       MC.engine.init();
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+      MC.update.start();
     }, 3000));
     const p = MC.profile.get(), fresh = !p.intro && !MC.profile.xp() && !location.hash;
     if (fresh) MC.goTo("chegada"); else show(fromAddress());

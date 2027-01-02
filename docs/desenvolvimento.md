@@ -39,6 +39,7 @@ js/
     main.js            navegação e endereços
     first.js           roda antes de a página aparecer: tema e primeira tela
     board.js           tabuleiro
+    app.js             versão, atualização, e salvar e compartilhar no navegador ou no aplicativo
     engine.js          worker do Stockfish (fila de 1 análise)
     util.js            FEN/SAN, aberturas, peças penduradas
     motion.js          animações (lógica)
@@ -95,11 +96,18 @@ vendor/                código de terceiros, sem alteração: Stockfish (GPL) e 
 test/                  testes em Node
 tools/                 geradores (desenhos, voz, exercícios e páginas), conferir.sh e bibliotecas.sh
 aulas/ aberturas/ biblioteca/ glossario/ privacidade/  sitemap.xml   gerados por tools/paginas.js
+android/               o aplicativo: MainActivity.java, manifesto e ícone (ver android.md)
 docs/                  esta documentação
   img/                 telas (.png) e desenhos do README (.svg, gerados por tools/pixel.py)
 ```
 
-**Depois de mudar qualquer arquivo de `js/` ou os puzzles, rode `node tools/juntar.js`.** O site usa `dist/`, e não `js/`; o `conferir.sh` acusa quando os dois não batem. Script novo entra na lista de `tools/juntar.js`, na ordem em que deve rodar. Outro arquivo novo do site precisa de uma linha em `sw.js` (lista offline). As gravações entram sozinhas, por `vozes.json`.
+**Depois de mudar qualquer arquivo de `js/` ou os puzzles, rode `node tools/juntar.js`.** O site usa `dist/`, e não `js/`; o `conferir.sh` acusa quando os dois não batem. Script novo entra na lista de `tools/juntar.js`, na ordem em que deve rodar. Outro arquivo novo do site precisa de uma linha em `sw.js` (lista offline).
+
+**Cópia offline:** `juntar.js` também escreve em `sw.js` a impressão digital de cada arquivo. Por isso ele precisa rodar depois de mudar **qualquer** arquivo do site, CSS e dados inclusive. Cada versão entra inteira ou não entra, e o site abre sempre pela cópia do aparelho. Ao desenvolver, feche a aba e abra de novo para ver a mudança, ou marque "Bypass for network" nas ferramentas do navegador. Se uma versão ruim for publicada, publique a correção: o navegador sempre busca o `sw.js` na rede.
+
+**Versão:** fica só em `js/core/app.js`. O site, o aplicativo e o nome do APK leem dali.
+
+ As gravações entram sozinhas, por `vozes.json`.
 
 ## Testes
 

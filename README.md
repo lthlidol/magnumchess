@@ -257,6 +257,7 @@ Na Partida ele fica junto do tabuleiro; no Curso, espera nas curvas da trilha; n
 | <img src="docs/img/icones/campeonato.svg" width="32" alt=""> | **Som e animação:** músicas e efeitos são gerados pelo próprio site. O menu tem som de cursor, e vitória, nível novo e prova têm a sua vinheta. A música nunca entrega a avaliação da posição. O Magno tem sete cenas próprias, como o cochilo e a festa do xeque-mate. Tudo se desliga em Configurações ou em Ações rápidas, o raio do topo. |
 | <img src="docs/img/icones/professor.svg" width="32" alt=""> | **Para todos:** teclado, leitor de tela, contraste conferido nos dois temas e respeito a quem prefere menos movimento. |
 | <img src="docs/img/icones/computador.svg" width="32" alt=""> | **Sem internet:** depois da primeira visita, abre offline e pode ser instalado como aplicativo. Só a Revisão e os puzzles Online precisam de rede. |
+| <img src="docs/img/icones/tabuleiro.svg" width="32" alt=""> | **Aplicativo para Android (em teste):** os mesmos arquivos do site dentro de um APK, sem anúncio e sem loja. Como instalar e montar: [docs/android.md](docs/android.md). |
 | <img src="docs/img/icones/dados.svg" width="32" alt=""> | **Seus dados:** ficam só no seu navegador. |
 
 A lista completa, tela por tela, está em [Funcionalidades](docs/funcionalidades.md).
@@ -291,6 +292,7 @@ Abra `http://localhost:8000`. Não há nada para instalar nem compilar.
 | [`data`](data) | Biblioteca, Faculdade, aberturas, puzzles e falas |
 | [`assets`](assets) | Áudio, letra e ícones |
 | [`vendor`](vendor) | Stockfish e chess.js |
+| [`android`](android) | O aplicativo: uma tela que abre os arquivos do site |
 | [`test`](test), [`tools`](tools) | Testes e geradores |
 | [`docs`](docs) | Documentação e imagens |
 | `aulas`, `aberturas`, `biblioteca`, `glossario`, `privacidade` | Páginas de texto com endereço próprio, geradas por `tools/paginas.js` |
@@ -302,6 +304,7 @@ Abra `http://localhost:8000`. Não há nada para instalar nem compilar.
 | [Funcionalidades](docs/funcionalidades.md) | O que cada tela faz |
 | [Conteúdo](docs/conteudo.md) | Formato dos conceitos e do curso, e livros estudados |
 | [Competências](docs/competencias.md) | Como a nota é calculada |
+| [Android](docs/android.md) | Instalar, montar, assinar e publicar o aplicativo |
 | [Desenvolvimento](docs/desenvolvimento.md) | Regras do projeto, estrutura, testes e design |
 
 ## Licenças

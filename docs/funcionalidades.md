@@ -193,7 +193,7 @@ Vale em qualquer tela.
 
 Nada sai do seu aparelho.
 
-- **Sem internet:** depois da primeira visita o site abre offline e pode ser instalado como aplicativo. Só Revisão e puzzles Online precisam de rede.
+- **Sem internet ou com sinal ruim:** depois da primeira visita o site abre na hora com a cópia do aparelho e pode ser instalado como aplicativo. Uma versão nova é baixada por trás e avisa "Versão nova pronta"; o aviso não aparece durante lição, prova, exercício ou partida. Só Revisão e puzzles Online precisam de rede.
 - **Backup:** baixa e restaura todo o progresso em um arquivo JSON (Configurações).
 - **Seus dados:** "Zerar progresso" mantém diário, nome e preferências; "Apagar todos os meus dados" remove tudo, também em outras abas abertas. O Início lembra do backup quando há 200 XP ou mais fora dele e já se passaram duas semanas do último.
 - **Zerar com volta:** zerar o progresso ou restaurar um backup guarda uma cópia por 7 dias, que o botão Desfazer traz de volta.

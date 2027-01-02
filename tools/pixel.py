@@ -532,6 +532,20 @@ def write_icons():
         side = size // 24 * 24
         big.paste(img.resize((side, side), Image.NEAREST), ((size - side) // 2,) * 2)
         big.save(ROOT / f"assets/icons/icon-{size}.png", optimize=True)
+    # Android cuts the icon in any shape: the horse alone, inside the circle that is never cut
+    def horse(size, scale, colour, back):
+        pic = Image.new("RGBA", (size, size), back)
+        for y, r in enumerate(grid(PIECES["n"], 16)):
+            for x, c in enumerate(r):
+                if c in "o#=":
+                    left = (size - 16 * scale) // 2
+                    pic.paste(colour(c), (left + x * scale, left + y * scale, left + (x + 1) * scale, left + (y + 1) * scale))
+        return pic
+    two = lambda c: tone("pc-white" if c == "o" else "sq-dark")
+    horse(512, 20, two, tone("bg")).convert("RGB").save(ROOT / "assets/icons/icon-maskable.png", optimize=True)
+    drawn = ROOT / "android/res/drawable-nodpi"
+    horse(432, 13, two, (0, 0, 0, 0)).save(drawn / "icon_front.png", optimize=True)
+    horse(432, 13, lambda c: (255, 255, 255, 255 if c == "o" else 90), (0, 0, 0, 0)).save(drawn / "icon_mono.png", optimize=True)
 
 
 if __name__ == "__main__":

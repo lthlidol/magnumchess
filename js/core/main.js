@@ -79,6 +79,7 @@
     const cur = $("subnav").querySelector(".on"); // on a phone the row is wider than the screen. After the change of section, which decides its width
     if (cur) $("subnav").scrollLeft = cur.offsetLeft - ($("subnav").clientWidth - cur.offsetWidth) / 2;
     document.title = id === "inicio" ? "MagnumChess: estudo de xadrez" : SECTIONS[id].label + " | MagnumChess";
+    MC.update.at(id);
     MC.sound.hush();
     MC.listen.stop();
     MC.effects.clear();
@@ -231,11 +232,12 @@
     });
     $("themeBtn").onclick = () => { MC.profile.toggleTheme(); MC.syncThemeUI(); MC.look.apply(); };
     initHeader();
+    $("pf-version").textContent = `Versão ${MC.VERSION}${MC.inApp ? ", aplicativo para Android" : ""}.`;
     // what the first screen does not need waits until it is up: names of openings, engine (whoever needs it earlier starts it) and the offline copy
     addEventListener("load", () => setTimeout(() => {
       MC.loadOpenings();
       MC.engine.init();
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+      MC.update.start();
     }, 3000));
     const p = MC.profile.get(), fresh = !p.intro && !MC.profile.xp() && !location.hash;
     if (fresh) MC.goTo("chegada"); else show(fromAddress());
