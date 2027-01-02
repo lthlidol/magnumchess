@@ -41,7 +41,7 @@ const start = () => sh(`am start -W -n ${APP}/.MainActivity`);
   await p.run("MC.profile.set('intro', { at: 1, exp: 'basico' }), MC.profile.bump('puzzlesSolved', 7), MC.goTo('inicio'), MC.goTo('puzzles'), MC.goTo('treino')");
   await sleep(1500); shot("2-partida");
   sh("input keyevent 4");
-  await until("voltar uma tela", () => p.run("location.hash === '#puzzles'"), 8000);
+  await until("voltar uma tela", () => p.run("location.hash === '#puzzles'"), 8000).catch(async (e) => { console.error(await p.run("[location.hash, history.length, document.hasFocus()]")); throw e; });
 
   // the backup asks where to go; giving up is told
   await p.run("MC.goTo('configuracoes'); document.getElementById('bk-export').click()");
@@ -71,4 +71,4 @@ const start = () => sh(`am start -W -n ${APP}/.MainActivity`);
   assert.deepEqual(p.bad, [], "erro na página");
   console.log("ok: o aplicativo abre, joga, volta, salva e guarda o progresso");
   process.exit();
-})().catch((e) => { try { shot("falha"); console.error(front(), adb("logcat", "-d", "-t", "60", "-s", "chromium", "AndroidRuntime", "ActivityTaskManager")); } catch (x) {} console.error(e); process.exit(1); });
+})().catch((e) => { try { shot("falha"); console.error(front(), sh("dumpsys window | grep mCurrentFocus"), (sh("uiautomator dump /sdcard/t.xml >/dev/null; cat /sdcard/t.xml").match(/(?:text|content-desc)="[^"]+"/g) || []).slice(0, 25), adb("logcat", "-d", "-t", "60", "-s", "chromium", "AndroidRuntime", "ActivityTaskManager")); } catch (x) {} console.error(e); process.exit(1); });
