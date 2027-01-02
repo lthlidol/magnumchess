@@ -1021,6 +1021,7 @@
     const success = !P.failed && P.hintLevel === 0;
     rate(success);
     MC.profile.bump("puzzlesSolved");
+    updateSrInfo();
     $("pz-new").classList.add("primary");
     setStatus(success ? "Resolvido!" : "Resolvido com ajuda. Ele volta na revisão espaçada.", "ok");
     explain(success ? "feliz" : "calmo");
@@ -1128,6 +1129,9 @@
 
   function updateSrInfo() {
     const ids = new Set(offlineSet.map((p) => p.id)), t = MC.srs.tally("puzzle", (id) => ids.has(id));
+    const run = MC.profile.puzzleRun();
+    $("pz-run").hidden = !run;
+    $("pz-run").lastChild.textContent = `${run} ${run === 1 ? "dia" : "dias"} de puzzle em seguida`;
     $("pz-srinfo").textContent = `Feitos: ${t.n}.${t.tried ? ` Certos de primeira: ${Math.round((100 * t.ok) / t.tried)}%.` : ""} Erros para rever agora: ${t.due}. Erros recuperados: ${t.won}.`;
   }
 
@@ -1603,6 +1607,16 @@
     const goal = MC.reviewPlan.meta();
     if (goal && !goal.done) MC.toast(`Sua meta: ${MC.notes.KIND[goal.tag].focus}`);
   }
+  // the button under the board: with moves on it, a second touch confirms
+  let sure = 0;
+  function restart() {
+    const b = $("p-restart"), word = b.lastChild, calm = () => { clearTimeout(sure); sure = 0; word.textContent = "Reiniciar"; b.classList.remove("danger"); };
+    if (sure || P.over || !P.game.history().length) { calm(); return start(); }
+    word.textContent = "Certeza?";
+    b.classList.add("danger");
+    setStatus("Toque de novo para recomeçar do primeiro lance.", "busy");
+    sure = setTimeout(calm, 4000);
+  }
   // opens the screen already on a chosen game
   function enter(what) { P.next = what; MC.goTo("treino"); }
   // kept = a game brought back by revive: same setting, its moves, no announcements
@@ -1659,6 +1673,7 @@
     $("p-source").textContent = "";
     $("tab-treino").classList.toggle("fight", !!tower);
     $("p-testbox").hidden = !test;
+    $("p-restart").disabled = !!(test || tower || pace);
     $("p-hint").disabled = $("p-undo").disabled = $("p-analyze").disabled = !!(test || tower || pace); // analysing is help too
     if (tower) {
       $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(run)}, contra ${P.bot.name}, ${P.rule ? "força" : "Elo"} ${P.bot.r}.`;
@@ -1697,7 +1712,7 @@
   }
 
   function undo() {
-    if ((P.thinking && !P.wait) || P.test || P.pace || timeUp() || !P.game.history().length) return;
+    if ((P.thinking && !P.wait && P.tower) || P.test || P.pace || timeUp() || !P.game.history().length) return;
     if (P.tower) {
       if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(P.tower), "volta", P.fight)) return;
       const free = P.fight.back > 0; // one in each fight costs nothing
@@ -1942,6 +1957,7 @@
     $("p-close").onclick = leave;
     $("p-flip").onclick = () => P.board.toggleFlip();
     $("p-undo").onclick = undo;
+    $("p-restart").onclick = restart;
     $("p-more").onclick = () => $("p-more").setAttribute("aria-expanded", $("p-more").parentNode.classList.toggle("all"));
     $("p-analyze").onclick = analyzeGame;
     $("p-testout").onclick = leaveTest;
@@ -7239,7 +7255,16 @@
       });
     })), 300);
   };
-  MC.profile.onGain = () => { MC.unlocks(); gains(); };
+  // the HUD: run of days and XP, in sight on every screen with a header and in the game
+  MC.hud = function () {
+    const days = MC.profile.streak(), xp = MC.profile.xp();
+    document.querySelectorAll(".score").forEach((a) => {
+      a.querySelector("[data-run]").textContent = days;
+      a.querySelector("[data-xp]").textContent = xp > 9999 ? Math.floor(xp / 1000) + "k" : xp;
+      a.setAttribute("aria-label", `Sequência de ${days} ${days === 1 ? "dia" : "dias"}, ${xp} XP. Ver o progresso`);
+    });
+  };
+  MC.profile.onGain = () => { MC.hud(); MC.unlocks(); gains(); };
   let level = 0; // the one already celebrated
   const gains = () => MC.habit.check().forEach((what) => {
     toast(what === "goal" ? "Meta do dia cumprida. Magno anotou." : "As três missões de hoje, feitas: mais 15 XP.");
@@ -7272,6 +7297,7 @@
   }
 
   function initHeader() {
+    MC.hud();
     MC.motion.tabs($("pillars"), "pillar-ind");
     MC.motion.tabs($("subnav"), "subtab-ind");
     MC.motion.search($("gs"), find, { tips: ["garfo", "cravada", "roque"], more: { title: "Abrir o Glossário", open: () => MC.goTo("glossario") } });

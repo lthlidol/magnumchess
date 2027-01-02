@@ -211,6 +211,7 @@
 
   // short melodies: [notes, seconds between them, voice]; the effects made of noise are in fx()
   const TUNES = {
+    no: [[45, 40], .06, { type: "square", vol: .06, dur: .06, low: 900 }], // a move that is not allowed
     pick: [[69], 0, { type: "triangle", vol: .07, dur: .05 }],
     plan: [[57, 64], .05, { type: "triangle", vol: .09, dur: .08 }],
     unlock: [[57, 64, 69, 73, 76, 81, 85, 88], .07, { type: "square", vol: .055, dur: .45, low: 3200 }],

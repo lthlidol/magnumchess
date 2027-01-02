@@ -413,6 +413,16 @@
     const goal = MC.reviewPlan.meta();
     if (goal && !goal.done) MC.toast(`Sua meta: ${MC.notes.KIND[goal.tag].focus}`);
   }
+  // the button under the board: with moves on it, a second touch confirms
+  let sure = 0;
+  function restart() {
+    const b = $("p-restart"), word = b.lastChild, calm = () => { clearTimeout(sure); sure = 0; word.textContent = "Reiniciar"; b.classList.remove("danger"); };
+    if (sure || P.over || !P.game.history().length) { calm(); return start(); }
+    word.textContent = "Certeza?";
+    b.classList.add("danger");
+    setStatus("Toque de novo para recomeçar do primeiro lance.", "busy");
+    sure = setTimeout(calm, 4000);
+  }
   // opens the screen already on a chosen game
   function enter(what) { P.next = what; MC.goTo("treino"); }
   // kept = a game brought back by revive: same setting, its moves, no announcements
@@ -469,6 +479,7 @@
     $("p-source").textContent = "";
     $("tab-treino").classList.toggle("fight", !!tower);
     $("p-testbox").hidden = !test;
+    $("p-restart").disabled = !!(test || tower || pace);
     $("p-hint").disabled = $("p-undo").disabled = $("p-analyze").disabled = !!(test || tower || pace); // analysing is help too
     if (tower) {
       $("p-towerinfo").textContent = `Andar ${run.floor + 1} de ${MC.tower.size(run)}, contra ${P.bot.name}, ${P.rule ? "força" : "Elo"} ${P.bot.r}.`;
@@ -507,7 +518,7 @@
   }
 
   function undo() {
-    if ((P.thinking && !P.wait) || P.test || P.pace || timeUp() || !P.game.history().length) return;
+    if ((P.thinking && !P.wait && P.tower) || P.test || P.pace || timeUp() || !P.game.history().length) return;
     if (P.tower) {
       if (P.over || !P.saved || !MC.tower.canHelp(MC.towerRun(P.tower), "volta", P.fight)) return;
       const free = P.fight.back > 0; // one in each fight costs nothing
@@ -752,6 +763,7 @@
     $("p-close").onclick = leave;
     $("p-flip").onclick = () => P.board.toggleFlip();
     $("p-undo").onclick = undo;
+    $("p-restart").onclick = restart;
     $("p-more").onclick = () => $("p-more").setAttribute("aria-expanded", $("p-more").parentNode.classList.toggle("all"));
     $("p-analyze").onclick = analyzeGame;
     $("p-testout").onclick = leaveTest;

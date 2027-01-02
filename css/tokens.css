@@ -1,225 +1,238 @@
 /* Design tokens. Every colour, size and radius of the site lives here; other files only use var().
-   Idea: a 16-bit cartridge in the colours of the tournament scoresheet. Blue ink is the identity, yellow
+   Idea: a 16-bit cartridge in the colours of the tournament scoresheet: 32 colours, two letters, steps of 8px. Blue ink is the identity, yellow
    marks what matters now, pink marks mistakes. Shapes are made of square dots of --px. test/design.js checks the contrast of each pair. */
-@font-face { font-family: "Magnum Pixel"; src: url("../assets/fonts/magnum-pixel.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: "Magnum Pixel Fina"; src: url("../assets/fonts/magnum-pixel-fina.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
+/* Press Start 2P and Nunito, both OFL (assets/fonts/*-OFL.txt). The plain weight of Nunito is its Bold, and bold is Black: everything to read is thick */
+@font-face { font-family: "Press Start 2P"; src: url("../assets/fonts/press-start-2p.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("../assets/fonts/nunito-bold.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("../assets/fonts/nunito-black.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
 
 :root {
+  /* The 32 colours of the cartridge. Nothing else is a colour: every name below, and every theme, board and piece, points at one of these */
+  --tinta: #0b1030; --noite: #141b3c; --azul-1: #1e2857; --azul-2: #303c7c; --azul-3: #56649f; --azul-4: #8596d6; --azul-5: #b9c2e8; --gelo: #e6eaf9; --branco: #ffffff;
+  --anil: #2438a8; --ceu: #6cc4ff; --agua: #4fa8b0;
+  --creme: #fff0b8; --amarelo: #ffd24a; --ouro: #d9a130;
+  --laranja: #ff9a4a; --ferrugem: #b8562c; --areia: #e0ac74; --couro: #8a5a34; --cafe: #4a2c1a; --carvao: #24140a;
+  --carmim: #c2185b; --vermelho: #e0566f; --rosa: #ffa6bc; --vinho: #7d2c49;
+  --lilas: #c0a0f8; --roxo: #7a4fc0; --uva: #3c2455;
+  --mata: #0f2a1e; --folha-1: #174d33; --folha-2: #54a860; --folha-3: #8fe09a;
+
   color-scheme: dark;
-  --bg: #141b3c;
-  --surface: #1c2550;        /* panels, menus */
-  --surface-2: #283269;      /* fields, hover */
-  --line: #3a4683;           /* rules between blocks */
-  --control: #7d8bd0;        /* outline of fields and buttons, 3:1 */
-  --text: #f1f3fc;
-  --text-2: #b9c2e8;
-  --primary: #aebcff;        /* links, active tab, focus */
-  --accent: #ffd24a;         /* the one main action, current move */
-  --on-accent: #1a2250;
-  --success: #74e0a5;
-  --warning: #ffb866;
-  --error: #ff9fb6;
-  --error-soft: #7d2c49;     /* fills behind text */
-  --shadow: 6px 6px 0 rgba(5, 8, 25, .6);
-  --scan: rgba(5, 8, 25, .22);  /* screen lines behind the page */
+  --bg: var(--noite);
+  --surface: var(--azul-1);        /* panels, menus */
+  --surface-2: var(--azul-2);      /* fields, hover */
+  --line: var(--azul-3);           /* rules between blocks */
+  --control: var(--azul-4);        /* outline of fields and buttons, 3:1 */
+  --text: var(--gelo);
+  --text-2: var(--azul-5);
+  --primary: var(--azul-5);        /* links, active tab, focus */
+  --title: var(--ceu);       /* name of a block, in dots */
+  --accent: var(--amarelo);         /* the one main action, current move */
+  --on-accent: var(--noite);
+  --success: var(--folha-3);
+  --warning: var(--laranja);
+  --error: var(--rosa);
+  --error-soft: var(--vinho);     /* fills behind text */
+  --shadow: 6px 6px 0 color-mix(in srgb, var(--tinta) 60%, transparent);
+  --scan: color-mix(in srgb, var(--tinta) 22%, transparent);  /* screen lines behind the page */
 
   /* moving backdrop: text sits on it, so each colour has to pass the same contrast as --bg */
-  --bd-1: #182350;
-  --bd-2: #2a2563;
-  --bd-3: #3c2455;
+  --bd-1: var(--azul-1);
+  --bd-2: var(--azul-1);
+  --bd-3: var(--uva);
 
   /* Magno, the teacher */
-  --mg-ink: #141b3c;
-  --mg-stone: #b9c2e8;
-  --mg-shade: #8596d6;
-  --mg-lens: #fff6d8;
-  --mg-moss: #5fbf8b;
-  --mg-scarf: #ffd24a;
+  --mg-ink: var(--noite);
+  --mg-stone: var(--azul-5);
+  --mg-shade: var(--azul-4);
+  --mg-lens: var(--creme);
+  --mg-moss: var(--folha-2);
+  --mg-scarf: var(--amarelo);
 
   /* the shows of Magno (js/world/shows.js), the same in both themes */
-  --sc-deep: #0e1430; --sc-night: #070b22; --sc-bg: #1d2656; --sc-tile: #e6eafa;
-  --sc-white: #ffffff; --sc-blue: #7f8fe0; --sc-brick-light: #dfe5ff; --sc-brick: #a8b3df;
-  --sc-crack: #8fb6ff; --sc-orange: #ff8a3a; --sc-glass: #cfe0ff; --sc-z1: #dff1ff;
-  --sc-z1-side: #7fb4e8; --sc-z2: #ffe98a; --sc-z2-side: #d99a2b; --sc-z3: #ffb25c;
-  --sc-z3-side: #c9543a; --sc-pink: #ff5d8f; --sc-green: #4fd18b; --sc-sky: #3fb8ff;
-  --sc-violet: #9a6bff; --sc-pink-2: #ffc2d4; --sc-orange-2: #ffd9b8; --sc-gold-2: #fff3b8;
-  --sc-green-2: #c6f5da; --sc-sky-2: #c3e9ff; --sc-violet-2: #dccbff; --sc-rose: #ff9fb6;
+  --sc-deep: var(--tinta); --sc-night: var(--tinta); --sc-bg: var(--azul-1); --sc-tile: var(--gelo);
+  --sc-white: var(--branco); --sc-blue: var(--azul-4); --sc-brick-light: var(--gelo); --sc-brick: var(--azul-5);
+  --sc-crack: var(--ceu); --sc-orange: var(--laranja); --sc-glass: var(--gelo); --sc-z1: var(--gelo);
+  --sc-z1-side: var(--ceu); --sc-z2: var(--creme); --sc-z2-side: var(--ouro); --sc-z3: var(--laranja);
+  --sc-z3-side: var(--ferrugem); --sc-pink: var(--vermelho); --sc-green: var(--folha-3); --sc-sky: var(--ceu);
+  --sc-violet: var(--roxo); --sc-pink-2: var(--rosa); --sc-orange-2: var(--creme); --sc-gold-2: var(--creme);
+  --sc-green-2: var(--gelo); --sc-sky-2: var(--gelo); --sc-violet-2: var(--azul-5); --sc-rose: var(--rosa);
 
   /* the eight opponents of the Torre: a main, b shade or detail, c own mark */
-  --bt-pingo-a: #6cc4ff; --bt-pingo-b: #3a8fd6; --bt-pingo-c: #6cc4ff;
-  --bt-trote-a: #c98a56; --bt-trote-b: #f0c79c; --bt-trote-c: #6b3f24;
-  --bt-faisca-a: #ffd9b0; --bt-faisca-b: #e8a878; --bt-faisca-c: #ffb02e;
-  --bt-bento-a: #eec39f; --bt-bento-b: #c98a6a; --bt-bento-c: #d9dcea;
-  --bt-iris-a: #c79bf0; --bt-iris-b: #2fae86; --bt-iris-c: #ffd24a;
-  --bt-regua-a: #ffd24a; --bt-regua-b: #9fb0c8; --bt-regua-c: #ff6b6b;
-  --bt-sombra-a: #5a4a9c; --bt-sombra-b: #392c70; --bt-sombra-c: #7dffd8;
-  --bt-muralha-a: #b8705c; --bt-muralha-b: #8a4a3e; --bt-muralha-c: #ffe066;
-  --bt-zuca-a: #7ad06a; --bt-zuca-b: #4c9a48; --bt-zuca-c: #e0566f;
-  --bt-tridente-a: #e8776a; --bt-tridente-b: #b04a4a; --bt-tridente-c: #ffb02e;
-  --bt-agulha-a: #d9dcea; --bt-agulha-b: #9fb0c8; --bt-agulha-c: #e0566f;
-  --bt-brasa-a: #6a5a66; --bt-brasa-b: #463a48; --bt-brasa-c: #ff8a3a;
-  --bt-cortina-a: #b83a5a; --bt-cortina-b: #8a2a48; --bt-cortina-c: #ffd24a;
-  --bt-tunel-a: #5aa0a8; --bt-tunel-b: #3a6f7a; --bt-tunel-c: #ffd24a;
-  --bt-oferta-a: #f0a0c8; --bt-oferta-b: #c86a9c; --bt-oferta-c: #6cc4ff;
-  --bt-tormenta-a: #8f9cc8; --bt-tormenta-b: #5f6ca0; --bt-tormenta-c: #ffe066;
-  --bt-estaca-a: #b9804a; --bt-estaca-b: #8a5a34; --bt-estaca-c: #7ccf7a;
-  --bt-mirante-a: #7c8bc8; --bt-mirante-b: #4a5690; --bt-mirante-c: #6cc4ff;
-  --bt-cabrito-a: #e8dcc8; --bt-cabrito-b: #b8a68c; --bt-cabrito-c: #8a6a4a;
-  --bt-toco-a: #9a6b42; --bt-toco-b: #6d4729; --bt-toco-c: #d9b27c;
-  --bt-bussola-a: #d9dcea; --bt-bussola-b: #8596d6; --bt-bussola-c: #d1495b;
-  --bt-colina-a: #7ccf7a; --bt-colina-b: #4a9a55; --bt-colina-c: #ffd24a;
-  --bt-martelo-a: #9aa3c4; --bt-martelo-b: #6b7399; --bt-martelo-c: #b9804a;
-  --bt-vespa-a: #ffd24a; --bt-vespa-b: #4a5690; --bt-vespa-c: #c3cdf0;
-  --bt-carrilhao-a: #ffc24a; --bt-carrilhao-b: #c98420; --bt-carrilhao-c: #d1495b;
-  --bt-lanterna-a: #ffe08a; --bt-lanterna-b: #e0a82c; --bt-lanterna-c: #6b7399;
-  --bt-morcego-a: #9a78cc; --bt-morcego-b: #5f4790; --bt-morcego-c: #d98ad0;
-  --bt-arapuca-a: #9aa3c4; --bt-arapuca-b: #b9804a; --bt-arapuca-c: #ffd24a;
-  --bt-assombro-a: #dfe4f4; --bt-assombro-b: #a5afd2; --bt-assombro-c: #8596d6;
-  --bt-neblina-a: #c3cdf0; --bt-neblina-b: #8596d6; --bt-neblina-c: #6cc4ff;
-  --bt-broto-a: #7ccf7a; --bt-broto-b: #4a9a55; --bt-broto-c: #c98a56;
-  --bt-tijolo-a: #d1694b; --bt-tijolo-b: #9a4632; --bt-tijolo-c: #dfe4f4;
-  --bt-lagarta-a: #9bd05a; --bt-lagarta-b: #5f9a3a; --bt-lagarta-c: #ffd24a;
-  --bt-cupim-a: #f0d7a2; --bt-cupim-b: #c98a56; --bt-cupim-c: #b06a3a;
-  --bt-casulo-a: #e8dcc8; --bt-casulo-b: #b8a68c; --bt-casulo-c: #7ccf7a;
-  --bt-rainha-a: #d1495b; --bt-rainha-b: #8f2c3e; --bt-rainha-c: #ffd24a;
-  --bt-vela-a: #fff0cc; --bt-vela-b: #e0b878; --bt-vela-c: #ff9a3a;
-  --bt-jabuti-a: #9bd05a; --bt-jabuti-b: #5f7a3a; --bt-jabuti-c: #c9a04a;
-  --bt-farol-a: #fff6e8; --bt-farol-b: #d1495b; --bt-farol-c: #ffd24a;
-  --bt-ancora-a: #8596d6; --bt-ancora-b: #5a68a8; --bt-ancora-c: #c3cdf0;
-  --bt-abaco-a: #c98a56; --bt-abaco-b: #d1495b; --bt-abaco-c: #6cc4ff;
-  --bt-ampulheta-a: #fff0cc; --bt-ampulheta-b: #c98420; --bt-ampulheta-c: #e8923e;
-  --bt-mascara-a: #fff6e8; --bt-mascara-b: #8f6ad0; --bt-mascara-c: #ffd24a;
-  --bt-vitrola-a: #ffc24a; --bt-vitrola-b: #c98420; --bt-vitrola-c: #a85a48;
-  --bt-espelho-a: #bfe6f5; --bt-espelho-b: #ffd24a; --bt-espelho-c: #8fc4dc;
-  --bt-candelabro-a: #ffd24a; --bt-candelabro-b: #c98420; --bt-candelabro-c: #ff9a3a;
-  --bt-luva-a: #dfe4f4; --bt-luva-b: #a5afd2; --bt-luva-c: #d1495b;
-  --bt-leque-a: #e06aa0; --bt-leque-b: #a83c72; --bt-leque-c: #ffe0c0;
-  --bt-migalha-a: #e8b878; --bt-migalha-b: #b9804a; --bt-migalha-c: #6d4729;
-  --bt-pimenta-a: #e0453a; --bt-pimenta-b: #a82a2a; --bt-pimenta-c: #5fa84a;
-  --bt-queijo-a: #ffd24a; --bt-queijo-b: #e0a82c; --bt-queijo-c: #fff0b0;
-  --bt-panela-a: #7c86b0; --bt-panela-b: #4a5278; --bt-panela-c: #dfe4f4;
-  --bt-cutelo-a: #c3cdf0; --bt-cutelo-b: #8596d6; --bt-cutelo-c: #8a5a34;
-  --bt-glutao-a: #f0b08a; --bt-glutao-b: #c97a5a; --bt-glutao-c: #d1495b;
-  --bt-arauto-a: #ffc24a; --bt-arauto-b: #c98420; --bt-arauto-c: #d1495b;
-  --bt-estandarte-a: #9a5fd0; --bt-estandarte-b: #65389a; --bt-estandarte-c: #ffd24a;
-  --bt-escudeiro-a: #9aa3c4; --bt-escudeiro-b: #6b7399; --bt-escudeiro-c: #d1495b;
-  --bt-alquimista-a: #5fd0a0; --bt-alquimista-b: #2f9a72; --bt-alquimista-c: #dfe4f4;
-  --bt-carcereiro-a: #ffc24a; --bt-carcereiro-b: #c98420; --bt-carcereiro-c: #9aa3c4;
-  --bt-fantasma-a: #cfe0ff; --bt-fantasma-b: #8596d6; --bt-fantasma-c: #ffd24a;
-  --bt-monarca-a: #f0c8a0; --bt-monarca-b: #7a3fb0; --bt-monarca-c: #ffd24a;
+  --bt-pingo-a: var(--ceu); --bt-pingo-b: var(--azul-4); --bt-pingo-c: var(--azul-5);
+  --bt-trote-a: var(--areia); --bt-trote-b: var(--creme); --bt-trote-c: var(--cafe);
+  --bt-faisca-a: var(--creme); --bt-faisca-b: var(--areia); --bt-faisca-c: var(--laranja);
+  --bt-bento-a: var(--areia); --bt-bento-b: var(--ouro); --bt-bento-c: var(--gelo);
+  --bt-iris-a: var(--lilas); --bt-iris-b: var(--folha-2); --bt-iris-c: var(--amarelo);
+  --bt-regua-a: var(--amarelo); --bt-regua-b: var(--azul-5); --bt-regua-c: var(--vermelho);
+  --bt-sombra-a: var(--azul-3); --bt-sombra-b: var(--azul-2); --bt-sombra-c: var(--folha-3);
+  --bt-muralha-a: var(--ferrugem); --bt-muralha-b: var(--couro); --bt-muralha-c: var(--amarelo);
+  --bt-zuca-a: var(--folha-3); --bt-zuca-b: var(--folha-2); --bt-zuca-c: var(--vermelho);
+  --bt-tridente-a: var(--vermelho); --bt-tridente-b: var(--ferrugem); --bt-tridente-c: var(--laranja);
+  --bt-agulha-a: var(--gelo); --bt-agulha-b: var(--azul-5); --bt-agulha-c: var(--vermelho);
+  --bt-brasa-a: var(--couro); --bt-brasa-b: var(--cafe); --bt-brasa-c: var(--laranja);
+  --bt-cortina-a: var(--carmim); --bt-cortina-b: var(--vinho); --bt-cortina-c: var(--amarelo);
+  --bt-tunel-a: var(--agua); --bt-tunel-b: var(--azul-3); --bt-tunel-c: var(--amarelo);
+  --bt-oferta-a: var(--rosa); --bt-oferta-b: var(--vermelho); --bt-oferta-c: var(--ceu);
+  --bt-tormenta-a: var(--azul-4); --bt-tormenta-b: var(--azul-3); --bt-tormenta-c: var(--amarelo);
+  --bt-estaca-a: var(--ferrugem); --bt-estaca-b: var(--couro); --bt-estaca-c: var(--folha-3);
+  --bt-mirante-a: var(--azul-4); --bt-mirante-b: var(--azul-3); --bt-mirante-c: var(--ceu);
+  --bt-cabrito-a: var(--gelo); --bt-cabrito-b: var(--areia); --bt-cabrito-c: var(--couro);
+  --bt-toco-a: var(--couro); --bt-toco-b: var(--cafe); --bt-toco-c: var(--areia);
+  --bt-bussola-a: var(--gelo); --bt-bussola-b: var(--azul-4); --bt-bussola-c: var(--vermelho);
+  --bt-colina-a: var(--folha-3); --bt-colina-b: var(--folha-2); --bt-colina-c: var(--amarelo);
+  --bt-martelo-a: var(--azul-4); --bt-martelo-b: var(--azul-3); --bt-martelo-c: var(--ferrugem);
+  --bt-vespa-a: var(--amarelo); --bt-vespa-b: var(--azul-3); --bt-vespa-c: var(--azul-5);
+  --bt-carrilhao-a: var(--amarelo); --bt-carrilhao-b: var(--ouro); --bt-carrilhao-c: var(--vermelho);
+  --bt-lanterna-a: var(--creme); --bt-lanterna-b: var(--ouro); --bt-lanterna-c: var(--azul-3);
+  --bt-morcego-a: var(--azul-4); --bt-morcego-b: var(--azul-3); --bt-morcego-c: var(--lilas);
+  --bt-arapuca-a: var(--azul-4); --bt-arapuca-b: var(--ferrugem); --bt-arapuca-c: var(--amarelo);
+  --bt-assombro-a: var(--gelo); --bt-assombro-b: var(--azul-5); --bt-assombro-c: var(--azul-4);
+  --bt-neblina-a: var(--azul-5); --bt-neblina-b: var(--azul-4); --bt-neblina-c: var(--ceu);
+  --bt-broto-a: var(--folha-3); --bt-broto-b: var(--folha-2); --bt-broto-c: var(--areia);
+  --bt-tijolo-a: var(--ferrugem); --bt-tijolo-b: var(--couro); --bt-tijolo-c: var(--gelo);
+  --bt-lagarta-a: var(--folha-3); --bt-lagarta-b: var(--folha-2); --bt-lagarta-c: var(--amarelo);
+  --bt-cupim-a: var(--creme); --bt-cupim-b: var(--areia); --bt-cupim-c: var(--ferrugem);
+  --bt-casulo-a: var(--gelo); --bt-casulo-b: var(--areia); --bt-casulo-c: var(--folha-3);
+  --bt-rainha-a: var(--vermelho); --bt-rainha-b: var(--vinho); --bt-rainha-c: var(--amarelo);
+  --bt-vela-a: var(--creme); --bt-vela-b: var(--areia); --bt-vela-c: var(--laranja);
+  --bt-jabuti-a: var(--folha-3); --bt-jabuti-b: var(--folha-2); --bt-jabuti-c: var(--ouro);
+  --bt-farol-a: var(--branco); --bt-farol-b: var(--vermelho); --bt-farol-c: var(--amarelo);
+  --bt-ancora-a: var(--azul-4); --bt-ancora-b: var(--azul-3); --bt-ancora-c: var(--azul-5);
+  --bt-abaco-a: var(--areia); --bt-abaco-b: var(--vermelho); --bt-abaco-c: var(--ceu);
+  --bt-ampulheta-a: var(--creme); --bt-ampulheta-b: var(--ouro); --bt-ampulheta-c: var(--laranja);
+  --bt-mascara-a: var(--branco); --bt-mascara-b: var(--roxo); --bt-mascara-c: var(--amarelo);
+  --bt-vitrola-a: var(--amarelo); --bt-vitrola-b: var(--ouro); --bt-vitrola-c: var(--ferrugem);
+  --bt-espelho-a: var(--gelo); --bt-espelho-b: var(--amarelo); --bt-espelho-c: var(--azul-5);
+  --bt-candelabro-a: var(--amarelo); --bt-candelabro-b: var(--ouro); --bt-candelabro-c: var(--laranja);
+  --bt-luva-a: var(--gelo); --bt-luva-b: var(--azul-5); --bt-luva-c: var(--vermelho);
+  --bt-leque-a: var(--vermelho); --bt-leque-b: var(--carmim); --bt-leque-c: var(--creme);
+  --bt-migalha-a: var(--areia); --bt-migalha-b: var(--ferrugem); --bt-migalha-c: var(--couro);
+  --bt-pimenta-a: var(--vermelho); --bt-pimenta-b: var(--ferrugem); --bt-pimenta-c: var(--folha-2);
+  --bt-queijo-a: var(--amarelo); --bt-queijo-b: var(--ouro); --bt-queijo-c: var(--creme);
+  --bt-panela-a: var(--azul-4); --bt-panela-b: var(--azul-3); --bt-panela-c: var(--gelo);
+  --bt-cutelo-a: var(--azul-5); --bt-cutelo-b: var(--azul-4); --bt-cutelo-c: var(--couro);
+  --bt-glutao-a: var(--areia); --bt-glutao-b: var(--ferrugem); --bt-glutao-c: var(--vermelho);
+  --bt-arauto-a: var(--amarelo); --bt-arauto-b: var(--ouro); --bt-arauto-c: var(--vermelho);
+  --bt-estandarte-a: var(--roxo); --bt-estandarte-b: var(--azul-2); --bt-estandarte-c: var(--amarelo);
+  --bt-escudeiro-a: var(--azul-4); --bt-escudeiro-b: var(--azul-3); --bt-escudeiro-c: var(--vermelho);
+  --bt-alquimista-a: var(--folha-3); --bt-alquimista-b: var(--folha-2); --bt-alquimista-c: var(--gelo);
+  --bt-carcereiro-a: var(--amarelo); --bt-carcereiro-b: var(--ouro); --bt-carcereiro-c: var(--azul-4);
+  --bt-fantasma-a: var(--gelo); --bt-fantasma-b: var(--azul-4); --bt-fantasma-c: var(--amarelo);
+  --bt-monarca-a: var(--areia); --bt-monarca-b: var(--roxo); --bt-monarca-c: var(--amarelo);
 
   /* cards of the Torre by kind: the colour of the drawing and of the frame, and its shade */
-  --cd-ajuda: #6cc4ff; --cd-ajuda-2: #3a7fc4;
-  --cd-pontos: #ff8fa8; --cd-pontos-2: #c9506f;
-  --cd-ritmo: #ffa84a; --cd-ritmo-2: #d9702c;
-  --cd-estilo: #ff8fa8; --cd-estilo-2: #c9506f;
-  --cd-estudo: #7fe0a0; --cd-estudo-2: #3f9a68;
-  --cd-reforco: #ffa84a; --cd-reforco-2: #d9702c;
-  --cd-pacto: #cf9bff; --cd-pacto-2: #8a52cc;
-  --cd-bencao: #ffd24a; --cd-bencao-2: #c98420;
+  --cd-ajuda: var(--ceu); --cd-ajuda-2: var(--azul-3);
+  --cd-pontos: var(--rosa); --cd-pontos-2: var(--vermelho);
+  --cd-ritmo: var(--laranja); --cd-ritmo-2: var(--ferrugem);
+  --cd-estilo: var(--rosa); --cd-estilo-2: var(--vermelho);
+  --cd-estudo: var(--folha-3); --cd-estudo-2: var(--folha-2);
+  --cd-reforco: var(--laranja); --cd-reforco-2: var(--ferrugem);
+  --cd-pacto: var(--lilas); --cd-pacto-2: var(--roxo);
+  --cd-bencao: var(--amarelo); --cd-bencao-2: var(--ouro);
   /* medals of the Curso, one colour for each stage, with --mg-ink on top */
-  --st-1: #6cb86a; --st-1-2: #3f9a55; --st-2: #e8923e; --st-2-2: #c0642c; --st-3: #ff7a5c; --st-3-2: #d1495b; --st-4: #a99be0; --st-4-2: #7a6bc0;
-  --crt: rgba(5, 8, 25, .1);      /* lines of an old screen, over the Torre */
-  --tv: rgba(5, 8, 25, .28);     /* dark corners of an old TV */
-  --shine: rgba(255, 246, 216, .3);
+  --st-1: var(--folha-2); --st-1-2: var(--folha-1); --st-2: var(--laranja); --st-2-2: var(--ferrugem); --st-3: var(--vermelho); --st-3-2: var(--carmim); --st-4: var(--lilas); --st-4-2: var(--roxo);
+  --crt: color-mix(in srgb, var(--tinta) 10%, transparent);      /* lines of an old screen, over the Torre */
+  --tv: color-mix(in srgb, var(--tinta) 28%, transparent);     /* dark corners of an old TV */
+  --shine: color-mix(in srgb, var(--creme) 30%, transparent);
 
   /* badges of the game report, with --mg-ink on top */
-  --cl-brilhante: #5ee0d0;
-  --cl-otimo: #8fb8ff;
-  --cl-melhor: #7fdc8f;
-  --cl-excelente: #b2e58a;
-  --cl-bom: #cdd6b4;
-  --cl-livro: #dcb88c;
-  --cl-imprecisao: #ffe066;
-  --cl-chance: #f7a8e0;
-  --cl-erro: #ffb060;
-  --cl-capivarada: #ff8fa6;
+  --cl-brilhante: var(--folha-3);
+  --cl-otimo: var(--ceu);
+  --cl-melhor: var(--folha-3);
+  --cl-excelente: var(--folha-3);
+  --cl-bom: var(--creme);
+  --cl-livro: var(--areia);
+  --cl-imprecisao: var(--amarelo);
+  --cl-chance: var(--rosa);
+  --cl-erro: var(--laranja);
+  --cl-capivarada: var(--rosa);
 
   /* map of the course, the same in both themes. One land for each stage: ground, its darker squares, road, its stripes, its edge, leaves, their shade, trunk, water, flowers */
-  --mp-light: #fff2b0;
+  --mp-light: var(--creme);
   /* scenery of each stage of the course: ground, leaves, their shade, trunk. Stones and roofs are the same in all */
-  --mp-1-ground: #6cb86a; --mp-1-leaf: #3f9a55; --mp-1-leaf-2: #2e7a45; --mp-1-trunk: #7a4f2e;
-  --mp-2-ground: #e8923e; --mp-2-leaf: #e8923e; --mp-2-leaf-2: #c0642c; --mp-2-trunk: #5a3a2a;
-  --mp-3-ground: #ff7a5c; --mp-3-leaf: #64a356; --mp-3-leaf-2: #478040; --mp-3-trunk: #8a5a34;
-  --mp-4-ground: #a99be0; --mp-4-leaf: #7fb0b4; --mp-4-leaf-2: #5a8892; --mp-4-trunk: #4f4463;
-  --mp-stone: #dfe4f4; --mp-stone-2: #a5afd2; --mp-roof: #d1495b;
+  --mp-1-ground: var(--folha-2); --mp-1-leaf: var(--folha-2); --mp-1-leaf-2: var(--folha-1); --mp-1-trunk: var(--couro);
+  --mp-2-ground: var(--laranja); --mp-2-leaf: var(--laranja); --mp-2-leaf-2: var(--ferrugem); --mp-2-trunk: var(--cafe);
+  --mp-3-ground: var(--vermelho); --mp-3-leaf: var(--folha-2); --mp-3-leaf-2: var(--folha-1); --mp-3-trunk: var(--couro);
+  --mp-4-ground: var(--lilas); --mp-4-leaf: var(--agua); --mp-4-leaf-2: var(--azul-3); --mp-4-trunk: var(--uva);
+  --mp-stone: var(--gelo); --mp-stone-2: var(--azul-5); --mp-roof: var(--vermelho);
   /* walls of the Torres */
-  --tw-classica: #8596d6; --tw-tatica: #d9702c; --tw-colina: #6fa36b; --tw-sino: #c98a3c; --tw-nevoa: #8ba3b8; --tw-formigueiro: #b0693f; --tw-poente: #d96a7a; --tw-baile: #b57bd0; --tw-banquete: #c0504a; --tw-coroa: #7a63c9; --tw-caderno: #4aa38f; --tw-semana: #4f9fb8;
-  --tw-lit: #ffe08a; --tw-night: #26305f;
-  --mp-now: #ffd24a; --mp-now-2: #e0a82c; --mp-next-2: #93a0d4;
+  --tw-classica: var(--azul-4); --tw-tatica: var(--ferrugem); --tw-colina: var(--folha-2); --tw-sino: var(--ouro); --tw-nevoa: var(--agua); --tw-formigueiro: var(--ferrugem); --tw-poente: var(--vermelho); --tw-baile: var(--lilas); --tw-banquete: var(--ferrugem); --tw-coroa: var(--roxo); --tw-caderno: var(--agua); --tw-semana: var(--agua);
+  --tw-lit: var(--creme); --tw-night: var(--azul-1);
+  --mp-now: var(--amarelo); --mp-now-2: var(--ouro); --mp-next-2: var(--azul-4);
 
   /* the board looks the same in both themes */
-  --sq-light: #e6eaf9;
-  --sq-dark: #8596d6;
-  --sq-text: #141b3c;
-  --sq-select: #ffd24a;
-  --sq-last-light: #f8e39a;
-  --sq-last-dark: #dcbc4c;
-  --sq-plan: #f0a48c;        /* move planned for later */
-  --mark: #1f2e86;           /* hint, arrow, legal moves, keyboard cursor */
-  --found: #064a28;          /* arrows of what the player already found */
-  --hang: #c2185b;
-  --pc-white: #ffffff;
-  --pc-black: #141b3c;
+  --sq-light: var(--gelo);
+  --sq-dark: var(--azul-4);
+  --sq-text: var(--noite);
+  --sq-select: var(--amarelo);
+  --sq-last-light: var(--creme);
+  --sq-last-dark: var(--ouro);
+  --sq-plan: var(--rosa);        /* move planned for later */
+  --mark: var(--anil);           /* hint, arrow, legal moves, keyboard cursor */
+  --found: var(--folha-1);          /* arrows of what the player already found */
+  --hang: var(--carmim);
+  --pc-white: var(--branco);
+  --pc-black: var(--noite);
 
-  --font-display: "Magnum Pixel", ui-monospace, "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace;
-  --font-label: "Magnum Pixel Fina", ui-monospace, "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace; /* buttons, tabs, menus and labels */
-  --font-mark: "Magnum Pixel Fina", sans-serif; /* the hand that points at a choice: always the drawn one */
-  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
-  --font-ui: system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;
-  --fs-caption: 13px;
-  --fs-small: 14px;
-  --fs-body: 16px;
-  --fs-h3: 17px;
-  /* the pixel font has 10 dots per em: only multiples of 10px are sharp */
-  --fs-h2: 20px;
-  --fs-h1: 30px;
-  --fs-huge: 40px;
-  --fs-label: 20px;
-  --fs-label-s: 15px;        /* only on phones, where a dot of 1.5px is still sharp */
+  /* titles and numbers of the HUD, short words only: 8 dots per em, so only multiples of 8px are sharp, and never under 16px */
+  --font-display: "Press Start 2P", ui-monospace, monospace;
+  /* everything to read, buttons, notation and coordinates */
+  --font-ui: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-small: 14px;          /* notes, counts, notation in a tight place: the least there is */
+  --fs-body: 16px;           /* lessons, instructions, buttons */
+  --fs-h3: 18px;
+  --fs-h2: 16px;             /* in dots */
+  --fs-h1: 16px;             /* in dots; 24px from 600px on */
+  --fs-huge: 24px;           /* in dots; 32px from 600px on */
 
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
-  --px: 3px;                 /* one dot: borders and corner steps */
+  /* steps of 8px. Half a step only between an icon and its word */
+  --half: 4px; --s1: 8px; --s2: 8px; --s3: 16px; --s4: 16px; --s5: 24px; --s6: 40px;
+  --px: 4px;                 /* one dot: borders and corner steps */
   /* box with one dot missing in each corner */
   --notch: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
+  /* the menu cursor: a triangle of 3 by 5 dots */
+  --cursor: polygon(0 0, 33.4% 0, 33.4% 20%, 66.7% 20%, 66.7% 40%, 100% 40%, 100% 60%, 66.7% 60%, 66.7% 80%, 33.4% 80%, 33.4% 100%, 0 100%);
   --frame: inset 0 0 0 var(--px) var(--line), inset 0 0 0 calc(2 * var(--px)) var(--bg); /* double frame of a window */
-  --tap: 44px;
+  --tap: 48px;
   --bars: 111px;             /* header and row of screens, on a wide window */
 }
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #eef1fb;
-  --surface: #ffffff;
-  --surface-2: #e6ebfa;
-  --line: #ccd4ef;
-  --control: #7280ba;
-  --text: #1a2250;
-  --text-2: #4a5587;
-  --primary: #2f45b5;
-  --success: #146b3c;
-  --warning: #874a00;
-  --error: #ad2149;
-  --error-soft: #f9cdd9;
-  --shadow: 6px 6px 0 rgba(26, 34, 80, .3);
-  --scan: rgba(26, 34, 80, .035);
-  --bd-1: #e2e9fc;
-  --bd-2: #ebe6fc;
-  --bd-3: #fcebf1;
+  --bg: var(--gelo);
+  --surface: var(--branco);
+  --surface-2: var(--gelo);
+  --line: var(--azul-5);
+  --control: var(--azul-3);
+  --text: var(--noite);
+  --text-2: var(--azul-2);
+  --primary: var(--anil);
+  --title: var(--anil);
+  --success: var(--folha-1);
+  --warning: var(--cafe);
+  --error: var(--vinho);
+  --error-soft: var(--rosa);
+  --shadow: 6px 6px 0 color-mix(in srgb, var(--noite) 30%, transparent);
+  --scan: color-mix(in srgb, var(--noite) 3.5%, transparent);
+  --bd-1: var(--gelo);
+  --bd-2: var(--gelo);
+  --bd-3: var(--branco);
 }
 
-/* for who finds the dots hard to read: every letter becomes the one of the system */
-html[data-letter="leitura"] { --font-display: var(--font-ui); --font-label: var(--font-mono); --fs-label: 15px; --fs-label-s: 13px; }
+@media (min-width: 600px) { :root { --fs-h1: 24px; --fs-huge: 32px; } }
+
+/* for who finds the dots hard to read: titles in the letter of the text */
+html[data-letter="leitura"] { --font-display: var(--font-ui); --fs-h1: 24px; --fs-h2: 20px; }
 
 /* looks chosen in Perfil */
-html[data-palette="portatil"] { --bg: #12261c; --surface: #1a3326; --surface-2: #244533; --line: #37624a; --control: #6fa583; --text: #e6f5c8; --text-2: #b4d29a; --primary: #b9e08a; --accent: #d7ec6a; --on-accent: #12261c; --bd-1: #173021; --bd-2: #1d3a2a; --bd-3: #28472f; --sq-light: #dcebb4; --sq-dark: #8fb26a; }
-html[data-palette="fosforo"] { --bg: #1f1206; --surface: #2b1a09; --surface-2: #3d260e; --line: #5c3b16; --control: #b9822f; --text: #ffe2b0; --text-2: #e8b96f; --primary: #ffc46b; --accent: #ffb000; --on-accent: #1f1206; --bd-1: #291806; --bd-2: #33200a; --bd-3: #40270c; --sq-light: #f3ddb0; --sq-dark: #c99a55; }
-html[data-palette="oito"] { --bg: #101018; --surface: #1c1c2c; --surface-2: #2c2c44; --line: #4a4a6c; --control: #8c8cb8; --text: #fcfcfc; --text-2: #bcbcdc; --primary: #6cc8fc; --accent: #f8d830; --on-accent: #101018; --bd-1: #18182c; --bd-2: #24183c; --bd-3: #301830; --sq-light: #e8ecf4; --sq-dark: #6cb0e4; }
-html[data-board="madeira"] { --sq-light: #f6e6c6; --sq-dark: #cf9d63; }
-html[data-board="jardim"] { --sq-light: #eef3d8; --sq-dark: #8fb377; }
-html[data-board="cobre"] { --sq-light: #f8e3d6; --sq-dark: #d6977a; }
-html[data-board="ameixa"] { --sq-light: #f7e4ef; --sq-dark: #c893bd; }
-html[data-board="obsidiana"] { --sq-light: #d3d7e6; --sq-dark: #8a90ab; }
-html[data-board="feltro"] { --sq-light: #ddf3e6; --sq-dark: #6db596; }
-html[data-pieces="ouro"] { --pc-white: #ffe9a8; --pc-black: #4a1024; }
-html[data-pieces="holo"] { --pc-white: #dcf7ff; --pc-black: #45157a; }
-html[data-pieces="neon"] { --pc-white: #8effe0; --pc-black: #4a0d5e; }
+html[data-palette="portatil"] { --title: var(--folha-3); --bg: var(--mata); --surface: var(--mata); --surface-2: var(--folha-1); --line: var(--folha-2); --control: var(--folha-2); --text: var(--creme); --text-2: var(--folha-3); --primary: var(--folha-3); --accent: var(--folha-3); --on-accent: var(--mata); --bd-1: var(--mata); --bd-2: var(--mata); --bd-3: var(--mata); --sq-light: var(--creme); --sq-dark: var(--folha-3); }
+html[data-palette="fosforo"] { --title: var(--amarelo); --bg: var(--carvao); --surface: var(--carvao); --surface-2: var(--cafe); --line: var(--couro); --control: var(--ouro); --text: var(--creme); --text-2: var(--areia); --primary: var(--ouro); --accent: var(--amarelo); --on-accent: var(--carvao); --bd-1: var(--carvao); --bd-2: var(--carvao); --bd-3: var(--cafe); --sq-light: var(--creme); --sq-dark: var(--ouro); }
+html[data-palette="oito"] { --title: var(--amarelo); --bg: var(--tinta); --surface: var(--noite); --surface-2: var(--azul-1); --line: var(--azul-3); --control: var(--azul-4); --text: var(--branco); --text-2: var(--azul-5); --primary: var(--ceu); --accent: var(--amarelo); --on-accent: var(--tinta); --bd-1: var(--noite); --bd-2: var(--noite); --bd-3: var(--uva); --sq-light: var(--gelo); --sq-dark: var(--ceu); }
+html[data-board="madeira"] { --sq-light: var(--creme); --sq-dark: var(--areia); }
+html[data-board="jardim"] { --sq-light: var(--creme); --sq-dark: var(--folha-3); }
+html[data-board="cobre"] { --sq-light: var(--gelo); --sq-dark: var(--laranja); }
+html[data-board="ameixa"] { --sq-light: var(--gelo); --sq-dark: var(--lilas); }
+html[data-board="obsidiana"] { --sq-light: var(--branco); --sq-dark: var(--azul-5); }
+html[data-board="feltro"] { --sq-light: var(--gelo); --sq-dark: var(--agua); }
+html[data-pieces="ouro"] { --pc-white: var(--creme); --pc-black: var(--vinho); }
+html[data-pieces="holo"] { --pc-white: var(--gelo); --pc-black: var(--uva); }
+html[data-pieces="neon"] { --pc-white: var(--folha-3); --pc-black: var(--uva); }

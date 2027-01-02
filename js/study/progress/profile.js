@@ -45,6 +45,7 @@
     minis: {}, // minipartida of the Curso -> true when won
     mended: {}, // days without study that three lessons gave back to the run
     lessonDay: null, // {d: day, n: lessons finished in it}
+    puz: { d: "", n: 0 }, // days in a row with a puzzle solved: {d: the last one, n}
     days: {}, // local "YYYY-MM-DD" -> true when something was studied
     backup: null, // {at, xp}: last backup downloaded
     diary: [], // {at: epochMs, text}, newest first
@@ -106,6 +107,7 @@
     bump(statKey, by) {
       P.today();
       data.stats[statKey] = (data.stats[statKey] || 0) + (by || 1);
+      if (statKey === "puzzlesSolved") { const d = dayKey(new Date()); if (data.puz.d !== d) data.puz = { d, n: P.puzzleRun() + 1 }; }
       if (statKey !== "puzzlesTried") data.days[dayKey(new Date())] = true; // opening a puzzle is not studying
       gained();
     },
@@ -166,6 +168,12 @@
         else if (day !== today) { out.rested = out.off > 0; if (out.off) { out.off--; out.offs.push(day); } else out.n = 0; }
       }
       return out;
+    },
+    // days in a row with a puzzle solved, up to today; yesterday still counts, because today has not ended
+    puzzleRun(now = Date.now()) {
+      const back = new Date(dayKey(new Date(now)) + "T12:00");
+      back.setDate(back.getDate() - 1);
+      return [dayKey(new Date(now)), dayKey(back)].includes(data.puz.d) ? data.puz.n : 0;
     },
     streak: (now) => P.chain(now).n,
     // The run that has just ended, if it can still be brought back: three days of study or more, up to three days missed, and

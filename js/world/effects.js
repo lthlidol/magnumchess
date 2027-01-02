@@ -55,6 +55,11 @@
     const d = dot(box, x - size / 2, y - size / 2, "pc-white", size);
     d.animate([{ opacity: .9 }, { opacity: .9, offset: .6 }, { opacity: 0 }], { duration: 90, delay, easing: "steps(1)", fill: "both" });
   }
+  // the two squares of a move blink twice, two frames each: where it came from, then where it landed
+  function blink(box, x, y, size, delay) {
+    const d = dot(box, x - size / 2, y - size / 2, "accent", size);
+    d.animate([{ opacity: .8 }, { opacity: 0 }, { opacity: .8 }, { opacity: 0 }, { opacity: 0 }], { duration: 132, delay, easing: "steps(1)", fill: "both" });
+  }
   function ring(box, x, y, size, delay) {
     const d = document.createElement("i");
     d.className = "ring";
@@ -92,6 +97,8 @@
     box.setAttribute("aria-hidden", "true");
     stage.append(box);
     setTimeout(() => box.remove(), end + 1300);
+    blink(box, ...centre(last.from), size, Math.max(0, end - SLIDE));
+    blink(box, ...centre(last.to), size, dropped ? 0 : end);
     for (const k of tokens) {
       if (dropped && k.hops.length && !k.hops[0].t && k.hops[0].to === moves[0].to) k.hops.shift(); // the hand already took it there
       if (!k.dead) { if (k.hops.length && piece(k.sq)) travel(piece(k.sq), k, board.flip, size, end); continue; }

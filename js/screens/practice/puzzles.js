@@ -107,6 +107,7 @@
     const success = !P.failed && P.hintLevel === 0;
     rate(success);
     MC.profile.bump("puzzlesSolved");
+    updateSrInfo();
     $("pz-new").classList.add("primary");
     setStatus(success ? "Resolvido!" : "Resolvido com ajuda. Ele volta na revisão espaçada.", "ok");
     explain(success ? "feliz" : "calmo");
@@ -214,6 +215,9 @@
 
   function updateSrInfo() {
     const ids = new Set(offlineSet.map((p) => p.id)), t = MC.srs.tally("puzzle", (id) => ids.has(id));
+    const run = MC.profile.puzzleRun();
+    $("pz-run").hidden = !run;
+    $("pz-run").lastChild.textContent = `${run} ${run === 1 ? "dia" : "dias"} de puzzle em seguida`;
     $("pz-srinfo").textContent = `Feitos: ${t.n}.${t.tried ? ` Certos de primeira: ${Math.round((100 * t.ok) / t.tried)}%.` : ""} Erros para rever agora: ${t.due}. Erros recuperados: ${t.won}.`;
   }
 

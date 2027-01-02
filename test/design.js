@@ -4,7 +4,11 @@ const read = (f) => fs.readFileSync(__dirname + "/../" + f, "utf8");
 const tokens = read("css/tokens.css"), html = read("index.html");
 const js = fs.readdirSync(__dirname + "/../js", { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => ({ f, code: read("js/" + f) }));
 
-const vars = (css) => Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+// the palette: 16 to 32 colours in all, written once. Every other name points at one of them
+const PALETTE = Object.fromEntries([...tokens.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\b/g)].map((m) => [m[1], m[2]]));
+assert(Object.keys(PALETTE).length >= 16 && Object.keys(PALETTE).length <= 32, Object.keys(PALETTE).length + " cores na paleta");
+assert.equal((tokens.replace(/\/\*[\s\S]*?\*\//g, "").match(/#[0-9a-f]{3,8}\b|rgba?\(|hsl|oklch/gi) || []).length, Object.keys(PALETTE).length, "cor fora da paleta em tokens.css");
+const vars = (css) => Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(?:(#[0-9a-f]{6})|var\(--([\w-]+)\));/g)].filter((m) => m[2] || PALETTE[m[3]]).map((m) => [m[1], m[2] || PALETTE[m[3]]]));
 const [themes, looks] = tokens.split("/* looks chosen in Perfil */");
 const [darkCss, lightCss] = themes.split('html[data-theme="light"]');
 const dark = vars(darkCss), light = { ...dark, ...vars(lightCss) };
@@ -16,7 +20,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
 // WCAG 2.2 AA: 4.5 for text, 3 for outlines and marks
 const PAIRS = [];
 for (const bg of ["bg", "surface", "surface-2", "bd-1", "bd-2", "bd-3"]) {
-  for (const fg of ["text", "text-2", "primary"]) PAIRS.push([fg, bg, 4.5]);
+  for (const fg of ["text", "text-2", "primary", "title"]) PAIRS.push([fg, bg, 4.5]);
   PAIRS.push(["control", bg, 3]);
 }
 for (const fg of ["success", "warning", "error"]) PAIRS.push([fg, "surface", 4.5], ...["bg", "bd-1", "bd-2", "bd-3"].map((bg) => [fg, bg, 4.5]));

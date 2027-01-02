@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
     private static final Map<String, String> TYPES = new HashMap<>();
     static {
         String[] all = {"html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json",
-            "wasm", "application/wasm", "png", "image/png", "svg", "image/svg+xml", "ttf", "font/ttf", "mp3", "audio/mpeg", "txt", "text/plain"};
+            "wasm", "application/wasm", "png", "image/png", "svg", "image/svg+xml", "woff2", "font/woff2", "mp3", "audio/mpeg", "txt", "text/plain"};
         for (int i = 0; i < all.length; i += 2) TYPES.put(all[i], all[i + 1]);
     }
 

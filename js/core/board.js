@@ -111,14 +111,25 @@
       const g = this.grab;
       this.grab = null;
       if (!g || !g.ghost) return;
-      g.ghost.remove();
       if (to && to !== g.sq) {
         this.dropped = true; // already there: effects.js does not slide it again
+        this.grabbed = true;
         this.onClick(to);
+        this.grabbed = false;
         if (!this.queue.length) this.dropped = false;
       } else this.render();
+      if (this.refused) this.goBack(g); else g.ghost.remove();
+      this.refused = false;
       this.skip = true; // some browsers send a click after the drop
       setTimeout(() => (this.skip = false));
+    }
+    // a move that is not allowed: the piece is seen going home, in 150 ms
+    goBack({ ghost, sq }) {
+      const home = this.el.querySelector(`[data-sq="${sq}"]`), r = home.getBoundingClientRect();
+      if (!MC.motion.on()) { ghost.remove(); return; }
+      home.classList.add("lifted");
+      ghost.animate([{}, { translate: `calc(${r.left + r.width / 2}px - 50%) calc(${r.top + r.height / 2}px - 50%)` }], { duration: 150, easing: "steps(6)", fill: "forwards" })
+        .onfinish = () => { ghost.remove(); home.classList.remove("lifted"); };
     }
     // where a piece may be sent while the other side is to move: its moves as if it were its turn, and squares of its own side it protects
     planTargets(from) {
@@ -148,7 +159,7 @@
       const b = game.board();
       const el = this.el;
       const hadFocus = el.contains(document.activeElement);
-      el.innerHTML = "";
+      if (el.children.length !== 64) el.replaceChildren();
       if (this.ask) { this.ask.remove(); this.ask = null; }
       const targets = new Set();
       if (this.sel && this.opts.interactive !== false) {
@@ -163,7 +174,7 @@
           const dr = this.flip ? 7 - r : r;
           const dc = this.flip ? 7 - c : c;
           const sq = MC.FILES[dc] + (8 - dr), hidden = !!fog && !fog.has(sq), cell = hidden ? null : b[dr][dc];
-          const d = document.createElement("div");
+          const old = el.children[r * 8 + c], d = document.createElement("div");
           d.className = "sq " + ((dr + dc) % 2 === 0 ? "l" : "d") + (hidden ? " fog" : "");
           d.dataset.sq = sq;
           const checked = !!cell && cell.type === "k" && cell.color === inCheck;
@@ -179,17 +190,24 @@
           if (this.danger && this.danger.has(sq)) d.classList.add("risk");
           if (this.hint === sq) d.classList.add("hintsq");
           if (this.marks.includes(sq)) d.classList.add("marked");
+          const tag = checked ? "alert" : !d.classList.contains("lastmove") ? "" : this.lastMove.from === sq ? "from" : "to"; // a drawing for what the colour says
+          const dear = (cell && this.opts.dear && this.opts.dear(cell.type, cell.color)) || "", star = !cell && this.stars.includes(sq);
+          // only a square that changed is drawn again. One that another screen wrote on counts as changed
+          const key = [sq, d.className, d.getAttribute("aria-label"), cell ? cell.type + cell.color : "", dear, star, targets.has(sq), tag, this.sel === sq, c === 0, r === 7].join("|");
+          if (old && old.key === key && old.look === old.className && old.parts === old.childElementCount) continue;
           if (c === 0) d.insertAdjacentHTML("beforeend", `<span class="coord rank">${sq[1]}</span>`);
           if (r === 7) d.insertAdjacentHTML("beforeend", `<span class="coord file">${sq[0]}</span>`);
-          if (cell) { const pc = d.appendChild(MC.piece(cell.type, cell.color)), dear = this.opts.dear && this.opts.dear(cell.type, cell.color); if (dear) pc.classList.add(...dear.split(" ")); }
-          else if (this.stars.includes(sq)) d.appendChild(MC.icon("star"));
+          if (cell) { const pc = d.appendChild(MC.piece(cell.type, cell.color)); if (dear) pc.classList.add(...dear.split(" ")); }
+          else if (star) d.appendChild(MC.icon("star"));
+          if (tag) { const t = d.appendChild(document.createElement("span")); t.className = "tag " + tag; t.appendChild(MC.icon(tag)); }
           if (targets.has(sq)) {
             const dot = document.createElement("span");
             dot.className = "dot-move" + (cell ? " cap" : "");
             d.appendChild(dot);
           }
           d.addEventListener("click", () => { if (!this.skip) this.onClick(sq); });
-          el.appendChild(d);
+          Object.assign(d, { key, look: d.className, parts: d.childElementCount });
+          if (old) old.replaceWith(d); else el.appendChild(d);
         }
       }
       MC.gridRestore(el, hadFocus);
@@ -218,7 +236,9 @@
         const mv = game.get(from);
         if (mv && mv.type === "p" && (to[1] === "8" || to[1] === "1")) promo = "q";
         if (promo && this.opts.choosePromo && game.moves({ square: from, verbose: true }).some((m) => m.to === to)) { this.render(); this.askPromo(from, to, mv.color); return; }
+        const legal = game.moves({ square: from, verbose: true }).some((m) => m.to === to), own = !!piece && piece.color === game.turn();
         const ok = this.opts.onMove(from, to, promo);
+        if (!ok && !legal && (!own || this.grabbed)) this.refuse(from);
         if (!ok && piece && piece.color === game.turn()) this.sel = sq;
         this.render();
         return;
@@ -226,6 +246,14 @@
       this.sel = piece && piece.color === game.turn() ? sq : null;
       if (this.sel) MC.sound.fx("pick");
       this.render();
+    }
+
+    // the short "no" of a move that is not allowed. Dragged, the piece goes back by itself; by click it shakes where it is
+    refuse(from) {
+      MC.sound.fx("no");
+      if (this.grabbed) { this.refused = true; return; }
+      const pc = this.el.querySelector(`[data-sq="${from}"] .pc`);
+      if (pc && MC.motion.on()) pc.animate([{ translate: "0" }, { translate: "-4px" }, { translate: "4px" }, { translate: "0" }], { duration: 150, easing: "steps(3)" });
     }
 
     // four buttons over the board; Escape or a click on the board gives up
