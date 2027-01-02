@@ -20,6 +20,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -58,6 +59,7 @@ public class MainActivity extends Activity {
             return WindowInsets.CONSUMED;
         });
         setContentView(root);
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         open(state);
     }
 
@@ -171,12 +173,16 @@ public class MainActivity extends Activity {
         }
     }
 
+    // The page itself goes back: WebView.goBack() jumps over screens opened without a touch. With nothing behind, the app stays as it is, like with the Home button
+    private void back() {
+        if (web.copyBackForwardList().getCurrentIndex() > 0) web.evaluateJavascript("history.back()", null);
+        else moveTaskToBack(true);
+    }
+
     @Override
-    @SuppressWarnings("deprecation") // the manifest keeps this way of going back, which works on every version from 8 on
+    @SuppressWarnings("deprecation") // only Android 12 and older call it; the newer ones use the callback of onCreate
     public void onBackPressed() {
-        // by position: canGoBack() and goBack() jump over screens the page opened by itself, without a touch
-        if (web.copyBackForwardList().getCurrentIndex() > 0) web.goBackOrForward(-1);
-        else moveTaskToBack(true); // stays as it is, like the Home button
+        back();
     }
 
     @Override

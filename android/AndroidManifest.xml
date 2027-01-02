@@ -11,7 +11,7 @@
         android:theme="@style/App"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
-        android:enableOnBackInvokedCallback="false">
+        android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"
