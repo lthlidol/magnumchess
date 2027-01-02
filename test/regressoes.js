@@ -177,5 +177,10 @@ for (const f of ["learn/unit-ui", "play/analysis"]) assert(/new MC\.Board\([^;]*
   assert(/hit \|\| fetch\(e\.request\)/.test(read("sw.js")), "o site espera a rede para abrir");
   assert(!/location\.(origin|host)/.test(read("js/screens/practice/puzzles.js").replace("MC.inApp ? MC.SITE : location.origin", "")), "link do aplicativo que não abre em lugar nenhum");
 }
-console.log("ok: 32 falhas corrigidas conferidas");
+// Android: the Back button did nothing, because WebView.goBack() and the old onBackPressed were not enough
+{
+  const read = (f) => fs.readFileSync(`${__dirname}/../android/${f}`, "utf8"), java = read("java/io/github/lthlidol/magnumchess/MainActivity.java");
+  assert(java.includes("registerOnBackInvokedCallback") && !/web\.goBack\(\)/.test(java) && read("AndroidManifest.xml").includes('enableOnBackInvokedCallback="true"'), "Voltar do Android");
+}
+console.log("ok: 33 falhas corrigidas conferidas");
 })().catch((e) => { console.error(e); process.exit(1); });
