@@ -173,7 +173,8 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation") // the manifest keeps this way of going back, which works on every version from 8 on
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
+        // by position: canGoBack() and goBack() jump over screens the page opened by itself, without a touch
+        if (web.copyBackForwardList().getCurrentIndex() > 0) web.goBackOrForward(-1);
         else moveTaskToBack(true); // stays as it is, like the Home button
     }
 

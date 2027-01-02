@@ -71,4 +71,4 @@ const start = () => sh(`am start -W -n ${APP}/.MainActivity`);
   assert.deepEqual(p.bad, [], "erro na página");
   console.log("ok: o aplicativo abre, joga, volta, salva e guarda o progresso");
   process.exit();
-})().catch((e) => { try { shot("falha"); console.error(adb("logcat", "-d", "-t", "200", "*:W")); } catch (x) {} console.error(e); process.exit(1); });
+})().catch((e) => { try { shot("falha"); console.error(front(), adb("logcat", "-d", "-t", "60", "-s", "chromium", "AndroidRuntime", "ActivityTaskManager")); } catch (x) {} console.error(e); process.exit(1); });
