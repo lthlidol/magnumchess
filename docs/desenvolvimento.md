@@ -137,6 +137,7 @@ node test/revisao.js          # padrões, meta, partidas marcadas e linhas contr
 node test/explica.js         # mais rápido em três terminais: 0 3, 1 3 e 2 3
 npx eslint .                # nomes que não existem
 node test/design.js
+node test/tabuleiro.js        # roque, en passant, promoção, silhuetas e dias de puzzle
 node test/caderno.js
 node test/regressoes.js
 node test/maquina.js
@@ -217,11 +218,14 @@ A referência é um jogo de 16 bits com as cores da planilha de torneio: tinta a
 - O que fica pela metade ou pode ser desfeito passa por `MC.keep` (`backup.js`), fora do backup, e some em "Apagar todos os meus dados".
 - Botão é contornado por padrão. `.primary` só para a ação principal da tela, e só quando ela é o próximo passo: "Novo puzzle" fica amarelo depois da resposta; `.danger` para o que não tem volta.
 - Tela com tabuleiro usa `.study`; tela de texto usa `.doc`. O lado do tabuleiro sai de uma conta só (`--board`, em `style.css`), igual para todas; acima de 960 px, o que não cabe rola dentro do painel, não a página; a exceção é o Início, que rola inteiro. O que fazer agora (`.status` ou `.ask`) fica acima do tabuleiro. Só a luta e a partida com relógio têm `--chrome` maior. Cada uma abre com `.intro` (título e propósito).
-- São duas letras de pontos. A larga (Magnum Pixel) fica em títulos curtos e números, em múltiplos de 10 px. A estreita (Magnum Pixel Fina, `--font-label`) fica em botões, abas, rótulos e títulos de bloco, a 20 px (`--fs-label`) ou, só onde falta espaço no celular, a 15 px (`--fs-label-s`). Fora desses tamanhos, borram. Frase de leitura usa sempre a letra comum do sistema. Com "Letra de pontos" desligada, `--font-label` volta à letra do sistema: confira a tela dos dois jeitos.
+- São 32 cores ao todo, no começo de `tokens.css`; todo outro nome, tema, tabuleiro e peça aponta para uma delas. `test/design.js` recusa a 33ª.
+- Duas letras. Press Start 2P (`--font-display`) fica em títulos curtos e números do placar, só em múltiplos de 8 px e nunca abaixo de 16. Nunito (`--font-ui`) fica em todo o resto: aulas e botões a 16 px, notas, notação e coordenadas a 14 px ou mais. O peso normal dela já é o Bold. Com "Letra de pontos" desligada, os títulos também viram Nunito: confira a tela dos dois jeitos.
+- Espaços em múltiplos de 8 px (`--s1` a `--s6`). `--half` (4 px) só entre um ícone e a palavra dele.
+- Estado do tabuleiro nunca é só cor: lance possível tem ponto ou moldura, último lance e xeque têm desenho no canto (`.tag`). Branca tem contorno escuro, preta tem contorno claro. `board.js` só redesenha a casa que mudou.
 - Um só tamanho de ponto: o lado do tabuleiro é múltiplo de 8 px, a peça tem um número inteiro de pontos da tela e os ícones usam múltiplos de 12 ou 16 px. O que anda (balão, ímã, deslize) para em ponto inteiro.
 - Paleta nova: um bloco `html[data-palette="…"]` em `tokens.css` e uma linha em `MC.LOOKS.palette` (`habit.js`), com o que a libera. Ponha também uma linha em `test/design.js`, que confere o contraste. Só as cores originais têm tema claro.
 - Cenário de cada área: grade em `ROOMS`, no `tools/pixel.py`, uma letra por ponto. Fica escuro e atrás dos painéis; nada que se leia pode depender dele.
 - As linhas de TV (`html[data-tv]`) ficam só sobre os tabuleiros, nunca sobre texto.
-- Letra, peças (16x16), Magno (24x24), adversários e ícones (16x16 e 12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Os desenhos do README saem do mesmo lugar, com os nomes das torres e dos chefes lidos de `tower.js`. Só o ícone do aplicativo precisa do Pillow.
+- Peças (16x16), Magno (24x24), adversários e ícones (16x16 e 12x12) e ícone do aplicativo são desenhados em `tools/pixel.py`. Para mudar um desenho, edite a grade e rode `python3 tools/pixel.py`; não edite os arquivos gerados. Os desenhos do README saem do mesmo lugar, com os nomes das torres e dos chefes lidos de `tower.js`. Só o ícone do aplicativo precisa do Pillow.
 - Ícones se usam pelos `<symbol>` no começo do `index.html`, só onde ajudam a achar a ação: áreas do banner, controles do tabuleiro e ritmos. Abas e textos ficam sem; peças, por `MC.piece`.
 - Até 860 px a navegação desce para o rodapé; a partir de 960 px o painel fica ao lado do tabuleiro.

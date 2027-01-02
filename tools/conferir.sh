@@ -23,6 +23,7 @@ run regressoes node test/regressoes.js &
 run biblioteca-rapido node test/biblioteca.js rapido &
 run explica-amostra node test/explica.js 0 8 &
 run licao node test/licao.js &
+run tabuleiro node test/tabuleiro.js &
 run cenas node test/cenas.js &
 run guiada node test/guiada.js &
 run offline node test/offline.js &

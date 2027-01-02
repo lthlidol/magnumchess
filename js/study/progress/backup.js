@@ -77,6 +77,7 @@
       cup: cleanCup(p.cup),
       pace: Object.fromEntries(["normal", "blitz", "bullet"].map((m) => [m, Object.fromEntries(["n", "w", "d", "l", "flag", "cups", "best"].map((k) => [k, Math.round(num(obj(obj(p.pace)[m])[k]))]))])),
       towerAt: [...MC.tower.LIST, "caderno", "semana"].includes(p.towerAt) ? p.towerAt : "classica",
+      puz: /^\d{4}-\d\d-\d\d$/.test(obj(p.puz).d) && Number.isInteger(p.puz.n) && p.puz.n > 0 ? { d: p.puz.d, n: p.puz.n } : { d: "", n: 0 },
       best: mapObj(p.best, (k, v) => /^[a-z]+$/.test(k) && num(v) > 0, (v) => num(v)),
       stats: Object.fromEntries(["puzzlesSolved", "puzzlesTried", "gamesReviewed", "gamesPlayed", "visSolved", "calcSolved", "drills", "think", "goals", "missions", "stars", "arena"].map((k) => [k, num(stats[k])])),
       lessons: mapObj(p.lessons, (k, v) => v === true && MC.LESSONS.some((l) => l.id === k), () => true),

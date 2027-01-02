@@ -165,7 +165,16 @@
       });
     })), 300);
   };
-  MC.profile.onGain = () => { MC.unlocks(); gains(); };
+  // the HUD: run of days and XP, in sight on every screen with a header and in the game
+  MC.hud = function () {
+    const days = MC.profile.streak(), xp = MC.profile.xp();
+    document.querySelectorAll(".score").forEach((a) => {
+      a.querySelector("[data-run]").textContent = days;
+      a.querySelector("[data-xp]").textContent = xp > 9999 ? Math.floor(xp / 1000) + "k" : xp;
+      a.setAttribute("aria-label", `Sequência de ${days} ${days === 1 ? "dia" : "dias"}, ${xp} XP. Ver o progresso`);
+    });
+  };
+  MC.profile.onGain = () => { MC.hud(); MC.unlocks(); gains(); };
   let level = 0; // the one already celebrated
   const gains = () => MC.habit.check().forEach((what) => {
     toast(what === "goal" ? "Meta do dia cumprida. Magno anotou." : "As três missões de hoje, feitas: mais 15 XP.");
@@ -198,6 +207,7 @@
   }
 
   function initHeader() {
+    MC.hud();
     MC.motion.tabs($("pillars"), "pillar-ind");
     MC.motion.tabs($("subnav"), "subtab-ind");
     MC.motion.search($("gs"), find, { tips: ["garfo", "cravada", "roque"], more: { title: "Abrir o Glossário", open: () => MC.goTo("glossario") } });

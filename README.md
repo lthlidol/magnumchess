@@ -253,7 +253,7 @@ Na Partida ele fica junto do tabuleiro; no Curso, espera nas curvas da trilha; n
 | | |
 | :---: | --- |
 | <img src="docs/img/icones/tabuleiro.svg" width="32" alt=""> | **Tabuleiro:** arraste, clique ou use o teclado. Deixe o próximo lance marcado enquanto o adversário pensa, e desenhe setas e círculos com o botão direito. |
-| <img src="docs/img/icones/torre.svg" width="32" alt=""> | **Aparência:** letra de pontos, janelas de jogo e um cenário para cada área. Sete estilos de peça, sete tabuleiros, sete fundos, tema claro e escuro e mais três paletas de poucas cores: Portátil verde, Fósforo âmbar e 8 bits. Parte deles se ganha estudando. |
+| <img src="docs/img/icones/torre.svg" width="32" alt=""> | **Aparência:** 32 cores ao todo, letra de pontos nos títulos e Nunito no que se lê, janelas de jogo e um cenário para cada área. Sete estilos de peça, sete tabuleiros, sete fundos, tema claro e escuro e mais três paletas: Portátil verde, Fósforo âmbar e 8 bits. Parte deles se ganha estudando. |
 | <img src="docs/img/icones/campeonato.svg" width="32" alt=""> | **Som e animação:** músicas e efeitos são gerados pelo próprio site. O menu tem som de cursor, e vitória, nível novo e prova têm a sua vinheta. A música nunca entrega a avaliação da posição. O Magno tem sete cenas próprias, como o cochilo e a festa do xeque-mate. Tudo se desliga em Configurações ou em Ações rápidas, o raio do topo. |
 | <img src="docs/img/icones/professor.svg" width="32" alt=""> | **Para todos:** teclado, leitor de tela, contraste conferido nos dois temas e respeito a quem prefere menos movimento. |
 | <img src="docs/img/icones/computador.svg" width="32" alt=""> | **Sem internet:** depois da primeira visita, abre offline e pode ser instalado como aplicativo. Só a Revisão e os puzzles Online precisam de rede. |
@@ -309,4 +309,4 @@ Abra `http://localhost:8000`. Não há nada para instalar nem compilar.
 
 ## Licenças
 
-O projeto é distribuído sob **GPL-3.0** (ver [`LICENSE`](LICENSE)), por conter o Stockfish.js (**GPL**). Usa também chess.js (**BSD-2-Clause**). A letra Magnum Pixel, as peças, os ícones e os desenhos desta página são do próprio projeto. A voz do Magno foi gerada com o Piper e a voz pt_BR Jeff, de gravações CC0.
+O projeto é distribuído sob **GPL-3.0** (ver [`LICENSE`](LICENSE)), por conter o Stockfish.js (**GPL**). Usa também chess.js (**BSD-2-Clause**). As letras Press Start 2P e Nunito são da licença OFL (`assets/fonts`). As peças, os ícones e os desenhos desta página são do próprio projeto. A voz do Magno foi gerada com o Piper e a voz pt_BR Jeff, de gravações CC0.
